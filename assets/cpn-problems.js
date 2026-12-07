@@ -1098,6 +1098,47 @@
       signals: { has: ["sdwan"], missing: ["silicon-one"] },
       dcloudPath: "sdwan-sase",
       maturityNext: "branch-app-experience"
+    },
+    /* ── Post-quantum readiness (public Cisco PQC roadmap + Cisco IQ) ── */
+    {
+      id: "pqc-readiness",
+      pillar: "resilience",
+      symptom: "Every quantum headline makes us ask: are we exposed, and should we pause our post-quantum migration?",
+      outcome: "A known list of which devices and connections still rely on classical cryptography, and a phased plan to upgrade or refresh them.",
+      proof: {
+        metric: "Quantum readiness by device",
+        before: "Exposure is unclear without a cryptographic inventory",
+        after: "Each supported device classified as quantum-ready, needing a software upgrade, or needing a hardware refresh",
+        source: "Cisco IQ Quantum Readiness Assessment (public Cisco documentation)"
+      },
+      personas: {
+        netops: {
+          line: "Separate the switches, routers, and firewalls that need a software upgrade from the ones that need a refresh.",
+          symptom: "Nobody can tell me which devices still depend on classical cryptography.",
+          proof: { metric: "Upgrade vs. refresh decisions", before: "Device-by-device guesswork", after: "Devices classified as quantum-ready, software upgrade, or hardware refresh" }
+        },
+        ciso: {
+          line: "Start with long-lived data in transit. Connections that must stay confidential for years come first.",
+          symptom: "Attackers can record encrypted traffic today and decrypt it once quantum computers are available.",
+          proof: { metric: "Priority of long-lived data paths", before: "Every connection treated the same", after: "Highest-priority paths identified and tested first" }
+        },
+        cio: {
+          line: "Plan the migration in phases that follow normal refresh cycles, rather than pausing or replacing everything at once.",
+          symptom: "Each new headline restarts the debate and stalls the plan.",
+          proof: { metric: "Migration plan continuity", before: "Reactive scrambles after each new headline", after: "Phased plan aligned to supported upgrades and planned refresh" }
+        }
+      },
+      useCases: ["Post-Quantum Readiness"],
+      bundles: [],
+      families: [
+        "secure-routers", "sdwan", "wan-routers",
+        "catalyst-access", "catalyst-core", "catalyst-wireless", "industrial-eth",
+        "nexus", "nexus-dashboard", "aci",
+        "sf-branch", "sf-enterprise", "secure-client", "ise", "duo",
+        "meraki-mx", "meraki-switches", "meraki-wireless",
+        "thousandeyes", "splunk", "webex-app", "cisco-iq"
+      ],
+      signals: { has: ["secure-routers"], missing: ["cisco-iq"] }
     }
   ];
 
@@ -1133,7 +1174,8 @@
     "app-performance": "https://www.splunk.com/en_us/products/splunk-appdynamics.html",
     "agent-trust-gap": "https://www.splunk.com/en_us/products/agent-observability.html",
     "ai-run-cost": "https://www.cisco.com/c/en/us/products/collateral/switches/data-center-switches/data-center-networking-ai-ml-so.html",
-    "agent-traffic-scale": "https://www.cisco.com/site/us/en/solutions/artificial-intelligence/index.html"
+    "agent-traffic-scale": "https://www.cisco.com/site/us/en/solutions/artificial-intelligence/index.html",
+    "pqc-readiness": "https://www.cisco.com/site/us/en/about/why-cisco/secure-networking/post-quantum-cryptography.html"
   };
   PROBLEMS.forEach(p => {
     if (p.proof) p.proof.sourceUrl = OFFICIAL_SOURCE_URLS[p.id] || "";

@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+/** Post-quantum (PQC) readiness layer: public-source data, use case, facet,
+ *  search, and detail panels. Sources are public Cisco/NSA documents only. */
+import { chromium } from "playwright";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const errors = [];
+
+// Copy must not carry internal-only material, deck-only hardware claims, or
+// unsourced timing. (Public product names like RoomOS are fine.)
+const BANNED = [/XMSS/i, /\b2033\b/, /Tell your customers/i, /Advantage\+/, /baked into hardware/i, /quantum-resistant security/i, /Boot ROM/i, /Nvidia/i, /SoC/];
+const pqcModule = fs.readFileSync(path.join(root, "assets/cpn-pqc.js"), "utf8");
+for (const re of BANNED) if (re.test(pqcModule)) errors.push(`assets/cpn-pqc.js: banned/unsourced copy matches ${re}`);
+const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+for (const re of [/Tell your customers/i, /Post-quantum crypto included in Advantage/i]) {
+  if (re.test(index)) errors.push(`index.html: banned copy matches ${re}`);
+}
+
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+  page.on("pageerror", e => errors.push(`app pageerror: ${e.message}`));
+  await page.goto(`file://${path.join(root, "index.html")}`, { waitUntil: "load", timeout: 60000 });
+  await page.waitForFunction(() => window.__cpnPQC && window.__cpnProblems && window.__cpnV2?.APP_VERSION, { timeout: 60000 });
+
+  const model = await page.evaluate(() => {
+    const P = window.__cpnProblems;
+    const Q = window.__cpnPQC;
+    const prob = P.getProblem("pqc-readiness");
+    const famIds = Object.keys(Q.ROADMAP);
+    return {
+      problem: !!prob,
+      problemFamiliesExist: prob ? prob.families.every(f => !!window.nodeById[f]) : false,
+      problemFamiliesCoverRoadmap: famIds.every(f => (prob?.families || []).includes(f)),
+      roadmapFamiliesExist: famIds.every(f => !!window.nodeById[f]),
+      useCaseOnFamilies: famIds.concat(["cisco-iq"]).every(f => (window.nodeById[f]?.useCases || []).includes("Post-Quantum Readiness")),
+      useCaseInDropdown: [...document.querySelectorAll("#ucs option")].some(o => o.value === "Post-Quantum Readiness"),
+      problemSourceOk: /^https:\/\/([a-z0-9-]+\.)*cisco\.com\//.test(prob?.proof?.sourceUrl || ""),
+      problemCopyClean: (() => {
+        const text = JSON.stringify(prob || {});
+        return !/XMSS|2033|Tell your customers|Advantage\+|Nvidia|Boot ROM|baked into hardware|quantum-resistant security/i.test(text);
+      })(),
+      notesSourceOk: Object.values(Q.NOTES).every(n => /^https:\/\/(www\.)?(cisco\.com|media\.defense\.gov)\//.test(n.sourceUrl)),
+      statusDec: Q.status("secure-routers") === "dec",
+      status2027: Q.status("sf-branch") === "2027",
+      statusNone: Q.status("ucs") === "none",
+      statusAssess: Q.status("cisco-iq") === "assess",
+      searchPostQuantum: Q.matches("secure-routers", "post-quantum") && !Q.matches("ucs", "post-quantum"),
+      c9610Clean: !/quantum/i.test(window.prodById["c9610"]?.desc || ""),
+      c9350Desc: /PQC plans named/.test(window.prodById["c9350"]?.desc || ""),
+      sr8400Soft: /post-quantum security support/.test(window.prodById["sr-8400"]?.desc || "")
+    };
+  });
+
+  if (!model.problem) errors.push("problem pqc-readiness missing");
+  if (!model.problemFamiliesExist) errors.push("pqc problem references unknown family ids");
+  if (!model.problemFamiliesCoverRoadmap) errors.push("pqc problem must include every roadmap family");
+  if (!model.roadmapFamiliesExist) errors.push("roadmap references unknown family ids");
+  if (!model.useCaseOnFamilies) errors.push("Post-Quantum Readiness use case missing on a mapped family");
+  if (!model.useCaseInDropdown) errors.push("Post-Quantum Readiness not in use-case dropdown");
+  if (!model.problemSourceOk) errors.push("pqc problem sourceUrl must be a public cisco.com URL");
+  if (!model.problemCopyClean) errors.push("pqc problem copy contains deck-only or unsourced claims");
+  if (!model.notesSourceOk) errors.push("product PQC notes must cite public cisco.com or NSA sources");
+  if (!model.statusDec || !model.status2027 || !model.statusNone || !model.statusAssess) errors.push("status() classification wrong");
+  if (!model.searchPostQuantum) errors.push("PQC search matching wrong");
+  if (!model.c9610Clean) errors.push("C9610 must not claim quantum-resistant security");
+  if (!model.c9350Desc) errors.push("C9350 description should use the public Cisco Live wording");
+  if (!model.sr8400Soft) errors.push("SR 8400 description should say post-quantum security support");
+
+  // Facet: PQC roadmap = Dec 2026 target narrows families and products.
+  const facet = await page.evaluate(() => {
+    facetState.pqc.clear();
+    facetState.pqc.add("dec");
+    const decSR = familyNodeVisible(nodeById["secure-routers"]);
+    const decUcs = familyNodeVisible(nodeById["ucs"]);
+    const decProducts = PRODUCTS.filter(p => p.family === "secure-routers" && productMatchesFilters(p)).length;
+    const ucsProducts = PRODUCTS.filter(p => p.family === "ucs" && productMatchesFilters(p)).length;
+    facetState.pqc.clear();
+    facetState.pqc.add("none");
+    const noneUcs = familyNodeVisible(nodeById["ucs"]);
+    const noneSR = familyNodeVisible(nodeById["secure-routers"]);
+    facetState.pqc.clear();
+    applyFilters();
+    return { decSR, decUcs, decProducts, ucsProducts, noneUcs, noneSR };
+  });
+  if (!facet.decSR || facet.decUcs) errors.push("PQC Dec-2026 facet: secure-routers should pass, ucs should not");
+  if (facet.decProducts < 1 || facet.ucsProducts !== 0) errors.push("PQC facet: products not filtered as expected");
+  if (!facet.noneUcs || facet.noneSR) errors.push("PQC 'not on roadmap' facet: ucs should pass, secure-routers should not");
+
+  // Panels: family block and product note render with public sources.
+  const panels = await page.evaluate(async () => {
+    document.querySelector('[data-vm="families"]')?.click();
+    await new Promise(r => setTimeout(r, 300));
+    window.jumpTo("secure-routers");
+    await new Promise(r => setTimeout(r, 400));
+    const fam = document.querySelector("#pbody .pqc-sec");
+    const famText = fam?.textContent || "";
+    const famLinks = [...(fam?.querySelectorAll("a") || [])].map(a => a.href);
+    showProductDetail("sr-8100");
+    await new Promise(r => setTimeout(r, 200));
+    const prod = document.querySelector("#pbody .pqc-sec");
+    showProductDetail("ucs-x210c");
+    await new Promise(r => setTimeout(r, 200));
+    const none = document.querySelector("#pbody .pqc-sec");
+    return {
+      famBlock: !!fam,
+      famHasRoadmap: /Dec 2026/.test(famText) && /Jun 2027/.test(famText),
+      famHasIqLink: famLinks.some(h => /cisco-iq/.test(h)),
+      famHasAsOf: /As of December 7, 2026/.test(famText),
+      prodBlock: !!prod && /SSH|PQC/.test(prod.textContent || ""),
+      noneBlock: !none
+    };
+  });
+  if (!panels.famBlock) errors.push("family panel: PQC block missing for secure-routers");
+  if (!panels.famHasRoadmap) errors.push("family panel: roadmap dates missing");
+  if (!panels.famHasIqLink) errors.push("family panel: Cisco IQ assessment link missing");
+  if (!panels.famHasAsOf) errors.push("family panel: as-of date missing");
+  if (!panels.prodBlock) errors.push("product panel: sr-8100 PQC note missing");
+  if (!panels.noneBlock) errors.push("product panel: UCS X210c should show no PQC note");
+
+  // Search: typing a PQC term surfaces families.
+  await page.evaluate(() => { document.getElementById("search").value = ""; });
+  await page.fill("#search", "post-quantum");
+  await page.waitForTimeout(300);
+  const hits = await page.$$eval("#sr .sri", els => els.map(e => e.textContent));
+  if (!hits.some(t => /Secure Router|Secure Firewall|Cisco IQ|Catalyst/i.test(t))) errors.push("search 'post-quantum' returned no PQC families");
+} catch (e) {
+  errors.push(`fatal: ${e.message}`);
+} finally {
+  await browser.close();
+}
+
+if (errors.length) {
+  console.error("❌ PQC layer test FAILED:\n - " + errors.join("\n - "));
+  process.exit(1);
+}
+console.log("✅ PQC layer test passed");

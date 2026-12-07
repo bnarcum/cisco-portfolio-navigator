@@ -51,6 +51,7 @@ const SOURCES = [
   "design-studio-templates.js",
   "design-studio-intent.js",
   "assets/cpn-problems.js",
+  "assets/cpn-pqc.js",
 ];
 
 // Non-documentation hosts that legitimately appear in code (LLM endpoints,
