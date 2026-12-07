@@ -19,8 +19,10 @@
 
   const AS_OF = "December 7, 2026";
   const SOURCES = {
-    roadmap: "https://www.cisco.com/c/dam/en_us/about/doing_business/trust-center/docs/quantum-safe-communications-roadmap.pdf",
+    // Cisco's PQC overview page links the roadmap PDF. The PDF URL itself
+    // returned 404 when checked (Dec 7, 2026), so link the overview instead.
     landing: "https://www.cisco.com/site/us/en/about/why-cisco/secure-networking/post-quantum-cryptography.html",
+    macsecGuide: "https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/sec-crypto/macsec/macsec-encryption-configuration-guide/macsec-encryption.html",
     iqWhatsNew: "https://www.cisco.com/c/en/us/support/docs/cx/cisco-iq/onboarding-guide/cx225783-cisco-iq-what-s-new.html",
     iqWebinar: "https://www.cisco.com/c/en/us/customer-success/video/webinar/cisco-iq-fundamentals-turning-insights-into-action.html",
     iqWhitePaper: "https://www.cisco.com/c/en/us/services/collateral/beyond-crypto-quantum-safe-migration-wp.html",
@@ -126,7 +128,7 @@
     "sr-8300": { text: "Cisco documents PQC configuration for SSH on this platform from IOS XE 26.1 (autonomous mode).", sourceUrl: SOURCES.sshGuide },
     "sr-8400": { text: "Cisco documents PQC configuration for SSH on this platform from IOS XE 26.1 (autonomous mode).", sourceUrl: SOURCES.sshGuide },
     "sr-8500": { text: "Cisco documents PQC configuration for SSH on this platform from IOS XE 26.1 (autonomous mode).", sourceUrl: SOURCES.sshGuide },
-    "c9350": { text: "Named in Cisco's Cisco Live US 2026 quantum-safe product announcements (planned product).", sourceUrl: SOURCES.roadmap }
+    "c9350": { text: "Cisco documents post-quantum MACsec key establishment (ML-KEM) on this switch from IOS XE 26.1.1.", sourceUrl: SOURCES.macsecGuide }
   };
 
   // Families Cisco IQ assesses for quantum readiness (public scope).
@@ -170,7 +172,7 @@
       <span class="pqc-chip pqc-${st}">${esc(STATUS_LABEL[st])}</span>
       ${body}
       <p class="pqc-iq-line">Check your own devices: <a href="${SOURCES.iqWhatsNew}" target="_blank" rel="noopener noreferrer">Cisco IQ Quantum Readiness Assessment ↗</a>. Supported platforms and Cisco IQ Link telemetry apply.</p>
-      <p class="pqc-note">As of ${AS_OF}. Portfolio-level targets from Cisco's public roadmap; support varies by model, release, and protocol. Roadmap may change. <a href="${SOURCES.roadmap}" target="_blank" rel="noopener noreferrer">Cisco roadmap ↗</a> · <a href="${SOURCES.nsaFaq}" target="_blank" rel="noopener noreferrer">NSA CNSA 2.0 FAQ ↗</a> (National Security Systems: new acquisitions from Jan 1, 2027; non-compliant equipment phased out by Dec 31, 2030).</p>
+      <p class="pqc-note">As of ${AS_OF}. Portfolio-level targets from Cisco's public roadmap; support varies by model, release, and protocol. Roadmap may change. <a href="${SOURCES.landing}" target="_blank" rel="noopener noreferrer">Cisco PQC overview (links roadmap) ↗</a> · <a href="${SOURCES.nsaFaq}" target="_blank" rel="noopener noreferrer">NSA CNSA 2.0 FAQ ↗</a> (National Security Systems: new acquisitions from Jan 1, 2027; non-compliant equipment phased out by Dec 31, 2030).</p>
     </div>`;
   }
 
