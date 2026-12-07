@@ -50,7 +50,7 @@ try {
       statusAssess: Q.status("cisco-iq") === "assess",
       searchPostQuantum: Q.matches("secure-routers", "post-quantum") && !Q.matches("ucs", "post-quantum"),
       c9610Clean: !/quantum/i.test(window.prodById["c9610"]?.desc || ""),
-      c9350Desc: /PQC plans named/.test(window.prodById["c9350"]?.desc || ""),
+      c9350Desc: /post-quantum MACsec/.test(window.prodById["c9350"]?.desc || ""),
       sr8400Soft: /post-quantum security support/.test(window.prodById["sr-8400"]?.desc || "")
     };
   });
@@ -67,7 +67,7 @@ try {
   if (!model.statusDec || !model.status2027 || !model.statusNone || !model.statusAssess) errors.push("status() classification wrong");
   if (!model.searchPostQuantum) errors.push("PQC search matching wrong");
   if (!model.c9610Clean) errors.push("C9610 must not claim quantum-resistant security");
-  if (!model.c9350Desc) errors.push("C9350 description should use the public Cisco Live wording");
+  if (!model.c9350Desc) errors.push("C9350 description should use the documented MACsec PQC wording");
   if (!model.sr8400Soft) errors.push("SR 8400 description should say post-quantum security support");
 
   // Facet: PQC roadmap = Dec 2026 target narrows families and products.
