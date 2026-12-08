@@ -17,7 +17,7 @@
 (function () {
   "use strict";
 
-  const AS_OF = "December 7, 2026";
+  const AS_OF = "December 8, 2026";
   const SOURCES = {
     // Cisco's PQC overview page links the roadmap PDF. The PDF URL itself
     // returned 404 when checked (Dec 7, 2026), so link the overview instead.
@@ -118,7 +118,59 @@
     ],
     "webex-app": [
       { when: "Dec 2026", row: "Collaboration", text: "TLS and MLS for Webex App and Devices supporting end-to-end encrypted meetings" }
-    ]
+    ],
+    // Cisco's PQC overview includes these areas in the plan. It does not
+    // publish a dated roadmap row for them.
+    "secure-access": [],
+    "umbrella": []
+  };
+
+  // Four capabilities from Cisco's public PQC overview. Titles are Cisco's.
+  const CAPABILITIES = [
+    { title: "Boot with trust", text: "Verify the software infrastructure starts with. Supported platforms validate signed code at boot. Check hardware and release requirements for PQC boot and software-signature support." },
+    { title: "Keep communications confidential", text: "Protect long-lived data on priority connections. Supported Cisco routers have documented support for hybrid post-quantum key establishment. Confirm platform, release, and deployment, then verify the mode actually negotiated." },
+    { title: "Assess and prioritize", text: "Identify long-lived data, critical systems, and cryptographic dependencies. Weigh findings for supported Cisco equipment against business priorities, and account for inventory outside the assessment scope." },
+    { title: "Modernize in phases", text: "Plan supported software updates and selective hardware refresh. Test interoperability and policy continuity, confirm the protection in place, and track progress before expanding adoption." }
+  ];
+
+  const CAVEAT = "Support for one model or function does not establish support across a product family. Separate released capabilities from roadmap plans, then confirm the platform, release, protocol, deployment mode, and the cryptographic mode observed in operation.";
+
+  const FAQ = [
+    "There is no agreed arrival date for a quantum computer capable of breaking today's public-key cryptography. Prioritize information that must remain confidential for years.",
+    "NIST has published FIPS 203 (ML-KEM) for key establishment and FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) for digital signatures. These standards do not set one deadline for every organization.",
+    "Where supported, hybrid key establishment combines post-quantum and classical methods. Support and negotiation vary by product, protocol, and configuration.",
+    "Some changes may be available through supported software updates; others may require hardware prerequisites or refresh.",
+    "Boot-integrity evidence alone does not prove that a post-quantum signature was checked."
+  ];
+
+  const ROUTING = "Share sensitive information between offices, branches, and data centers. Include the routers and connections carrying it.";
+  const FIREWALL = "Connect remote employees and sites while controlling access. Include the firewall and VPN connections in the plan.";
+  const SWITCHING = "Keep employees and business systems connected. Check how campus switches verify the software they run.";
+  const WIRELESS = "Include wireless controllers and the connections used to manage them. This family lists access points; controller and management-connection support is a separate check.";
+  const DATACENTER = "Connect the systems that run your applications. Plan for the network and management connections the data center relies on.";
+  const SASE = "Bring networking and security into one access plan for users, sites, and cloud applications. Include the connections and identities behind it.";
+  const SASE_UNDATED = SASE + " Cisco's overview includes this area in the plan and does not publish a dated roadmap row for it.";
+
+  const WHY = {
+    "secure-routers": ROUTING,
+    "sdwan": ROUTING,
+    "wan-routers": ROUTING,
+    "sf-branch": FIREWALL,
+    "sf-enterprise": FIREWALL,
+    "secure-client": FIREWALL,
+    "catalyst-access": SWITCHING,
+    "catalyst-core": SWITCHING,
+    "meraki-switches": SWITCHING,
+    "catalyst-wireless": WIRELESS,
+    "meraki-wireless": WIRELESS,
+    "nexus": DATACENTER,
+    "nexus-dashboard": DATACENTER,
+    "aci": DATACENTER,
+    "duo": SASE,
+    "ise": SASE,
+    "secure-access": SASE_UNDATED,
+    "umbrella": SASE_UNDATED,
+    "cisco-iq": "Identify long-lived data, critical systems, and cryptographic dependencies, and account for inventory outside the assessment scope."
   };
 
   // Product-level facts that Cisco documents for a specific model.
@@ -166,11 +218,19 @@
     ).join("");
     const body = items.length
       ? `<ul class="pqc-list">${rows}</ul>`
-      : `<p class="pqc-iq-line" style="margin:0 0 6px">Cisco IQ assesses the post-quantum readiness of supported devices.</p>`;
+      : (IQ_ASSESS.includes(famId)
+        ? `<p class="pqc-iq-line" style="margin:0 0 6px">Cisco IQ assesses the post-quantum readiness of supported devices.</p>`
+        : "");
+    const why = WHY[famId] ? `<p class="pqc-iq-line" style="margin:0 0 8px">${esc(WHY[famId])}</p>` : "";
+    const caps = `<ul class="pqc-list">${CAPABILITIES.map(c => `<li><b>${esc(c.title)}.</b> ${esc(c.text)}</li>`).join("")}</ul>`;
     return `<div class="p-sec pqc-sec" data-pqc-status="${st}">
       <div class="p-sec-t">Post-quantum (PQC) readiness</div>
       <span class="pqc-chip pqc-${st}">${esc(STATUS_LABEL[st])}</span>
+      ${why}
+      ${caps}
+      <p class="pqc-note" style="margin-top:0">${esc(CAVEAT)}</p>
       ${body}
+      <ul class="pqc-list">${FAQ.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
       <p class="pqc-iq-line">Check your own devices: <a href="${SOURCES.iqWhatsNew}" target="_blank" rel="noopener noreferrer">Cisco IQ Quantum Readiness Assessment ↗</a>. Supported platforms and Cisco IQ Link telemetry apply.</p>
       <p class="pqc-note">As of ${AS_OF}. Portfolio-level targets from Cisco's public roadmap; support varies by model, release, and protocol. Roadmap may change. <a href="${SOURCES.landing}" target="_blank" rel="noopener noreferrer">Cisco PQC overview (links roadmap) ↗</a> · <a href="${SOURCES.nsaFaq}" target="_blank" rel="noopener noreferrer">NSA CNSA 2.0 FAQ ↗</a> (National Security Systems: new acquisitions from Jan 1, 2027; non-compliant equipment phased out by Dec 31, 2030).</p>
     </div>`;
@@ -204,10 +264,16 @@
   }
   injectStyle();
 
+  const pqcProblem = window.__cpnProblems?.getProblem?.("pqc-readiness");
+  if (pqcProblem) pqcProblem.guide = { capabilities: CAPABILITIES, faq: FAQ };
+
   window.__cpnPQC = {
     AS_OF,
     SOURCES,
     ROADMAP,
+    CAPABILITIES,
+    FAQ,
+    WHY,
     NOTES,
     STATUS_LABEL,
     status,

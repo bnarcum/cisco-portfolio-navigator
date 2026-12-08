@@ -51,7 +51,16 @@ try {
       searchPostQuantum: Q.matches("secure-routers", "post-quantum") && !Q.matches("ucs", "post-quantum"),
       c9610Clean: !/quantum/i.test(window.prodById["c9610"]?.desc || ""),
       c9350Desc: /post-quantum MACsec/.test(window.prodById["c9350"]?.desc || ""),
-      sr8400Soft: /post-quantum security support/.test(window.prodById["sr-8400"]?.desc || "")
+      sr8400Soft: /post-quantum security support/.test(window.prodById["sr-8400"]?.desc || ""),
+      capabilities: (Q.CAPABILITIES || []).map(c => c.title),
+      whyRouting: /offices, branches, and data centers/i.test(Q.WHY?.["secure-routers"] || ""),
+      whyWireless: /controllers/i.test(Q.WHY?.["catalyst-wireless"] || ""),
+      whySase: /identities/i.test(Q.WHY?.["secure-access"] || ""),
+      faqStandards: (Q.FAQ || []).some(t => /FIPS 203/.test(t) && /FIPS 204/.test(t) && /FIPS 205/.test(t)),
+      faqNoDate: (Q.FAQ || []).some(t => /no agreed arrival date/i.test(t)),
+      saseInProblem: ["secure-access", "umbrella"].every(f => (prob?.families || []).includes(f)),
+      saseUseCase: ["secure-access", "umbrella"].every(f => (window.nodeById[f]?.useCases || []).includes("Post-Quantum Readiness")),
+      guideOnProblem: /Boot with trust/.test(JSON.stringify(prob?.guide || [])) && /FIPS 203/.test(JSON.stringify(prob?.guide || []))
     };
   });
 
@@ -69,6 +78,12 @@ try {
   if (!model.c9610Clean) errors.push("C9610 must not claim quantum-resistant security");
   if (!model.c9350Desc) errors.push("C9350 description should use the documented MACsec PQC wording");
   if (!model.sr8400Soft) errors.push("SR 8400 description should say post-quantum security support");
+  const caps = ["Boot with trust", "Keep communications confidential", "Assess and prioritize", "Modernize in phases"];
+  if (caps.some((t, i) => model.capabilities[i] !== t)) errors.push("PQC overview capabilities missing or out of order");
+  if (!model.whyRouting || !model.whyWireless || !model.whySase) errors.push("area guidance missing for routing, wireless, or secure access");
+  if (!model.faqStandards || !model.faqNoDate) errors.push("PQC FAQ facts from the Cisco overview missing");
+  if (!model.saseInProblem || !model.saseUseCase) errors.push("Secure Access and Umbrella should be in the PQC problem");
+  if (!model.guideOnProblem) errors.push("PQC problem should show the overview capabilities and FIPS standards");
 
   // Facet: PQC roadmap = Dec 2026 target narrows families and products.
   const facet = await page.evaluate(() => {
@@ -109,7 +124,9 @@ try {
       famBlock: !!fam,
       famHasRoadmap: /Dec 2026/.test(famText) && /Jun 2027/.test(famText),
       famHasIqLink: famLinks.some(h => /cisco-iq/.test(h)),
-      famHasAsOf: /As of December 7, 2026/.test(famText),
+      famHasAsOf: /As of December 8, 2026/.test(famText),
+      famHasCaveat: /does not establish support across a product family/i.test(famText),
+      famHasCapabilities: /Boot with trust/.test(famText) && /Modernize in phases/.test(famText),
       prodBlock: !!prod && /SSH|PQC/.test(prod.textContent || ""),
       noneBlock: !none
     };
@@ -118,6 +135,8 @@ try {
   if (!panels.famHasRoadmap) errors.push("family panel: roadmap dates missing");
   if (!panels.famHasIqLink) errors.push("family panel: Cisco IQ assessment link missing");
   if (!panels.famHasAsOf) errors.push("family panel: as-of date missing");
+  if (!panels.famHasCaveat) errors.push("family panel: family-level support caveat missing");
+  if (!panels.famHasCapabilities) errors.push("family panel: four PQC capabilities missing");
   if (!panels.prodBlock) errors.push("product panel: sr-8100 PQC note missing");
   if (!panels.noneBlock) errors.push("product panel: UCS X210c should show no PQC note");
 
