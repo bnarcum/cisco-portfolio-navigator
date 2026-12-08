@@ -1136,7 +1136,8 @@
         "nexus", "nexus-dashboard", "aci",
         "sf-branch", "sf-enterprise", "secure-client", "ise", "duo",
         "meraki-mx", "meraki-switches", "meraki-wireless",
-        "thousandeyes", "splunk", "webex-app", "cisco-iq"
+        "thousandeyes", "splunk", "webex-app", "cisco-iq",
+        "secure-access", "umbrella"
       ],
       signals: { has: ["secure-routers"], missing: ["cisco-iq"] }
     }

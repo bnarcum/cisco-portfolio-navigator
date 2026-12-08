@@ -55,9 +55,18 @@
       ? `<button type="button" class="oc-prob-next" data-ocj-explore="${escapeAttr(next.id)}">Then explore <b>${escapeHtml(next.outcome)}</b> →</button>`
       : "";
     const divider = opts?.withDivider ? `<div class="oc-prob-divider" role="separator"></div>` : "";
+    const caps = prob.guide?.capabilities || [];
+    const faq = prob.guide?.faq || [];
+    const guide = (caps.length || faq.length)
+      ? `<div class="oc-pqc-guide">
+          ${caps.map(c => `<p><b>${escapeHtml(c.title)}.</b> ${escapeHtml(c.text)}</p>`).join("")}
+          ${faq.map(t => `<p>${escapeHtml(t)}</p>`).join("")}
+        </div>`
+      : "";
     return `${divider}
       <p class="oc-quote">"<em>${escapeHtml(symptom)}</em>"</p>
       <div class="oc-headline">${escapeHtml(line)}</div>
+      ${guide}
       ${compare}
       ${chain}`;
   }
