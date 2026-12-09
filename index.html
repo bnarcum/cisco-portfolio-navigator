@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.5.93";
+  window.__CPN_BUILD="3.5.94";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -769,6 +769,29 @@
     .p-banner-title{font-size:12px;font-weight:700;margin-bottom:3px}
     .p-banner-body{font-size:11px;color:var(--muted);line-height:1.5}
     .p-name{font-size:20px;font-weight:700;line-height:1.2;margin-bottom:10px}
+    #panel.fam-card-open[data-panel-tab="overview"] #phead > .p-name,
+    #panel.fam-card-open[data-panel-tab="overview"] #phead > .p-head-badges{display:none}
+    .fam-card{--card-accent:#02c8ff;--card-ink:#041018;
+      border:1px solid color-mix(in srgb, var(--card-accent) 45%, transparent);
+      border-radius:16px;padding:16px;margin:0 0 16px;
+      background:color-mix(in srgb, var(--card-accent) 10%, transparent)}
+    .fam-card-mark{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;
+      background:var(--card-accent);color:var(--card-ink);margin-bottom:14px}
+    .fam-card-kicker{margin:0 0 4px;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--card-accent)}
+    .fam-card-name{margin:0;font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+    .fam-card-lead{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--text)}
+    .fam-card-pills{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .fam-card-pills li{border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.06)}
+    [data-theme="light"] .fam-card-pills li{background:rgba(7,24,45,.05)}
+    .fam-card-pills span{display:block;font-size:11px;color:var(--muted)}
+    .fam-card-pills b{display:block;margin-top:2px;font-size:14px;font-weight:700}
+    .fam-card-more{margin-top:14px;width:100%;height:36px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;font-weight:650;
+      border:1px solid color-mix(in srgb, var(--card-accent) 55%, transparent);background:transparent;color:var(--text)}
+    .fam-card-more:focus-visible{outline:2px solid var(--card-accent);outline-offset:2px}
+    @media (max-width:520px){
+      .fam-card-name{font-size:22px}
+      .fam-card-pills{grid-template-columns:1fr}
+    }
     .p-desc{font-size:13px;color:#c8cfd8;line-height:1.65;margin-bottom:12px}
     .p-sec{margin-bottom:16px}
     .p-sec-t{font-size:11px;font-weight:600;letter-spacing:.01em;
@@ -8346,6 +8369,8 @@ function switchPanelTab(tab){
   });
   const pb = document.getElementById("pbody");
   if (pb) pb.dataset.activeTab = tab;
+  const panel = document.getElementById("panel");
+  if (panel) panel.dataset.panelTab = tab;
 }
 
 function bindPanelTabs(){
@@ -8369,6 +8394,60 @@ function mountPanelOutcomeBlock(familyId){
   window.__cpnOutcomeCard?.hide?.();
   const slot = panelPane("overview")?.querySelector(".p-outcome-slot");
   if (slot && familyId) window.__cpnOutcomeCard?.mountPanel?.(slot, familyId);
+}
+
+function familyCardFacts(d, productCount){
+  const facts = [{ label: "Current products", value: String(productCount) }];
+  const items = window.__cpnPQC?.ROADMAP?.[d.id] || [];
+  const dates = [];
+  items.forEach(i => { if (i.when && !dates.includes(i.when)) dates.push(i.when); });
+  if (dates[0]) facts.push({ label: dates.length > 1 ? "First target" : "Roadmap", value: dates[0] });
+  if (dates[1]) facts.push({ label: "Follows", value: dates[1] });
+  if (facts.length < 3) facts.push({ label: "Use cases", value: String((d.useCases || []).length) });
+  if (facts.length < 3) facts.push({ label: "Industries", value: String((d.industries || []).length) });
+  return facts.slice(0, 3);
+}
+
+function renderFamilyCard(d, productCount){
+  const cat = CATS[d.category] || { label: "", color: "#02C8FF" };
+  const ink = d.category === "computing" ? "#ffffff" : "#041018";
+  const facts = familyCardFacts(d, productCount);
+  const hasPqc = !!(window.__cpnPQC && window.__cpnPQC.panelHtml(d.id));
+  const dated = (window.__cpnPQC?.ROADMAP?.[d.id] || []).length > 0;
+  const showLabel = dated ? "Show roadmap" : "Show guidance";
+  const hideLabel = dated ? "Hide roadmap" : "Hide guidance";
+  const more = hasPqc
+    ? `<button type="button" class="fam-card-more" aria-expanded="false" aria-controls="fam-pqc-rest" data-show-label="${escapeHtml(showLabel)}" data-hide-label="${escapeHtml(hideLabel)}">${showLabel}</button>`
+    : "";
+  return `<section class="fam-card" style="--card-accent:${cat.color};--card-ink:${ink}">
+    <div class="fam-card-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 40" width="64" height="40">
+        <rect x="4" y="8" width="56" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="16" cy="20" r="3" fill="currentColor"/>
+        <circle cx="28" cy="20" r="3" fill="currentColor"/>
+        <circle cx="40" cy="20" r="3" fill="currentColor"/>
+        <rect x="48" y="16" width="8" height="8" rx="1" fill="currentColor"/>
+      </svg>
+    </div>
+    <p class="fam-card-kicker">${escapeHtml(cat.label)}</p>
+    <h2 class="fam-card-name">${escapeHtml(d.name)}</h2>
+    <p class="fam-card-lead">${escapeHtml(d.desc || "")}</p>
+    <ul class="fam-card-pills">${facts.map(f => `<li><span>${escapeHtml(f.label)}</span><b>${escapeHtml(f.value)}</b></li>`).join("")}</ul>
+    ${more}
+  </section>`;
+}
+
+function bindFamilyCardMore(root){
+  const more = root?.querySelector(".fam-card-more");
+  const rest = root?.querySelector("#fam-pqc-rest");
+  if (!more || !rest) return;
+  more.addEventListener("click", () => {
+    const open = rest.hasAttribute("hidden");
+    if (open) rest.removeAttribute("hidden");
+    else rest.setAttribute("hidden", "");
+    more.setAttribute("aria-expanded", open ? "true" : "false");
+    more.textContent = open ? more.dataset.hideLabel : more.dataset.showLabel;
+  });
 }
 
 function renderPanelStatLine(prodCount, useCaseCount, linkCount){
@@ -10945,6 +11024,7 @@ function showDetailPanel(d) {
     const p = PILLAR_BY_ID[d._pillarId];
     ph.innerHTML = "";
     pf.innerHTML = "";
+    document.getElementById("panel")?.classList.remove("fam-card-open");
     pb.innerHTML = `
       <div class="p-badge" style="background:${p.color};color:${d._pillarId === "ai-dc" ? "#fff" : "#000"}">One Cisco</div>
       <div class="p-name">${p.label}</div>
@@ -10970,7 +11050,6 @@ function showDetailPanel(d) {
 
   const famProds=PRODUCTS.filter(p=>p.family===d.id && productMatchesFilters(p) && p.status==="current");
   const curProds=famProds;
-  const directCount = buildConnectionRels(d.id, 1).direct.length;
   const conn = renderConnectionsSectionBody(d);
 
   let productsHtml = "";
@@ -10991,12 +11070,12 @@ function showDetailPanel(d) {
     </div>
     ${renderPanelTabsHtml(activeTab, ["overview","products","connections","resources"])}`;
 
+  const pqcHtml = window.__cpnPQC ? window.__cpnPQC.panelHtml(d.id) : "";
   pb.innerHTML = `
     <div class="p-tab-pane${activeTab === "overview" ? " on" : ""}" data-tab="overview" role="tabpanel">
-      <p class="p-desc">${d.desc}</p>
-      ${renderPanelStatLine(curProds.length, (d.useCases||[]).length, directCount)}
+      ${renderFamilyCard(d, curProds.length)}
+      ${pqcHtml ? `<div id="fam-pqc-rest" hidden>${pqcHtml}</div>` : ""}
       ${renderOutcomeSlot(d.id)}
-      ${window.__cpnPQC ? window.__cpnPQC.panelHtml(d.id) : ""}
       <div class="p-overview-split">
         <div class="p-sec"><div class="p-sec-t">Quick links</div><div class="lb">
           <a class="la" href="${productPageUrl(d)}" target="_blank" rel="noopener noreferrer">Product page <span>cisco.com ↗</span></a>
@@ -11021,6 +11100,12 @@ function showDetailPanel(d) {
     </div>`;
 
   bindPanelTabs();
+  bindFamilyCardMore(pb);
+  const panelEl = document.getElementById("panel");
+  if (panelEl){
+    panelEl.classList.add("fam-card-open");
+    panelEl.dataset.panelTab = activeTab;
+  }
   mountPanelOutcomeBlock(d.id);
   wirePanelHeaderAdd(d.id, "node", inStk);
   renderPanelFooter(d.id, "node", inStk);
@@ -11059,6 +11144,7 @@ window.showProductDetail = function(id) {
   const ph = panelHead();
   const pb = document.getElementById("pbody");
   if (!ph || !pb) return;
+  document.getElementById("panel")?.classList.remove("fam-card-open");
   const activeTab = pb.dataset.activeTab === "resources" ? "resources" : "overview";
 
   let eolBanner = "";

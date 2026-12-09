@@ -114,6 +114,8 @@ try {
     const fam = document.querySelector("#pbody .pqc-sec");
     const famText = fam?.textContent || "";
     const famLinks = [...(fam?.querySelectorAll("a") || [])].map(a => a.href);
+    const famCard = !!document.querySelector("#pbody .fam-card");
+    const roadmapHidden = document.getElementById("fam-pqc-rest")?.hasAttribute("hidden") === true;
     showProductDetail("sr-8100");
     await new Promise(r => setTimeout(r, 200));
     const prod = document.querySelector("#pbody .pqc-sec");
@@ -127,6 +129,8 @@ try {
       famHasAsOf: /As of December 8, 2026/.test(famText),
       famHasCaveat: /does not establish support across a product family/i.test(famText),
       famHasCapabilities: /Boot with trust/.test(famText) && /Modernize in phases/.test(famText),
+      famCard,
+      roadmapHidden,
       prodBlock: !!prod && /SSH|PQC/.test(prod.textContent || ""),
       noneBlock: !none
     };
@@ -137,6 +141,8 @@ try {
   if (!panels.famHasAsOf) errors.push("family panel: as-of date missing");
   if (!panels.famHasCaveat) errors.push("family panel: family-level support caveat missing");
   if (!panels.famHasCapabilities) errors.push("family panel: four PQC capabilities missing");
+  if (!panels.famCard) errors.push("family panel: card missing");
+  if (!panels.roadmapHidden) errors.push("family panel: roadmap should start closed");
   if (!panels.prodBlock) errors.push("product panel: sr-8100 PQC note missing");
   if (!panels.noneBlock) errors.push("product panel: UCS X210c should show no PQC note");
 
