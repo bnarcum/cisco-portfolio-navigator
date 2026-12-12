@@ -1,14 +1,18 @@
 /**
- * Solutions overlay UI — outcome catalog, composition detail, graph lens hooks.
+ * Solutions Workspace UI — full-bleed master-detail Cisco Obsidian workspace
+ * with pillar-grouped outcome rail, interactive layered architecture cards,
+ * live account plan sync, dCloud lab cross-links, and graph lens hooks.
  */
 (function () {
   "use strict";
 
   let activeFilter = "all";
   let activeProblemId = null;
+  let visibleIds = [];
 
   function api() { return window.__cpnSolutions; }
   function P() { return window.__cpnProblems; }
+  function ctx() { return typeof window.__cpnSolutionsContext === "function" ? window.__cpnSolutionsContext() : { products: [], stack: new Set() }; }
 
   function escapeHtml(s) {
     if (typeof window.escapeHtml === "function") return window.escapeHtml(s);
@@ -17,12 +21,12 @@
 
   function ov() { return document.getElementById("solutions-ov"); }
 
-  const PILLAR_ICONS = {
-    connectivity: '<path d="M3 8h10M6 4v8M10 4v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/>',
-    workplaces: '<path d="M4 11V6l4-3 4 3v5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/><rect x="6" y="9" width="4" height="3" rx=".5" fill="currentColor" opacity=".5"/>',
-    "ai-dc": '<rect x="3" y="4" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M6 7h4M6 9.5h2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
-    resilience: '<path d="M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.3" fill="none"/>',
-    other: '<path d="M8 2.5 2.5 5.75 8 9l5.5-3.25L8 2.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none"/>'
+  const PILLAR_META = {
+    connectivity: { label: "Connectivity", color: "#02c8ff", order: 1 },
+    workplaces: { label: "Workplaces", color: "#2dce5c", order: 2 },
+    "ai-dc": { label: "AI & Data Center", color: "#5b8cff", order: 3 },
+    resilience: { label: "Resilience & Ops", color: "#ff9000", order: 4 },
+    other: { label: "Portfolio", color: "#02c8ff", order: 5 }
   };
 
   const CAT_DOT = {
@@ -33,13 +37,20 @@
     computing: "oc-dot-com"
   };
 
-  function pillarGlyphSvg(pillarKey) {
-    const paths = PILLAR_ICONS[pillarKey] || PILLAR_ICONS.other;
-    return `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">${paths}</svg>`;
+  const CAT_HEX = {
+    networking: "#02c8ff",
+    security: "#ff007f",
+    collaboration: "#34d399",
+    observability: "#ff9000",
+    computing: "#5b8cff"
+  };
+
+  function stripOuterQuotes(s) {
+    return String(s ?? "").trim().replace(/^[""“”']+|[""“”']+$/g, "").trim();
   }
 
   function orbitDotsHtml(familyIds) {
-    const max = 8;
+    const max = 7;
     const dots = [];
     (familyIds || []).forEach(fid => {
       const node = window.nodeById && window.nodeById[fid];
@@ -51,46 +62,73 @@
     return `<span class="oc-orbit" aria-hidden="true">${dots.slice(0, max - 1).join("")}<span class="oc-dot-more">+${rest}</span></span>`;
   }
 
-  function openOverlay() {
+  function modelCountForFamily(fid) {
+    const products = ctx().products || [];
+    let n = 0;
+    for (let i = 0; i < products.length; i++) {
+      if (products[i].family === fid) n++;
+    }
+    return n;
+  }
+
+  function isInAccountStack(fid) {
+    const s = ctx().stack;
+    return !!(s && typeof s.has === "function" && s.has(fid));
+  }
+
+  function matchingDcloudLabs(familyIds, limit = 3) {
+    const entries = window.DCLOUD_ENTRIES || [];
+    if (!entries.length || !familyIds.length) return [];
+    const famSet = new Set(familyIds);
+    const scored = entries
+      .map(e => {
+        const overlap = (e.families || []).filter(f => famSet.has(f)).length;
+        return { e, score: overlap * 10 + (e.demoType === "instant" ? 2 : 0) + (e.primary ? 1 : 0) };
+      })
+      .filter(x => x.score >= 10)
+      .sort((a, b) => b.score - a.score);
+    return scored.slice(0, limit).map(x => x.e);
+  }
+
+  function openOverlay(initialProblemId) {
     const el = ov();
     if (!el) return;
+    // Close Timelines if open so workspaces never stack awkwardly
+    window.CPN_RefreshTimeline?.close?.();
+    window.CPN_AcquisitionTimeline?.close?.();
     el.classList.add("open");
+    el.classList.remove("mobile-detail");
     el.setAttribute("aria-hidden", "false");
-    showCatalog();
+    document.body.classList.add("solutions-open");
+    document.getElementById("solutions-btn")?.classList.add("active");
+    if (initialProblemId) activeProblemId = initialProblemId;
     renderCatalog();
   }
 
   function closeOverlay() {
     const el = ov();
-    if (!el) return;
-    el.classList.remove("open");
+    if (!el || !el.classList.contains("open")) return;
+    el.classList.remove("open", "mobile-detail");
     el.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("solutions-open");
+    document.getElementById("solutions-btn")?.classList.remove("active");
   }
 
-  function showCatalog() {
-    activeProblemId = null;
-    document.querySelector(".sol-catalog")?.classList.add("on");
-    document.querySelector(".sol-detail")?.classList.remove("on");
-    const h = document.getElementById("sol-panel-title");
-    if (h) h.textContent = "Business outcomes → solution stacks";
-    const sub = document.getElementById("sol-panel-sub");
-    if (sub) sub.textContent = "Pick an outcome to see which portfolio families compose the solution — not a single product.";
-  }
-
-  function showDetail(problemId) {
+  function selectOutcome(problemId, opts = {}) {
+    if (!problemId) return;
     activeProblemId = problemId;
-    document.querySelector(".sol-catalog")?.classList.remove("on");
-    document.querySelector(".sol-detail")?.classList.add("on");
+    document.querySelectorAll("#sol-outcome-grid .oc-card").forEach(btn => {
+      const on = btn.getAttribute("data-problem-id") === problemId;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (opts.scrollRail) {
+      document.querySelector(`#sol-outcome-grid .oc-card[data-problem-id="${CSS.escape(problemId)}"]`)?.scrollIntoView({ block: "nearest" });
+    }
+    if (opts.mobileAdvance) {
+      ov()?.classList.add("mobile-detail");
+    }
     renderDetail(problemId);
-  }
-
-  function stripOuterQuotes(s) {
-    return String(s ?? "").trim().replace(/^[""“”']+|[""“”']+$/g, "").trim();
-  }
-
-  function catLabel(cat) {
-    const raw = (window.CATS && window.CATS[cat] && (window.CATS[cat].label || window.CATS[cat].name)) || cat || "";
-    return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
   }
 
   function updateFilterCounts() {
@@ -105,8 +143,23 @@
       const n = counts[key] ?? 0;
       chip.innerHTML = `${escapeHtml(base)} <span class="sol-fcnt">${n}</span>`;
     });
-    const pill = document.getElementById("sol-count-pill");
-    if (pill) pill.textContent = `${all.length} outcomes`;
+  }
+
+  function cardHtml(o) {
+    const pillarKey = o.pillar && PILLAR_META[o.pillar] ? o.pillar : "other";
+    const famWord = o.familyCount === 1 ? "family" : "families";
+    const meta = `${o.familyCount} ${famWord}${o.bundlePrimary ? " · " + escapeHtml(o.bundlePrimary) : ""}`;
+    const cleanSym = stripOuterQuotes(o.symptom);
+    const isAct = o.id === activeProblemId;
+    return `
+      <button type="button" class="oc-card${isAct ? " active" : ""}" data-problem-id="${escapeHtml(o.id)}" data-pillar="${escapeHtml(pillarKey)}" aria-selected="${isAct ? "true" : "false"}">
+        <div class="oc-outcome">${escapeHtml(o.outcome)}</div>
+        <div class="oc-symptom">"${escapeHtml(cleanSym)}"</div>
+        <div class="oc-foot">
+          <span class="oc-meta">${meta}</span>
+          ${orbitDotsHtml(o.familyIds)}
+        </div>
+      </button>`;
   }
 
   function renderCatalog() {
@@ -117,17 +170,28 @@
     const items = api().listOutcomes().filter(o => {
       if (activeFilter !== "all" && o.filterId !== activeFilter) return false;
       if (!q) return true;
-      const hay = [o.outcome, o.symptom, o.bundlePrimary, ...(o.useCases || [])].join(" ").toLowerCase();
+      const famNames = (o.familyIds || []).map(fid => window.nodeById?.[fid]?.name || fid);
+      const hay = [o.outcome, o.symptom, o.bundlePrimary, ...(o.useCases || []), ...famNames].join(" ").toLowerCase();
       return hay.includes(q);
     });
+
     const pill = document.getElementById("sol-count-pill");
     if (pill) pill.textContent = `${items.length} outcome${items.length === 1 ? "" : "s"}`;
+
     if (!items.length) {
+      visibleIds = [];
       grid.innerHTML = `<div class="sol-empty">
         <h4>No matching outcomes</h4>
-        <p>Try a broader keyword or switch back to All pillars.</p>
+        <p>Try a broader keyword, product family, or switch back to All pillars.</p>
         <button type="button" class="sol-act ghost" id="sol-reset-filter">Reset filters</button>
       </div>`;
+      const root = document.getElementById("sol-detail-root");
+      if (root) {
+        root.innerHTML = `<div class="sol-empty" style="margin-top:40px">
+          <h4>No solution selected</h4>
+          <p>Clear your search or choose a Cisco pillar above to explore solution architectures.</p>
+        </div>`;
+      }
       document.getElementById("sol-reset-filter")?.addEventListener("click", () => {
         const inp = document.getElementById("sol-search");
         if (inp) inp.value = "";
@@ -137,111 +201,209 @@
       });
       return;
     }
-    grid.innerHTML = items.map(o => {
-      const pillarKey = o.pillar && PILLAR_ICONS[o.pillar] ? o.pillar : "other";
-      const famWord = o.familyCount === 1 ? "family" : "families";
-      const meta = `${o.familyCount} ${famWord}${o.bundlePrimary ? " · " + escapeHtml(o.bundlePrimary) : ""}`;
-      const cleanSym = stripOuterQuotes(o.symptom);
-      return `
-      <button type="button" class="oc-card" data-problem-id="${escapeHtml(o.id)}" data-pillar="${escapeHtml(pillarKey)}">
-        <div class="oc-ribbon"></div>
-        <div class="oc-inner">
-          <div class="oc-top">
-            <div class="oc-glyph">${pillarGlyphSvg(pillarKey)}</div>
-            <div class="oc-top-copy">
-              <div class="oc-pillar">${escapeHtml(o.pillarLabel)}</div>
-              <div class="oc-outcome">${escapeHtml(o.outcome)}</div>
-            </div>
-          </div>
-          <div class="oc-symptom">"${escapeHtml(cleanSym)}"</div>
-          <div class="oc-foot">
-            <span class="oc-meta">${meta}</span>
-            <span class="oc-foot-right">
-              ${orbitDotsHtml(o.familyIds)}
-              <span class="oc-arrow" aria-hidden="true">→</span>
-            </span>
-          </div>
-        </div>
-      </button>`;
-    }).join("");
+
+    // Group by pillar cleanly when viewing All without a search query
+    const grouped = activeFilter === "all" && !q;
+    let html = "";
+    visibleIds = [];
+    if (grouped) {
+      const buckets = new Map();
+      items.forEach(o => {
+        const k = o.pillar && PILLAR_META[o.pillar] ? o.pillar : "other";
+        if (!buckets.has(k)) buckets.set(k, []);
+        buckets.get(k).push(o);
+      });
+      const orderedKeys = [...buckets.keys()].sort((a, b) => (PILLAR_META[a]?.order || 9) - (PILLAR_META[b]?.order || 9));
+      orderedKeys.forEach(k => {
+        const list = buckets.get(k);
+        const pm = PILLAR_META[k] || PILLAR_META.other;
+        list.forEach(o => visibleIds.push(o.id));
+        html += `<div class="sol-rail-group">
+          <span class="sol-rail-group-dot" style="background:${pm.color}"></span>
+          <span>${escapeHtml(pm.label)}</span>
+          <span class="sol-rail-group-cnt">${list.length}</span>
+        </div>` + list.map(cardHtml).join("");
+      });
+    } else {
+      visibleIds = items.map(o => o.id);
+      html = items.map(cardHtml).join("");
+    }
+
+    grid.innerHTML = html;
     grid.querySelectorAll("[data-problem-id]").forEach(btn => {
-      btn.addEventListener("click", () => showDetail(btn.getAttribute("data-problem-id")));
+      btn.addEventListener("click", () => {
+        selectOutcome(btn.getAttribute("data-problem-id"), { mobileAdvance: true });
+      });
     });
+
+    // Ensure an outcome is always active in the right architecture stage
+    if (!activeProblemId || !visibleIds.includes(activeProblemId)) {
+      selectOutcome(visibleIds[0]);
+    } else {
+      selectOutcome(activeProblemId);
+    }
   }
 
   function renderDetail(problemId) {
     const o = api()?.getOutcome(problemId);
     const root = document.getElementById("sol-detail-root");
-    const h = document.getElementById("sol-panel-title");
-    const sub = document.getElementById("sol-panel-sub");
-    const pill = document.getElementById("sol-count-pill");
     if (!o || !root) return;
-    if (h) h.textContent = o.outcome;
-    if (sub) sub.textContent = o.pillarLabel + (o.bundleName ? " · " + o.bundleName : "");
-    if (pill) pill.textContent = `${o.familyIds.length} ${o.familyIds.length === 1 ? "family" : "families"}`;
 
+    const pillarKey = o.pillar && PILLAR_META[o.pillar] ? o.pillar : "other";
     const proof = o.proof;
     const proofHtml = proof && (proof.before || proof.after) ? `
       <div class="ba-row">
         <div class="ba-box ba-before"><div class="ba-lbl">Before</div>${escapeHtml(proof.before || "—")}</div>
-        <div class="ba-arrow">→</div>
+        <div class="ba-arrow" aria-hidden="true">→</div>
         <div class="ba-box ba-after"><div class="ba-lbl">After</div>${escapeHtml(proof.after || "—")}</div>
       </div>` : "";
 
-    const CAT_HEX = { networking: "#02c8ff", security: "#ff007f", collaboration: "#34d399", observability: "#ff9000", computing: "#5b8cff" };
-    const layersHtml = o.layers.map(layer => `
-      <div class="layer">
-        <div class="layer-h ${escapeHtml(layer.key)}"><span class="bar"></span>${escapeHtml(layer.label)}</div>
-        ${layer.rows.map(r => `
-          <button type="button" class="stack-row" data-family-id="${escapeHtml(r.familyId)}">
-            <div class="stack-role">
-              <div class="t">${escapeHtml(r.name)}${r.core ? '<span class="tag-core">CORE</span>' : ""}</div>
-              <div class="s">${escapeHtml(r.shortDesc)}</div>
+    const layersHtml = o.layers.map((layer, idx) => {
+      const connector = idx > 0 ? `<div class="sol-tier-connector" aria-hidden="true"></div>` : "";
+      const cards = layer.rows.map(r => {
+        const models = modelCountForFamily(r.familyId);
+        const inPlan = isInAccountStack(r.familyId);
+        const catColor = CAT_HEX[r.category] || "#02c8ff";
+        return `
+          <article class="sol-node-card" style="--node-cat:${catColor}">
+            <div class="sol-node-top">
+              <div class="sol-node-name">
+                <span>${escapeHtml(r.name)}</span>
+                ${r.core ? '<span class="tag-core">CORE</span>' : ""}
+                ${inPlan ? '<span class="tag-inplan">In account ✓</span>' : ""}
+              </div>
+              ${models ? `<span class="sol-node-models">${models} model${models === 1 ? "" : "s"}</span>` : ""}
             </div>
-            <span class="stack-fam ${r.core ? "core" : ""}"><i class="stack-cat-dot" style="background:${CAT_HEX[r.category] || "#02c8ff"}"></i>${escapeHtml(catLabel(r.category))}</span>
-            <span class="stack-chev" aria-hidden="true">→</span>
-          </button>`).join("")}
-      </div>`).join("");
+            <div class="sol-node-desc">${escapeHtml(r.shortDesc)}</div>
+            <div class="sol-node-foot">
+              <button type="button" class="sol-node-btn" data-inspect-family="${escapeHtml(r.familyId)}">Inspect family →</button>
+              <button type="button" class="sol-node-btn sol-node-btn--plan${inPlan ? " added" : ""}" data-plan-family="${escapeHtml(r.familyId)}">${inPlan ? "✓ In account" : "+ Add to account"}</button>
+            </div>
+          </article>`;
+      }).join("");
+      return `${connector}
+        <section class="sol-tier">
+          <div class="layer-h ${escapeHtml(layer.key)}">
+            <span class="bar"></span>
+            <span>${escapeHtml(layer.label)}</span>
+            <span class="layer-h-cnt">${layer.rows.length} ${layer.rows.length === 1 ? "family" : "families"}</span>
+          </div>
+          <div class="sol-node-grid">${cards}</div>
+        </section>`;
+    }).join("");
 
-    const showPersona = o.personaLine && o.personaLine.trim() !== o.outcome.trim();
+    const labs = matchingDcloudLabs(o.familyIds, 3);
+    const labsHtml = labs.length
+      ? `<div class="sol-lab-list">${labs.map(e => {
+          const url = typeof window.dcloudPrimaryUrl === "function" ? window.dcloudPrimaryUrl(e) : (e.url || "#");
+          const kind = e.demoType === "instant" ? "Instant Demo" : "Scheduled";
+          const meta = [kind, e.duration].filter(Boolean).join(" · ");
+          return `<div class="sol-lab-row">
+            <div class="sol-lab-copy">
+              <div class="sol-lab-name">${escapeHtml(e.linkLabel || e.name)}</div>
+              <div class="sol-lab-meta">${escapeHtml(meta)}</div>
+            </div>
+            <a class="sol-lab-go" href="${escapeHtml(url)}" target="_blank" rel="noopener" data-sol-lab="${escapeHtml(e.id)}">Launch ↗</a>
+          </div>`;
+        }).join("")}</div>`
+      : `<div class="sol-ctx-body">Browse all 36 Cisco dCloud Instant &amp; Scheduled labs in Resources.</div>`;
+
+    const allInPlan = o.familyIds.every(fid => isInAccountStack(fid));
+
     root.innerHTML = `
-      <button type="button" class="sol-back" id="sol-back-btn">← All outcomes</button>
-      <p class="compose-quote">Customer symptom: <em>"${escapeHtml(stripOuterQuotes(o.symptom))}"</em></p>
-      ${showPersona ? `<p class="compose-headline">${escapeHtml(o.personaLine)}</p>` : ""}
-      ${proofHtml}
-      <p style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--subtle);margin:0 0 8px">Solution composition</p>
-      <div class="layer-stack">${layersHtml}</div>
-      <div class="sol-side-meta">
-        ${o.bundleName ? `<div><strong>Related package:</strong> ${escapeHtml(o.bundleName)}</div>` : ""}
-        ${o.bundleDesc ? `<div style="margin-top:6px">${escapeHtml(o.bundleDesc)}</div>` : ""}
-        ${o.useCases.length ? `<div style="margin-top:8px"><strong>Use cases:</strong> ${escapeHtml(o.useCases.join(" · "))}</div>` : ""}
-        <div style="margin-top:8px;font-size:10px;color:var(--subtle)">${escapeHtml(P()?.DISCLAIMER || "")}</div>
-      </div>
-      <div class="sol-actions">
-        <button type="button" class="sol-act primary" data-action="add-plan" data-problem-id="${escapeHtml(o.id)}">Add full solution to plan</button>
-        <button type="button" class="sol-act ghost" data-action="graph-lens" data-problem-id="${escapeHtml(o.id)}">Show on graph →</button>
-        <button type="button" class="sol-act ghost" data-action="open-hub" data-family-id="${escapeHtml(o.hubFamilyId || "")}">Open anchor family</button>
-      </div>`;
+      <button type="button" class="sol-mobile-back" id="sol-mobile-back">← All outcomes</button>
 
-    document.getElementById("sol-back-btn")?.addEventListener("click", showCatalog);
-    root.querySelectorAll("[data-family-id]").forEach(btn => {
+      <section class="sol-hero" data-pillar="${escapeHtml(pillarKey)}">
+        <div class="sol-hero-top">
+          <div class="sol-hero-tags">
+            <span class="sol-pillar-pill">${escapeHtml(o.pillarLabel)}</span>
+            <span class="sol-pkg-pill">${o.familyIds.length} ${o.familyIds.length === 1 ? "family" : "families"} · ${o.layers.length} ${o.layers.length === 1 ? "tier" : "tiers"}</span>
+            ${o.bundleName ? `<span class="sol-pkg-pill">${escapeHtml(o.bundleName)}</span>` : ""}
+          </div>
+          <div class="sol-hero-actions">
+            <button type="button" class="sol-act primary" data-action="graph-lens">Show on live graph →</button>
+            <button type="button" class="sol-act secondary" data-action="add-plan">${allInPlan ? "✓ Full stack in account" : "+ Add full stack to account"}</button>
+            <button type="button" class="sol-act ghost" data-action="open-hub">Open anchor family</button>
+          </div>
+        </div>
+        <h3 class="sol-hero-title">${escapeHtml(o.outcome)}</h3>
+        <p class="compose-quote">Customer symptom: <em>"${escapeHtml(stripOuterQuotes(o.symptom))}"</em></p>
+        ${proofHtml}
+      </section>
+
+      <section>
+        <div class="sol-section-hdr">
+          <span class="sol-section-lbl">Solution Architecture · Layered Composition</span>
+          <span class="sol-section-hint">Click any family card to inspect models on the live canvas</span>
+        </div>
+        <div class="sol-arch">${layersHtml}</div>
+      </section>
+
+      <section class="sol-context-grid">
+        <div class="sol-ctx-card">
+          <div class="sol-ctx-title">
+            <span>Package &amp; Use Cases</span>
+          </div>
+          <div class="sol-ctx-body">
+            ${o.bundleName ? `<div><strong>${escapeHtml(o.bundleName)}</strong></div>` : ""}
+            ${o.bundleDesc ? `<div style="margin-top:4px">${escapeHtml(o.bundleDesc)}</div>` : ""}
+          </div>
+          ${o.useCases.length ? `<div class="sol-uc-chips">${o.useCases.map(u => `<span class="sol-uc-chip">${escapeHtml(u)}</span>`).join("")}</div>` : ""}
+          <div class="sol-disclaimer">${escapeHtml(P()?.DISCLAIMER || "")}</div>
+        </div>
+
+        <div class="sol-ctx-card">
+          <div class="sol-ctx-title">
+            <span>Related dCloud Hands-On Labs</span>
+            <button type="button" class="sol-ctx-link" id="sol-open-dcloud">Browse all labs →</button>
+          </div>
+          ${labsHtml}
+        </div>
+      </section>`;
+
+    document.getElementById("sol-mobile-back")?.addEventListener("click", () => {
+      ov()?.classList.remove("mobile-detail");
+    });
+
+    root.querySelectorAll("[data-inspect-family]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const fid = btn.getAttribute("data-family-id");
+        const fid = btn.getAttribute("data-inspect-family");
         closeOverlay();
         if (typeof window.jumpTo === "function") window.jumpTo(fid, { closePanel: false });
       });
     });
+
+    root.querySelectorAll("[data-plan-family]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const fid = btn.getAttribute("data-plan-family");
+        if (typeof window.addToStack === "function") {
+          window.addToStack(fid, "node");
+          renderDetail(o.id);
+        }
+      });
+    });
+
     root.querySelector('[data-action="add-plan"]')?.addEventListener("click", () => {
       addSolutionToPlan(o.id);
     });
+
     root.querySelector('[data-action="graph-lens"]')?.addEventListener("click", () => {
       activateGraphLens(o.id);
     });
+
     root.querySelector('[data-action="open-hub"]')?.addEventListener("click", () => {
       if (!o.hubFamilyId) return;
       closeOverlay();
       activateGraphLens(o.id);
       if (typeof window.jumpTo === "function") window.jumpTo(o.hubFamilyId);
+    });
+
+    root.querySelectorAll("[data-sol-lab]").forEach(a => {
+      a.addEventListener("click", () => window.dcloudMarkLabDone?.(a.getAttribute("data-sol-lab"), true));
+    });
+
+    document.getElementById("sol-open-dcloud")?.addEventListener("click", () => {
+      window.openDcloudBrowser?.({ query: window.nodeById?.[o.hubFamilyId]?.name || "" });
     });
   }
 
@@ -249,8 +411,10 @@
     const o = api()?.getOutcome(problemId);
     if (!o || typeof window.addToStack !== "function") return;
     o.familyIds.forEach(fid => window.addToStack(fid, "node"));
-    closeOverlay();
-    if (typeof window.openPanel !== "function" && typeof window.togglePlanner === "function") {
+    renderDetail(problemId);
+    if (typeof window.openPlanner === "function") {
+      window.openPlanner();
+    } else if (typeof window.togglePlanner === "function") {
       window.togglePlanner(true);
     }
   }
@@ -269,11 +433,11 @@
   }
 
   function wireChrome() {
-    document.getElementById("solutions-btn")?.addEventListener("click", openOverlay);
-    document.getElementById("sol-close-btn")?.addEventListener("click", closeOverlay);
-    ov()?.addEventListener("click", e => {
-      if (e.target === ov()) closeOverlay();
+    document.getElementById("solutions-btn")?.addEventListener("click", () => {
+      if (ov()?.classList.contains("open")) closeOverlay();
+      else openOverlay();
     });
+    document.getElementById("sol-close-btn")?.addEventListener("click", closeOverlay);
     document.getElementById("sol-search")?.addEventListener("input", renderCatalog);
     document.querySelectorAll(".sol-fchip").forEach(chip => {
       chip.addEventListener("click", () => {
@@ -288,16 +452,28 @@
     });
     document.getElementById("sl-reopen")?.addEventListener("click", () => {
       const id = window.solutionLensProblemId;
-      if (id) showDetail(id);
-      openOverlay();
-      showDetail(id);
+      openOverlay(id);
     });
     document.getElementById("sl-add")?.addEventListener("click", () => {
       const id = window.solutionLensProblemId;
       if (id) addSolutionToPlan(id);
     });
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && ov()?.classList.contains("open")) closeOverlay();
+      if (!ov()?.classList.contains("open")) return;
+      if (e.key === "Escape") {
+        closeOverlay();
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && visibleIds.length) {
+        e.preventDefault();
+        const idx = visibleIds.indexOf(activeProblemId);
+        const next = e.key === "ArrowDown"
+          ? visibleIds[(idx + 1 + visibleIds.length) % visibleIds.length]
+          : visibleIds[(idx - 1 + visibleIds.length) % visibleIds.length];
+        selectOutcome(next, { scrollRail: true });
+      }
     });
   }
 

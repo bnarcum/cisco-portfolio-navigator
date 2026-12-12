@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.5.98";
+  window.__CPN_BUILD="3.5.99";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -2084,36 +2084,41 @@
 
 <div id="panel-backdrop" aria-hidden="true"></div>
 
-<div id="solutions-ov" aria-hidden="true" role="dialog" aria-labelledby="sol-panel-title">
-  <div id="solutions-panel">
-    <div class="sol-head">
-      <div class="sol-head-row">
-        <div class="sol-head-copy">
-          <div class="sol-head-title-wrap">
-            <h2 id="sol-panel-title">Business outcomes → solution stacks</h2>
-            <span class="sol-count-pill" id="sol-count-pill">31 outcomes</span>
-          </div>
-          <p class="sol-sub" id="sol-panel-sub">Pick an outcome to see which portfolio families compose the solution — not a single product.</p>
-        </div>
-        <button type="button" class="sol-close" id="sol-close-btn" aria-label="Close">×</button>
+<div id="solutions-ov" aria-hidden="true" role="region" aria-labelledby="sol-panel-title">
+  <div id="sol-ambient" aria-hidden="true"></div>
+  <header class="sol-hud">
+    <div class="sol-hud-left">
+      <div class="sol-hud-title-wrap">
+        <span class="sol-hud-eyebrow">Solutions</span>
+        <h2 id="sol-panel-title">Business outcomes</h2>
+        <span class="sol-count-pill" id="sol-count-pill">31 outcomes</span>
+      </div>
+      <p class="sol-sub" id="sol-panel-sub">Explore how Cisco portfolio families compose end-to-end architectures.</p>
+    </div>
+    <div class="sol-hud-controls">
+      <div class="sol-search-wrap">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/><path d="M10.8 10.8 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="search" class="sol-search" id="sol-search" placeholder="Search outcomes, symptoms, products…" autocomplete="off">
+      </div>
+      <div class="sol-fchips" role="group" aria-label="Filter by Cisco pillar">
+        <button type="button" class="sol-fchip on" data-filter="all">All</button>
+        <button type="button" class="sol-fchip" data-filter="connectivity">Connectivity</button>
+        <button type="button" class="sol-fchip" data-filter="workplaces">Workplaces</button>
+        <button type="button" class="sol-fchip" data-filter="ai-dc">AI &amp; DC</button>
+        <button type="button" class="sol-fchip" data-filter="resilience">Resilience</button>
       </div>
     </div>
-    <div class="sol-body">
-      <div class="sol-catalog on">
-        <div class="sol-toolbar">
-          <input type="search" class="sol-search" id="sol-search" placeholder="Search outcomes, symptoms, use cases…" autocomplete="off">
-          <button type="button" class="sol-fchip on" data-filter="all">All</button>
-          <button type="button" class="sol-fchip" data-filter="connectivity">Connectivity</button>
-          <button type="button" class="sol-fchip" data-filter="workplaces">Workplaces</button>
-          <button type="button" class="sol-fchip" data-filter="ai-dc">AI &amp; DC</button>
-          <button type="button" class="sol-fchip" data-filter="resilience">Resilience</button>
-        </div>
-        <div class="outcome-grid" id="sol-outcome-grid"></div>
-      </div>
-      <div class="sol-detail">
-        <div id="sol-detail-root"></div>
-      </div>
-    </div>
+    <button type="button" class="sol-close" id="sol-close-btn" aria-label="Back to canvas">
+      <span aria-hidden="true">←</span> Back to map
+    </button>
+  </header>
+  <div class="sol-workspace">
+    <aside class="sol-rail" aria-label="Business outcomes">
+      <div class="outcome-grid" id="sol-outcome-grid"></div>
+    </aside>
+    <main class="sol-stage" aria-live="polite">
+      <div id="sol-detail-root"></div>
+    </main>
   </div>
 </div>
 
@@ -4405,6 +4410,7 @@ const nodeById = Object.fromEntries(NODES.map(n => [n.id, n]));
 const prodById = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 // Exposed for standalone asset modules (e.g. assets/cpn-problems.js) to resolve names.
 window.nodeById = nodeById;
+window.__cpnSolutionsContext = () => ({ products: PRODUCTS, stack });
 window.prodById = prodById;
 
 const EXTERNAL_URL_REWRITES = {
@@ -10340,6 +10346,7 @@ function exitSpatialView(){
 // opts:   { focusFamily, focusCategory, initial }
 function applyViewLevel(mode, opts){
   opts = opts || {};
+  if (!opts.initial) window.__cpnSolutionsUI?.closeOverlay?.();
   if (window.__CPN_ROOM_MODE && (mode === "spatial" || mode === "all-products")) {
     mode = "overview";
   }
@@ -19106,8 +19113,8 @@ function wireResourcesMenu(){
   menu.addEventListener("click", (e) => {
     if (e.target.closest(".mg-menu-item")) setOpen(false);
   });
-  document.getElementById("res-acq-btn")?.addEventListener("click", () => window.CPN_AcquisitionTimeline?.open?.());
-  document.getElementById("res-tl-btn")?.addEventListener("click", () => window.CPN_RefreshTimeline?.open?.());
+  document.getElementById("res-acq-btn")?.addEventListener("click", () => { window.__cpnSolutionsUI?.closeOverlay?.(); window.CPN_AcquisitionTimeline?.open?.(); });
+  document.getElementById("res-tl-btn")?.addEventListener("click", () => { window.__cpnSolutionsUI?.closeOverlay?.(); window.CPN_RefreshTimeline?.open?.(); });
   document.getElementById("res-tour-btn")?.addEventListener("click", () => window.startTour?.());
   document.getElementById("res-keys-btn")?.addEventListener("click", () => openShortcuts?.());
   document.addEventListener("click", (e) => {
@@ -19147,6 +19154,7 @@ function wireDesignStudioLazyLoad(){
   if (!btn || btn.dataset.lazyWired) return;
   btn.dataset.lazyWired = "1";
   btn.addEventListener("click", async () => {
+    window.__cpnSolutionsUI?.closeOverlay?.();
     if (window.DesignStudio?.instance?.overlay?.classList?.contains("open")) return;
     try {
       btn.disabled = true;
