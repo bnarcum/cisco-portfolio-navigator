@@ -1,191 +1,515 @@
 /**
- * Cisco IQ–inspired dark theme overlay.
- * Keeps animated grid/mesh; applies violet/blue chrome and surfaces.
+ * Cisco Obsidian + Electric Cyan — unified dark liquid-glass theme.
+ * Keeps One Cisco Slide 12 overview authentic; upgrades chrome, panels,
+ * ambient atmosphere, and kinetic relationship visuals across the app.
  */
-:root:not([data-theme="light"]) {
-  --iq-blue: #5b8cff;
-  --iq-violet: #8b5cf6;
-  --iq-magenta: #c026d3;
-  --iq-gradient: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 55%, #c026d3 100%);
-  --iq-gradient-soft: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-  --border-strong: rgba(255, 255, 255, 0.12);
+html:root:not([data-theme="light"]) {
+  --iq-blue: #0a60ff;
+  --iq-violet: #02c8ff;
+  --iq-magenta: #ff007f;
+  --iq-gradient: linear-gradient(90deg, #0a60ff 0%, #02c8ff 52%, #ff9000 100%);
+  --iq-gradient-soft: linear-gradient(135deg, #02c8ff 0%, #0a60ff 100%);
 
-  --bg: #07070f;
-  --surface: #11111c;
-  --surface2: #18182a;
-  --surface3: #222238;
-  --border: rgba(255, 255, 255, 0.08);
-  --text: #f4f4f8;
-  --muted: #a8a8b8;
-  --subtle: #6b6b7d;
-  --accent: var(--iq-blue);
-  --glass-bg: rgba(17, 17, 28, 0.92);
-  --glass-bg2: rgba(24, 24, 42, 0.9);
-  --glass-edge: rgba(139, 92, 246, 0.22);
-  --chrome-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
-}
+  --obs-rim: linear-gradient(90deg, transparent, rgba(2, 200, 255, 0.55), rgba(255, 255, 255, 0.3), rgba(2, 200, 255, 0.55), transparent);
+  --border: rgba(140, 210, 255, 0.14);
+  --border-strong: rgba(140, 210, 255, 0.24);
 
-/* Chrome */
-:root:not([data-theme="light"]) #topbar,
-:root:not([data-theme="light"]) #actionbar {
-  background: var(--glass-bg);
-}
-:root:not([data-theme="light"]) .actionbar-primary {
-  background: var(--glass-bg);
-}
-:root:not([data-theme="light"]) .actionbar-filters {
-  background: var(--glass-bg2);
-}
-:root:not([data-theme="light"]) #topbar::before {
-  background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.35), transparent);
-}
+  --bg: #050a14;
+  --surface: #0a162a;
+  --surface2: #0d1d36;
+  --surface3: #122645;
+  --text: #f5f9ff;
+  --muted: #9db2cc;
+  --subtle: #647c99;
+  --accent: #02c8ff;
+  --glass-bg: rgba(7, 17, 34, 0.84);
+  --glass-bg2: rgba(10, 22, 42, 0.78);
+  --glass-blur: 20px;
+  --glass-edge: rgba(2, 200, 255, 0.34);
+  --chrome-shadow: 0 12px 36px rgba(0, 0, 0, 0.52);
 
-:root:not([data-theme="light"]) #search {
-  background: var(--surface2);
-  border-color: var(--border-strong);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-:root:not([data-theme="light"]) #search:focus {
-  border-color: var(--iq-violet);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1), 0 0 0 3px rgba(139, 92, 246, 0.18);
+  /* Align Magnetic tokens so every shared .mg-* component speaks Cisco Obsidian */
+  --mg-page: #050a14;
+  --mg-surface-solid: rgba(10, 22, 42, 0.94);
+  --mg-surface: rgba(10, 22, 42, 0.86);
+  --mg-control: rgba(255, 255, 255, 0.045);
+  --mg-control-hover: rgba(2, 200, 255, 0.14);
+  --mg-accent: #0a60ff;
+  --mg-accent-hover: #0298d1;
+  --mg-focus: #02c8ff;
+  --mg-accent-on-dark: #02c8ff;
+  --mg-link: #56dcff;
+  --mg-text: #f5f9ff;
+  --mg-text-2: #b4c6dc;
+  --mg-text-3: #7d95b2;
+  --mg-border: rgba(140, 210, 255, 0.15);
+  --mg-border-strong: rgba(140, 210, 255, 0.26);
 }
 
-/* View tabs — underline (no gradient pill) */
-:root:not([data-theme="light"]) .vm-seg button.active::after {
-  background: var(--iq-blue);
-  box-shadow: 0 0 8px rgba(91, 140, 255, 0.45);
+/* ── Ambient Canvas Backdrop (Quiet Obsidian Depth) ──────────── */
+html:root:not([data-theme="light"]) body #bg-ambient {
+  background: radial-gradient(ellipse 85% 65% at 50% 0%, #0b1c36 0%, #060e1d 48%, #050a14 100%);
+}
+html:root:not([data-theme="light"]) body .bg-glow {
+  opacity: 0.72;
+  background:
+    radial-gradient(ellipse 52% 44% at 22% 28%, rgba(10, 96, 255, 0.24) 0%, transparent 68%),
+    radial-gradient(ellipse 46% 38% at 78% 30%, rgba(2, 200, 255, 0.16) 0%, transparent 68%);
+}
+html:root:not([data-theme="light"]) body .bg-glow-floor {
+  opacity: 0.65;
+  background:
+    radial-gradient(ellipse 50% 40% at 76% 74%, rgba(2, 200, 255, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 48% 36% at 50% 90%, rgba(255, 144, 0, 0.11) 0%, transparent 62%);
+}
+html:root:not([data-theme="light"]) body .bg-pillar-tint--ai {
+  background: radial-gradient(ellipse 55% 48% at 24% 36%, rgba(10, 96, 255, 0.28), transparent 68%);
+}
+html:root:not([data-theme="light"]) body .bg-pillar-tint--wp {
+  background: radial-gradient(ellipse 50% 45% at 76% 36%, rgba(45, 206, 92, 0.2), transparent 66%);
+}
+html:root:not([data-theme="light"]) body .bg-pillar-tint--res {
+  background: radial-gradient(ellipse 50% 42% at 50% 82%, rgba(255, 144, 0, 0.2), transparent 64%);
+}
+html:root:not([data-theme="light"]) body .bg-grid {
+  opacity: 0.36;
+  background-image:
+    linear-gradient(rgba(2, 200, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(2, 200, 255, 0.06) 1px, transparent 1px),
+    radial-gradient(circle, rgba(2, 200, 255, 0.24) 1px, transparent 1px);
+}
+html:root:not([data-theme="light"]) body #bg-mesh {
+  opacity: 0.45;
+}
+html:root:not([data-theme="light"]) body.pillar-focus .bg-grid,
+html:root:not([data-theme="light"]) body.graph-focus .bg-grid {
+  opacity: 0.46;
+}
+html:root:not([data-theme="light"]) body.pillar-focus #bg-mesh,
+html:root:not([data-theme="light"]) body.graph-focus #bg-mesh {
+  opacity: 0.56;
 }
 
-/* Category pills — dot accent on neutral chip */
-:root:not([data-theme="light"]) .cp.off {
+/* ── Top Liquid-Glass Chrome ─────────────────────────────────── */
+html:root:not([data-theme="light"]) body #app-chrome.mg-header {
+  background: rgba(6, 14, 28, 0.82);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--chrome-shadow);
+}
+html:root:not([data-theme="light"]) body #app-chrome.mg-header::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 0;
+  height: 1px;
+  background: var(--obs-rim);
+  opacity: 0.65;
+  pointer-events: none;
+}
+html:root:not([data-theme="light"]) body #app-chrome.mg-header #topbar {
+  background: transparent;
+  border-bottom-color: rgba(140, 210, 255, 0.1);
+}
+html:root:not([data-theme="light"]) body #app-chrome.mg-header #actionbar,
+html:root:not([data-theme="light"]) body #app-chrome.mg-header .actionbar-primary {
+  background: transparent;
+  border-bottom-color: rgba(140, 210, 255, 0.09);
+}
+html:root:not([data-theme="light"]) body #app-chrome.mg-header .actionbar-filters {
+  background: rgba(10, 22, 42, 0.52);
+  border-top: 1px solid rgba(140, 210, 255, 0.09);
+}
+
+/* Search Pill */
+html:root:not([data-theme="light"]) body #topbar .sw.mg-search {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+html:root:not([data-theme="light"]) body #topbar .sw.mg-search:focus-within {
+  border-color: var(--accent);
+  background: rgba(2, 200, 255, 0.06);
+  box-shadow: 0 0 0 3px rgba(2, 200, 255, 0.18);
+}
+
+/* Segmented View Switcher */
+html:root:not([data-theme="light"]) body #vm-seg.mg-segmented {
+  background: rgba(4, 10, 22, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+html:root:not([data-theme="light"]) body #vm-seg.mg-segmented button {
+  border-radius: 7px;
+  color: var(--muted);
+  font-weight: 600;
+  transition: all 0.16s ease;
+}
+html:root:not([data-theme="light"]) body #vm-seg.mg-segmented button:hover:not(:disabled):not(.active) {
+  background: rgba(2, 200, 255, 0.08);
+  color: var(--text);
+}
+html:root:not([data-theme="light"]) body #vm-seg.mg-segmented button.active {
+  background: linear-gradient(135deg, rgba(2, 200, 255, 0.22), rgba(10, 96, 255, 0.34));
+  border-color: rgba(2, 200, 255, 0.52);
+  color: #ffffff;
+  box-shadow: 0 2px 12px rgba(2, 200, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Header Action Buttons */
+html:root:not([data-theme="light"]) body #app-chrome #guided-btn,
+html:root:not([data-theme="light"]) body #app-chrome #design-studio-btn,
+html:root:not([data-theme="light"]) body #app-chrome #solutions-btn,
+html:root:not([data-theme="light"]) body #app-chrome #present-btn,
+html:root:not([data-theme="light"]) body #app-chrome #resources-btn,
+html:root:not([data-theme="light"]) body #app-chrome #plans-btn {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--muted) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 9px;
+  box-shadow: none !important;
+  transition: all 0.16s ease;
+}
+html:root:not([data-theme="light"]) body #app-chrome #guided-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #design-studio-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #solutions-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #present-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #resources-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #plans-btn:hover {
+  background: rgba(2, 200, 255, 0.1) !important;
+  border-color: rgba(2, 200, 255, 0.48) !important;
+  color: var(--text) !important;
+  box-shadow: 0 0 16px rgba(2, 200, 255, 0.14) !important;
+}
+html:root:not([data-theme="light"]) body #app-chrome #present-btn.active,
+html:root:not([data-theme="light"]) body #app-chrome #solutions-btn.active {
+  background: rgba(2, 200, 255, 0.16) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+html:root:not([data-theme="light"]) body #app-chrome #planner-btn {
+  background: linear-gradient(135deg, #02c8ff 0%, #0a60ff 100%) !important;
+  color: #04101f !important;
+  border: 1px solid rgba(2, 200, 255, 0.45) !important;
+  border-radius: 9px;
+  font-weight: 800;
+  box-shadow: 0 4px 18px rgba(2, 200, 255, 0.3) !important;
+}
+html:root:not([data-theme="light"]) body #app-chrome #planner-btn:hover {
+  filter: brightness(1.08) !important;
+  box-shadow: 0 6px 24px rgba(2, 200, 255, 0.42) !important;
+}
+html:root:not([data-theme="light"]) body #app-chrome #guided-btn.has-plan {
+  color: #2dce5c !important;
+  border-color: rgba(45, 206, 92, 0.48) !important;
+  background: rgba(45, 206, 92, 0.08) !important;
+}
+
+/* Filter Chips & Selects */
+html:root:not([data-theme="light"]) body .cp.off {
   opacity: 0.42;
   background: transparent !important;
   border-color: var(--border) !important;
   color: var(--muted) !important;
 }
-:root:not([data-theme="light"]) .cp:not(.off) {
-  background: rgba(255, 255, 255, 0.04);
+html:root:not([data-theme="light"]) body .cp:not(.off) {
+  background: rgba(255, 255, 255, 0.045);
   border-color: var(--border-strong);
   color: var(--text);
+  border-radius: 999px;
 }
-:root:not([data-theme="light"]) .pp {
-  background: rgba(255, 255, 255, 0.02);
+html:root:not([data-theme="light"]) body .cp:not(.off):hover {
+  border-color: rgba(2, 200, 255, 0.45);
+  background: rgba(2, 200, 255, 0.08);
+}
+html:root:not([data-theme="light"]) body .pp {
+  background: rgba(255, 255, 255, 0.03);
   border-color: var(--border);
   color: var(--muted);
+  border-radius: 999px;
 }
-:root:not([data-theme="light"]) .pp:hover {
-  background: rgba(255, 255, 255, 0.05);
+html:root:not([data-theme="light"]) body .pp:hover {
+  background: rgba(2, 200, 255, 0.08);
   border-color: var(--border-strong);
   color: var(--text);
 }
-:root:not([data-theme="light"]) .pp.active {
-  background: rgba(91, 140, 255, 0.12);
-  border-color: rgba(91, 140, 255, 0.38);
+html:root:not([data-theme="light"]) body .pp.active {
+  background: rgba(2, 200, 255, 0.14);
+  border-color: rgba(2, 200, 255, 0.5);
+  color: var(--text);
+  box-shadow: 0 0 14px rgba(2, 200, 255, 0.16);
+}
+html:root:not([data-theme="light"]) body #app-chrome .tbs {
+  background-color: rgba(7, 17, 34, 0.72);
+  border-color: var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+}
+html:root:not([data-theme="light"]) body #app-chrome .tbs:hover,
+html:root:not([data-theme="light"]) body #app-chrome .tbs:focus {
+  border-color: var(--accent);
   color: var(--text);
 }
 
-/* Buttons — shared outline tier; planner solid */
-:root:not([data-theme="light"]) #design-studio-btn,
-:root:not([data-theme="light"]) #guided-btn,
-:root:not([data-theme="light"]) #ai-btn,
-:root:not([data-theme="light"]) #dcloud-btn,
-:root:not([data-theme="light"]) #solutions-btn {
-  background: rgba(255, 255, 255, 0.02) !important;
-  color: var(--muted) !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: none !important;
-  filter: none !important;
-}
-:root:not([data-theme="light"]) #design-studio-btn:hover,
-:root:not([data-theme="light"]) #guided-btn:hover,
-:root:not([data-theme="light"]) #ai-btn:hover,
-:root:not([data-theme="light"]) #dcloud-btn:hover,
-:root:not([data-theme="light"]) #solutions-btn:hover {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-color: var(--border-strong) !important;
-  color: var(--text) !important;
-  box-shadow: none !important;
-  filter: none !important;
-}
-:root:not([data-theme="light"]) #planner-btn {
-  background: #0a60ff !important;
-  color: #fff !important;
-  border: none !important;
-  box-shadow: 0 2px 10px rgba(10, 96, 255, 0.28) !important;
-}
-:root:not([data-theme="light"]) #planner-btn:hover {
-  filter: brightness(1.08) !important;
-  background: #0a60ff !important;
-}
-:root:not([data-theme="light"]) #guided-btn.has-plan {
-  color: var(--green, #2dce5c) !important;
-  border-color: rgba(45, 206, 92, 0.45) !important;
-}
-:root:not([data-theme="light"]) #guided-btn.has-plan:hover {
-  background: rgba(45, 206, 92, 0.08) !important;
-}
-
-/* Panels — floating IQ cards */
-:root:not([data-theme="light"]) #panel,
-:root:not([data-theme="light"]) #planner {
-  background: var(--surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
+/* ── Floating Liquid-Glass Panels & Drawers ──────────────────── */
+/* Note: #panel keeps border-radius: 12px for layout consistency */
+html:root:not([data-theme="light"]) body #panel.mg-panel,
+html:root:not([data-theme="light"]) body #planner.mg-panel {
+  background: rgba(8, 19, 38, 0.88);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(140, 210, 255, 0.22);
   border-radius: 12px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-:root:not([data-theme="light"]) #panel-backdrop {
-  background: rgba(6, 11, 20, 0.38);
+html:root:not([data-theme="light"]) body #panel.mg-panel::before,
+html:root:not([data-theme="light"]) body #planner.mg-panel::before {
+  display: block;
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  bottom: auto;
+  width: auto;
+  height: 1px;
+  border-radius: 0;
+  background: var(--obs-rim);
+  opacity: 0.85;
+  pointer-events: none;
 }
-:root:not([data-theme="light"]) #panel::before,
-:root:not([data-theme="light"]) #planner::before {
-  background: var(--iq-gradient);
-  opacity: 0.55;
-}
-:root:not([data-theme="light"]) #sr {
-  background: var(--surface);
-  border-color: rgba(139, 92, 246, 0.25);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
-}
-:root:not([data-theme="light"]) .sri:hover,
-:root:not([data-theme="light"]) .sri.active {
-  background: rgba(139, 92, 246, 0.1);
-  border-left-color: var(--iq-violet);
-}
-
-:root:not([data-theme="light"]) .cpn-btn.primary,
-:root:not([data-theme="light"]) .ds-btn.primary {
-  background: var(--iq-gradient-soft);
-  color: #fff;
-  box-shadow: 0 4px 18px rgba(91, 140, 255, 0.3);
+html:root:not([data-theme="light"]) body #panel-backdrop {
+  background: rgba(3, 8, 18, 0.48);
 }
 
-/* Animated background — visible at idle, full bloom on focus */
-:root:not([data-theme="light"]) .bg-grid {
-  opacity: 0.95;
+/* Detail Panel Interior */
+html:root:not([data-theme="light"]) body #panel.mg-panel #phead {
+  background: linear-gradient(180deg, rgba(2, 200, 255, 0.08) 0%, transparent 100%);
+  border-bottom-color: rgba(140, 210, 255, 0.12);
 }
-:root:not([data-theme="light"]) #bg-mesh {
-  opacity: 0.88;
+html:root:not([data-theme="light"]) body #panel.mg-panel #pfooter {
+  background: rgba(5, 13, 27, 0.85);
+  border-top-color: rgba(140, 210, 255, 0.14);
 }
-:root:not([data-theme="light"]) .bg-glow,
-:root:not([data-theme="light"]) .bg-glow-floor {
-  opacity: 1;
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-stat-card {
+  background: rgba(4, 12, 26, 0.55);
+  border-color: rgba(140, 210, 255, 0.14);
+  border-radius: 10px;
 }
-:root:not([data-theme="light"]) body.pillar-focus .bg-grid,
-:root:not([data-theme="light"]) body.graph-focus .bg-grid {
-  opacity: 1;
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-tabs {
+  background: rgba(4, 11, 24, 0.62);
+  border: 1px solid rgba(140, 210, 255, 0.12);
+  border-radius: 10px;
+  padding: 3px;
 }
-:root:not([data-theme="light"]) body.pillar-focus #bg-mesh,
-:root:not([data-theme="light"]) body.graph-focus #bg-mesh {
-  opacity: 1;
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-tab {
+  color: var(--muted);
+  border-radius: 7px;
+}
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-tab.on {
+  background: linear-gradient(135deg, rgba(2, 200, 255, 0.24), rgba(10, 96, 255, 0.36));
+  border: 1px solid rgba(2, 200, 255, 0.45);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(2, 200, 255, 0.2);
+}
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-head-add {
+  background: linear-gradient(135deg, #02c8ff 0%, #0a60ff 100%);
+  color: #04101f;
+  border-color: rgba(2, 200, 255, 0.4);
+  border-radius: 8px;
+  font-weight: 800;
+}
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-head-add:hover {
+  filter: brightness(1.08);
+}
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-head-add.added {
+  background: rgba(2, 200, 255, 0.12);
+  border-color: var(--accent);
+  color: var(--text);
+}
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-outcome-teaser,
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-ops-card {
+  background: linear-gradient(155deg, rgba(2, 200, 255, 0.1), rgba(10, 96, 255, 0.08));
+  border-color: rgba(2, 200, 255, 0.24);
+  border-radius: 10px;
+}
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-outcome-teaser:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(2, 200, 255, 0.14);
+}
+html:root:not([data-theme="light"]) body #panel.mg-panel .explore-btn,
+html:root:not([data-theme="light"]) body #panel.mg-panel .add-stack-btn,
+html:root:not([data-theme="light"]) body #panel.mg-panel #pcl {
+  border-radius: 8px;
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.045);
+}
+html:root:not([data-theme="light"]) body #panel.mg-panel .explore-btn:hover,
+html:root:not([data-theme="light"]) body #panel.mg-panel .add-stack-btn:hover,
+html:root:not([data-theme="light"]) body #panel.mg-panel #pcl:hover {
+  background: rgba(2, 200, 255, 0.14);
+  border-color: var(--accent);
 }
 
-:root:not([data-theme="light"]) body.graph-focus #gs .nd:not(.nd-selected):not(.nd-hover) {
-  opacity: 0.45;
+/* Search Dropdown, Menus, Floating Cards, Tools, Footer */
+html:root:not([data-theme="light"]) body #sr.mg-panel,
+html:root:not([data-theme="light"]) body #resources-menu.mg-menu,
+html:root:not([data-theme="light"]) body #plans-menu.mg-menu,
+html:root:not([data-theme="light"]) body #link-why-card.mg-panel,
+html:root:not([data-theme="light"]) body #outcome-card.mg-panel {
+  background: rgba(8, 19, 38, 0.92);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid rgba(140, 210, 255, 0.24);
+  border-radius: 12px;
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+html:root:not([data-theme="light"]) body #link-why-card.mg-panel {
+  border-color: rgba(2, 200, 255, 0.34);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62), 0 0 24px rgba(2, 200, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+html:root:not([data-theme="light"]) body .sri:hover,
+html:root:not([data-theme="light"]) body .sri.active {
+  background: rgba(2, 200, 255, 0.12);
+  border-left-color: var(--accent);
+}
+html:root:not([data-theme="light"]) body #tools,
+html:root:not([data-theme="light"]) body #hint,
+html:root:not([data-theme="light"]) body #first-path,
+html:root:not([data-theme="light"]) body #vm-crumb,
+html:root:not([data-theme="light"]) body #fbadge,
+html:root:not([data-theme="light"]) body #all-products-layers {
+  background: rgba(8, 19, 38, 0.82);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-color: rgba(140, 210, 255, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html:root:not([data-theme="light"]) body .cpn-btn.primary,
+html:root:not([data-theme="light"]) body .ds-btn.primary {
+  background: linear-gradient(135deg, #02c8ff 0%, #0a60ff 100%);
+  color: #04101f;
+  font-weight: 800;
+  box-shadow: 0 4px 18px rgba(2, 200, 255, 0.3);
+}
+
+/* ── Kinetic Relationship & Focus Visuals ────────────────────── */
+html:root:not([data-theme="light"]) body.graph-focus #gs .nd:not(.nd-selected):not(.nd-hover) {
+  opacity: 0.42;
   transition: opacity 0.25s ease;
 }
-:root:not([data-theme="light"]) body.graph-focus #gs .lv {
-  opacity: 0.38;
+html:root:not([data-theme="light"]) body.graph-focus #gs .lv:not(.link-signal):not(.link-hot) {
+  opacity: 0.24;
   transition: opacity 0.25s ease;
+}
+@keyframes obsidian-link-signal {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+line.lv {
+  transition: stroke-opacity 0.22s ease, stroke-width 0.22s ease, stroke 0.22s ease;
+  stroke-linecap: round;
+}
+line.lv.link-signal {
+  stroke-dasharray: 10 8;
+  animation: obsidian-link-signal 1.85s linear infinite;
+  filter: drop-shadow(0 0 5px var(--link-signal-color, rgba(2, 200, 255, 0.65)));
+}
+line.lv.link-hot {
+  stroke-opacity: 1 !important;
+  stroke-width: 3 !important;
+  stroke-dasharray: 10 6;
+  animation: obsidian-link-signal 1.15s linear infinite;
+  filter: drop-shadow(0 0 7px var(--link-hot-color, #02c8ff));
+}
+html.cpn-room-mode line.lv.link-signal,
+html.cpn-room-mode line.lv.link-hot {
+  animation: none;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  line.lv.link-signal,
+  line.lv.link-hot {
+    animation: none;
+  }
+}
+
+/* ── Light Theme Chrome Polish (frosted white glass) ─────────── */
+html[data-theme="light"] body #app-chrome.mg-header {
+  background: rgba(248, 251, 255, 0.88);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(7, 24, 45, 0.1);
+  box-shadow: 0 4px 18px rgba(7, 24, 45, 0.06);
+}
+html[data-theme="light"] body #app-chrome.mg-header .actionbar-filters {
+  background: rgba(236, 243, 251, 0.72);
+  border-top-color: rgba(7, 24, 45, 0.08);
+}
+html[data-theme="light"] body #topbar .sw.mg-search {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(7, 24, 45, 0.14);
+  color: #475569;
+}
+html[data-theme="light"] body #topbar .sw.mg-search #search {
+  color: #07182d;
+}
+html[data-theme="light"] body #vm-seg.mg-segmented {
+  background: rgba(7, 24, 45, 0.05);
+  border-color: rgba(7, 24, 45, 0.12);
+}
+html[data-theme="light"] body #vm-seg.mg-segmented button {
+  color: #334155;
+}
+html[data-theme="light"] body #vm-seg.mg-segmented button:hover:not(:disabled):not(.active) {
+  background: rgba(7, 24, 45, 0.06);
+  color: #07182d;
+}
+html[data-theme="light"] body #vm-seg.mg-segmented button.active {
+  background: linear-gradient(135deg, #0a60ff 0%, #0284c7 100%);
+  border-color: #0a60ff;
+  color: #ffffff;
+}
+html[data-theme="light"] body #app-chrome #guided-btn,
+html[data-theme="light"] body #app-chrome #design-studio-btn,
+html[data-theme="light"] body #app-chrome #solutions-btn,
+html[data-theme="light"] body #app-chrome #present-btn,
+html[data-theme="light"] body #app-chrome #resources-btn,
+html[data-theme="light"] body #app-chrome #plans-btn {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(7, 24, 45, 0.14);
+  color: #0f172a;
+}
+html[data-theme="light"] body #app-chrome #guided-btn:hover,
+html[data-theme="light"] body #app-chrome #design-studio-btn:hover,
+html[data-theme="light"] body #app-chrome #solutions-btn:hover,
+html[data-theme="light"] body #app-chrome #present-btn:hover,
+html[data-theme="light"] body #app-chrome #resources-btn:hover,
+html[data-theme="light"] body #app-chrome #plans-btn:hover {
+  background: rgba(10, 96, 255, 0.08);
+  border-color: rgba(10, 96, 255, 0.35);
+  color: #07182d;
+}
+html[data-theme="light"] body #app-chrome .tbs {
+  background-color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(7, 24, 45, 0.14);
+  color: #1e293b;
+}
+html[data-theme="light"] body .cp:not(.off) {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(7, 24, 45, 0.14);
+  color: #0f172a;
+}
+html[data-theme="light"] body #tools,
+html[data-theme="light"] body #hint,
+html[data-theme="light"] body #first-path {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(7, 24, 45, 0.12);
+  color: #0f172a;
 }

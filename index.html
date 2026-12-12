@@ -6,11 +6,11 @@
   <title>Cisco Portfolio Navigator</title>
   <link rel="icon" type="image/svg+xml" href="assets/cpn-favicon.svg"/>
   <link rel="canonical" href="https://bnarcum.github.io/cisco-portfolio-navigator/"/>
-  <meta name="theme-color" content="#07070f"/>
+  <meta name="theme-color" content="#050a14"/>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.5.94";
+  window.__CPN_BUILD="3.5.95";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -6922,15 +6922,52 @@ function updateCanvasFocusState(){
   else setAmbientPillarTint(null);
 }
 
+function syncPillarLinkSignalState(selectedNode){
+  if (!lviz || !usePillarLayout() || solutionLensProblemId) return;
+  const focusId = pillarHoverId || selectedNode?.id || null;
+  const idleStroke = (l) => {
+    if (isLightTheme()) return l.type === "direct" ? "#475569" : "#94a3b8";
+    return l.type === "direct" ? "rgba(140,210,255,0.34)" : "rgba(140,210,255,0.2)";
+  };
+  if (!focusId){
+    lviz.each(function(l){
+      d3.select(this)
+        .classed("link-signal", false)
+        .style("--link-signal-color", null)
+        .attr("stroke", idleStroke(l))
+        .attr("stroke-width", l.type === "direct" ? 1.65 : 1)
+        .attr("stroke-opacity", pillarLinkOpacity(l));
+    });
+    applyLinkHighlight();
+    return;
+  }
+  const depth = (selectedNode && !pillarHoverId) ? connectionHighlightDepth : 1;
+  const conn = connectionNodeSet(focusId, depth);
+  lviz.each(function(l){
+    const s = sid(l), t = tid(l);
+    const touches = s === focusId || t === focusId;
+    const inSet = conn.has(s) && conn.has(t);
+    const col = linkAccentColor(l);
+    const el = d3.select(this);
+    el.classed("link-signal", touches)
+      .style("--link-signal-color", touches ? col : null)
+      .attr("stroke", (touches || inSet) ? col : idleStroke(l))
+      .attr("stroke-width", touches ? 2.25 : (inSet ? 1.55 : (l.type === "direct" ? 1.4 : 1)))
+      .attr("stroke-opacity", touches ? 0.92 : (inSet ? 0.48 : Math.min(0.14, pillarLinkOpacity(l) * 0.28)));
+  });
+  applyLinkHighlight();
+}
+
 function applyPillarNodeVisualState(selectedNode){
   if (!ndEl || !usePillarLayout()) return;
-  const conn = selectedNode ? connectionNodeSet(selectedNode.id, connectionHighlightDepth) : null;
+  const focusId = pillarHoverId || selectedNode?.id || null;
+  const conn = focusId ? connectionNodeSet(focusId, (selectedNode && !pillarHoverId) ? connectionHighlightDepth : 1) : null;
   const boosted = singlePillarFocused();
   ndEl.each(function(nd){
     const g = d3.select(this);
     const isSel = selectedNode && nd.id === selectedNode.id;
     const isHov = nd.id === pillarHoverId;
-    const isConn = selectedNode && conn?.has(nd.id);
+    const isConn = focusId && conn?.has(nd.id);
     const hot = isSel || isHov || isConn;
     const accent = pillarNodeAccent(nd.id);
     g.classed("nd-selected", isSel)
@@ -6941,16 +6978,17 @@ function applyPillarNodeVisualState(selectedNode){
       .attr("fill-opacity", hot ? 0.46 : (boosted ? 0.38 : 0.3))
       .attr("filter", "url(#glow)");
     g.select(".mc")
-      .attr("fill-opacity", hot ? 1 : (boosted ? 1 : 0.9))
+      .attr("fill-opacity", hot ? 1 : (focusId ? 0.56 : (boosted ? 1 : 0.9)))
       .attr("stroke", hot ? "#ffffff" : accent)
       .attr("stroke-width", hot ? 2.75 : (boosted ? 2.5 : 2.25))
-      .attr("stroke-opacity", hot ? 1 : (boosted ? 1 : 0.94));
+      .attr("stroke-opacity", hot ? 1 : (focusId ? 0.58 : (boosted ? 1 : 0.94)));
     g.select(".node-scaler").attr("transform", (isSel || isHov) ? "scale(1.06)" : null);
     g.select("use.icn")
       .attr("href", "#icon-" + iconKey(nd))
-      .attr("opacity", 1)
+      .attr("opacity", hot || !focusId ? 1 : 0.62)
       .style("display", nd._hasImage ? "none" : null);
   });
+  syncPillarLinkSignalState(selectedNode);
   updateCanvasFocusState();
 }
 
@@ -10683,13 +10721,8 @@ function applyConnectionHighlight(d, depth = connectionHighlightDepth){
     const conn = connectionNodeSet(d.id, depth);
     if (solutionLensProblemId && viewMode === "families"){
       applySolutionLensHighlight({ connectionSet: conn });
-    } else if (lviz) {
-      lviz.attr("stroke-opacity", l => {
-        const s = sid(l), t = tid(l);
-        const lit = conn.has(s) && conn.has(t);
-        if (!lit) return pillarLinkOpacity(l) * 0.35;
-        return l.type === "direct" ? 0.62 : 0.38;
-      });
+    } else {
+      syncPillarLinkSignalState(d);
     }
     return;
   }
