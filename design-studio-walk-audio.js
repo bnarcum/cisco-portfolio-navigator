@@ -64,8 +64,49 @@
     setTimeout(() => playTone(220, 0.7, "triangle", 0.1), 280);
   }
 
+  let stepParity = 0;
+  let noiseBuf = null;
+  function getNoiseBuffer() {
+    if (noiseBuf || !ctx) return noiseBuf;
+    const len = Math.floor(ctx.sampleRate * 0.07);
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    return noiseBuf;
+  }
+
   function sfxFootstep() {
-    playTone(80 + Math.random() * 20, 0.06, "sine", 0.025);
+    if (!ensureCtx() || muted) return;
+    if (ctx.state === "suspended") ctx.resume();
+    stepParity ^= 1;
+    const t = ctx.currentTime;
+    const buf = getNoiseBuffer();
+    if (buf) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(stepParity ? 420 : 360, t);
+      filter.Q.setValueAtTime(1.8, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.032, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.065);
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(sfxBus);
+      src.start(t);
+    }
+    playTone(stepParity ? 92 : 82, 0.045, "triangle", 0.016, 56);
+  }
+
+  function sfxToggle() {
+    playTone(540, 0.065, "triangle", 0.06, 720);
+  }
+
+  function sfxTourStop() {
+    playTone(392, 0.14, "sine", 0.07, 523.25);
+    setTimeout(() => playTone(523.25, 0.18, "triangle", 0.055), 85);
   }
 
   function toggleMute() {
@@ -100,7 +141,8 @@
     isRunning,
     sfx: {
       inspect: sfxInspect, waypoint: sfxWaypoint, routeStart: sfxRouteStart,
-      footstep: sfxFootstep, questSuccess: sfxQuestSuccess, questFail: sfxQuestFail
+      footstep: sfxFootstep, toggle: sfxToggle, tourStop: sfxTourStop,
+      questSuccess: sfxQuestSuccess, questFail: sfxQuestFail
     }
   };
 })();

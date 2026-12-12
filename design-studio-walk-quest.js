@@ -60,18 +60,28 @@
 
   function portsForChamber(ch, role) {
     const STN = window.__DS_STENCILS;
-    const ports = STN?.getPorts?.(ch.stencilId, "room") || [];
+    const mode = st()?.graph?.kind === "network" ? "network" : "room";
+    const ports = STN?.getPorts?.(ch.stencilId, mode) || [];
+    if (!ports.length) {
+      return [{ id: role === "from" ? "Uplink" : "Port1", x: 0.5, side: "front", poe: role === "to" }];
+    }
     const def = QUESTS.find(q => q.id === quest?.defId);
-    if (!def) return ports;
+    if (!def) {
+      if (role === "from") return [ports[0]];
+      const poePorts = ports.filter(p => p.poe);
+      return (poePorts.length ? poePorts : ports).slice(0, 4);
+    }
     if (role === "from") {
-      return ports.filter(p => p.id === def.from.port);
+      const m = ports.filter(p => p.id === def.from.port);
+      return m.length ? m : [ports[0]];
     }
     if (role === "to") {
-      return ports.filter(p => {
+      const m = ports.filter(p => {
         if (!String(p.id).startsWith(def.to.portPrefix)) return false;
         if (def.to.requirePoe && !p.poe) return false;
         return true;
       });
+      return m.length ? m : ports.slice(0, 4);
     }
     return ports;
   }
@@ -153,35 +163,118 @@
   function syncQuestButton(studio) {
     const btn = document.querySelector(".ds-walk-hud [data-action='cable-quest']");
     if (!btn) return;
-    const avail = availableQuests(studio).length;
-    btn.disabled = avail === 0;
-    btn.title = avail
-      ? "Mini-game: connect Room Bar or ceiling mic to the PoE switch"
-      : "Add Room Bar + C9200 Collab SW (unlinked) to enable";
+    const avail = availableQuests(studio);
+    btn.disabled = avail.length === 0;
+    btn.title = avail.length
+      ? `Cable Quest: ${avail[0].blurb}`
+      : "All device pairs are already wired in this view";
+  }
+
+  function buildDynamicQuests(studio) {
+    const state = st();
+    const kind = state?.graph?.kind;
+    if (!studio || (kind !== "room" && kind !== "network")) return [];
+    const chambers = state.chambers || [];
+    if (chambers.length < 2) return [];
+    const roomId = studio.activeRoomId;
+    const nodes = (studio.design?.nodes || []).filter(n => {
+      if (kind === "room") {
+        if (roomId && n.roomId !== roomId) return false;
+        return (n.canvas || "room") === "room";
+      }
+      return (n.canvas || "network") === "network";
+    });
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    const active = chambers.map(c => byId.get(c.id)).filter(Boolean);
+    if (active.length < 2) return [];
+
+    const out = [];
+    if (kind === "room") {
+      const switches = active.filter(n => /switch|9200|9300|ms250|codec|room-kit/i.test(`${n.stencilId} ${n.label}`));
+      const endpoints = active.filter(n => !switches.includes(n) && !/table|credenza|rack/i.test(`${n.stencilId} ${n.label}`));
+      for (const ep of endpoints) {
+        for (const sw of switches) {
+          if (!linkExists(studio, ep.id, sw.id)) {
+            out.push({
+              id: `dyn-${ep.id}-${sw.id}`,
+              title: `Cable Quest: Wire ${ep.label}`,
+              blurb: `Connect ${ep.label} to ${sw.label} in 3D.`,
+              graphKind: "room",
+              dynamicFrom: ep,
+              dynamicTo: sw
+            });
+            return out;
+          }
+        }
+      }
+    } else {
+      const pairs = [
+        [/ap|9179|mr57|wireless/i, /9200|9300|ms250|access|switch/i, "Power Wireless AP"],
+        [/fpr|firewall|ftd|mx\d/i, /9500|9400|core|dist|n9k/i, "Uplink Security to Core"],
+        [/8200|wan|router/i, /fpr|firewall|core|9500/i, "Connect WAN Edge"],
+        [/leaf|ucs|server/i, /spine|n9k|apic/i, "Fabric Uplink"]
+      ];
+      for (const [aRe, bRe, label] of pairs) {
+        const a = active.find(n => aRe.test(`${n.stencilId} ${n.label}`));
+        const b = active.find(n => n !== a && bRe.test(`${n.stencilId} ${n.label}`));
+        if (a && b && !linkExists(studio, a.id, b.id)) {
+          out.push({
+            id: `dyn-${a.id}-${b.id}`,
+            title: `Cable Quest: ${label}`,
+            blurb: `Patch ${a.label} directly to ${b.label}.`,
+            graphKind: "network",
+            dynamicFrom: a,
+            dynamicTo: b
+          });
+          return out;
+        }
+      }
+      // Fallback: any two unlinked network devices
+      for (let i = 0; i < active.length; i++) {
+        for (let j = i + 1; j < active.length; j++) {
+          if (!linkExists(studio, active[i].id, active[j].id)) {
+            out.push({
+              id: `dyn-${active[i].id}-${active[j].id}`,
+              title: `Cable Quest: Link ${active[i].label}`,
+              blurb: `Run a patch cable from ${active[i].label} to ${active[j].label}.`,
+              graphKind: "network",
+              dynamicFrom: active[i],
+              dynamicTo: active[j]
+            });
+            return out;
+          }
+        }
+      }
+    }
+    return out;
   }
 
   function availableQuests(studio) {
     const state = st();
-    if (!studio || state?.graph?.kind !== "room") return [];
-    return QUESTS.filter(def => {
-      const { from, to } = findPair(studio, def);
-      if (!from || !to) return false;
-      if (linkExists(studio, from.id, to.id)) return false;
-      return true;
-    });
+    if (!studio || !state?.graph) return [];
+    const curated = state.graph.kind === "room"
+      ? QUESTS.filter(def => {
+          const { from, to } = findPair(studio, def);
+          return from && to && !linkExists(studio, from.id, to.id);
+        })
+      : [];
+    return curated.length ? curated : buildDynamicQuests(studio);
   }
 
   function start(studio, questId) {
     const state = st();
     if (!studio || !state) return false;
-    const def = QUESTS.find(q => q.id === questId) || availableQuests(studio)[0];
+    const avail = availableQuests(studio);
+    const def = avail.find(q => q.id === questId) || QUESTS.find(q => q.id === questId) || avail[0];
     if (!def) {
-      deps?.setStatus?.("No cable quest available — add Room Bar + C9200 Collab SW to this room.");
+      deps?.setStatus?.("All devices in this walk are already connected!");
       return false;
     }
-    const { from, to } = findPair(studio, def);
+    const { from, to } = def.dynamicFrom
+      ? { from: def.dynamicFrom, to: def.dynamicTo }
+      : findPair(studio, def);
     if (!from || !to) {
-      deps?.setStatus?.("Quest needs both endpoints in the active room.");
+      deps?.setStatus?.("Quest needs both endpoints in the active view.");
       return false;
     }
     if (linkExists(studio, from.id, to.id)) {

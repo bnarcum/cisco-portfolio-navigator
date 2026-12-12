@@ -28,15 +28,58 @@
     return tex;
   }
 
-  function grassTop(THREE) {
-    return makePixelTexture(THREE, (ctx, s) => {
-      ctx.fillStyle = "#5a9e3a";
+  function grassTop(THREE, repeatX = 16, repeatZ = 16) {
+    const tex = makePixelTexture(THREE, (ctx, s) => {
+      ctx.fillStyle = "#529438";
       ctx.fillRect(0, 0, s, s);
-      for (let i = 0; i < 24; i++) {
-        ctx.fillStyle = i % 2 ? "#4d8f32" : "#6bb048";
-        ctx.fillRect((Math.random() * s) | 0, (Math.random() * s) | 0, 1, 1);
+      // Deterministic crisp 1m voxel grass tile (no stretched blur)
+      const tones = ["#488530", "#5ca140", "#65ab46", "#447c2c", "#569b3a"];
+      for (let y = 0; y < s; y++) {
+        for (let x = 0; x < s; x++) {
+          const h = ((x * 73 + y * 151 + x * y * 13) >>> 0) % 19;
+          if (h < tones.length) {
+            ctx.fillStyle = tones[h];
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
       }
-    });
+      // Subtle 1px block seam so 1m voxel tiles read clearly
+      ctx.fillStyle = "rgba(18, 42, 12, 0.14)";
+      ctx.fillRect(0, 0, s, 1);
+      ctx.fillRect(0, 0, 1, s);
+    }, 16);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(Math.max(4, Math.round(repeatX)), Math.max(4, Math.round(repeatZ)));
+    return tex;
+  }
+
+  function stoneTileTop(THREE, repeatX = 16, repeatZ = 16) {
+    const tex = makePixelTexture(THREE, (ctx, s) => {
+      ctx.fillStyle = "#18283c";
+      ctx.fillRect(0, 0, s, s);
+      const tones = ["#1e324a", "#142234", "#223952", "#1a2d44"];
+      for (let y = 1; y < s - 1; y++) {
+        for (let x = 1; x < s - 1; x++) {
+          const h = ((x * 97 + y * 131 + (x ^ y) * 17) >>> 0) % 13;
+          if (h < tones.length) {
+            ctx.fillStyle = tones[h];
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+      // Raised-floor voxel bevel & subtle cyan micro-joint
+      ctx.fillStyle = "rgba(2, 200, 255, 0.16)";
+      ctx.fillRect(0, 0, s, 1);
+      ctx.fillRect(0, 0, 1, s);
+      ctx.fillStyle = "rgba(4, 10, 20, 0.35)";
+      ctx.fillRect(0, s - 1, s, 1);
+      ctx.fillRect(s - 1, 0, 1, s);
+    }, 16);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(Math.max(4, Math.round(repeatX)), Math.max(4, Math.round(repeatZ)));
+    return tex;
   }
 
   function blockMat(THREE, tex, color) {
@@ -62,63 +105,150 @@
   }
 
   /**
-   * Floor + link strips + device pads — positions come from diagram layout only.
-   * No corner pillars or decorative geometry.
+   * Floor + stepped voxel curb + device pads — positions come from diagram layout only.
+   * Uses tiled 1m voxel textures (grass for Room Lab, raised-floor stone for Network Lab).
    */
   function addDiagramWorld(THREE, scene, bounds, graph, disposables) {
-    const grass = grassTop(THREE);
-    disposables.push(grass);
-
-    const pad = 6;
-    const w = Math.max(bounds.maxX - bounds.minX + pad * 2, 16);
-    const d = Math.max(bounds.maxZ - bounds.minZ + pad * 2, 16);
+    const pad = 7;
+    const w = Math.max(bounds.maxX - bounds.minX + pad * 2, 18);
+    const d = Math.max(bounds.maxZ - bounds.minZ + pad * 2, 18);
     const cx = (bounds.minX + bounds.maxX) / 2;
     const cz = (bounds.minZ + bounds.maxZ) / 2;
+    const isNetwork = graph?.kind === "network";
+
+    const floorTex = isNetwork
+      ? stoneTileTop(THREE, w / 1.4, d / 1.4)
+      : grassTop(THREE, w / 1.5, d / 1.5);
+    disposables.push(floorTex);
 
     const floor = new THREE.Mesh(
       new THREE.BoxGeometry(w, 0.5, d),
-      blockMat(THREE, grass)
+      blockMat(THREE, floorTex)
     );
     floor.position.set(cx, -0.25, cz);
+    floor.receiveShadow = true;
     scene.add(floor);
 
-    // Link routes are drawn by walk.js makeCableRun (clean glowing lanes with
-    // traveling packets), so the world only provides the floor + device pads.
+    // Subtle stepped perimeter curb so the voxel platform feels crafted
+    const curbColor = isNetwork ? 0x0e1c2e : 0x3b6e28;
+    const curbMat = blockMat(THREE, null, curbColor);
+    const curbTrimMat = new THREE.MeshBasicMaterial({
+      color: isNetwork ? 0x02c8ff : 0x76c052,
+      transparent: true,
+      opacity: isNetwork ? 0.35 : 0.25
+    });
+    const edgeStrips = [
+      [w + 0.4, 0.14, 0.35, cx, 0.02, cz - d / 2 - 0.15],
+      [w + 0.4, 0.14, 0.35, cx, 0.02, cz + d / 2 + 0.15],
+      [0.35, 0.14, d + 0.4, cx - w / 2 - 0.15, 0.02, cz],
+      [0.35, 0.14, d + 0.4, cx + w / 2 + 0.15, 0.02, cz]
+    ];
+    edgeStrips.forEach(([sx, sy, sz, ex, ey, ez]) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), curbMat);
+      m.position.set(ex, ey, ez);
+      m.receiveShadow = true;
+      scene.add(m);
+    });
+    const trim = new THREE.Mesh(
+      new THREE.PlaneGeometry(w + 0.1, d + 0.1),
+      curbTrimMat
+    );
+    trim.rotation.x = -Math.PI / 2;
+    trim.position.set(cx, -0.52, cz);
+    scene.add(trim);
+
+    // Stepped voxel device pads — clean dark inner recess + accent rim
+    const innerPadMat = blockMat(THREE, null, isNetwork ? 0x0b1626 : 0x243428);
     (graph?.chambers || []).forEach(ch => {
       const px = ch.pos.x, pz = ch.pos.z;
       if (!Number.isFinite(px) || !Number.isFinite(pz)) return;
       const accent = ZONE_PAD[ch.zone] || ZONE_PAD.default;
-      const padMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.5, 1.5, 0.08, 28),
+      const baseMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.62, 1.72, 0.09, 28),
         blockMat(THREE, null, accent)
       );
-      padMesh.position.set(px, 0.05, pz);
-      scene.add(padMesh);
+      baseMesh.position.set(px, 0.045, pz);
+      baseMesh.receiveShadow = true;
+      scene.add(baseMesh);
+
+      const innerMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.36, 1.4, 0.11, 28),
+        innerPadMat
+      );
+      innerMesh.position.set(px, 0.055, pz);
+      innerMesh.receiveShadow = true;
+      scene.add(innerMesh);
+
       const rim = new THREE.Mesh(
-        new THREE.TorusGeometry(1.5, 0.07, 8, 28),
-        blockMat(THREE, null, accent)
+        new THREE.TorusGeometry(1.56, 0.045, 8, 32),
+        new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.72 })
       );
       rim.rotation.x = Math.PI / 2;
-      rim.position.set(px, 0.12, pz);
+      rim.position.set(px, 0.11, pz);
       scene.add(rim);
     });
   }
 
-  function setBlockSky(THREE, scene) {
-    const tex = makePixelTexture(THREE, (ctx, s) => {
-      for (let y = 0; y < s; y++) {
-        const t = y / s;
-        ctx.fillStyle = `rgb(${80 + t * 40 | 0},${160 + t * 60 | 0},${255 - t * 20 | 0})`;
-        ctx.fillRect(0, y, s, 1);
-      }
-      ctx.fillStyle = "#ffffff";
-      for (let i = 0; i < 5; i++) {
-        const cx = 3 + i * 3;
-        ctx.fillRect(cx, 3 + (i % 2), 3, 1);
-      }
-    }, 32);
+  function addVoxelClouds(THREE, scene, bounds, isNetwork = false) {
+    const group = new THREE.Group();
+    group.userData.voxelClouds = true;
+    const cx = bounds ? (bounds.minX + bounds.maxX) / 2 : 0;
+    const cz = bounds ? (bounds.minZ + bounds.maxZ) / 2 : 0;
+    const span = bounds ? Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ, 40) : 52;
+    const mat = new THREE.MeshLambertMaterial({
+      color: isNetwork ? 0x7cb8e8 : 0xffffff,
+      transparent: true,
+      opacity: isNetwork ? 0.28 : 0.86
+    });
+    const shapes = [
+      [[0, 0, 6, 3], [2, 1.5, 4, 2.5]],
+      [[0, 0, 8, 3.5], [-2.5, -1, 4.5, 2.5], [2, 1.2, 3.5, 2]],
+      [[0, 0, 5, 2.8], [1.8, -0.8, 3.8, 2.2]],
+      [[0, 0, 7, 3.2], [-2, 1.1, 4, 2.4]]
+    ];
+    for (let i = 0; i < 10; i++) {
+      const cloud = new THREE.Group();
+      const blocks = shapes[i % shapes.length];
+      blocks.forEach(([bx, bz, bw, bd]) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.9, bd), mat);
+        m.position.set(bx, 0, bz);
+        cloud.add(m);
+      });
+      const ang = (i / 10) * Math.PI * 2 + 0.35;
+      const dist = span * (0.35 + (i % 3) * 0.26);
+      cloud.position.set(
+        cx + Math.cos(ang) * dist,
+        29 + (i % 4) * 2.5,
+        cz + Math.sin(ang) * dist
+      );
+      cloud.userData = { speed: 0.35 + (i % 3) * 0.18, minX: cx - span * 0.95, maxX: cx + span * 0.95 };
+      group.add(cloud);
+    }
+    scene.add(group);
+    return group;
+  }
+
+  function setBlockSky(THREE, scene, isNetwork = false) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 4;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    if (isNetwork) {
+      g.addColorStop(0, "#09182e");
+      g.addColorStop(0.55, "#153254");
+      g.addColorStop(1, "#254e78");
+    } else {
+      g.addColorStop(0, "#3b8be8");
+      g.addColorStop(0.52, "#7ec0fa");
+      g.addColorStop(1, "#cbe7ff");
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 4, 256);
+    const tex = new THREE.CanvasTexture(canvas);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
     scene.background = tex;
-    scene.fog = new THREE.Fog(0x9ec8f0, 48, 110);
+    scene.fog = new THREE.Fog(isNetwork ? 0x18375a : 0xb2d8f8, 52, 130);
     return tex;
   }
 
@@ -363,18 +493,54 @@
     const g = new THREE.Group();
     g.userData.kind = "viewmodel";
     const skin = blockMat(THREE, null, hexColor(cfg.skin, 0xd4a574));
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.22), skin);
-    arm.position.set(0.28, -0.2, -0.45);
+    const sleeve = blockMat(THREE, null, hexColor(cfg.shirt, 0x1289b0));
+    // Forearm + cuff
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.44, 0.16), skin);
+    arm.position.set(0.32, -0.34, -0.44);
+    arm.rotation.set(0.55, -0.18, 0.12);
     g.add(arm);
-    const item = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.5, 0.18), blockMat(THREE, null, hexColor(cfg.shirt, 0x02c8ff)));
-    item.position.set(0.12, -0.05, -0.55);
-    g.add(item);
+    const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.18), sleeve);
+    cuff.position.set(0.36, -0.46, -0.34);
+    cuff.rotation.set(0.55, -0.18, 0.12);
+    g.add(cuff);
+    // Voxel field inspector tablet
+    const tablet = new THREE.Group();
+    tablet.position.set(0.24, -0.19, -0.52);
+    tablet.rotation.set(-0.34, -0.32, 0.08);
+    const bezel = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.2, 0.028),
+      blockMat(THREE, null, 0x0b1626)
+    );
+    tablet.add(bezel);
+    const screenTex = makePixelTexture(THREE, (ctx, s) => {
+      ctx.fillStyle = "#061529";
+      ctx.fillRect(0, 0, s, s);
+      // Mini cyan topology bars & status dots
+      ctx.fillStyle = "#02c8ff";
+      ctx.fillRect(2, 2, 12, 2);
+      ctx.fillStyle = "#22d3ee";
+      ctx.fillRect(3, 6, 3, 3);
+      ctx.fillRect(10, 6, 3, 3);
+      ctx.fillStyle = "#34d399";
+      ctx.fillRect(6, 7, 4, 1);
+      ctx.fillStyle = "#0a60ff";
+      ctx.fillRect(2, 11, 8, 2);
+      ctx.fillStyle = "#ff9000";
+      ctx.fillRect(11, 11, 3, 2);
+    }, 16);
+    const screen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.24, 0.16),
+      new THREE.MeshBasicMaterial({ map: screenTex })
+    );
+    screen.position.set(0, 0, 0.016);
+    tablet.add(screen);
+    g.add(tablet);
     camera.add(g);
     return g;
   }
 
   window.__DS_WALK_VOXEL = {
-    WOOL, woolMat, addDiagramWorld, setBlockSky,
+    WOOL, woolMat, addDiagramWorld, addVoxelClouds, setBlockSky,
     DEFAULT_AVATAR_CONFIG, AVATAR_PRESETS, normalizeAvatarConfig, randomizeOutfit,
     makeAvatar, makeBlockViewmodel
   };

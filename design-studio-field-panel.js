@@ -207,6 +207,7 @@
     if (panel) { panel.hidden = true; panel.innerHTML = ""; delete panel.dataset.chamberId; }
     document.getElementById("ds-walk-panel-backdrop")?.setAttribute("hidden", "");
     state?.overlay?.classList?.remove("ds-field-panel-open");
+    state?.onFieldPanelClose?.();
   }
 
   let state = null;

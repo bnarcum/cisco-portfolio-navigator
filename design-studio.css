@@ -1110,56 +1110,62 @@
   filter:drop-shadow(0 0 1px #000) drop-shadow(1px 1px 0 #000)}
 #ds-walk-overlay.ds-walk-tour #ds-walk-canvas{image-rendering:auto}
 #ds-walk-overlay.ds-walk-lab,
-#ds-walk-overlay.ds-walk-explore{background:#030a14}
+#ds-walk-overlay.ds-walk-explore{background:#050a14}
 #ds-walk-overlay.ds-walk-lab .ds-walk-stage,
 #ds-walk-overlay.ds-walk-explore .ds-walk-stage{flex:1;min-height:0}
 #ds-walk-overlay .ds-walk-hud-glass{
   position:absolute;top:10px;left:10px;right:auto;z-index:8;
   width:min(400px,calc(100% - 20px));
-  background:linear-gradient(180deg,rgba(5,14,28,.82),rgba(3,10,20,.72));
-  border:1px solid rgba(126,234,255,.2);border-radius:14px;backdrop-filter:blur(18px);
-  box-shadow:0 14px 40px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.06);padding:8px 10px}
+  background:linear-gradient(180deg,rgba(7,16,32,.86),rgba(5,10,20,.8));
+  border:1px solid rgba(140,210,255,.2);border-radius:14px;
+  backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:0 16px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1);padding:8px 10px}
+#ds-walk-overlay .ds-walk-hud-glass::before{
+  content:"";position:absolute;top:0;left:16px;right:16px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(2,200,255,.6),rgba(255,255,255,.28),rgba(2,200,255,.45),transparent)}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-hud-row1{display:flex;align-items:center;gap:8px}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-title{
-  flex:0 1 auto;min-width:0;font-size:13px;font-weight:800;letter-spacing:.02em;color:#fff;
+  flex:0 1 auto;min-width:0;font-size:13px;font-weight:800;letter-spacing:.02em;color:#f1f7ff;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-style-switch{
   flex:0 0 auto;margin:0;gap:0;padding:2px;border-radius:999px;
-  background:rgba(8,18,32,.72);border:1px solid rgba(126,234,255,.18)}
+  background:rgba(5,12,24,.82);border:1px solid rgba(140,210,255,.18)}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-style{
   padding:4px 10px;border-radius:999px;border:0;background:transparent;
   color:#8aa8c0;font-size:9px;letter-spacing:.07em}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-style.active{
-  background:linear-gradient(135deg,#0a60ff,#02c8ff);color:#fff;box-shadow:0 3px 14px rgba(10,96,255,.3)}
+  background:linear-gradient(135deg,#0a60ff,#02c8ff);color:#fff;box-shadow:0 3px 14px rgba(2,200,255,.32)}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-close{
   flex:0 0 auto;width:26px;height:26px;padding:0;margin-left:auto;border-radius:50%;
-  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c8d8e8;font-size:12px}
+  border:1px solid rgba(140,210,255,.18);background:rgba(255,255,255,.06);color:#c8d8e8;font-size:12px}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-close:hover{background:rgba(255,100,100,.18);border-color:rgba(255,120,120,.4);color:#ffb8b8}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-context{
-  margin:5px 0 7px;font-size:10px;line-height:1.35;color:#8aa0b8;text-align:left}
-#ds-walk-overlay .ds-walk-hud-glass .ds-walk-hud-row2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  margin:5px 0 7px;font-size:10px;line-height:1.35;color:#8aa8c6;text-align:left}
+#ds-walk-overlay .ds-walk-hud-glass .ds-walk-hud-row2{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-primary{
-  padding:6px 11px;border-radius:8px;border:0;background:linear-gradient(135deg,#0a60ff,#0284d4);
-  color:#fff;font-size:11px;font-weight:800;box-shadow:0 4px 14px rgba(10,96,255,.28)}
+  padding:5px 10px;border-radius:8px;border:0;background:linear-gradient(135deg,#0a60ff,#02c8ff);
+  color:#fff;font-size:10.5px;font-weight:800;box-shadow:0 4px 14px rgba(2,200,255,.28)}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-primary:hover{filter:brightness(1.08)}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-ghost{
-  padding:6px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
-  background:rgba(255,255,255,.04);color:#dce8f4;font-size:10px;font-weight:700}
-#ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-ghost:hover{border-color:rgba(126,234,255,.4);background:rgba(2,200,255,.08)}
+  padding:5px 8px;border-radius:8px;border:1px solid rgba(140,210,255,.16);
+  background:rgba(12,24,44,.52);color:#dce8f4;font-size:10px;font-weight:700}
+#ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-ghost:hover{border-color:rgba(2,200,255,.45);background:rgba(2,200,255,.1)}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-ghost.active{
-  border-color:rgba(2,200,255,.45);background:rgba(2,200,255,.12);color:#e8f4ff}
-#ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-ghost:disabled{opacity:.45;cursor:default}
+  border-color:rgba(2,200,255,.55);background:rgba(2,200,255,.16);color:#ffffff;box-shadow:0 0 12px rgba(2,200,255,.2)}
+#ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-ghost:disabled{opacity:.4;cursor:default}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-spaces.active{
-  border-color:rgba(111,66,193,.55);background:rgba(111,66,193,.18);color:#d8b8ff}
+  border-color:rgba(168,85,247,.6);background:rgba(168,85,247,.2);color:#e9d5ff}
+#ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-quest{
+  border-color:rgba(255,144,0,.42);background:rgba(255,144,0,.1);color:#ffc980}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-btn-ico{opacity:.85;margin-right:2px;font-size:11px}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-link-chips{
   display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:7px;padding:0;
   background:transparent;border:0}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-link-chip{
   display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
-  border:1px solid rgba(255,255,255,.12);background:rgba(8,16,28,.72);color:#dce8f4;
+  border:1px solid rgba(140,210,255,.16);background:rgba(8,18,34,.78);color:#dce8f4;
   font-size:9px;font-weight:700;cursor:pointer}
-#ds-walk-overlay .ds-walk-hud-glass .ds-walk-link-chip:hover{border-color:rgba(212,160,96,.45);background:rgba(212,160,96,.1)}
+#ds-walk-overlay .ds-walk-hud-glass .ds-walk-link-chip:hover{border-color:rgba(2,200,255,.5);background:rgba(2,200,255,.12)}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-link-dot{
   width:6px;height:6px;border-radius:50%;flex-shrink:0;display:inline-block}
 #ds-walk-overlay .ds-walk-hud-glass .ds-walk-legend,
@@ -1168,28 +1174,54 @@
 #ds-walk-overlay.ds-walk-loading .ds-walk-hud-glass .ds-walk-status{display:block!important;color:#7ee8ff;margin-top:6px;font-size:10px}
 #ds-walk-overlay.ds-walk-lab .ds-wf-fab,
 #ds-walk-overlay.ds-walk-explore .ds-wf-fab{display:none!important}
+#ds-walk-overlay.ds-walk-dollhouse .ds-walk-crosshair{opacity:0!important}
 #ds-walk-overlay.ds-walk-lab .ds-walk-devices,
 #ds-walk-overlay.ds-walk-explore .ds-walk-devices{
-  display:flex;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:6;
-  max-width:min(92vw,380px);margin:0;padding:6px 12px;border-radius:999px;
-  background:rgba(3,10,20,.62);backdrop-filter:blur(14px);border:1px solid rgba(2,200,255,.22);
-  box-shadow:0 14px 40px rgba(0,0,0,.4)}
+  display:flex;position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:6;
+  max-width:min(92vw,460px);margin:0;padding:6px 12px;border-radius:999px;
+  background:rgba(6,14,28,.8);backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid rgba(2,200,255,.24);
+  box-shadow:0 14px 40px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.08)}
 #ds-walk-overlay.ds-walk-lab .ds-walk-dev,
 #ds-walk-overlay.ds-walk-explore .ds-walk-dev{
   border-radius:999px;padding:4px 10px;font-size:9px;border:1px solid transparent;background:transparent}
 #ds-walk-overlay.ds-walk-lab .ds-walk-dev.active,
 #ds-walk-overlay.ds-walk-explore .ds-walk-dev.active{
-  border-color:rgba(2,200,255,.45);background:rgba(2,200,255,.14);color:#fff}
+  border-color:rgba(2,200,255,.55);background:rgba(2,200,255,.16);color:#fff}
 #ds-walk-overlay.ds-walk-lab .ds-walk-minimap,
 #ds-walk-overlay.ds-walk-explore .ds-walk-minimap{
-  border:1px solid rgba(126,234,255,.24);border-radius:10px;background:rgba(3,10,20,.72);
-  box-shadow:0 12px 36px rgba(0,0,0,.42)}
+  border:1px solid rgba(2,200,255,.26);border-radius:10px;background:rgba(5,12,24,.82);
+  box-shadow:0 12px 36px rgba(0,0,0,.5)}
 #ds-walk-overlay.ds-walk-lab .ds-walk-vignette,
 #ds-walk-overlay.ds-walk-explore .ds-walk-vignette{
   position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:radial-gradient(ellipse at center,transparent 44%,rgba(0,0,0,.55) 100%)}
-#ds-walk-overlay.ds-walk-lab #ds-walk-canvas{filter:contrast(1.05) saturate(1.08)}
-#ds-walk-overlay.ds-walk-explore #ds-walk-canvas{filter:contrast(1.06) saturate(1.1)}
+  background:radial-gradient(ellipse at center,transparent 52%,rgba(2,6,14,.46) 100%)}
+#ds-walk-overlay.ds-walk-lab #ds-walk-canvas{filter:contrast(1.04) saturate(1.06)}
+#ds-walk-overlay.ds-walk-explore #ds-walk-canvas{filter:contrast(1.06) saturate(1.08)}
+
+/* Guided Tour lower-third Obsidian banner */
+.ds-walk-tour-banner{
+  position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:10;
+  width:min(620px,calc(100% - 32px));padding:11px 14px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(7,16,32,.9),rgba(5,10,20,.88));
+  border:1px solid rgba(2,200,255,.28);backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:0 18px 48px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.1)}
+.ds-walk-tour-banner[hidden]{display:none!important}
+.ds-wtb-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px}
+.ds-wtb-pill{font-size:9px;font-weight:800;letter-spacing:.09em;padding:2px 8px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(10,96,255,.35),rgba(2,200,255,.28));border:1px solid rgba(2,200,255,.45);color:#aef0ff}
+.ds-wtb-zone{font-size:9px;font-weight:800;letter-spacing:.08em;color:#8aa8c6}
+.ds-wtb-pid{font-size:9px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#7ee8ff;margin-left:auto}
+.ds-wtb-body{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ds-wtb-text{flex:1;min-width:200px}
+.ds-wtb-text strong{display:block;font-size:14px;font-weight:800;color:#f4f9ff;margin-bottom:2px}
+.ds-wtb-text p{margin:0;font-size:11px;line-height:1.4;color:#b2cbe0}
+.ds-wtb-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+/* Auto-hide touch D-pad on desktop pointer devices so the 3D stage stays clean */
+@media (hover: hover) and (pointer: fine){
+  #ds-walk-overlay .ds-walk-dpad{display:none}
+}
 
 #ds-walk-overlay .ds-walk-avatar-panel{
   position:absolute;top:56px;right:14px;z-index:12;width:min(340px,calc(100vw - 28px));

@@ -101,6 +101,12 @@
     topology: null, easyNav: true, route: null, environmentTags: {},
     semanticFrame: null, layerFilter: "all",
     packetsEnabled: true, packetSpeedIdx: 1,
+    cableRouting: "tidy",
+    focusedChamberId: null,
+    dollhouse: false,
+    orbit: { yaw: 0.68, pitch: 0.64, dist: 22, cx: 0, cz: 0 },
+    tour: null,
+    voxelClouds: null,
     quest: null,
     walkStyle: "lab",
     avatarDraft: null, avatarPanelOpen: false,
@@ -446,12 +452,15 @@
       const VOX = window.__DS_WALK_VOXEL;
       if (!VOX || !bounds) return;
       state.environmentTags = {};
-      const sky = VOX.setBlockSky(THREE, scene);
+      const isNet = graph?.kind === "network";
+      const sky = VOX.setBlockSky(THREE, scene, isNet);
       state.disposables.push(sky);
       VOX.addDiagramWorld(THREE, scene, bounds, graph, state.disposables);
+      state.voxelClouds = VOX.addVoxelClouds?.(THREE, scene, bounds, isNet) || null;
       addAdaptiveVenue(THREE, scene, bounds, graph);
       return;
     }
+    state.voxelClouds = null;
     if (bounds) addExecutiveWorld(THREE, scene, bounds, graph);
   }
 
@@ -459,9 +468,11 @@
     const VOX = window.__DS_WALK_VOXEL;
     if (!VOX || !bounds) return;
     state.environmentTags = {};
-    const sky = VOX.setBlockSky(THREE, scene);
+    const isNet = graph?.kind === "network";
+    const sky = VOX.setBlockSky(THREE, scene, isNet);
     state.disposables.push(sky);
     VOX.addDiagramWorld(THREE, scene, bounds, graph, state.disposables);
+    state.voxelClouds = VOX.addVoxelClouds?.(THREE, scene, bounds, isNet) || null;
     addAdaptiveVenue(THREE, scene, bounds, graph);
   }
 
@@ -1177,6 +1188,7 @@
     const len = Math.hypot(dx, dz) || 0.1;
     const g = new THREE.Group();
     const color = cor.color ?? 0x02c8ff;
+    const tidy = state.cableRouting !== "arcs";
 
     // Each end plugs in at its own device height so the cable visibly reaches
     // the device (ceiling mics sit ~3m up, table mics low, switches mid).
@@ -1185,52 +1197,77 @@
     const a = new THREE.Vector3(ax, ya, az);
     const b = new THREE.Vector3(bx, yb, bz);
 
-    // Arc the cable up and over the higher endpoint. Longer runs arc higher;
-    // siblings between the same pair are nudged sideways + up so every
-    // connection stays traceable.
     const pairKey = [cor.from.id, cor.to.id].sort().join("|");
     const sib = _pairCount[pairKey] = (_pairCount[pairKey] || 0) + 1;
-    const baseY = Math.max(ya, yb);
-    const arch = Math.min(Math.max(len * 0.26, 1.2), 5.0) + (sib - 1) * 0.85;
     const perp = new THREE.Vector3(-dz, 0, dx).normalize();
-    const lateral = ((sib - 1) % 2 === 0 ? 1 : -1) * Math.ceil((sib - 1) / 2) * 1.1;
-    const mid = new THREE.Vector3(
-      (ax + bx) / 2 + perp.x * lateral,
-      baseY + arch,
-      (az + bz) / 2 + perp.z * lateral
-    );
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    const lateralStep = tidy ? 0.52 : 1.1;
+    const lateral = ((sib - 1) % 2 === 0 ? 1 : -1) * Math.ceil((sib - 1) / 2) * lateralStep;
 
+    let curve;
+    if (tidy) {
+      // Tidy low-profile conduit: hugs a clean floor chase (or ceiling chase
+      // when both ends are overhead) so cables never block sightlines.
+      const bothHigh = ya > 2.2 && yb > 2.2;
+      const chaseY = bothHigh
+        ? Math.min(Math.max(ya, yb) + 0.35 + (sib - 1) * 0.18, 3.85)
+        : 0.14 + (sib - 1) * 0.12;
+      const p1 = new THREE.Vector3(
+        ax + dx * 0.16 + perp.x * lateral,
+        bothHigh ? chaseY : Math.max(chaseY, ya * 0.38),
+        az + dz * 0.16 + perp.z * lateral
+      );
+      const p2 = new THREE.Vector3(
+        ax + dx * 0.5 + perp.x * lateral,
+        chaseY,
+        az + dz * 0.5 + perp.z * lateral
+      );
+      const p3 = new THREE.Vector3(
+        ax + dx * 0.84 + perp.x * lateral,
+        bothHigh ? chaseY : Math.max(chaseY, yb * 0.38),
+        az + dz * 0.84 + perp.z * lateral
+      );
+      curve = new THREE.CatmullRomCurve3([a, p1, p2, p3, b]);
+    } else {
+      const baseY = Math.max(ya, yb);
+      const arch = Math.min(Math.max(len * 0.26, 1.2), 5.0) + (sib - 1) * 0.85;
+      const mid = new THREE.Vector3(
+        (ax + bx) / 2 + perp.x * lateral,
+        baseY + arch,
+        (az + bz) / 2 + perp.z * lateral
+      );
+      curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    }
+
+    const tubeRadius = tidy ? 0.052 : 0.082;
+    const tubeMat = new THREE.MeshStandardMaterial({
+      color, emissive: color, emissiveIntensity: tidy ? 0.48 : 0.55,
+      metalness: 0.32, roughness: 0.46, transparent: true, opacity: 0.9
+    });
     const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 28, 0.085, 7, false),
-      new THREE.MeshStandardMaterial({
-        color, emissive: color, emissiveIntensity: 0.55,
-        metalness: 0.3, roughness: 0.5
-      })
+      new THREE.TubeGeometry(curve, tidy ? 32 : 28, tubeRadius, 7, false),
+      tubeMat
     );
     g.add(tube);
 
     const roomWalk = state.graph?.kind === "room";
-    // Connector collars only in network walk — room devices are small; collars obscure product photos.
     if (!roomWalk) {
-      const outA = new THREE.Vector3().subVectors(mid, a).normalize();
-      const outB = new THREE.Vector3().subVectors(mid, b).normalize();
-      [ { p: a, out: outA }, { p: b, out: outB } ].forEach(({ p, out }) => {
+      const outA = curve.getTangent(0.02).normalize();
+      const outB = curve.getTangent(0.98).normalize().negate();
+      [{ p: a, out: outA }, { p: b, out: outB }].forEach(({ p, out }) => {
         const collar = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.06, 0.072, 0.14, 10),
+          new THREE.CylinderGeometry(0.055, 0.068, 0.12, 10),
           new THREE.MeshStandardMaterial({
             color: 0x14202e, emissive: color, emissiveIntensity: 0.32,
             metalness: 0.55, roughness: 0.38
           })
         );
-        collar.position.copy(p).addScaledVector(out, 0.08);
+        collar.position.copy(p).addScaledVector(out, 0.07);
         g.add(collar);
       });
     }
 
-    // Packets flow from source → target along the curve (data direction).
-    const pktR = roomWalk ? 0.16 : 0.12;
-    const haloR = roomWalk ? 0.3 : 0.22;
+    const pktR = tidy ? 0.1 : (roomWalk ? 0.15 : 0.12);
+    const haloR = tidy ? 0.19 : (roomWalk ? 0.28 : 0.22);
     const packetCount = Math.max(2, Math.min(5, Math.round(len / 5)));
     for (let i = 0; i < packetCount; i++) {
       const pkt = new THREE.Mesh(
@@ -1239,16 +1276,67 @@
       );
       const halo = new THREE.Mesh(
         new THREE.SphereGeometry(haloR, 12, 12),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35 })
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.38 })
       );
       pkt.add(halo);
       pkt.userData = { packet: true, t: i / packetCount };
       g.add(pkt);
     }
 
-    g.userData = { corridor: cor, curve };
+    g.userData = { corridor: cor, curve, tubeMat, baseEmissive: tidy ? 0.48 : 0.55 };
     state.cables.push(g);
     return g;
+  }
+
+  function rebuildCables() {
+    if (!state.THREE || !state.scene || !state.graph) return;
+    state.cables.forEach(g => {
+      state.scene.remove(g);
+      disposeObject3D(g);
+    });
+    state.cables = [];
+    Object.keys(_pairCount).forEach(k => delete _pairCount[k]);
+    (state.graph.corridors || []).forEach(cor => state.scene.add(makeCableRun(state.THREE, cor)));
+    applyPacketVisibility();
+    syncCableFocusHighlight(state.focusedChamberId);
+  }
+
+  function syncCableFocusHighlight(chamberId) {
+    state.focusedChamberId = chamberId || null;
+    state.cables.forEach(g => {
+      const cor = g.userData?.corridor;
+      const mat = g.userData?.tubeMat;
+      if (!cor || !mat) return;
+      const baseEm = g.userData.baseEmissive ?? 0.5;
+      if (!chamberId) {
+        mat.opacity = 0.9;
+        mat.emissiveIntensity = baseEm;
+        g.userData.highlighted = false;
+        return;
+      }
+      const connected = cor.from?.id === chamberId || cor.to?.id === chamberId;
+      mat.opacity = connected ? 1 : 0.18;
+      mat.emissiveIntensity = connected ? 1.05 : 0.1;
+      g.userData.highlighted = connected;
+    });
+  }
+
+  function toggleCableRouting() {
+    state.cableRouting = state.cableRouting === "tidy" ? "arcs" : "tidy";
+    rebuildCables();
+    syncCableRoutingHud();
+    window.__DS_WALK_AUDIO?.sfx?.toggle?.();
+    setStatus(state.cableRouting === "tidy"
+      ? "Cables · Tidy floor/ceiling chases"
+      : "Cables · Overhead X-Ray arcs");
+  }
+
+  function syncCableRoutingHud() {
+    const btn = state.overlay?.querySelector('[data-action="cable-routing"]');
+    if (!btn) return;
+    const isArcs = state.cableRouting === "arcs";
+    btn.classList.toggle("active", isArcs);
+    btn.textContent = isArcs ? "Cables · Arcs" : "Cables · Tidy";
   }
 
   function makeFloorTexture(THREE) {
@@ -2568,6 +2656,7 @@
     if (!ch) return;
     window.__DS_WALK_AUDIO?.sfx?.inspect?.();
     highlightNavChip(ch.id);
+    syncCableFocusHighlight(ch.id);
     window.__DS_FIELD_PANEL?.render?.(ch, state.studio, state.graph);
     state.overlay?.classList.add("ds-field-panel-open");
     document.getElementById("ds-walk-panel-backdrop")?.removeAttribute("hidden");
@@ -2639,9 +2728,44 @@
 
   function initFieldSystems(graph) {
     state.chamberWorldPos = chamberWorldPos;
+    state.onFieldPanelClose = () => {
+      if (!state.tour?.active) syncCableFocusHighlight(null);
+    };
     window.__DS_FIELD_PANEL?.bindWalk?.(state);
     setStatus("Pick a device below or tap a connected link to walk your diagram");
     window.__DS_WALK_AUDIO?.start?.();
+  }
+
+  function syncDollhouseHud() {
+    const btn = state.overlay?.querySelector('[data-action="dollhouse"]');
+    if (!btn) return;
+    btn.classList.toggle("active", !!state.dollhouse);
+    btn.textContent = state.dollhouse ? "Dollhouse · on" : "Dollhouse";
+    state.overlay?.classList.toggle("ds-walk-dollhouse", !!state.dollhouse);
+  }
+
+  function toggleDollhouse(force) {
+    const next = typeof force === "boolean" ? force : !state.dollhouse;
+    if (next === state.dollhouse) return;
+    state.dollhouse = next;
+    if (next) {
+      cancelMotion();
+      if (document.pointerLockElement) document.exitPointerLock?.();
+      const b = state.bounds || { minX: -10, maxX: 10, minZ: -10, maxZ: 10 };
+      const cx = (b.minX + b.maxX) / 2;
+      const cz = (b.minZ + b.maxZ) / 2;
+      const span = Math.max(b.maxX - b.minX, b.maxZ - b.minZ, 12);
+      state.orbit.cx = cx;
+      state.orbit.cz = cz;
+      state.orbit.dist = Math.max(14, Math.min(46, span * 0.92));
+      state.orbit.pitch = 0.64;
+      setStatus("Dollhouse orbit — drag to rotate · scroll to zoom · WASD or O to walk");
+    } else {
+      setStatus("Back in walk view — WASD to move");
+    }
+    syncDollhouseHud();
+    window.__DS_WALK_AUDIO?.sfx?.toggle?.();
+    applyCamera();
   }
 
   function applyCamera() {
@@ -2651,6 +2775,29 @@
     const spd = Math.hypot(state.vel.x, state.vel.z);
     if (spd > 0.25) state.bobPhase += 0.016 * 9;
     const bob = spd > 0.25 ? Math.sin(state.bobPhase) * 0.038 : 0;
+
+    if (state.dollhouse) {
+      const o = state.orbit;
+      const horiz = Math.cos(o.pitch) * o.dist;
+      const cx = o.cx + Math.sin(o.yaw) * horiz;
+      const cy = Math.max(2.5, Math.sin(o.pitch) * o.dist + 1.2);
+      const cz = o.cz + Math.cos(o.yaw) * horiz;
+      cam.position.set(cx, cy, cz);
+      cam.lookAt(o.cx, 1.0, o.cz);
+      if (state.voxelClouds) state.voxelClouds.visible = false;
+      if (state.avatar) {
+        const eyeH = avatarEyeHeight();
+        state.avatar.position.set(state.pos.x, state.pos.y - eyeH, state.pos.z);
+        state.avatar.rotation.y = state.facing;
+        state.avatar.visible = true;
+        animateAvatar(false);
+      }
+      if (state.viewmodel) state.viewmodel.visible = false;
+      const compass = document.getElementById("ds-walk-compass");
+      if (compass) compass.style.transform = `rotate(${-o.yaw}rad)`;
+      return;
+    }
+    if (state.voxelClouds) state.voxelClouds.visible = true;
 
     if (state.thirdPerson && state.avatar) {
       const dist = 5.4;
@@ -2745,13 +2892,23 @@
     if (!mm) return;
     const ctx = mm.getContext("2d");
     const W = mm.width = 200, H = mm.height = 140;
-    ctx.fillStyle = "rgba(42,92,38,0.94)";
+    const isVoxel = !!activeWalkStyle().features.voxel && state.graph?.kind !== "network";
+    ctx.fillStyle = isVoxel ? "rgba(22,58,28,0.92)" : "rgba(6,14,28,0.94)";
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(20,40,18,0.9)";
+    // Subtle tactical grid
+    ctx.strokeStyle = isVoxel ? "rgba(140,220,120,0.08)" : "rgba(2,200,255,0.07)";
+    ctx.lineWidth = 1;
+    for (let gx = 20; gx < W; gx += 20) {
+      ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, H); ctx.stroke();
+    }
+    for (let gy = 20; gy < H; gy += 20) {
+      ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(W, gy + 0.5); ctx.stroke();
+    }
+    ctx.strokeStyle = isVoxel ? "rgba(110,196,90,0.35)" : "rgba(2,200,255,0.28)";
     ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
-    ctx.font = "8px system-ui,sans-serif";
-    ctx.fillStyle = "rgba(158,192,220,0.85)";
-    ctx.fillText("Diagram mirror · you are here", 6, 11);
+    ctx.font = "600 8px system-ui,sans-serif";
+    ctx.fillStyle = "rgba(170,214,244,0.86)";
+    ctx.fillText("Diagram mirror · tap to jump", 6, 11);
 
     if (!state.chambers?.length) return;
 
@@ -2897,6 +3054,120 @@
     pts.rotation.y += dt * 0.015;
   }
 
+  function animateVoxelClouds(dt) {
+    const grp = state.voxelClouds;
+    if (!grp) return;
+    grp.children.forEach(cloud => {
+      const ud = cloud.userData;
+      if (!ud) return;
+      cloud.position.x += dt * (ud.speed || 0.4);
+      if (cloud.position.x > ud.maxX) cloud.position.x = ud.minX;
+    });
+  }
+
+  // ---- Guided Auto-Tour ----------------------------------------------------
+  const TOUR_ROOM_ORDER = { display: 0, camera: 1, table: 2, ceiling: 3, wall: 4, rack: 5, default: 6 };
+  const TOUR_NET_ORDER = { wan: 0, security: 1, core: 2, distribution: 3, dc: 4, access: 5, mgmt: 6, collab: 7, default: 8 };
+
+  function buildTourStops() {
+    const list = (state.chambers || []).slice();
+    const isRoom = state.graph?.kind === "room";
+    const order = isRoom ? TOUR_ROOM_ORDER : TOUR_NET_ORDER;
+    list.sort((a, b) => {
+      const ka = isRoom ? (a.semantic?.kind || a.zone || "default") : (a.layer || a.zone || "default");
+      const kb = isRoom ? (b.semantic?.kind || b.zone || "default") : (b.layer || b.zone || "default");
+      return (order[ka] ?? 9) - (order[kb] ?? 9);
+    });
+    return list;
+  }
+
+  function syncTourHud() {
+    const btn = state.overlay?.querySelector('[data-action="guided-tour"]');
+    if (btn) {
+      btn.classList.toggle("active", !!state.tour?.active);
+      btn.textContent = state.tour?.active ? "Tour · on" : "Tour";
+    }
+    renderTourBanner();
+  }
+
+  function renderTourBanner() {
+    const el = document.getElementById("ds-walk-tour-banner");
+    if (!el) return;
+    if (!state.tour?.active || !state.tour.stops.length) {
+      el.hidden = true;
+      el.innerHTML = "";
+      return;
+    }
+    const tr = state.tour;
+    const ch = tr.stops[tr.idx];
+    if (!ch) { el.hidden = true; return; }
+    const why = ch.semantic?.why || ch.why || `Key ${(ch.layer || ch.zone || "architecture").toUpperCase()} component in your design.`;
+    const badge = (ch.layer || ch.zone || "device").toUpperCase();
+    el.hidden = false;
+    el.innerHTML = `<div class="ds-wtb-meta">
+        <span class="ds-wtb-pill">GUIDED TOUR · ${tr.idx + 1} / ${tr.stops.length}</span>
+        <span class="ds-wtb-zone">${esc(badge)}</span>
+        ${ch.pid ? `<span class="ds-wtb-pid">${esc(ch.pid)}</span>` : ""}
+      </div>
+      <div class="ds-wtb-body">
+        <div class="ds-wtb-text">
+          <strong>${esc(ch.label)}</strong>
+          <p>${esc(why)}</p>
+        </div>
+        <div class="ds-wtb-actions">
+          <button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="tour-pause">${tr.paused ? "Resume" : "Pause"}</button>
+          <button type="button" class="ds-walk-btn ds-walk-btn-primary" data-action="tour-next">Next ›</button>
+          <button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="tour-stop">Stop</button>
+        </div>
+      </div>`;
+  }
+
+  function goToTourStop(idx) {
+    const tr = state.tour;
+    if (!tr?.active || !tr.stops.length) return;
+    tr.idx = ((idx % tr.stops.length) + tr.stops.length) % tr.stops.length;
+    tr.dwell = 0;
+    const ch = tr.stops[tr.idx];
+    if (state.dollhouse) toggleDollhouse(false);
+    teleportToChamber(ch, false);
+    syncCableFocusHighlight(ch.id);
+    window.__DS_WALK_AUDIO?.sfx?.tourStop?.();
+    renderTourBanner();
+  }
+
+  function startGuidedTour() {
+    if (state.tour?.active) { stopGuidedTour(); return; }
+    const stops = buildTourStops();
+    if (!stops.length) return;
+    window.__DS_FIELD_PANEL?.close?.();
+    state.tour = { active: true, paused: false, stops, idx: 0, dwell: 0 };
+    syncTourHud();
+    goToTourStop(0);
+    setStatus("Guided tour started — Esc or WASD to take manual control");
+  }
+
+  function stopGuidedTour() {
+    if (!state.tour) return;
+    state.tour = null;
+    if (!state.overlay?.classList.contains("ds-field-panel-open")) {
+      syncCableFocusHighlight(null);
+    }
+    syncTourHud();
+  }
+
+  function updateGuidedTour(dt) {
+    const tr = state.tour;
+    if (!tr?.active || tr.paused || state.fly) return;
+    tr.dwell += dt;
+    if (tr.dwell >= 4.4) {
+      if (tr.idx + 1 < tr.stops.length) goToTourStop(tr.idx + 1);
+      else {
+        stopGuidedTour();
+        setStatus("Guided tour complete — explore freely with WASD or Dollhouse");
+      }
+    }
+  }
+
   function shouldRenderWalk() {
     if (!state.mode || !state.renderer || !state.scene || !state.camera) return false;
     if (document.hidden) return false;
@@ -2950,10 +3221,12 @@
     state.lastFrame = t;
     state.clock += dt;
     updatePlayer(dt);
+    updateGuidedTour(dt);
     animateCables(state.clock);
     animateRoleEffects(state.clock);
     window.__DS_WALK_QUEST?.tick?.(state.clock);
     animateDust(dt);
+    animateVoxelClouds(dt);
     updateReticleFocus();
     if (state.route) { animateRoute(state.clock); updateWayfind(); }
     if (state.outcomes) {
@@ -3027,53 +3300,145 @@
     const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
     const radius = Math.max(6, Math.min(b.maxX - b.minX, b.maxZ - b.minZ) * 0.5 + 2);
     const st = outcomeStats();
+    const isRoom = state.graph?.kind === "room";
     const g = new THREE.Group();
     g.userData.noShadow = true;
 
-    const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(radius, 48),
-      new THREE.MeshBasicMaterial({ color: 0x16b35a, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
-    );
-    disc.rotation.x = -Math.PI / 2; disc.position.set(cx, 0.06, cz);
-    g.add(disc); g.userData.disc = disc;
+    const coverageHalos = [];
+    const chambers = state.chambers || [];
+    const frame = state.graph?.semanticFrame || {};
+    const targetX = Number.isFinite(frame.tableCx) ? frame.tableCx : cx;
+    const targetZ = Number.isFinite(frame.tableCz) ? frame.tableCz : cz;
 
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(radius * 0.93, radius, 48),
-      new THREE.MeshBasicMaterial({ color: 0x44e08c, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })
-    );
-    ring.rotation.x = -Math.PI / 2; ring.position.set(cx, 0.07, cz);
-    g.add(ring); g.userData.ring = ring;
+    // 1. Camera FoV cones (Room cameras, Room Bars, Board Pro)
+    let camCount = 0;
+    chambers.forEach(ch => {
+      const id = `${ch.stencilId || ""} ${ch.label || ""}`.toLowerCase();
+      const isCam = ch.semantic?.kind === "camera" || /quad|cam|room-bar|bar pro|board-pro/i.test(id);
+      if (!isCam) return;
+      camCount++;
+      const p = chamberWorldPos(ch);
+      const y0 = Math.max(1.5, p.y || 1.9);
+      const dx = targetX - p.x, dz = targetZ - p.z;
+      const dist = Math.max(3.2, Math.min(7.5, Math.hypot(dx, dz) || 4.8));
+      const coneR = dist * 0.52;
+      const coneGeo = new THREE.ConeGeometry(coneR, dist, 4, 1, true);
+      coneGeo.translate(0, -dist / 2, 0);
+      coneGeo.rotateX(-Math.PI / 2);
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: 0x02c8ff, transparent: true, opacity: 0.14,
+        side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const cone = new THREE.Mesh(coneGeo, coneMat);
+      cone.position.set(p.x, y0, p.z);
+      cone.lookAt(targetX, 0.95, targetZ);
+      g.add(cone);
+      coverageHalos.push({ mesh: cone, baseOpacity: 0.14 });
+    });
 
-    const people = [];
-    const n = Math.max(3, Math.round(st.seats * 0.55));
-    for (let i = 0; i < n; i++) {
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.82 }));
-      const halo = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.26, 18), new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
-      halo.rotation.x = -Math.PI / 2; halo.position.y = -0.8; dot.add(halo);
-      g.add(dot);
-      people.push({ mesh: dot, ang0: Math.random() * Math.PI * 2, baseR: (0.25 + Math.random() * 0.6) * radius, speed: 0.15 + Math.random() * 0.35, phase: Math.random() * 6 });
+    // 2. Ceiling Mic acoustic pickup domes
+    let micCount = 0;
+    chambers.forEach(ch => {
+      const id = `${ch.stencilId || ""} ${ch.label || ""}`.toLowerCase();
+      const isCeilMic = ch.semantic?.kind === "ceiling-mic" || (ch.zone === "ceiling" && /mic/i.test(id)) || /ceiling-mic/i.test(id);
+      if (!isCeilMic) return;
+      micCount++;
+      const p = chamberWorldPos(ch);
+      const yTop = Math.max(2.6, p.y || 3.0);
+      const domeH = Math.max(1.8, yTop - 0.78);
+      const domeGeo = new THREE.ConeGeometry(2.15, domeH, 24, 1, true);
+      const domeMat = new THREE.MeshBasicMaterial({
+        color: 0xa855f7, transparent: true, opacity: 0.13,
+        side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const dome = new THREE.Mesh(domeGeo, domeMat);
+      dome.position.set(p.x, yTop - domeH / 2, p.z);
+      g.add(dome);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(1.95, 2.18, 32),
+        new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(p.x, 0.82, p.z);
+      g.add(ring);
+      coverageHalos.push({ mesh: ring, baseOpacity: 0.42 });
+    });
+
+    // 3. Wi-Fi AP radial coverage halos (both Room & Network)
+    st.aps.forEach(ap => {
+      const p = chamberWorldPos(ap);
+      const apR = isRoom ? 4.8 : 5.4;
+      const fill = new THREE.Mesh(
+        new THREE.CircleGeometry(apR, 36),
+        new THREE.MeshBasicMaterial({
+          color: 0x02c8ff, transparent: true, opacity: 0.11,
+          side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+        })
+      );
+      fill.rotation.x = -Math.PI / 2;
+      fill.position.set(p.x, 0.08, p.z);
+      g.add(fill);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(apR * 0.92, apR, 36),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(p.x, 0.09, p.z);
+      g.add(ring);
+      coverageHalos.push({ mesh: ring, baseOpacity: 0.48 });
+    });
+    g.userData.coverageHalos = coverageHalos;
+
+    if (isRoom) {
+      const disc = new THREE.Mesh(
+        new THREE.CircleGeometry(radius, 48),
+        new THREE.MeshBasicMaterial({ color: 0x16b35a, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      disc.rotation.x = -Math.PI / 2; disc.position.set(cx, 0.06, cz);
+      g.add(disc); g.userData.disc = disc;
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(radius * 0.93, radius, 48),
+        new THREE.MeshBasicMaterial({ color: 0x44e08c, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2; ring.position.set(cx, 0.07, cz);
+      g.add(ring); g.userData.ring = ring;
+
+      const people = [];
+      const n = Math.max(3, Math.round(st.seats * 0.55));
+      for (let i = 0; i < n; i++) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.82 }));
+        const halo = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.26, 18), new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+        halo.rotation.x = -Math.PI / 2; halo.position.y = -0.8; dot.add(halo);
+        g.add(dot);
+        people.push({ mesh: dot, ang0: Math.random() * Math.PI * 2, baseR: (0.25 + Math.random() * 0.6) * radius, speed: 0.15 + Math.random() * 0.35, phase: Math.random() * 6 });
+      }
+      g.userData.people = people;
+
+      const central = makeOutcomeCard(THREE, "Live Occupancy", "55%", `${n} of ${st.seats} seats`, "#16b35a");
+      central.position.set(cx, 3.4, cz); central.scale.set(3.8, 1.8, 1);
+      g.add(central); g.userData.central = central;
+    } else {
+      const central = makeOutcomeCard(THREE, "Topology Telemetry", `${chambers.length} nodes`, `${(state.graph?.corridors || []).length} active links · ${st.aps.length} APs`, "#02c8ff");
+      central.position.set(cx, 4.2, cz); central.scale.set(4.1, 1.9, 1);
+      g.add(central); g.userData.central = central;
     }
-    g.userData.people = people;
-
-    const central = makeOutcomeCard(THREE, "Live Occupancy", "55%", `${n} of ${st.seats} seats`, "#16b35a");
-    central.position.set(cx, 3.4, cz); central.scale.set(3.8, 1.8, 1);
-    g.add(central); g.userData.central = central;
 
     st.aps.slice(0, 3).forEach((ap, i) => {
-      const card = makeOutcomeCard(THREE, "Detect & Locate", String(n + 2 + i * 2), "Wi-Fi clients located", "#0A60FF");
+      const card = makeOutcomeCard(THREE, "Wi-Fi Coverage", String(Math.max(6, Math.round(st.seats * 0.6)) + i * 2), "Clients detected · Spaces", "#02c8ff");
       const p = chamberWorldPos(ap); card.position.set(p.x, 2.7, p.z); card.scale.set(3.0, 1.45, 1);
       g.add(card);
     });
     const envHost = st.mics[0] || st.collab[0];
-    if (envHost) {
-      const card = makeOutcomeCard(THREE, "Environment", "23°C", "CO₂ 540ppm · 41% RH", "#6F42C1");
+    if (isRoom && envHost) {
+      const card = makeOutcomeCard(THREE, "Environment", "23°C", "CO₂ 540ppm · 41% RH", "#a855f7");
       const p = chamberWorldPos(envHost); card.position.set(p.x, 2.7, p.z); card.scale.set(3.0, 1.45, 1);
       g.add(card);
     }
 
     state.scene.add(g);
     state.outcomeGroup = g;
-    state.outcomeStats = st;
+    state.outcomeStats = { ...st, camCount, micCount, isRoom };
   }
 
   function removeOutcomeOverlay() {
@@ -3105,7 +3470,14 @@
       const r = p.baseR + Math.sin(t * 0.5 + p.phase) * 0.7;
       p.mesh.position.set(cx + Math.cos(ang) * r, 0.9 + Math.sin(t * 2 + p.phase) * 0.05, cz + Math.sin(ang) * r);
     });
-    if (g.userData.central) g.userData.central.position.y = 3.4 + Math.sin(t * 0.8) * 0.08;
+    if (g.userData.central) {
+      const baseY = state.outcomeStats?.isRoom === false ? 4.2 : 3.4;
+      g.userData.central.position.y = baseY + Math.sin(t * 0.8) * 0.08;
+    }
+    (g.userData.coverageHalos || []).forEach((h, i) => {
+      const p = 0.72 + 0.28 * Math.sin(t * 1.9 + i * 0.9);
+      if (h.mesh?.material) h.mesh.material.opacity = h.baseOpacity * p;
+    });
   }
 
   function insightsUserDismissed() {
@@ -3128,21 +3500,20 @@
   }
 
   function toggleOutcomes() {
-    if (state.graph?.kind !== "room") {
-      setStatus("Insights overlay is available in room walk only");
-      return;
-    }
     state.outcomes = !state.outcomes;
     if (state.outcomes) {
       try { sessionStorage.removeItem(WALK_INSIGHTS_OFF_KEY); } catch (e) { /* ignore */ }
       if (!state.outcomeGroup) buildOutcomeOverlay(state.THREE);
       renderOutcomeReadout();
-      setStatus("Simulated occupancy, Detect & Locate, IoT");
+      setStatus(state.graph?.kind === "room"
+        ? "Insights on — Camera FoV, Mic pickup domes, Wi-Fi halos & live occupancy"
+        : "Insights on — Wi-Fi coverage halos & live topology telemetry");
     } else {
       try { sessionStorage.setItem(WALK_INSIGHTS_OFF_KEY, "1"); } catch (e) { /* ignore */ }
       removeOutcomeOverlay();
       setStatus("Insights off");
     }
+    window.__DS_WALK_AUDIO?.sfx?.toggle?.();
     syncOutcomesHud();
   }
 
@@ -3176,13 +3547,23 @@
     const el = document.getElementById("ds-walk-outcomes");
     if (!el || !state.outcomeStats) return;
     const st = state.outcomeStats, t = state.clock;
+    if (st.isRoom === false) {
+      el.innerHTML = `<div class="ds-oc-head">3D COVERAGE &amp; TELEMETRY</div>
+        <div class="ds-oc-row"><span class="ds-oc-dot" style="background:#02c8ff"></span><strong>${st.deviceCount}</strong> devices · ${(state.graph?.corridors || []).length} live links</div>
+        <div class="ds-oc-row"><span class="ds-oc-dot" style="background:#38bdf8"></span>Wi-Fi coverage halos · ${st.aps.length} AP${st.aps.length === 1 ? "" : "s"}</div>`;
+      return;
+    }
     const occ = Math.round((0.55 + 0.12 * Math.sin(t * 0.4)) * 100);
     const people = Math.max(0, Math.round(st.seats * occ / 100));
     const clients = people + st.deviceCount + 2;
-    el.innerHTML = `<div class="ds-oc-head">LIVE INSIGHTS · SIMULATION</div>
+    const covBits = [];
+    if (st.camCount) covBits.push(`${st.camCount} camera FoV`);
+    if (st.micCount) covBits.push(`${st.micCount} mic dome${st.micCount > 1 ? "s" : ""}`);
+    if (st.aps.length) covBits.push(`${st.aps.length} AP halo${st.aps.length > 1 ? "s" : ""}`);
+    el.innerHTML = `<div class="ds-oc-head">LIVE INSIGHTS · 3D COVERAGE</div>
       <div class="ds-oc-row"><span class="ds-oc-dot" style="background:#16b35a"></span><strong>${occ}%</strong> occupancy · ${people}/${st.seats} seats</div>
-      <div class="ds-oc-row"><span class="ds-oc-dot" style="background:#0A60FF"></span>Detect &amp; Locate · ${clients} Wi-Fi clients</div>
-      <div class="ds-oc-row"><span class="ds-oc-dot" style="background:#6F42C1"></span>IoT · 23°C · CO₂ 540ppm${st.mics.length ? ` · ${st.mics.length} mic${st.mics.length > 1 ? "s" : ""}` : ""}</div>`;
+      <div class="ds-oc-row"><span class="ds-oc-dot" style="background:#02c8ff"></span>${covBits.length ? covBits.join(" · ") : `Detect &amp; Locate · ${clients} clients`}</div>
+      <div class="ds-oc-row"><span class="ds-oc-dot" style="background:#a855f7"></span>IoT · 23°C · CO₂ 540ppm</div>`;
   }
 
   function loadPacketPrefs() {
@@ -3253,14 +3634,15 @@
   }
 
   function hudHtmlGlass(tab, style) {
-    const outcomesBtn = tab === "room"
-      ? `<button type="button" class="ds-walk-btn ds-walk-btn-ghost ds-walk-btn-spaces" data-action="outcomes" title="Simulated occupancy, location &amp; IoT overlay">Insights</button>`
-      : "";
+    const outcomesBtn = `<button type="button" class="ds-walk-btn ds-walk-btn-ghost ds-walk-btn-spaces" data-action="outcomes" title="3D Camera FoV, Mic pickup domes, Wi-Fi halos &amp; occupancy">Insights</button>`;
     const styleBtns = Object.entries(WALK_STYLES).map(([key, cfg]) =>
       `<button type="button" class="ds-walk-style${key === currentWalkStyle() ? " active" : ""}" data-action="walk-style" data-style="${key}" title="${esc(cfg.hint)}">${esc(cfg.label.toUpperCase())}</button>`
     ).join("");
     const avatarBtn = style.features.avatar
       ? `<button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="avatar-open" title="Customize your walk avatar">Avatar</button>`
+      : "";
+    const questBtn = style.features.quest
+      ? `<button type="button" class="ds-walk-btn ds-walk-btn-ghost ds-walk-btn-quest" data-action="cable-quest" title="Cable Quest — wire devices in 3D">Quest</button>`
       : "";
     return `<div class="ds-walk-hud ds-walk-hud-glass">
       <div class="ds-walk-hud-row1">
@@ -3268,17 +3650,21 @@
         <div class="ds-walk-style-switch" aria-label="Walkthrough mode">${styleBtns}</div>
         <button type="button" class="ds-walk-close" title="Exit walkthrough" aria-label="Close">✕</button>
       </div>
-      <p class="ds-walk-context" id="ds-walk-context">WASD · Esc exit</p>
+      <p class="ds-walk-context" id="ds-walk-context">WASD move · drag look · O dollhouse · C cables · Esc exit</p>
       <div class="ds-walk-hud-row2">
         <button type="button" class="ds-walk-btn ds-walk-btn-primary" data-action="prev-dev" title="Previous device">‹ Prev</button>
         <button type="button" class="ds-walk-btn ds-walk-btn-primary" data-action="next-dev" title="Next device">Next ›</button>
+        <button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="guided-tour" title="Auto-guided walkthrough of this design">Tour</button>
+        <button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="dollhouse" title="Bird's-eye isometric orbit view (O)">Dollhouse</button>
         <button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="wayfind-open" title="Where to? — get directions">
           <span class="ds-walk-btn-ico" aria-hidden="true">◎</span> Where to?
         </button>
         ${outcomesBtn}
-        ${avatarBtn}
+        <button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="cable-routing" title="Switch between tidy chases and overhead X-Ray arcs (C)">Cables · Tidy</button>
         <button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="packets" title="Show or hide data packets on links">Packets</button>
         <button type="button" class="ds-walk-btn ds-walk-btn-ghost ds-walk-pkt-speed" data-action="packet-speed" title="Packet speed">Speed · Normal</button>
+        ${questBtn}
+        ${avatarBtn}
       </div>
       ${layerFilterHtml(tab)}
       <div class="ds-walk-outcomes" id="ds-walk-outcomes" hidden></div>
@@ -3330,8 +3716,12 @@
 
   function bindHud() {
     bindDpad();
+    if (state._hudClick && state.overlay) {
+      state.overlay.removeEventListener("click", state._hudClick);
+      state._hudClick = null;
+    }
     state.overlay?.querySelector(".ds-walk-close")?.addEventListener("click", () => close());
-    state.overlay?.addEventListener("click", e => {
+    state._hudClick = e => {
       const btn = e.target.closest("[data-action]");
       if (!btn) return;
       const a = btn.dataset.action;
@@ -3353,6 +3743,18 @@
       }
       else if (a === "packets") { e.preventDefault(); e.stopPropagation(); togglePackets(); }
       else if (a === "packet-speed") { e.preventDefault(); e.stopPropagation(); cyclePacketSpeed(); }
+      else if (a === "cable-routing") { e.preventDefault(); e.stopPropagation(); toggleCableRouting(); }
+      else if (a === "dollhouse") { e.preventDefault(); e.stopPropagation(); toggleDollhouse(); }
+      else if (a === "guided-tour") { e.preventDefault(); e.stopPropagation(); startGuidedTour(); }
+      else if (a === "tour-pause") {
+        e.preventDefault(); e.stopPropagation();
+        if (state.tour) { state.tour.paused = !state.tour.paused; renderTourBanner(); }
+      }
+      else if (a === "tour-next") {
+        e.preventDefault(); e.stopPropagation();
+        if (state.tour) goToTourStop(state.tour.idx + 1);
+      }
+      else if (a === "tour-stop") { e.preventDefault(); e.stopPropagation(); stopGuidedTour(); }
       else if (a === "links-expand") {
         e.preventDefault();
         e.stopPropagation();
@@ -3401,7 +3803,8 @@
         const ch = state.chambers.find(c => c.id === id);
         if (ch) teleportToChamber(ch, false);
       }
-    });
+    };
+    state.overlay?.addEventListener("click", state._hudClick);
     state.overlay?.querySelectorAll("[data-layer]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.layerFilter = btn.dataset.layer || "all";
@@ -3449,6 +3852,8 @@
       if (e.type === "keydown") {
         if (MOVE_KEYS.has(e.key)) {
           if (!style.features.manualMove) return;
+          if (state.dollhouse) toggleDollhouse(false);
+          if (state.tour?.active) stopGuidedTour();
           cancelMotion();
         }
         if (e.key === "Escape") {
@@ -3457,6 +3862,11 @@
           if (state.avatarPanelOpen) {
             closeAvatarBuilder(true);
             setStatus("Avatar changes discarded");
+            return;
+          }
+          if (state.tour?.active) {
+            stopGuidedTour();
+            setStatus("Guided tour stopped");
             return;
           }
           if (window.__DS_WALK_QUEST?.isActive?.()) {
@@ -3468,6 +3878,10 @@
             window.__DS_FIELD_PANEL?.close?.();
             return;
           }
+          if (state.dollhouse) {
+            toggleDollhouse(false);
+            return;
+          }
           close();
           return;
         }
@@ -3475,7 +3889,9 @@
         if (e.key === "]" || e.key === "}") { e.preventDefault(); cycleDevice(1); return; }
         if (e.key === "Tab") { e.preventDefault(); cycleDevice(e.shiftKey ? -1 : 1); return; }
         if (e.key === "e" || e.key === "E") { e.preventDefault(); interactNearby(); return; }
-        if (style.features.manualMove && e.code === "Space" && !state.fly) {
+        if (e.key === "o" || e.key === "O") { e.preventDefault(); toggleDollhouse(); return; }
+        if (e.key === "c" || e.key === "C") { e.preventDefault(); toggleCableRouting(); return; }
+        if (style.features.manualMove && e.code === "Space" && !state.fly && !state.dollhouse) {
           e.preventDefault();
           if (state.onGround) {
             state.vel.y = 10.5;
@@ -3487,6 +3903,11 @@
       }
     };
     const onLook = (dx, dy) => {
+      if (state.dollhouse) {
+        state.orbit.yaw -= dx * 0.005;
+        state.orbit.pitch = Math.max(0.22, Math.min(1.38, state.orbit.pitch + dy * 0.004));
+        return;
+      }
       state.yaw += dx * 0.003;
       state.pitch = Math.max(-0.55, Math.min(0.55, state.pitch - dy * 0.003));
     };
@@ -3539,6 +3960,11 @@
       if (!activeWalkStyle().features.manualMove) return;
       if (!canvas.matches(":hover")) return;
       e.preventDefault();
+      if (state.dollhouse) {
+        const scale = e.deltaY > 0 ? 1.08 : 0.92;
+        state.orbit.dist = Math.max(8, Math.min(65, state.orbit.dist * scale));
+        return;
+      }
       const boost = e.deltaY < 0 ? 1.12 : 0.9;
       state.vel.x *= boost;
       state.vel.z *= boost;
@@ -3574,6 +4000,10 @@
   }
 
   function disposeScene() {
+    stopGuidedTour();
+    state.dollhouse = false;
+    state.focusedChamberId = null;
+    state.voxelClouds = null;
     clearWayfinding();
     removeOutcomeOverlay();
     state.outcomes = false;
@@ -3664,6 +4094,7 @@
         <div class="ds-walk-canvas-wrap">
           <canvas id="ds-walk-canvas"></canvas>
         </div>
+        <div class="ds-walk-tour-banner" id="ds-walk-tour-banner" hidden aria-live="polite"></div>
         <aside class="ds-field-panel" id="ds-field-panel" hidden aria-label="Device inspect"></aside>
       </div>
       ${hudPanelsHtml()}`;
@@ -3672,6 +4103,9 @@
     applyPacketVisibility();
     syncOutcomesHud();
     syncPacketsHud();
+    syncCableRoutingHud();
+    syncDollhouseHud();
+    syncTourHud();
 
     const canvas = overlay.querySelector("#ds-walk-canvas");
     bindInput(canvas);
