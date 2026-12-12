@@ -84,9 +84,35 @@
     renderDetail(problemId);
   }
 
+  function stripOuterQuotes(s) {
+    return String(s ?? "").trim().replace(/^[""“”']+|[""“”']+$/g, "").trim();
+  }
+
+  function catLabel(cat) {
+    const raw = (window.CATS && window.CATS[cat] && (window.CATS[cat].label || window.CATS[cat].name)) || cat || "";
+    return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
+  }
+
+  function updateFilterCounts() {
+    if (!api()) return;
+    const all = api().listOutcomes();
+    const counts = { all: all.length };
+    all.forEach(o => { counts[o.filterId] = (counts[o.filterId] || 0) + 1; });
+    document.querySelectorAll(".sol-fchip").forEach(chip => {
+      const key = chip.dataset.filter || "all";
+      const base = chip.dataset.label || chip.textContent.replace(/\s+\d+$/, "").trim();
+      chip.dataset.label = base;
+      const n = counts[key] ?? 0;
+      chip.innerHTML = `${escapeHtml(base)} <span class="sol-fcnt">${n}</span>`;
+    });
+    const pill = document.getElementById("sol-count-pill");
+    if (pill) pill.textContent = `${all.length} outcomes`;
+  }
+
   function renderCatalog() {
     const grid = document.getElementById("sol-outcome-grid");
     if (!grid || !api()) return;
+    updateFilterCounts();
     const q = (document.getElementById("sol-search")?.value || "").trim().toLowerCase();
     const items = api().listOutcomes().filter(o => {
       if (activeFilter !== "all" && o.filterId !== activeFilter) return false;
@@ -94,9 +120,28 @@
       const hay = [o.outcome, o.symptom, o.bundlePrimary, ...(o.useCases || [])].join(" ").toLowerCase();
       return hay.includes(q);
     });
+    const pill = document.getElementById("sol-count-pill");
+    if (pill) pill.textContent = `${items.length} outcome${items.length === 1 ? "" : "s"}`;
+    if (!items.length) {
+      grid.innerHTML = `<div class="sol-empty">
+        <h4>No matching outcomes</h4>
+        <p>Try a broader keyword or switch back to All pillars.</p>
+        <button type="button" class="sol-act ghost" id="sol-reset-filter">Reset filters</button>
+      </div>`;
+      document.getElementById("sol-reset-filter")?.addEventListener("click", () => {
+        const inp = document.getElementById("sol-search");
+        if (inp) inp.value = "";
+        activeFilter = "all";
+        document.querySelectorAll(".sol-fchip").forEach(c => c.classList.toggle("on", c.dataset.filter === "all"));
+        renderCatalog();
+      });
+      return;
+    }
     grid.innerHTML = items.map(o => {
       const pillarKey = o.pillar && PILLAR_ICONS[o.pillar] ? o.pillar : "other";
-      const meta = `${o.familyCount} families${o.bundlePrimary ? " · " + escapeHtml(o.bundlePrimary) : ""}`;
+      const famWord = o.familyCount === 1 ? "family" : "families";
+      const meta = `${o.familyCount} ${famWord}${o.bundlePrimary ? " · " + escapeHtml(o.bundlePrimary) : ""}`;
+      const cleanSym = stripOuterQuotes(o.symptom);
       return `
       <button type="button" class="oc-card" data-problem-id="${escapeHtml(o.id)}" data-pillar="${escapeHtml(pillarKey)}">
         <div class="oc-ribbon"></div>
@@ -108,10 +153,13 @@
               <div class="oc-outcome">${escapeHtml(o.outcome)}</div>
             </div>
           </div>
-          <div class="oc-symptom">"${escapeHtml(o.symptom)}"</div>
+          <div class="oc-symptom">"${escapeHtml(cleanSym)}"</div>
           <div class="oc-foot">
             <span class="oc-meta">${meta}</span>
-            ${orbitDotsHtml(o.familyIds)}
+            <span class="oc-foot-right">
+              ${orbitDotsHtml(o.familyIds)}
+              <span class="oc-arrow" aria-hidden="true">→</span>
+            </span>
           </div>
         </div>
       </button>`;
@@ -126,9 +174,11 @@
     const root = document.getElementById("sol-detail-root");
     const h = document.getElementById("sol-panel-title");
     const sub = document.getElementById("sol-panel-sub");
+    const pill = document.getElementById("sol-count-pill");
     if (!o || !root) return;
     if (h) h.textContent = o.outcome;
     if (sub) sub.textContent = o.pillarLabel + (o.bundleName ? " · " + o.bundleName : "");
+    if (pill) pill.textContent = `${o.familyIds.length} ${o.familyIds.length === 1 ? "family" : "families"}`;
 
     const proof = o.proof;
     const proofHtml = proof && (proof.before || proof.after) ? `
@@ -138,6 +188,7 @@
         <div class="ba-box ba-after"><div class="ba-lbl">After</div>${escapeHtml(proof.after || "—")}</div>
       </div>` : "";
 
+    const CAT_HEX = { networking: "#02c8ff", security: "#ff007f", collaboration: "#34d399", observability: "#ff9000", computing: "#5b8cff" };
     const layersHtml = o.layers.map(layer => `
       <div class="layer">
         <div class="layer-h ${escapeHtml(layer.key)}"><span class="bar"></span>${escapeHtml(layer.label)}</div>
@@ -147,16 +198,18 @@
               <div class="t">${escapeHtml(r.name)}${r.core ? '<span class="tag-core">CORE</span>' : ""}</div>
               <div class="s">${escapeHtml(r.shortDesc)}</div>
             </div>
-            <span class="stack-fam ${r.core ? "core" : ""}">${escapeHtml((window.CATS && window.CATS[r.category] && window.CATS[r.category].label) || r.category)}</span>
+            <span class="stack-fam ${r.core ? "core" : ""}"><i class="stack-cat-dot" style="background:${CAT_HEX[r.category] || "#02c8ff"}"></i>${escapeHtml(catLabel(r.category))}</span>
+            <span class="stack-chev" aria-hidden="true">→</span>
           </button>`).join("")}
       </div>`).join("");
 
+    const showPersona = o.personaLine && o.personaLine.trim() !== o.outcome.trim();
     root.innerHTML = `
       <button type="button" class="sol-back" id="sol-back-btn">← All outcomes</button>
-      <p class="compose-quote">Customer symptom: <em>"${escapeHtml(o.symptom)}"</em></p>
-      <p class="compose-headline">${escapeHtml(o.personaLine)}</p>
+      <p class="compose-quote">Customer symptom: <em>"${escapeHtml(stripOuterQuotes(o.symptom))}"</em></p>
+      ${showPersona ? `<p class="compose-headline">${escapeHtml(o.personaLine)}</p>` : ""}
       ${proofHtml}
-      <p style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--subtle);margin:0 0 8px">Solution composition</p>
+      <p style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--subtle);margin:0 0 8px">Solution composition</p>
       <div class="layer-stack">${layersHtml}</div>
       <div class="sol-side-meta">
         ${o.bundleName ? `<div><strong>Related package:</strong> ${escapeHtml(o.bundleName)}</div>` : ""}
