@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.7.4";
+  window.__CPN_BUILD="3.7.5";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -5508,27 +5508,32 @@ function allProductsLabelDisplayText(d, abbreviated){
   if (n.length > 28) n = n.slice(0, 26) + "…";
   return n;
 }
+function allProductsLabelScreenPx(d, dense){
+  if (d._kind === "family") return 11.5;
+  return dense ? 10 : 11;
+}
 function allProductsLabelScreenBox(d, text, densityCtx){
   const gx = d.fx != null ? d.fx : d.x;
   const gy = d.fy != null ? d.fy : d.y;
   if (gx == null || gy == null || !svgEl) return null;
   const t = d3.zoomTransform(svgEl);
-  const sx = gx * t.k + t.x;
-  const sy = gy * t.k + t.y;
+  const k = Math.max(t.k, 0.001);
+  const sx = gx * k + t.x;
+  const sy = gy * k + t.y;
   const isFamily = d._kind === "family";
   const dense = !isFamily && allProductsLocalDensity(d, densityCtx) >= 4;
-  const fontPx = isFamily ? 11 : (dense ? 8 : 9);
+  const screenPx = allProductsLabelScreenPx(d, dense);
   const label = text || allProductsLabelDisplayText(d, true);
-  const w = Math.max(24, pillarLabelTextWidth(label, fontPx) + (dense ? 4 : 8));
-  const h = fontPx + 6;
-  const yOff = (d._r + (isFamily ? 14 : 11)) * t.k;
+  const w = Math.max(28, pillarLabelTextWidth(label, screenPx) + 10);
+  const h = screenPx + 6;
+  const yOff = d._r * k + (isFamily ? 13 : 11);
   return {
     id: d.id,
     minX: sx - w / 2,
     maxX: sx + w / 2,
-    minY: sy + yOff - 2,
-    maxY: sy + yOff + h + 2,
-    w, h, fontPx, dense,
+    minY: sy + yOff - screenPx * 0.85,
+    maxY: sy + yOff + 5,
+    w, h, fontPx: screenPx, dense,
   };
 }
 function allProductsLabelBoxesOverlap(a, b, pad){
@@ -5703,7 +5708,7 @@ function allProductsCollisionLabelSet(selectedNode){
       }
     }
     if (!chosen){
-      if (!isHot) continue;
+      if (priority > 1) continue;
       chosen = tryTexts[tryTexts.length - 1];
       chosenBox = allProductsLabelScreenBox(d, chosen, densityCtx);
       if (!chosenBox) continue;
@@ -5718,8 +5723,10 @@ let allProductsAutoLabels = new Map();
 
 function applyAllProductsLabelStyles(selectedNode){
   if (!ndEl || viewMode !== "all-products") return;
-  const conn = selectedNode ? connectionNodeSet(selectedNode.id, connectionHighlightDepth) : null;
   const band = allProductsZoomBand(allProductsZoomK);
+  const k = Math.max(allProductsZoomK, 0.25);
+  const invScale = k > 1 ? 1 / k : 1;
+  const light = isLightTheme();
   allProductsAutoLabels = allProductsCollisionLabelSet(selectedNode);
   const familyFarMid = band !== "close";
   ndEl.select("text.nl")
@@ -5728,27 +5735,29 @@ function applyAllProductsLabelStyles(selectedNode){
       if (auto) return auto.text;
       if (d._kind === "family" && familyFarMid) return allProductsLabelDisplayText(d, band === "mid");
       if (d._kind === "family" && (selectedNode?.id === d.id || d.id === pillarHoverId)) return allProductsLabelDisplayText(d, true);
-      if (selectedNode && (d.id === selectedNode.id || conn?.has(d.id))) return allProductsLabelDisplayText(d, false);
-      if (d.id === pillarHoverId) return allProductsLabelDisplayText(d, false);
+      if (d.id === selectedNode?.id || d.id === pillarHoverId) return allProductsLabelDisplayText(d, false);
       return allProductsLabelDisplayText(d, true);
     })
-    .attr("y", d => d._r + (d._kind === "family" ? 14 : 11))
-    .style("fill", isLightTheme() ? "#0f172a" : "#eaf4ff")
-    .style("font-weight", d => d._kind === "family" ? "700" : "500")
+    .attr("y", d => d._r + (d._kind === "family" ? 13 : 11) * invScale)
+    .style("fill", light ? "#0f172a" : "#eaf4ff")
+    .style("stroke", light ? "rgba(255,255,255,0.92)" : "rgba(3,10,24,0.92)")
+    .style("stroke-width", `${(3.2 * invScale).toFixed(2)}px`)
+    .style("stroke-linejoin", "round")
+    .style("paint-order", "stroke fill")
+    .style("font-weight", d => d._kind === "family" ? "700" : "600")
     .style("font-size", d => {
       const auto = allProductsAutoLabels.get(d.id);
-      if (auto?.fontPx) return `${auto.fontPx}px`;
-      return d._kind === "family" ? "11px" : "9px";
+      const screenPx = auto?.fontPx || (d._kind === "family" ? 11.5 : 10.5);
+      return `${(screenPx * invScale).toFixed(2)}px`;
     })
     .style("opacity", d => {
       if (d._kind === "family"){
         if (familyFarMid) return 1;
-        if (selectedNode?.id === d.id || d.id === pillarHoverId) return 0.95;
+        if (selectedNode?.id === d.id || d.id === pillarHoverId) return 0.96;
         return 0;
       }
-      if (selectedNode && (d.id === selectedNode.id || conn?.has(d.id))) return 1;
-      if (d.id === pillarHoverId) return 1;
-      if (allProductsAutoLabels.has(d.id)) return 0.9;
+      if (selectedNode?.id === d.id || d.id === pillarHoverId) return 1;
+      if (allProductsAutoLabels.has(d.id)) return 0.94;
       return 0;
     });
 }
@@ -8843,13 +8852,13 @@ function buildAllProductsView(){
       { id: "observability", cols: 3 }
     ]
   ];
-  const STEP_X = 166;
-  const STEP_Y = 162;
-  const PAD_X = 90;
-  const PAD_TOP = 104;
-  const PAD_BOT = 78;
-  const GAP_X = 44;
-  const GAP_Y = 38;
+  const STEP_X = 186;
+  const STEP_Y = 182;
+  const PAD_X = 98;
+  const PAD_TOP = 112;
+  const PAD_BOT = 86;
+  const GAP_X = 48;
+  const GAP_Y = 44;
 
   const prodsByFam = new Map();
   PRODUCTS.forEach(p => {
@@ -8926,7 +8935,7 @@ function buildAllProductsView(){
   const productNodes = [];
   prodsByFam.forEach((prods, famId) => {
     const center = familyPos.get(famId) || { x: 0, y: 0 };
-    const innerCap = Math.min(prods.length, 10);
+    const innerCap = Math.min(prods.length, 8);
     const outerProds = prods.slice(innerCap);
     const placeRing = (list, radius, angleOffset) => {
       const n = list.length;
@@ -8946,8 +8955,8 @@ function buildAllProductsView(){
         });
       });
     };
-    placeRing(prods.slice(0, innerCap), 44, -Math.PI / 2);
-    placeRing(outerProds, 64, -Math.PI / 2 + Math.PI / Math.max(1, outerProds.length));
+    placeRing(prods.slice(0, innerCap), 46, -Math.PI / 2);
+    placeRing(outerProds, 74, -Math.PI / 2 + Math.PI / Math.max(1, outerProds.length));
   });
 
   const norm = v => (typeof v === "object" && v !== null ? v.id : v);
