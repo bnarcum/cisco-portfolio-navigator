@@ -70,17 +70,9 @@ async function main() {
     run("git checkout main");
     run("git merge dev -m \"Merge dev for GitHub Pages deploy\"");
     run("git push origin main");
-    if (!opts.skipProduction) {
-      console.log("\nWaiting 8s for pages-build-deployment to start…");
-      await sleep(8000);
-      await recoverTarget("production");
-    }
     run("git checkout dev");
     if (!opts.skipPreview) {
       run("git push preview dev:main");
-      console.log("\nWaiting 5s for preview Pages build…");
-      await sleep(5000);
-      await recoverTarget("preview");
     }
   }
 

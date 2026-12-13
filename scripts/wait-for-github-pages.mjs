@@ -174,14 +174,17 @@ async function waitForTarget(name, target, expected, timeoutSec, intervalSec, us
       return { ok: true, live: lastLive, build: lastBuild };
     }
 
-    // Auto-recover only on real wedge signals — not "old version still live while build runs"
+    // Auto-recover only on genuine wedge signals — NEVER interrupt a fresh (<3m) building deploy!
+    const buildAgeSec = lastBuild?.created_at ? (Date.now() - Date.parse(lastBuild.created_at)) / 1000 : 0;
+    const isFreshBuilding = buildStatus === "building" && buildAgeSec < 180;
     const wedged =
       useGh &&
       !recoveryAttempted &&
+      !isFreshBuilding &&
       polls >= 4 &&
-      (pagesStatus === "errored" ||
-        buildStatus === "errored" ||
-        (buildStatus === "building" && polls >= 12 && lastLive !== expected));
+      (buildStatus === "errored" ||
+        (pagesStatus === "errored" && buildStatus !== "building") ||
+        (buildStatus === "building" && buildAgeSec >= 180 && lastLive !== expected));
     if (wedged) {
       recoveryAttempted = true;
       console.log(`  [${name}] wedged deploy detected — running pages-recovery…`);

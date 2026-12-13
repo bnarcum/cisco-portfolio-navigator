@@ -153,43 +153,29 @@ function cancelStuckPagesWorkflowRuns(slug, quiet) {
 
 function isWedged(pagesMeta, build, deployments, expectedShaFull) {
   if (!pagesMeta) return false;
-  if (pagesMeta.status === "errored") return true;
-  if (build?.status === "errored") return true;
-
   const sha7 = expectedShaFull?.slice(0, 7);
-  const failures = deployments.filter(d => d.latestStatus?.state === "FAILURE");
-  const errors = deployments.filter(d => d.latestStatus?.state === "ERROR");
+  const buildAgeSec = build?.created_at ? (Date.now() - Date.parse(build.created_at)) / 1000 : 0;
+  const buildForExpected = !sha7 || !build?.commit || build.commit.startsWith(sha7);
+
+  // Never sabotage a fresh in-flight build (< 3 min old) for the expected commit.
+  if (buildForExpected && build?.status === "building" && buildAgeSec < 180) {
+    return false;
+  }
+
+  if (buildForExpected && build?.status === "errored") return true;
+  if (buildForExpected && build?.status === "building" && buildAgeSec >= 180) return true;
+  if (pagesMeta.status === "errored" && (!buildForExpected || build?.status !== "building")) return true;
+
+  const failures = deployments.filter(d => d.latestStatus?.state === "FAILURE" || d.latestStatus?.state === "ERROR");
   const inProgress = deployments.filter(d =>
     ["IN_PROGRESS", "QUEUED", "PENDING"].includes(d.latestStatus?.state)
   );
   const successExpected = deployments.find(
-    d => d.latestStatus?.state === "SUCCESS" && d.commitOid?.startsWith(sha7)
-  );
-  const successOther = deployments.find(
-    d => d.latestStatus?.state === "SUCCESS" && !d.commitOid?.startsWith(sha7)
+    d => d.latestStatus?.state === "SUCCESS" && sha7 && d.commitOid?.startsWith(sha7)
   );
 
-  // Failures/errors with no successful deploy for the expected commit.
-  if ((failures.length > 0 || errors.length > 0) && !successExpected) return true;
-
-  // Piled-up environment deployments (Actions + legacy fighting each other).
+  if (failures.length > 0 && !successExpected && (!buildForExpected || build?.status !== "building")) return true;
   if (inProgress.length > 1) return true;
-
-  // Stale SUCCESS on another commit while the current legacy build is stuck or errored.
-  if (successOther && !successExpected) {
-    if (build?.status === "errored" || pagesMeta.status === "errored") return true;
-    if (build?.status === "building" && (build.duration === 0 || build.duration == null)) return true;
-  }
-
-  // Legacy build stuck at duration 0 with blocking deployment noise.
-  if (
-    build?.status === "building" &&
-    (build.duration === 0 || build.duration == null) &&
-    (failures.length > 0 || errors.length > 0 || inProgress.length > 0)
-  ) {
-    return true;
-  }
-
   return false;
 }
 
@@ -225,10 +211,27 @@ export async function recoverPages(target, opts = {}) {
   const wedged = isWedged(pagesMeta, build, deployments, sha);
   log(`  pages=${pagesMeta?.status || "?"} build=${build?.status || "?"} deployments=${deployments.length} wedged=${wedged}`, quiet);
 
-  if (!wedged && pagesMeta?.status === "built" && build?.status !== "errored") {
+  if (!wedged) {
     log(`  no recovery needed`, quiet);
     return { recovered: false, reason: "healthy" };
   }
+
+  // Cancel any stuck in_progress pages-build-deployment run older than 3 min
+  try {
+    const rawRuns = execSync(
+      `gh run list --repo ${cfg.slug} --workflow=pages-build-deployment --limit 5 --json databaseId,status,createdAt`,
+      { encoding: "utf8", cwd: ROOT }
+    );
+    for (const r of JSON.parse(rawRuns)) {
+      const age = (Date.now() - Date.parse(r.createdAt)) / 1000;
+      if ((r.status === "in_progress" || r.status === "queued") && age >= 180) {
+        try {
+          execSync(`gh run cancel ${r.databaseId} --repo ${cfg.slug}`, { stdio: "ignore", cwd: ROOT });
+          actions.push(`cancelled stuck run ${String(r.databaseId).slice(-6)}`);
+        } catch { /* ignore */ }
+      }
+    }
+  } catch { /* ignore */ }
 
   actions.push(...cancelStuckPagesWorkflowRuns(cfg.slug, quiet));
 
@@ -259,15 +262,17 @@ export async function recoverPages(target, opts = {}) {
     }
   }
 
-  // 3) Reaffirm legacy-only Pages (never workflow — conflicts with pages-build-deployment)
-  try {
-    ghApi(`repos/${cfg.slug}/pages`, {
-      method: "PUT",
-      fields: { build_type: "legacy", "source[branch]": cfg.branch, "source[path]": cfg.path }
-    });
-    actions.push("reaffirmed legacy pages");
-  } catch (err) {
-    log(`  legacy reaffirm failed: ${err.message}`, quiet);
+  // 3) Only reaffirm legacy Pages if build_type drifted (PUT /pages mid-build interrupts deploys)
+  if (pagesMeta?.build_type !== "legacy") {
+    try {
+      ghApi(`repos/${cfg.slug}/pages`, {
+        method: "PUT",
+        fields: { build_type: "legacy", "source[branch]": cfg.branch, "source[path]": cfg.path }
+      });
+      actions.push("reaffirmed legacy pages");
+    } catch (err) {
+      log(`  legacy reaffirm failed: ${err.message}`, quiet);
+    }
   }
 
   // 4) Queue a legacy build. Do NOT rerun pages-build-deployment — it uses
