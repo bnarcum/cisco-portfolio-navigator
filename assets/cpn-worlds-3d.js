@@ -81,12 +81,35 @@
     el.innerHTML = `<span class="dot" style="background:${color};box-shadow:0 0 8px ${color};"></span><span>${title}</span>${sub ? `<span class="sub">${sub}</span>` : ""}`;
     if (onClick) el.addEventListener("click", onClick);
     labelsEl.appendChild(el);
-    activeLabels.push({ el, pos: vec3.clone(), tmp: new THREE.Vector3() });
-    return el;
+    const rec = { el, pos: vec3.clone(), tmp: new THREE.Vector3(), hidden: false };
+    activeLabels.push(rec);
+    return rec;
+  }
+  function addCallout3D(vec3, title, sub, tone = "info") {
+    const el = document.createElement("div");
+    el.className = `w3d-lbl callout ${tone}`;
+    el.style.pointerEvents = "none";
+    const rec = {
+      el, pos: vec3.clone(), tmp: new THREE.Vector3(), hidden: true,
+      set(nextTitle, nextSub, nextTone, nextPos) {
+        if (nextPos) this.pos.copy(nextPos);
+        this.el.className = `w3d-lbl callout ${nextTone || "info"}`;
+        const dotCol = nextTone === "alert" ? "#ff4d63" : nextTone === "warn" ? "#fbab18" : nextTone === "sec" ? "#e5007e" : nextTone === "ok" ? "#6cc04a" : "#02c8ff";
+        this.el.innerHTML = `<span class="dot" style="background:${dotCol};box-shadow:0 0 8px ${dotCol};"></span><span>${nextTitle}</span>${nextSub ? `<span class="sub">${nextSub}</span>` : ""}`;
+        this.hidden = false;
+      },
+      hide() { this.hidden = true; this.el.style.opacity = "0"; }
+    };
+    rec.set(title, sub, tone);
+    rec.hide();
+    labelsEl.appendChild(el);
+    activeLabels.push(rec);
+    return rec;
   }
   function updateLabels3D() {
     const w = window.innerWidth, h = window.innerHeight;
     for (const item of activeLabels) {
+      if (item.hidden) { item.el.style.opacity = "0"; continue; }
       item.tmp.copy(item.pos).project(camera);
       if (item.tmp.z > 1 || item.tmp.z < -1) { item.el.style.opacity = "0"; continue; }
       const x = (item.tmp.x * 0.5 + 0.5) * w;
@@ -172,11 +195,12 @@
             <div class="w3d-swim-top">
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <button type="button" class="w3d-btn primary" id="w3d-g-play">Pause</button>
-                <span id="w3d-g-clock" style="font-size:12px;font-weight:700;color:#02c8ff;min-width:52px;">T+0.4s</span>
-                <input type="range" id="w3d-g-scrub" min="0" max="100" value="35" style="width:220px;accent-color:#02c8ff;cursor:pointer;"/>
-                <span id="w3d-g-cap" style="font-size:12px;font-weight:600;"></span>
+                <span class="w3d-stage-pill" id="w3d-g-stage">Step 1</span>
+                <span id="w3d-g-clock" style="font-size:12px;font-weight:700;color:#02c8ff;min-width:52px;">T+0.0s</span>
+                <input type="range" id="w3d-g-scrub" min="0" max="100" value="0" style="width:200px;accent-color:#02c8ff;cursor:pointer;"/>
+                <span id="w3d-g-cap" style="font-size:12.5px;font-weight:600;"></span>
               </div>
-              <span style="font-size:11px;color:#7fa0be;">Drag timeline or click any swimlane bar</span>
+              <span style="font-size:11px;color:#7fa0be;">Scrub timeline or click any swimlane / step card</span>
             </div>
             <div class="w3d-swim-rows" id="w3d-g-swims"></div>
           </div>
@@ -244,6 +268,7 @@
             <div class="w3d-title" id="w3d-wi-hl"></div>
             <div class="w3d-lede" id="w3d-wi-desc"></div>
             <div class="w3d-kpis" id="w3d-wi-kpis"></div>
+            <div class="w3d-walk-steps" id="w3d-wi-steps" style="display:none;"></div>
             <div class="w3d-eyebrow">Active Cisco Gear</div>
             <div id="w3d-wi-gear"></div>
           </aside>
@@ -334,8 +359,10 @@
   ];
   const GLOBE_SCENS = {
     ransomware: {
-      siteId:"lon", eye:"London HQ · Ransomware Defense", hl1:"Zero-day lateral probe.", hl2:"Contained in 1.8 seconds.",
+      siteId:"lon", camFocus:[46, -16], eye:"London HQ · Ransomware Defense",
+      hl1:"Zero-day lateral probe.", hl2:"Contained in 1.8 seconds.", withoutHl2:"19.4 hours to contain.",
       desc:"Anomalous SMB encryption starts on London Floor 4. ISE revokes SGT, Hypershield drops East–West probes, and Cloud Control verifies closure across 12 hubs.",
+      withoutDesc:"Without dynamic SGT isolation or cross-domain correlation, lateral SMB encryption spreads unchecked from London to Frankfurt, Dublin, and New York across 38 hosts.",
       blast:["fra","dub","nyc"], isPublic: false,
       with: {
         kpis:[["Containment","1.8 sec","good"],["Lateral Spread","0 hosts","good"],["Hubs Shielded","12 of 12","good"],["Auto-Closed","Verified","good"]],
@@ -369,8 +396,10 @@
       }
     },
     brownout: {
-      siteId:"tok", eye:"Tokyo Hub · Branch ISP Brownout", hl1:"Carrier transit brownout.", hl2:"Sub-second SD-WAN shift.",
+      siteId:"tok", camFocus:[18, 128], eye:"Tokyo Hub · Branch ISP Brownout",
+      hl1:"Carrier transit brownout.", hl2:"Sub-second SD-WAN shift.", withoutHl2:"47-minute Webex outage.",
       desc:"External transit hop #6 spikes to 4.8% packet loss between Tokyo and Singapore. ThousandEyes isolates the exact carrier hop while SD-WAN moves Webex seamlessly.",
+      withoutDesc:"The primary ISP link stays UP/UP while hidden transit loss degrades 18 APAC Webex rooms to 1.9 MOS and static IPsec tunnels flap for 47 minutes.",
       blast:["sin","sjc","syd"], isPublic: false,
       with: {
         kpis:[["Failover","0.9 sec","good"],["Webex MOS","4.3 / 5","good"],["Dropped Calls","0 rooms","good"],["Root Cause","Hop #6","good"]],
@@ -404,8 +433,10 @@
       }
     },
     "ai-burst": {
-      siteId:"dfw", eye:"Dallas AI Data Center · 256-GPU Burst", hl1:"Synchronized AI training burst.", hl2:"98% fabric utilization.",
+      siteId:"dfw", camFocus:[35, -96], eye:"Dallas AI Data Center · 256-GPU Burst",
+      hl1:"Synchronized AI training burst.", hl2:"98% fabric utilization.", withoutHl2:"64 GPUs stalled in PFC storm.",
       desc:"All-Reduce collectives surge across Dallas 800G Silicon One leaf-spine switches. Nexus Dashboard tunes congestion live while AI Defense guards runtime inference.",
+      withoutDesc:"Static ECMP hashes elephant flows onto Spine #3, triggering a PFC pause storm that stalls 64 GPUs, slows training by 42%, and leaves inference endpoints unguarded.",
       blast:["sjc","nyc"], isPublic: false,
       with: {
         kpis:[["GPU Efficiency","98%","good"],["Job Completion","-31% faster","good"],["PFC Storms","0","good"],["AI Guardrails","Active","good"]],
@@ -439,8 +470,10 @@
       }
     },
     pqc: {
-      siteId:"nyc", eye:"Global WAN · Post-Quantum Readiness", hl1:"Quantum-safe cryptography.", hl2:"Aligned to CNSA 2.0.",
+      siteId:"nyc", camFocus:[34, -40], eye:"Global WAN · Post-Quantum Readiness",
+      hl1:"Quantum-safe cryptography.", hl2:"Aligned to CNSA 2.0.", withoutHl2:"Exposed to harvest-now risk.",
       desc:"Cisco IQ inventories legacy RSA/ECC tunnels worldwide while IOS-XE MACsec, IPsec, Secure Firewall, and Cloud Control phase in public PQC roadmap targets.",
+      withoutDesc:"Without automated cipher discovery or phased PQC upgrades, classical RSA/ECC WAN traffic can be harvested today for future decryption while compliance gaps widen.",
       blast:["lon","fra","sjc"], isPublic: true,
       with: {
         kpis:[["IOS-XE Target","Dec 2026","good"],["Firewall / ISE","2027 Track","good"],["Standard","CNSA 2.0","good"],["Crypto Audit","Automated","good"]],
@@ -595,46 +628,329 @@
     });
 
     const pulses = [];
+    const baseLinks = [];
     GLOBE_LINKS.forEach(([aId, bId], i) => {
       const a = siteMap[aId].pos, b = siteMap[bId].pos;
       const dist = a.distanceTo(b);
       const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(1.06 + Math.min(dist, 1.6) * 0.18);
       const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-      scene.add(new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 36, 0.0042, 6, false),
-        new THREE.MeshBasicMaterial({ color: 0x2fb4ff, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending })
-      ));
+      const mat = new THREE.MeshBasicMaterial({ color: 0x2fb4ff, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending });
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, 0.0042, 6, false), mat);
+      scene.add(mesh);
       const sp = getGlowSprite(0x7fe3ff, 0.095);
       scene.add(sp);
       pulses.push({ curve, sp, t: (i * 0.17) % 1, speed: 0.16 + (i % 4) * 0.03 });
+      baseLinks.push({ aId, bId, curve, mesh, mat, sp, idx: i });
     });
 
     const dynGroup = new THREE.Group();
     scene.add(dynGroup);
-    const gState = { sc: "ransomware", mode: "with", t: 35, playing: true };
+    const gState = { sc: "ransomware", mode: "with", t: 0, playing: true };
+    let stage = null;
+    let gCallouts = [];
+
+    function makeDynArc(aPos, bPos, lift, color, radius = 0.009) {
+      const mid = aPos.clone().add(bPos).multiplyScalar(0.5).normalize().multiplyScalar(lift);
+      const curve = new THREE.QuadraticBezierCurve3(aPos, mid, bPos);
+      const geo = new THREE.TubeGeometry(curve, 36, radius, 7, false);
+      const total = geo.index ? geo.index.count : geo.attributes.position.count;
+      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending });
+      const mesh = new THREE.Mesh(geo, mat);
+      dynGroup.add(mesh);
+      return {
+        curve, geo, mat, mesh, mid: curve.getPoint(0.5),
+        setFrac(f) {
+          const c = THREE.MathUtils.clamp(f, 0, 1);
+          mesh.visible = c > 0.01;
+          geo.setDrawRange(0, Math.floor(total * c));
+        }
+      };
+    }
+
+    function makeSiteRing(pos, r0, r1, color) {
+      const m = new THREE.Mesh(
+        new THREE.RingGeometry(r0, r1, 32),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+      );
+      const n = pos.clone().normalize();
+      m.position.copy(pos).addScaledVector(n, 0.016);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+      dynGroup.add(m);
+      return m;
+    }
+
+    function makeOrb(pos, r, color) {
+      const g = new THREE.Group();
+      g.position.copy(pos);
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 14), new THREE.MeshBasicMaterial({ color })));
+      g.add(getGlowSprite(color, r * 6.5));
+      dynGroup.add(g);
+      return g;
+    }
+
+    function clearDynGroup() {
+      while (dynGroup.children.length) dynGroup.remove(dynGroup.children[0]);
+      baseLinks.forEach(bl => { bl.mat.color.setHex(0x2fb4ff); bl.mat.opacity = 0.34; });
+      gCallouts.forEach(c => c.hide());
+    }
+
+    function buildStageActors() {
+      clearDynGroup();
+      const S = GLOBE_SCENS[gState.sc] || GLOBE_SCENS.ransomware;
+      const site = siteMap[S.siteId];
+      const norm = site.pos.clone().normalize();
+      const top = norm.clone().multiplyScalar(1.56);
+      const beamMat = new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending });
+      const beam = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(site.pos, top), 12, 0.011, 8, false), beamMat);
+      beam.visible = false; dynGroup.add(beam);
+
+      const shieldMat = new THREE.MeshBasicMaterial({ color: 0x6cc04a, transparent: true, opacity: 0.28, wireframe: true });
+      const shield = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20), shieldMat);
+      shield.position.copy(site.pos); shield.visible = false; dynGroup.add(shield);
+
+      const collar = makeSiteRing(site.pos, 0.075, 0.105, 0xe5007e); collar.visible = false;
+      const alertRing = makeSiteRing(site.pos, 0.05, 0.085, 0xff3b4f); alertRing.visible = false;
+
+      const stageArcs = [], stagePkts = [], targetRings = [], extra = {};
+      const addPkt = (curve, col, sz = 0.13, speed = 0.55) => {
+        const sp = getGlowSprite(col, sz); sp.visible = false; dynGroup.add(sp);
+        stagePkts.push({ curve, sp, speed, off: Math.random() });
+      };
+
+      if (gState.sc === "ransomware") {
+        S.blast.forEach(bid => {
+          const bPos = siteMap[bid].pos;
+          const arc = makeDynArc(site.pos, bPos, 1.24, 0xff3b4f, 0.0095);
+          arc.setFrac(0); stageArcs.push({ bid, arc });
+          const tr = makeSiteRing(bPos, 0.05, 0.082, 0xff3b4f); tr.visible = false;
+          targetRings.push({ bid, ring: tr, pos: bPos });
+          addPkt(arc.curve, 0xff4d63, 0.14, 0.55);
+        });
+      } else if (gState.sc === "brownout") {
+        const badArc = makeDynArc(siteMap.tok.pos, siteMap.sin.pos, 1.20, 0xff3b4f, 0.011);
+        const hopOrb = makeOrb(badArc.mid, 0.036, 0xff3b4f);
+        const teBeam = makeDynArc(siteMap.tok.pos, badArc.mid, 1.34, 0xfbab18, 0.007);
+        const bk1 = makeDynArc(siteMap.tok.pos, siteMap.sjc.pos, 1.28, 0x6cc04a, 0.010);
+        const bk2 = makeDynArc(siteMap.tok.pos, siteMap.syd.pos, 1.24, 0x6cc04a, 0.010);
+        const bk3 = makeDynArc(siteMap.syd.pos, siteMap.sin.pos, 1.22, 0x6cc04a, 0.010);
+        const flapArc = makeDynArc(siteMap.sin.pos, siteMap.syd.pos, 1.18, 0xff3b4f, 0.009);
+        [teBeam, bk1, bk2, bk3, flapArc].forEach(a => a.setFrac(0));
+        addPkt(bk1.curve, 0x6cc04a, 0.14, 0.72); addPkt(bk2.curve, 0x6cc04a, 0.14, 0.72); addPkt(bk3.curve, 0x6cc04a, 0.14, 0.72);
+        addPkt(badArc.curve, 0xff4d63, 0.13, 0.35);
+        extra.badArc = badArc; extra.hopOrb = hopOrb; extra.teBeam = teBeam;
+        extra.backups = [bk1, bk2, bk3]; extra.flapArc = flapArc;
+      } else if (gState.sc === "ai-burst") {
+        const peers = ["sjc", "nyc", "lon"];
+        peers.forEach((pid, idx) => {
+          const lift = 1.20 + idx * 0.05;
+          const arc = makeDynArc(site.pos, siteMap[pid].pos, lift, gState.mode === "with" ? 0x02c8ff : 0xff3b4f, idx === 0 && gState.mode === "without" ? 0.015 : 0.010);
+          arc.setFrac(0); stageArcs.push({ bid: pid, arc });
+          for (let k = 0; k < 2; k++) addPkt(arc.curve, gState.mode === "with" ? 0x7fe3ff : 0xff4d63, 0.14, 0.78);
+        });
+        extra.stallOrb = makeOrb(stageArcs[0].arc.mid, 0.04, 0xff3b4f);
+        extra.stallOrb.visible = false;
+      } else if (gState.sc === "pqc") {
+        const sweep = new THREE.Mesh(
+          new THREE.TorusGeometry(1.045, 0.009, 8, 96),
+          new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+        );
+        sweep.rotation.x = Math.PI / 2; sweep.visible = false; dynGroup.add(sweep);
+        extra.sweep = sweep;
+        extra.siphons = [baseLinks[0], baseLinks[1], baseLinks[5]].map(bl => {
+          const mp = bl.curve.getPoint(0.5);
+          const out = mp.clone().normalize().multiplyScalar(1.52);
+          const m = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.LineCurve3(mp, out), 8, 0.0085, 6, false),
+            new THREE.MeshBasicMaterial({ color: 0xff3b4f, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+          );
+          m.visible = false; dynGroup.add(m);
+          return { mesh: m, mid: mp };
+        });
+      }
+
+      stage = { site, beam, beamMat, shield, shieldMat, collar, alertRing, stageArcs, stagePkts, targetRings, extra };
+    }
+
+    function updateStageActors(t, elapsed) {
+      if (!stage) return;
+      const w = gState.mode === "with";
+      const [c0, c1, c2] = gCallouts;
+      gCallouts.forEach(c => c.hide());
+      const siteUp = stage.site.pos.clone().normalize().multiplyScalar(1.22);
+
+      if (gState.sc === "ransomware") {
+        if (w) {
+          stage.alertRing.visible = t < 38;
+          stage.alertRing.scale.setScalar(1 + Math.sin(elapsed * 7) * 0.2);
+          stage.collar.visible = t >= 20;
+          stage.beam.visible = t >= 22;
+          stage.beamMat.color.setHex(t >= 80 ? 0x6cc04a : t >= 68 ? 0xfbab18 : 0x02c8ff);
+          stage.shield.visible = t >= 42;
+          stage.shieldMat.color.setHex(t >= 80 ? 0x6cc04a : 0x02c8ff);
+          stage.shield.rotation.y = elapsed * 0.8;
+          landUniforms.uWaveCol.value.setHex(t < 22 ? 0xff3b4f : t < 44 ? 0xe5007e : t < 80 ? 0x02c8ff : 0x6cc04a);
+          const probeFrac = t < 20 ? (t / 20) * 0.24 : t < 48 ? 0.24 * (1 - (t - 20) / 28) : 0;
+          stage.stageArcs.forEach(sa => sa.arc.setFrac(probeFrac));
+          stage.stagePkts.forEach((p, idx) => { p.sp.visible = t >= 5 && t < 55; p.sp.position.copy(p.curve.getPoint(((elapsed * p.speed + idx * 0.3) % 0.22))); });
+          if (t < 20) c0?.set("SMB Anomaly Detected", "London Floor 4", "alert", siteUp);
+          else if (t < 45) c0?.set("ISE Revoked SGT 14", "Catalyst port isolated", "sec", siteUp);
+          else if (t < 72) c0?.set("Hypershield Micro-Drop", "42 lateral probes blocked", "info", siteUp);
+          else if (t < 86) c0?.set("XDR + Splunk Correlated", "Verifying 12 global hubs", "warn", siteUp);
+          else c0?.set("Contained in 1.8s", "0 hosts spread · 12/12 clean", "ok", siteUp);
+        } else {
+          stage.alertRing.visible = true; stage.beam.visible = false; stage.shield.visible = false; stage.collar.visible = false;
+          landUniforms.uWaveCol.value.setHex(0xff3b4f);
+          const f0 = THREE.MathUtils.clamp((t - 12) / 26, 0, 1);
+          const f1 = THREE.MathUtils.clamp((t - 36) / 26, 0, 1);
+          const f2 = THREE.MathUtils.clamp((t - 60) / 28, 0, 1);
+          [f0, f1, f2].forEach((f, idx) => {
+            stage.stageArcs[idx]?.arc.setFrac(f);
+            if (stage.targetRings[idx]) stage.targetRings[idx].ring.visible = f >= 0.92;
+            const p = stage.stagePkts[idx];
+            if (p) { p.sp.visible = f > 0.05; p.sp.position.copy(p.curve.getPoint(((elapsed * 0.45 + idx * 0.3) % Math.max(0.08, f)))); }
+          });
+          c0?.set(t < 20 ? "Ransomware Starts" : "Lateral Spread Unchecked", t < 20 ? "1 host encrypting" : `${Math.round(1 + (t / 100) * 37)} hosts impacted`, "alert", siteUp);
+          if (f0 >= 0.9) c1?.set("Frankfurt Infected", "Flat VLAN spread", "alert", siteMap.fra.pos.clone().normalize().multiplyScalar(1.18));
+          if (f2 >= 0.85) c2?.set("New York Impacted", "3 regions affected", "alert", siteMap.nyc.pos.clone().normalize().multiplyScalar(1.18));
+        }
+      } else if (gState.sc === "brownout") {
+        const { badArc, hopOrb, teBeam, backups, flapArc } = stage.extra;
+        const hopUp = badArc.mid.clone().normalize().multiplyScalar(1.30);
+        if (w) {
+          badArc.setFrac(1); badArc.mat.opacity = t < 48 ? 0.92 : 0.22;
+          hopOrb.visible = true; hopOrb.scale.setScalar(t < 48 ? 1 + Math.sin(elapsed * 9) * 0.28 : 0.65);
+          teBeam.setFrac(THREE.MathUtils.clamp((t - 18) / 20, 0, 1));
+          stage.beam.visible = t >= 24; stage.beamMat.color.setHex(t >= 72 ? 0x6cc04a : 0xfbab18);
+          const bkF = THREE.MathUtils.clamp((t - 44) / 22, 0, 1);
+          backups.forEach(a => a.setFrac(bkF));
+          stage.stagePkts.forEach((p, idx) => {
+            if (idx < 3) { p.sp.visible = bkF > 0.3; p.sp.position.copy(p.curve.getPoint((elapsed * p.speed + idx * 0.3) % 1)); }
+            else { p.sp.visible = t < 48; p.sp.position.copy(p.curve.getPoint((elapsed * 0.25) % 0.52)); }
+          });
+          landUniforms.uWaveCol.value.setHex(t < 20 ? 0xff3b4f : t < 48 ? 0xfbab18 : 0x6cc04a);
+          if (t < 20) c1?.set("Primary ISP Brownout", "4.8% loss on Tokyo–Singapore", "alert", hopUp);
+          else if (t < 46) c1?.set("ThousandEyes Proof", "External transit Hop #6 fault", "warn", hopUp);
+          else {
+            c1?.set("Primary ISP Bypassed", "Carrier ticket auto-filed", "warn", hopUp);
+            c0?.set(t < 75 ? "SD-WAN Shifting Fiber" : "Webex MOS 4.3 · 0 Drops", "Backup fiber + Secure Access", "ok", siteUp);
+          }
+        } else {
+          badArc.setFrac(1); badArc.mat.opacity = 0.45 + Math.abs(Math.sin(elapsed * 7)) * 0.5;
+          hopOrb.visible = true; teBeam.setFrac(0); backups.forEach(a => a.setFrac(0));
+          flapArc.setFrac(t >= 28 ? 1 : 0); flapArc.mat.opacity = Math.sin(elapsed * 12) > 0 ? 0.9 : 0.12;
+          stage.stagePkts.forEach((p, idx) => { p.sp.visible = idx === 3; if (idx === 3) p.sp.position.copy(p.curve.getPoint((elapsed * 0.2) % 0.55)); });
+          landUniforms.uWaveCol.value.setHex(0xff3b4f);
+          c1?.set("Hidden Transit Loss", "Interface still reports UP/UP", "alert", hopUp);
+          if (t >= 28) c0?.set("18 Webex Rooms Freezing", t >= 62 ? "VPN tunnels flapping · 47m outage" : "MOS 1.9 · War room disputing ISP", "alert", siteUp);
+        }
+      } else if (gState.sc === "ai-burst") {
+        if (w) {
+          stage.extra.stallOrb.visible = false;
+          const spray = THREE.MathUtils.clamp((t - 10) / 30, 0, 1);
+          stage.stageArcs.forEach(sa => { sa.arc.setFrac(spray); sa.arc.mat.color.setHex(t >= 78 ? 0x6cc04a : 0x02c8ff); });
+          stage.collar.visible = t >= 52; stage.collar.rotation.z = elapsed * 1.4;
+          stage.beam.visible = t >= 35; stage.beamMat.color.setHex(t >= 78 ? 0x6cc04a : 0x02c8ff);
+          stage.shield.visible = t >= 56; stage.shieldMat.color.setHex(t >= 78 ? 0x6cc04a : 0xe5007e);
+          stage.stagePkts.forEach((p, idx) => { p.sp.visible = spray > 0.2; p.sp.position.copy(p.curve.getPoint((elapsed * p.speed + idx * 0.27) % 1)); });
+          landUniforms.uWaveCol.value.setHex(t < 52 ? 0x02c8ff : t < 78 ? 0xe5007e : 0x6cc04a);
+          if (t < 20) c0?.set("256-GPU All-Reduce Burst", "Synchronized training surge", "info", siteUp);
+          else if (t < 54) c0?.set("Silicon One 800G Spray", "Balanced across all spines · 0 PFC", "info", siteUp);
+          else if (t < 78) c0?.set("AI Defense Guardrails", "Runtime prompts & endpoints verified", "sec", siteUp);
+          else c0?.set("98% GPU Efficiency", "-31% faster completion · 0 stalls", "ok", siteUp);
+        } else {
+          stage.stageArcs.forEach((sa, idx) => sa.arc.setFrac(idx === 0 ? THREE.MathUtils.clamp(t / 25, 0, 1) : 0));
+          stage.extra.stallOrb.visible = t >= 25;
+          stage.extra.stallOrb.scale.setScalar(1 + Math.sin(elapsed * 8) * 0.25);
+          stage.stagePkts.forEach((p, idx) => {
+            p.sp.visible = idx < 2 && t >= 8;
+            const stalled = t >= 25 ? 0.44 + idx * 0.06 + Math.sin(elapsed * 10 + idx) * 0.015 : (elapsed * 0.4 + idx * 0.3) % 0.5;
+            p.sp.position.copy(p.curve.getPoint(stalled));
+          });
+          landUniforms.uWaveCol.value.setHex(0xff3b4f);
+          c0?.set(t < 25 ? "ECMP Hash Collision" : "PFC Pause Storm · 64 GPUs Stalled", t >= 65 ? "61% GPU util · +42% slower · No AI guardrails" : "Spine #3 saturated", "alert", siteUp);
+          if (t >= 25) c1?.set("Congestion Bottleneck", "Packets stalled on Spine #3", "alert", stage.extra.stallOrb.position.clone().normalize().multiplyScalar(1.30));
+        }
+      } else if (gState.sc === "pqc") {
+        const { sweep, siphons } = stage.extra;
+        if (w) {
+          siphons.forEach(s => { s.mesh.visible = false; });
+          sweep.visible = t < 85;
+          const latY = Math.cos((t / 85) * Math.PI);
+          sweep.position.y = latY * 0.96;
+          sweep.scale.setScalar(Math.max(0.25, Math.sqrt(Math.max(0.05, 1 - latY * latY * 0.88))));
+          const upgradedCount = Math.floor((t / 85) * baseLinks.length);
+          baseLinks.forEach((bl, idx) => {
+            const done = idx < upgradedCount;
+            bl.mat.color.setHex(done ? (t >= 80 ? 0x6cc04a : 0x02c8ff) : 0xfbab18);
+            bl.mat.opacity = done ? 0.78 : 0.48;
+          });
+          stage.beam.visible = t >= 20; stage.beamMat.color.setHex(t >= 80 ? 0x6cc04a : 0x02c8ff);
+          landUniforms.uWaveCol.value.setHex(t < 25 ? 0xfbab18 : t < 78 ? 0x02c8ff : 0x6cc04a);
+          if (t < 25) c0?.set("Cisco IQ Crypto Discovery", "Auditing legacy RSA/ECC tunnels", "warn", siteUp);
+          else if (t < 58) c0?.set("IOS-XE MACsec / IPsec PQC", "Dec 2026 public target · Upgrading links", "info", siteUp);
+          else if (t < 82) c0?.set("Firewall + ISE Quantum-Safe", "CNSA 2.0 phased key exchange", "sec", siteUp);
+          else c0?.set("Global PQC Roadmap Tracked", `${baseLinks.length}/${baseLinks.length} WAN links mapped`, "ok", siteUp);
+        } else {
+          sweep.visible = false;
+          baseLinks.forEach(bl => { bl.mat.color.setHex(0xfbab18); bl.mat.opacity = 0.55; });
+          siphons.forEach((s, idx) => { s.mesh.visible = t >= 25 + idx * 14; });
+          landUniforms.uWaveCol.value.setHex(0xff3b4f);
+          c0?.set("Legacy Classical RSA/ECC", t < 28 ? "No automated cipher inventory" : "Harvest-Now traffic capture risk", "alert", siteUp);
+          if (t >= 35) c1?.set("Encrypted Traffic Intercepted", "Stored for future quantum decryption", "alert", siphons[0].mid.clone().normalize().multiplyScalar(1.34));
+        }
+      }
+    }
+
+    const STAGE_LABELS = {
+      with:    [["Detect","alert"],["Contain","sec"],["Enforce","info"],["Correlate","warn"],["Verified","ok"]],
+      without: [["Alert","alert"],["Spreading","alert"],["Degraded","warn"],["Impacted","alert"],["Manual Recovery","alert"]]
+    };
+
+    function buildSwimDOM() {
+      const S = GLOBE_SCENS[gState.sc] || GLOBE_SCENS.ransomware;
+      const M = S[gState.mode];
+      const sw = document.getElementById("w3d-g-swims");
+      sw.innerHTML = M.lanes.map(ln => `
+        <div class="w3d-swim-row">
+          <div class="w3d-swim-lbl">${ln.n}</div>
+          <div class="w3d-swim-track">
+            ${ln.b.map(x => `<div class="w3d-swim-bar" data-l="${x.l}" data-r="${x.l + x.w}" style="left:${x.l}%;width:${x.w}%;background:${x.c}2b;border:1px solid ${x.c}aa;color:inherit;">${x.t}</div>`).join("")}
+            <div class="w3d-playhead" style="left:${gState.t}%;"></div>
+          </div>
+        </div>`).join("");
+      sw.querySelectorAll(".w3d-swim-bar").forEach(el => el.addEventListener("click", () => {
+        gState.t = +el.dataset.l + 4; gState.playing = false;
+        document.getElementById("w3d-g-play").textContent = "Play";
+        syncTimeline();
+      }));
+    }
 
     function syncTimeline() {
       const S = GLOBE_SCENS[gState.sc] || GLOBE_SCENS.ransomware;
       const M = S[gState.mode];
       const stepIdx = Math.min(4, Math.floor(gState.t / 20));
       const sec = ((gState.t / 100) * (gState.mode === "with" ? 1.8 : 19.4)).toFixed(1);
-      document.getElementById("w3d-g-clock").textContent = S.isPublic ? `Step ${stepIdx + 1}` : (gState.mode === "with" ? `T+${sec}s` : `T+${sec}h`);
+      document.getElementById("w3d-g-clock").textContent = S.isPublic ? `Phase ${stepIdx + 1}/5` : (gState.mode === "with" ? `T+${sec}s` : `T+${sec}h`);
       document.getElementById("w3d-g-cap").textContent = M.caps[stepIdx];
       document.getElementById("w3d-g-scrub").value = Math.round(gState.t);
-      const sw = document.getElementById("w3d-g-swims");
-      sw.innerHTML = M.lanes.map(ln => `
-        <div class="w3d-swim-row">
-          <div class="w3d-swim-lbl">${ln.n}</div>
-          <div class="w3d-swim-track">
-            ${ln.b.map(x => `<div class="w3d-swim-bar" data-j="${x.l+5}" style="left:${x.l}%;width:${x.w}%;background:${x.c}2b;border:1px solid ${x.c}aa;color:inherit;">${x.t}</div>`).join("")}
-            <div class="w3d-playhead" style="left:${gState.t}%;"></div>
-          </div>
-        </div>`).join("");
-      sw.querySelectorAll(".w3d-swim-bar").forEach(el => el.addEventListener("click", () => {
-        gState.t = +el.dataset.j; gState.playing = false;
-        document.getElementById("w3d-g-play").textContent = "Play";
-        syncTimeline();
-      }));
+      const [stName, stTone] = STAGE_LABELS[gState.mode][stepIdx];
+      const sp = document.getElementById("w3d-g-stage");
+      if (sp) { sp.textContent = `${stepIdx + 1}/5 · ${stName}`; sp.className = `w3d-stage-pill ${stTone}`; }
+
+      document.querySelectorAll("#w3d-g-swims .w3d-playhead").forEach(ph => { ph.style.left = gState.t + "%"; });
+      document.querySelectorAll("#w3d-g-swims .w3d-swim-bar").forEach(bar => {
+        const l = +bar.dataset.l, r = +bar.dataset.r;
+        bar.classList.toggle("is-active", gState.t >= l && gState.t <= r);
+        bar.classList.toggle("is-done", gState.t > r);
+      });
+      const activeDock = Math.min(2, Math.floor(gState.t / 34));
+      document.querySelectorAll("#w3d-g-tel .w3d-row").forEach((row, i) => {
+        row.classList.toggle("is-active", i === activeDock);
+        row.classList.toggle("is-pending", i > activeDock);
+        row.classList.toggle("alert", gState.mode === "without");
+        row.classList.toggle("ok", gState.mode === "with" && i === 2 && gState.t >= 78);
+      });
+      updateStageActors(gState.t, clock ? clock.elapsedTime : 0);
     }
 
     function syncScenario(fly = true) {
@@ -642,34 +958,11 @@
       const M = S[gState.mode];
       const site = siteMap[S.siteId];
       landUniforms.uFocus.value.copy(site.pos).normalize();
-      landUniforms.uWaveCol.value.set(gState.mode === "with" ? 0x6cc04a : 0xff3b4f);
-
-      while (dynGroup.children.length) dynGroup.remove(dynGroup.children[0]);
-      if (gState.mode === "with") {
-        const top = site.pos.clone().normalize().multiplyScalar(1.56);
-        dynGroup.add(new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.LineCurve3(site.pos, top), 12, 0.011, 8, false),
-          new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.80, blending: THREE.AdditiveBlending })
-        ));
-        const dome = new THREE.Mesh(
-          new THREE.SphereGeometry(0.11, 20, 20),
-          new THREE.MeshBasicMaterial({ color: 0x6cc04a, transparent: true, opacity: 0.24, wireframe: true })
-        );
-        dome.position.copy(site.pos);
-        dynGroup.add(dome);
-      } else {
-        S.blast.forEach(bid => {
-          const b = siteMap[bid].pos;
-          const mid = site.pos.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(1.24);
-          dynGroup.add(new THREE.Mesh(
-            new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(site.pos, mid, b), 28, 0.009, 6, false),
-            new THREE.MeshBasicMaterial({ color: 0xff3b4f, transparent: true, opacity: 0.86, blending: THREE.AdditiveBlending })
-          ));
-        });
-      }
+      buildStageActors();
 
       if (fly) {
-        const cp = site.pos.clone().normalize().multiplyScalar(3.35).add(new THREE.Vector3(0, 0.55, 0));
+        const focusVec = S.camFocus ? latLonToVec3(S.camFocus[0], S.camFocus[1], 1.0) : site.pos;
+        const cp = focusVec.clone().normalize().multiplyScalar(3.35).add(new THREE.Vector3(0, 0.22, 0));
         flyCamera(cp.x, cp.y, cp.z, 0, 0, 0);
       }
 
@@ -687,25 +980,37 @@
       });
 
       document.getElementById("w3d-g-eye").textContent = S.eye;
-      document.getElementById("w3d-g-hl").innerHTML = `${S.hl1} <span class="grad">${S.hl2}</span>`;
-      document.getElementById("w3d-g-desc").textContent = S.desc;
+      const hl2 = gState.mode === "with" ? S.hl2 : (S.withoutHl2 || S.hl2);
+      document.getElementById("w3d-g-hl").innerHTML = `${S.hl1} <span class="${gState.mode === 'with' ? 'grad' : ''}" style="${gState.mode === 'without' ? 'color:#ff5b70;' : ''}">${hl2}</span>`;
+      document.getElementById("w3d-g-desc").textContent = gState.mode === "with" ? S.desc : (S.withoutDesc || S.desc);
       const st = document.getElementById("w3d-g-st");
       st.textContent = gState.mode === "with" ? "Protected" : "Exposed";
       st.className = "w3d-badge " + (gState.mode === "with" ? "pub" : "ill");
       document.getElementById("w3d-g-kpis").innerHTML = M.kpis.map(([l, v, c]) =>
         `<div><div class="w3d-kpi-l">${l}</div><div class="w3d-kpi-v ${c}">${v}</div></div>`
       ).join("");
-      document.getElementById("w3d-g-tel").innerHTML = M.docks.map(([t, b, m]) =>
-        `<div class="w3d-row"><div><div style="font-weight:700;">${t}</div><div class="w3d-sub">${b}</div></div><span class="w3d-rpill ${gState.mode==='with'?'ok':'bad'}">${m}</span></div>`
+      const telEl = document.getElementById("w3d-g-tel");
+      telEl.innerHTML = M.docks.map(([t, b, m], idx) =>
+        `<div class="w3d-row interactive" data-jump="${idx * 34 + 12}"><div><div style="font-weight:700;">${t}</div><div class="w3d-sub">${b}</div></div><span class="w3d-rpill ${gState.mode==='with'?'ok':'bad'}">${m}</span></div>`
       ).join("");
+      telEl.querySelectorAll(".w3d-row").forEach(r => r.addEventListener("click", () => {
+        gState.t = +r.dataset.jump; gState.playing = false;
+        document.getElementById("w3d-g-play").textContent = "Play";
+        syncTimeline();
+      }));
+      buildSwimDOM();
       syncTimeline();
     }
 
     document.querySelectorAll("#w3d-g-scen button").forEach(b => b.addEventListener("click", () => {
-      gState.sc = b.dataset.sc; gState.t = 12; syncScenario(true);
+      gState.sc = b.dataset.sc; gState.t = 0; gState.playing = true;
+      document.getElementById("w3d-g-play").textContent = "Pause";
+      syncScenario(true);
     }));
     document.querySelectorAll("#w3d-g-mode button").forEach(b => b.addEventListener("click", () => {
-      gState.mode = b.dataset.m; syncScenario(false);
+      gState.mode = b.dataset.m; gState.t = 0; gState.playing = true;
+      document.getElementById("w3d-g-play").textContent = "Pause";
+      syncScenario(false);
     }));
     document.getElementById("w3d-g-scrub")?.addEventListener("input", e => {
       gState.t = +e.target.value; gState.playing = false;
@@ -722,15 +1027,21 @@
       setConfig(opts = {}) {
         if (opts.scenario && GLOBE_SCENS[opts.scenario]) gState.sc = opts.scenario;
         if (opts.mode === "with" || opts.mode === "without") gState.mode = opts.mode;
+        gState.t = 0;
       },
       enter() {
         clearLabels();
         GLOBE_SITES.filter(s => s.hub).forEach(s => {
-          addLabel3D(sitePins[s.id].headPos, s.name, s.id === (GLOBE_SCENS[gState.sc]?.siteId) ? "Active" : "", "#02c8ff", () => {
+          addLabel3D(sitePins[s.id].headPos, s.name, "", "#02c8ff", () => {
             const cp = siteMap[s.id].pos.clone().normalize().multiplyScalar(3.35).add(new THREE.Vector3(0, 0.45, 0));
             flyCamera(cp.x, cp.y, cp.z, 0, 0, 0);
           });
         });
+        gCallouts = [
+          addCallout3D(new THREE.Vector3(0, 1.3, 0), "", "", "info"),
+          addCallout3D(new THREE.Vector3(0, 1.3, 0), "", "", "warn"),
+          addCallout3D(new THREE.Vector3(0, 1.3, 0), "", "", "alert")
+        ];
         syncScenario(true);
       },
       update(dt, elapsed) {
@@ -745,8 +1056,10 @@
           p.sp.position.copy(p.curve.getPoint(p.t));
         });
         if (gState.playing) {
-          gState.t = (gState.t + dt * 7.5) % 100;
+          gState.t = (gState.t + dt * 6.2) % 100;
           syncTimeline();
+        } else {
+          updateStageActors(gState.t, elapsed);
         }
       }
     };
@@ -884,10 +1197,10 @@
         layers:["core","sec"], cam:[-11, 13.5, 19.5, -4, 1.5, -1], fog:0x041328,
         title:"Security Built Into the Network",
         roles:[
-          ["Detect","Catalyst + Nexus","Streams encrypted traffic analytics directly from campus and data center ports."],
-          ["Decide","Cisco ISE + Duo","Evaluates continuous zero-trust posture and assigns Security Group Tags."],
-          ["Enforce","Cisco Hypershield","Applies kernel and switch micro-segmentation without perimeter chokepoints."],
-          ["Verify","Cisco XDR","Correlates telemetry across domains to confirm zero lateral spread."]
+          { tag:"Detect",  pr:"Catalyst + Nexus",  why:"Streams encrypted traffic analytics directly from campus and data center ports.", beacons:["cat","nex"], links:[7,8], focus:"cat", tone:"info" },
+          { tag:"Decide",  pr:"Cisco ISE + Duo",   why:"Evaluates continuous zero-trust posture and assigns Security Group Tags.",        beacons:["ise"],       links:[0],   focus:"ise", tone:"sec"  },
+          { tag:"Enforce", pr:"Cisco Hypershield", why:"Applies kernel and switch micro-segmentation without perimeter chokepoints.",     beacons:["hyp"],       links:[1,2], focus:"hyp", tone:"sec"  },
+          { tag:"Verify",  pr:"Cisco XDR",         why:"Correlates telemetry across domains to confirm zero lateral spread.",              beacons:["hyp","cc"],  links:[11],  focus:"hyp", tone:"ok"   }
         ],
         notes:"Talking point: Most security tools bolt onto the edge after the fact. Cisco embeds visibility and policy enforcement directly inside the fabric customers already run."
       },
@@ -897,10 +1210,10 @@
         layers:["core","obs"], cam:[14, 13, 18.5, 4, 2, -1], fog:0x131122,
         title:"Full-Stack Digital Resilience",
         roles:[
-          ["Detect","ThousandEyes","Traces Wi-Fi, ISP transit, and SaaS paths from inside every branch."],
-          ["Decide","Splunk Platform","Correlates network loss with application latency and business KPIs."],
-          ["Enforce","Catalyst SD-WAN","Shifts Webex and critical apps sub-second onto clean fiber paths."],
-          ["Verify","Webex Control Hub","Confirms audio and video quality stayed above 4.2 MOS throughout."]
+          { tag:"Detect",  pr:"ThousandEyes",       why:"Traces Wi-Fi, ISP transit, and SaaS paths from inside every branch.",              beacons:["te","cat"],  links:[3],   focus:"te",  tone:"warn" },
+          { tag:"Decide",  pr:"Splunk Platform",    why:"Correlates network loss with application latency and business KPIs.",              beacons:["spl"],       links:[5,6], focus:"spl", tone:"warn" },
+          { tag:"Enforce", pr:"Catalyst SD-WAN",    why:"Shifts Webex and critical apps sub-second onto clean fiber paths.",                beacons:["cat","nex"], links:[8],   focus:"cat", tone:"info" },
+          { tag:"Verify",  pr:"Webex Control Hub",  why:"Confirms audio and video quality stayed above 4.2 MOS throughout.",                beacons:["wbx","te"],  links:[4],   focus:"wbx", tone:"ok"   }
         ],
         notes:"Talking point: Ask how long their last ISP-versus-application war room took. Embedded ThousandEyes plus Splunk ends finger-pointing in under a minute."
       },
@@ -910,36 +1223,69 @@
         layers:["core","sec","obs","ctrl"], cam:[0, 16.5, 24.5, 0, 2.2, 0.5], fog:0x021b2c,
         title:"Closed-Loop AgenticOps",
         roles:[
-          ["Detect","Splunk + ThousandEyes","Surfaces weak operational signals hours before users file tickets."],
-          ["Decide","Cisco AI Canvas","Assembles cross-domain root cause and proposes a verified remediation."],
-          ["Enforce","Cloud Control","Executes policy, routing, and isolation changes across one control plane."],
-          ["Verify","Audit & KPI Loop","Logs every automated action with full human-in-the-loop governance."]
+          { tag:"Detect",  pr:"Splunk + ThousandEyes", why:"Surfaces weak operational signals hours before users file tickets.",           beacons:["spl","te"],  links:[6],       focus:"spl", tone:"warn" },
+          { tag:"Decide",  pr:"Cisco AI Canvas",       why:"Assembles cross-domain root cause and proposes a verified remediation.",        beacons:["cc"],        links:[9,12],    focus:"cc",  tone:"info" },
+          { tag:"Enforce", pr:"Cloud Control",         why:"Executes policy, routing, and isolation changes across one control plane.",    beacons:["cc","ise","hyp"], links:[10,11], focus:"cc",  tone:"sec"  },
+          { tag:"Verify",  pr:"Audit & KPI Loop",      why:"Logs every automated action with full human-in-the-loop governance.",          beacons:["cc","spl"],  links:[9,10,11,12], focus:"cc", tone:"ok" }
         ],
         notes:"Talking point: Every Cisco domain added to the portfolio compounds the intelligence of Cloud Control rather than adding another disconnected dashboard."
       }
     ];
-    let chap = 0, activeLayers = new Set(["core","sec","obs","ctrl"]), autoTimer = null;
+    let chap = 0, stepIdx = 0, activeLayers = new Set(["core","sec","obs","ctrl"]), autoTimer = null, hexCallout = null;
+
+    function syncHexStep() {
+      const c = CHAPTERS[chap];
+      const role = c.roles[stepIdx];
+      const activeSet = new Set(role.links);
+      const doneSet = new Set();
+      for (let i = 0; i < stepIdx; i++) c.roles[i].links.forEach(li => doneSet.add(li));
+      linkObjs.forEach((l, idx) => {
+        const layerOn = activeLayers.has(l.layer);
+        const isAct = activeSet.has(idx);
+        const isDone = doneSet.has(idx);
+        l.tube.visible = layerOn || isAct;
+        l.photon.visible = layerOn || isAct;
+        l.tube.material.opacity = isAct ? 1.0 : (isDone ? 0.45 : 0.16);
+        l.photon.scale.setScalar(isAct ? 1.35 : 0.65);
+        l.fast = isAct;
+      });
+      document.querySelectorAll("#w3d-h-roles .w3d-row").forEach((r, i) => {
+        r.classList.toggle("is-active", i === stepIdx);
+        r.classList.toggle("is-pending", i > stepIdx);
+        r.classList.toggle("ok", i === stepIdx && role.tone === "ok");
+      });
+      const fb = bMap[role.focus];
+      if (hexCallout && fb) {
+        hexCallout.set(`${stepIdx + 1} · ${role.tag.toUpperCase()} — ${role.pr}`, role.why.slice(0, 52) + "…", role.tone, fb.top.clone().add(new THREE.Vector3(0, 1.35, 0)));
+      }
+    }
 
     function syncHex(fly = true) {
       const c = CHAPTERS[chap];
       scene.fog.color.setHex(c.fog);
-      linkObjs.forEach(l => { const on = activeLayers.has(l.layer); l.tube.visible = on; l.photon.visible = on; });
       if (fly) flyCamera(...c.cam);
       document.getElementById("w3d-h-eye").textContent = c.eye;
       document.getElementById("w3d-h-hl").innerHTML = `${c.hl1} <span class="grad">${c.hl2}</span>`;
       document.getElementById("w3d-h-lede").textContent = c.lede;
       document.getElementById("w3d-h-rtitle").textContent = c.title;
       document.getElementById("w3d-h-notes").textContent = c.notes;
-      document.getElementById("w3d-h-roles").innerHTML = c.roles.map(([tag, pr, why]) =>
-        `<div class="w3d-row"><span class="w3d-rtag">${tag}</span><div><div style="font-weight:700;">${pr}</div><div class="w3d-sub">${why}</div></div></div>`
+      const rolesEl = document.getElementById("w3d-h-roles");
+      rolesEl.innerHTML = c.roles.map((r, i) =>
+        `<div class="w3d-row interactive" data-si="${i}"><span class="w3d-rtag">${i + 1}. ${r.tag}</span><div><div style="font-weight:700;">${r.pr}</div><div class="w3d-sub">${r.why}</div></div></div>`
       ).join("");
+      rolesEl.querySelectorAll(".w3d-row").forEach(el => el.addEventListener("click", () => {
+        stepIdx = +el.dataset.si;
+        syncHexStep();
+      }));
       document.getElementById("w3d-h-dots").innerHTML = CHAPTERS.map((_, i) =>
         `<div class="w3d-dot ${i === chap ? 'active' : ''}" data-ci="${i}"></div>`
       ).join("");
       document.querySelectorAll("#w3d-h-dots .w3d-dot").forEach(d => d.addEventListener("click", () => setChap(+d.dataset.ci)));
+      syncHexStep();
     }
     function setChap(i) {
       chap = (i + CHAPTERS.length) % CHAPTERS.length;
+      stepIdx = 0;
       activeLayers = new Set(CHAPTERS[chap].layers);
       document.querySelectorAll("[data-w3d-hl]").forEach(b => b.classList.toggle("active", activeLayers.has(b.dataset.w3dHl)));
       syncHex(true);
@@ -948,7 +1294,7 @@
       const k = b.dataset.w3dHl;
       if (activeLayers.has(k)) activeLayers.delete(k); else activeLayers.add(k);
       b.classList.toggle("active", activeLayers.has(k));
-      syncHex(false);
+      syncHexStep();
     }));
     document.getElementById("w3d-h-prev")?.addEventListener("click", () => setChap(chap - 1));
     document.getElementById("w3d-h-next")?.addEventListener("click", () => setChap(chap + 1));
@@ -957,12 +1303,19 @@
     });
     document.getElementById("w3d-h-auto")?.addEventListener("click", e => {
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; e.target.textContent = "Play Story"; }
-      else { e.target.textContent = "Stop Story"; autoTimer = setInterval(() => { if (isOpen && currentWorld === "hex") setChap(chap + 1); }, 4800); }
+      else {
+        e.target.textContent = "Stop Story";
+        autoTimer = setInterval(() => {
+          if (!isOpen || currentWorld !== "hex") return;
+          if (stepIdx < 3) { stepIdx++; syncHexStep(); }
+          else { setChap(chap + 1); }
+        }, 2500);
+      }
     });
     document.addEventListener("keydown", e => {
       if (!isOpen || currentWorld !== "hex") return;
-      if (e.key === "ArrowRight") setChap(chap + 1);
-      if (e.key === "ArrowLeft") setChap(chap - 1);
+      if (e.key === "ArrowRight") { if (stepIdx < 3) { stepIdx++; syncHexStep(); } else setChap(chap + 1); }
+      if (e.key === "ArrowLeft") { if (stepIdx > 0) { stepIdx--; syncHexStep(); } else setChap(chap - 1); }
       if (e.key.toLowerCase() === "p") document.getElementById("w3d-h-notes-btn")?.click();
     });
 
@@ -975,20 +1328,24 @@
             flyCamera(b.x + 6, 9, b.z + 11, b.x, 2, b.z);
           });
         });
+        hexCallout = addCallout3D(new THREE.Vector3(0, 5, 0), "", "", "info");
         setChap(chap);
       },
       update(dt, elapsed) {
         haloRing.rotation.z += dt * 0.14;
         dust.rotation.y += dt * 0.015;
+        const activeBeacons = new Set(CHAPTERS[chap].roles[stepIdx].beacons);
         BEACONS.forEach((b, i) => {
           const bm = bMap[b.id];
-          bm.orb.rotation.y += dt * 0.8;
-          const s = 1 + Math.sin(elapsed * 2.2 + i) * 0.12;
+          const hot = activeBeacons.has(b.id);
+          bm.orb.rotation.y += dt * (hot ? 2.1 : 0.6);
+          const s = hot ? (1.25 + Math.sin(elapsed * 5.0) * 0.32) : (0.95 + Math.sin(elapsed * 2.0 + i) * 0.08);
           bm.ring.scale.set(s, s, 1);
+          bm.ring.material.opacity = hot ? 0.95 : 0.28;
         });
         linkObjs.forEach(l => {
           if (!l.photon.visible) return;
-          l.t = (l.t + dt * 0.28) % 1;
+          l.t = (l.t + dt * (l.fast ? 0.65 : 0.20)) % 1;
           l.photon.position.copy(l.curve.getPoint(l.t));
         });
       }
@@ -1044,13 +1401,16 @@
       const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.08, 0.08), lMat); s2.position.set(rx, 2.05, rz + 0.67); scene.add(s2);
     }
 
-    // FL2 Open Workplace + Wi-Fi 7 Rings
+    // FL2 Open Workplace + Wi-Fi 7 Rings + Rogue IoT Desk Target
     const deskMat = new THREE.MeshStandardMaterial({ color: 0x1e3652, roughness: 0.5, metalness: 0.2 });
+    let rogueMonMat = null;
     for (let r = 0; r < 2; r++) {
       for (let c = 0; c < 4; c++) {
         const dx = -5.1 + c * 3.4, dz = r === 0 ? -2.2 : 2.2;
         const desk = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.15), deskMat); desk.position.set(dx, 5.55, dz); scene.add(desk);
-        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.48, 0.06), new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.72 }));
+        const mMat = new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.78 });
+        if (r === 1 && c === 3) rogueMonMat = mMat;
+        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.48, 0.06), mMat);
         mon.position.set(dx, 5.95, dz - 0.35); scene.add(mon);
       }
     }
@@ -1066,40 +1426,75 @@
       wifiRings.push(ring);
     });
 
-    // FL3 Executive Boardroom + Live Webex Room Bar Pro Media Wall
+    // Zero Trust SGT zone rings (shown clearly in SGT layer)
+    const sgtRings = [
+      { pos:[0, 9.22, 0.5], col:0x6cc04a, r:[3.4, 3.65] },
+      { pos:[-1.8, 4.82, 0], col:0x02c8ff, r:[4.2, 4.45] },
+      { pos:[5.1, 4.84, 2.2], col:0xe5007e, r:[1.35, 1.55] }
+    ].map(cfg => {
+      const m = new THREE.Mesh(
+        new THREE.RingGeometry(cfg.r[0], cfg.r[1], 36),
+        new THREE.MeshBasicMaterial({ color: cfg.col, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+      );
+      m.rotation.x = -Math.PI / 2; m.position.set(...cfg.pos); m.visible = false; scene.add(m);
+      return m;
+    });
+
+    // FL3 Executive Boardroom + Live Redrawing Webex Room Bar Pro Wall
     const table = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.16, 2.8), new THREE.MeshStandardMaterial({ color: 0x3b2f26, roughness: 0.45, metalness: 0.15 }));
     table.position.set(0, 9.95, 0.5); scene.add(table);
     const wc = document.createElement("canvas"); wc.width = 512; wc.height = 192;
     const wg = wc.getContext("2d");
-    wg.fillStyle = "#061529"; wg.fillRect(0, 0, 512, 192);
-    wg.strokeStyle = "#02c8ff"; wg.lineWidth = 4; wg.strokeRect(8, 8, 240, 176); wg.strokeRect(264, 8, 240, 176);
-    wg.fillStyle = "#6cc04a"; wg.font = "bold 20px CiscoSansTT, system-ui, sans-serif"; wg.fillText("Webex Room Bar Pro", 24, 48);
-    wg.fillStyle = "#7fe3ff"; wg.font = "600 15px CiscoSansTT, system-ui, sans-serif"; wg.fillText("MOS 4.4 · 1080p60 · AI Framing", 24, 84);
-    wg.fillStyle = "#eef6fc"; wg.fillText("ThousandEyes Path: 12ms", 280, 48);
-    wg.fillStyle = "#6cc04a"; wg.fillText("Zero Trust SGT: Verified", 280, 84);
-    const webexScreen = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wc) }));
+    const webexTex = new THREE.CanvasTexture(wc);
+    function drawWebexScreen(mode) {
+      wg.fillStyle = mode === "alert" ? "#260811" : "#061529"; wg.fillRect(0, 0, 512, 192);
+      wg.strokeStyle = mode === "alert" ? "#ff4d63" : mode === "recover" ? "#6cc04a" : "#02c8ff";
+      wg.lineWidth = 4; wg.strokeRect(8, 8, 240, 176); wg.strokeRect(264, 8, 240, 176);
+      wg.font = "bold 19px CiscoSansTT, system-ui, sans-serif";
+      wg.fillStyle = mode === "alert" ? "#ff6b7c" : "#6cc04a";
+      wg.fillText(mode === "alert" ? "Webex · Call Freezing" : mode === "recover" ? "Webex · Backup Fiber" : "Webex Room Bar Pro", 20, 48);
+      wg.font = "600 14px CiscoSansTT, system-ui, sans-serif";
+      wg.fillStyle = mode === "alert" ? "#ffd1d6" : "#7fe3ff";
+      wg.fillText(mode === "alert" ? "MOS 2.0 · 4.8% Loss · 142ms" : mode === "recover" ? "MOS 4.4 · 0 Drops · 11ms" : "MOS 4.4 · 1080p60 · AI Framing", 20, 86);
+      wg.fillStyle = "#eef6fc";
+      wg.fillText(mode === "alert" ? "ISP Primary: Hop #6 Fault" : mode === "recover" ? "SD-WAN: Clean Backup Path" : "ThousandEyes Path: 12ms", 278, 48);
+      wg.fillStyle = mode === "alert" ? "#fbab18" : "#6cc04a";
+      wg.fillText(mode === "alert" ? "Fl2 Port Gi1/0/14: Rogue IoT" : mode === "recover" ? "ISE SGT: Fl2 Port Isolated" : "Zero Trust SGT: Verified", 278, 86);
+      webexTex.needsUpdate = true;
+    }
+    drawWebexScreen("nominal");
+    const webexScreen = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.1), new THREE.MeshBasicMaterial({ map: webexTex }));
     webexScreen.position.set(0, 11.2, -4.55); scene.add(webexScreen);
     const glassBack = new THREE.Mesh(new THREE.BoxGeometry(10.5, 3.3, 0.12), new THREE.MeshStandardMaterial({ color: 0x163858, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.4 }));
     glassBack.position.set(0, 10.8, -4.7); scene.add(glassBack);
 
+    // Primary Risers + Standby Backup Fiber Riser (index 3) + Lateral Probe Path
     const riserCurves = [
       new THREE.CatmullRomCurve3([new THREE.Vector3(-5.2, 2.8, -2.2), new THREE.Vector3(-5.2, 6.5, -2.2), new THREE.Vector3(0, 10.5, -4.2)]),
       new THREE.CatmullRomCurve3([new THREE.Vector3( 5.0, 2.8,  2.2), new THREE.Vector3( 5.0, 6.5,  2.2), new THREE.Vector3(4.2, 8.6, 2.2)]),
-      new THREE.CatmullRomCurve3([new THREE.Vector3( 1.6, 2.8, -2.2), new THREE.Vector3(-4.2, 6.5,  2.2), new THREE.Vector3(0, 10.1, 0.5)])
+      new THREE.CatmullRomCurve3([new THREE.Vector3( 1.6, 2.8, -2.2), new THREE.Vector3(-4.2, 6.5,  2.2), new THREE.Vector3(0, 10.1, 0.5)]),
+      new THREE.CatmullRomCurve3([new THREE.Vector3( 5.2, 2.8, -2.2), new THREE.Vector3( 6.4, 6.8, -2.8), new THREE.Vector3(2.2, 10.8, -4.2)])
     ];
     const riserTubes = [], riserPkts = [];
     riserCurves.forEach((c, i) => {
-      const mat = new THREE.MeshBasicMaterial({ color: 0x02c8ff, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending });
-      scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 36, 0.065, 8, false), mat));
+      const isBackup = i === 3;
+      const mat = new THREE.MeshBasicMaterial({ color: isBackup ? 0x6cc04a : 0x02c8ff, transparent: true, opacity: isBackup ? 0.14 : 0.72, blending: THREE.AdditiveBlending });
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 36, isBackup ? 0.08 : 0.065, 8, false), mat));
       riserTubes.push(mat);
-      const sp = getGlowSprite(0x7fe3ff, 0.95); scene.add(sp);
-      riserPkts.push({ c, sp, t: i * 0.33 });
+      const sp = getGlowSprite(isBackup ? 0x6cc04a : 0x7fe3ff, 0.95); sp.visible = !isBackup; scene.add(sp);
+      riserPkts.push({ c, sp, t: i * 0.25, isBackup });
     });
 
-    const incDome = new THREE.Mesh(new THREE.SphereGeometry(2.8, 28, 20), new THREE.MeshBasicMaterial({ color: 0xff3b4f, transparent: true, opacity: 0.24, wireframe: true }));
-    incDome.position.set(3.2, 5.8, 1.0); incDome.visible = false; scene.add(incDome);
-    const fixBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.55, 16, 16), new THREE.MeshBasicMaterial({ color: 0x6cc04a, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending }));
-    fixBeam.position.set(3.2, 8.0, 1.0); fixBeam.visible = false; scene.add(fixBeam);
+    const probeCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(5.1, 5.8, 2.2), new THREE.Vector3(1.5, 5.8, 0.2), new THREE.Vector3(-5.0, 2.4, -2.0)]);
+    const probeMat = new THREE.MeshBasicMaterial({ color: 0xff3b4f, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending });
+    const probeTube = new THREE.Mesh(new THREE.TubeGeometry(probeCurve, 28, 0.055, 6, false), probeMat);
+    probeTube.visible = false; scene.add(probeTube);
+    const probePkt = getGlowSprite(0xff4d63, 1.05); probePkt.visible = false; scene.add(probePkt);
+
+    const incDome = new THREE.Mesh(new THREE.SphereGeometry(1.75, 24, 18), new THREE.MeshBasicMaterial({ color: 0xff3b4f, transparent: true, opacity: 0.28, wireframe: true }));
+    incDome.position.set(5.1, 5.9, 2.2); incDome.visible = false; scene.add(incDome);
+    const iseCage = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.9, 1.7), new THREE.MeshBasicMaterial({ color: 0xe5007e, transparent: true, opacity: 0.32, wireframe: true }));
+    iseCage.position.set(5.1, 5.95, 2.2); iseCage.visible = false; scene.add(iseCage);
 
     const ZONES = {
       campus: {
@@ -1131,7 +1526,14 @@
         gear:[["Catalyst 9300X","90W UPOE+ Stack"],["Nexus 9300 800G","Silicon One Spine"],["Secure Firewall 3100","Threat Defense"]]
       }
     };
-    let wZone = "campus", wLayer = "telemetry", wInc = false, wFix = false;
+    let wZone = "campus", wLayer = "telemetry", wInc = false, wFix = false, wFixStep = 0, wFixTimer = null;
+    let wCalls = [];
+    const WALK_FIX_STEPS = [
+      { t:"T+0.3s · Detect",      d:"ThousandEyes flags ISP Hop #6; Catalyst spots rogue Floor 2 port", tone:"warn" },
+      { t:"T+0.5s · Quarantine",  d:"ISE locks magenta SGT cage around Desk 8 — lateral probes drop to 0", tone:"sec" },
+      { t:"T+0.9s · SD-WAN Shift",d:"Backup green fiber riser carries Boardroom Webex cleanly around fault", tone:"info" },
+      { t:"T+1.4s · Verified",    d:"Boardroom Webex restored to 4.4 MOS · 0 drops · 0 East–West spread", tone:"ok" }
+    ];
 
     function syncWalk(fly = true) {
       const z = ZONES[wZone];
@@ -1140,28 +1542,90 @@
       scene.fog.color.setHex(light ? 0xe9f0f7 : 0x040b16);
       slabMats.forEach(m => { m.color.setHex(light ? 0xdbe7f3 : 0x0c203a); m.opacity = light ? 0.88 : 0.78; });
 
-      const alertOn = wInc && !wFix;
-      const layerHex = alertOn ? 0xff3b4f : (wFix ? 0x6cc04a : (wLayer === "wifi" ? 0x6cc04a : wLayer === "sgt" ? 0xe5007e : 0x02c8ff));
-      riserTubes.forEach(m => m.color.setHex(layerHex));
-      wifiRings.forEach(r => { r.material.color.setHex(layerHex); r.visible = true; });
-      incDome.visible = alertOn;
-      fixBeam.visible = wFix;
+      const activeFix = wFix ? wFixStep : 0; // 1=detect, 2=quarantine, 3=sdwan, 4=verified
+      const alertOn = wInc && activeFix < 4;
+      const isolated = activeFix >= 2;
+      const rerouted = activeFix >= 3;
+
+      drawWebexScreen(rerouted ? "recover" : (wInc ? "alert" : "nominal"));
+      if (rogueMonMat) rogueMonMat.color.setHex(isolated ? 0xe5007e : (wInc ? 0xff3b4f : 0x02c8ff));
+      incDome.visible = wInc && !isolated;
+      iseCage.visible = isolated;
+      probeTube.visible = wInc && !isolated;
+      probePkt.visible = wInc && !isolated;
+
+      riserTubes.forEach((m, i) => {
+        if (i === 3) {
+          m.color.setHex(0x6cc04a); m.opacity = rerouted ? 0.96 : 0.14;
+          riserPkts[i].sp.visible = rerouted;
+        } else if (i === 0 && wInc) {
+          m.color.setHex(0xff3b4f); m.opacity = rerouted ? 0.22 : 0.95;
+          riserPkts[i].sp.visible = !rerouted;
+        } else {
+          const baseCol = wLayer === "wifi" ? 0x6cc04a : wLayer === "sgt" ? 0xe5007e : 0x02c8ff;
+          m.color.setHex(baseCol); m.opacity = wLayer === "telemetry" ? 0.85 : 0.35;
+          riserPkts[i].sp.visible = true;
+        }
+      });
+      wifiRings.forEach(r => {
+        r.material.color.setHex(wLayer === "sgt" ? 0xe5007e : 0x02c8ff);
+        r.visible = wLayer === "wifi" || !wInc;
+      });
+      sgtRings.forEach(r => { r.visible = wLayer === "sgt" || isolated; });
+
+      const [cFl3, cFl2, cFl1] = wCalls;
+      wCalls.forEach(c => c.hide());
+      if (wInc && !wFix) {
+        cFl3?.set("Webex Degraded · MOS 2.0", "Primary ISP Hop #6 · 4.8% loss", "alert", new THREE.Vector3(0, 12.6, -3.5));
+        cFl2?.set("Rogue IoT Probe · Desk 8", "Lateral SMB probes → Floor 1 MDF", "alert", new THREE.Vector3(5.1, 7.6, 2.2));
+      } else if (wFix) {
+        if (activeFix === 1) {
+          cFl3?.set("ThousandEyes: Hop #6 Fault", "Primary ISP degraded", "warn", new THREE.Vector3(0, 12.6, -3.5));
+          cFl1?.set("Catalyst 9300X Alert", "Spotted rogue port Gi1/0/14", "warn", new THREE.Vector3(-4.2, 3.8, 0));
+        } else if (activeFix === 2) {
+          cFl2?.set("ISE Quarantined Desk 8", "Magenta SGT cage · 0 lateral probes", "sec", new THREE.Vector3(5.1, 7.6, 2.2));
+        } else if (activeFix === 3) {
+          cFl2?.set("Desk 8 Isolated", "Rest of Floor 2 healthy", "sec", new THREE.Vector3(5.1, 7.6, 2.2));
+          cFl3?.set("SD-WAN Backup Fiber Active", "Shifting Boardroom Webex cleanly", "info", new THREE.Vector3(2.8, 12.3, -3.2));
+        } else if (activeFix >= 4) {
+          cFl3?.set("Webex Verified · MOS 4.4", "0 drops · Backup Fiber 11ms", "ok", new THREE.Vector3(0, 12.6, -3.5));
+          cFl2?.set("Rogue Port Contained", "ISE SGT 14 revoked", "ok", new THREE.Vector3(5.1, 7.6, 2.2));
+        }
+      }
 
       if (fly) flyCamera(...z.cam);
       document.getElementById("w3d-wi-eye").textContent = z.eye;
       document.getElementById("w3d-wi-hl").innerHTML = `${z.hl1} <span class="grad">${z.hl2}</span>`;
-      document.getElementById("w3d-wi-desc").textContent = alertOn
-        ? "Incident active: Rogue IoT probe on Floor 2 and ISP jitter impacting Floor 3 Boardroom Webex. Click Apply One Cisco to watch live containment."
-        : (wFix ? "Protected by One Cisco: ISE quarantined the rogue Floor 2 port in 0.4s and SD-WAN shifted Boardroom Webex to backup fiber with zero drops." : z.desc);
+      document.getElementById("w3d-wi-desc").textContent = wInc && !wFix
+        ? "Incident active: Rogue IoT probe at Floor 2 Desk 8 is probing Floor 1 MDF while Primary ISP jitter degrades Floor 3 Boardroom Webex. Click Apply One Cisco to watch 4-step containment."
+        : (wFix ? WALK_FIX_STEPS[Math.max(0, activeFix - 1)].d : z.desc);
       const st = document.getElementById("w3d-wi-st");
-      st.textContent = alertOn ? "Incident" : (wFix ? "Protected" : "Nominal");
+      st.textContent = rerouted && activeFix >= 4 ? "Protected" : (wFix ? `Step ${activeFix}/4` : (wInc ? "Incident" : "Nominal"));
       st.className = "w3d-badge " + (alertOn ? "ill" : "pub");
-      document.getElementById("w3d-wi-kpis").innerHTML = z.kpis.map(([l, v]) =>
-        `<div><div class="w3d-kpi-l">${l}</div><div class="w3d-kpi-v ${alertOn ? 'bad' : 'good'}">${alertOn && l.includes('MOS') ? '2.0 / 5' : v}</div></div>`
-      ).join("");
-      document.getElementById("w3d-wi-gear").innerHTML = z.gear.map(([n, s], i) =>
-        `<div class="w3d-row"><div><div style="font-weight:700;">${n}</div><div class="w3d-sub">${s}</div></div><span class="w3d-rpill ${alertOn && i === 0 ? 'bad' : 'ok'}">${alertOn && i === 0 ? 'Alert' : 'Healthy'}</span></div>`
-      ).join("");
+      document.getElementById("w3d-wi-kpis").innerHTML = z.kpis.map(([l, v]) => {
+        const degraded = wInc && !rerouted;
+        const val = degraded && l.includes("MOS") ? "2.0 / 5" : (degraded && l.includes("Latency") ? "142 ms" : (degraded && l.includes("Health") ? "84.2%" : v));
+        return `<div><div class="w3d-kpi-l">${l}</div><div class="w3d-kpi-v ${degraded ? 'bad' : 'good'}">${val}</div></div>`;
+      }).join("");
+      const stepsEl = document.getElementById("w3d-wi-steps");
+      if (stepsEl) {
+        stepsEl.style.display = wFix ? "flex" : "none";
+        if (wFix) {
+          stepsEl.innerHTML = WALK_FIX_STEPS.map((s, i) => {
+            const sn = i + 1;
+            const cls = sn === activeFix ? `is-active ${s.tone === 'ok' ? 'ok' : ''}` : (sn < activeFix ? "is-done" : "");
+            return `<div class="w3d-walk-step ${cls}" data-fs="${sn}"><strong>${s.t}</strong><span>${sn < activeFix ? "✓" : sn === activeFix ? "Active" : ""}</span></div>`;
+          }).join("");
+          stepsEl.querySelectorAll(".w3d-walk-step").forEach(el => el.addEventListener("click", () => {
+            clearInterval(wFixTimer); wFixTimer = null;
+            wFixStep = +el.dataset.fs; syncWalk(false);
+          }));
+        }
+      }
+      document.getElementById("w3d-wi-gear").innerHTML = z.gear.map(([n, s], i) => {
+        const bad = wInc && !rerouted && i === 0;
+        return `<div class="w3d-row"><div><div style="font-weight:700;">${n}</div><div class="w3d-sub">${s}</div></div><span class="w3d-rpill ${bad ? 'bad' : 'ok'}">${bad ? 'Alert' : 'Healthy'}</span></div>`;
+      }).join("");
     }
 
     document.querySelectorAll("#w3d-w-zones button").forEach(b => b.addEventListener("click", () => {
@@ -1173,14 +1637,25 @@
       b.classList.add("active"); wLayer = b.dataset.l; syncWalk(false);
     }));
     document.getElementById("w3d-w-inc")?.addEventListener("click", e => {
-      wInc = !wInc; wFix = false;
+      clearInterval(wFixTimer); wFixTimer = null;
+      wInc = !wInc; wFix = false; wFixStep = 0;
       e.target.classList.toggle("active", wInc);
       const fixBtn = document.getElementById("w3d-w-fix");
       if (fixBtn) { fixBtn.style.display = wInc ? "inline-flex" : "none"; fixBtn.classList.remove("active"); }
       syncWalk(false);
     });
     document.getElementById("w3d-w-fix")?.addEventListener("click", e => {
-      wFix = !wFix; e.target.classList.toggle("active", wFix); syncWalk(false);
+      clearInterval(wFixTimer); wFixTimer = null;
+      wFix = !wFix; wFixStep = wFix ? 1 : 0;
+      e.target.classList.toggle("active", wFix);
+      syncWalk(false);
+      if (wFix) {
+        wFixTimer = setInterval(() => {
+          if (!isOpen || currentWorld !== "walk" || !wFix) { clearInterval(wFixTimer); return; }
+          if (wFixStep < 4) { wFixStep++; syncWalk(false); }
+          else { clearInterval(wFixTimer); wFixTimer = null; }
+        }, 1250);
+      }
     });
 
     return {
@@ -1191,20 +1666,31 @@
         addLabel3D(new THREE.Vector3(-4.5, 10.6, -2.5), "Floor 3 · Exec Boardroom", "Webex Room Bar Pro", "#6cc04a", () => document.querySelector('#w3d-w-zones button[data-z="boardroom"]')?.click());
         addLabel3D(new THREE.Vector3(5.2, 6.8, 2.2), "Floor 2 · Open Workplace", "Wi-Fi 7 + ISE SGT", "#02c8ff", () => document.querySelector('#w3d-w-zones button[data-z="workplace"]')?.click());
         addLabel3D(new THREE.Vector3(-4.2, 3.6, 2.5), "Floor 1 · MDF & AI Core", "Catalyst 9300X + Nexus 800G", "#7fe3ff", () => document.querySelector('#w3d-w-zones button[data-z="mdf"]')?.click());
+        wCalls = [
+          addCallout3D(new THREE.Vector3(0, 12.6, -3.5), "", "", "alert"),
+          addCallout3D(new THREE.Vector3(5.1, 7.6, 2.2), "", "", "alert"),
+          addCallout3D(new THREE.Vector3(-4.2, 3.8, 0), "", "", "warn")
+        ];
         syncWalk(true);
       },
       update(dt, elapsed) {
-        riserPkts.forEach(p => { p.t = (p.t + dt * 0.34) % 1; p.sp.position.copy(p.c.getPoint(p.t)); });
+        riserPkts.forEach(p => {
+          if (!p.sp.visible) return;
+          p.t = (p.t + dt * (p.isBackup ? 0.52 : 0.34)) % 1;
+          p.sp.position.copy(p.c.getPoint(p.t));
+        });
+        if (probePkt.visible) probePkt.position.copy(probeCurve.getPoint((elapsed * 0.65) % 1));
         wifiRings.forEach((r, i) => {
-          const ph = (elapsed * 0.65 + i * 0.25) % 1;
-          const s = 0.85 + ph * 1.15;
-          r.scale.set(s, s, 1); r.material.opacity = 0.55 * (1 - ph);
+          if (!r.visible) return;
+          const ph = (elapsed * (wLayer === "wifi" ? 0.85 : 0.55) + i * 0.25) % 1;
+          const s = 0.85 + ph * (wLayer === "wifi" ? 1.65 : 1.05);
+          r.scale.set(s, s, 1); r.material.opacity = (wLayer === "wifi" ? 0.72 : 0.42) * (1 - ph);
         });
         if (incDome.visible) {
-          const s = 0.9 + Math.sin(elapsed * 4.5) * 0.14;
-          incDome.scale.set(s, s, s); incDome.rotation.y += dt * 0.6;
+          const s = 0.92 + Math.sin(elapsed * 5.2) * 0.14;
+          incDome.scale.set(s, s, s); incDome.rotation.y += dt * 0.7;
         }
-        if (fixBeam.visible) fixBeam.rotation.y += dt * 1.2;
+        if (iseCage.visible) iseCage.rotation.y = Math.sin(elapsed * 1.4) * 0.08;
       }
     };
   }
@@ -1283,9 +1769,9 @@
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
 
-    if (!camCtrl.dragging && (currentWorld === "globe" || currentWorld === "walk")) {
+    if (!camCtrl.dragging && currentWorld === "walk") {
       const off = camCtrl.desiredPos.clone().sub(camCtrl.desiredTarget);
-      off.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * (currentWorld === "globe" ? 0.075 : 0.055));
+      off.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.032);
       camCtrl.desiredPos.copy(camCtrl.desiredTarget).add(off);
     }
     camCtrl.pos.lerp(camCtrl.desiredPos, 1 - Math.exp(-dt * 4.5));
