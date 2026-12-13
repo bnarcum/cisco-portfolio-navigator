@@ -191,18 +191,28 @@
             </div>
             <div id="w3d-g-tel"></div>
           </aside>
-          <div class="w3d-glass w3d-dock">
-            <div class="w3d-swim-top">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <button type="button" class="w3d-btn primary" id="w3d-g-play">Pause</button>
-                <span class="w3d-stage-pill" id="w3d-g-stage">Step 1</span>
-                <span id="w3d-g-clock" style="font-size:12px;font-weight:700;color:#02c8ff;min-width:52px;">T+0.0s</span>
-                <input type="range" id="w3d-g-scrub" min="0" max="100" value="0" style="width:200px;accent-color:#02c8ff;cursor:pointer;"/>
-                <span id="w3d-g-cap" style="font-size:12.5px;font-weight:600;"></span>
+          <div class="w3d-glass w3d-story" id="w3d-g-story">
+            <div class="w3d-story-steps" id="w3d-g-steps"></div>
+            <div class="w3d-story-body">
+              <div class="w3d-story-copy">
+                <div class="w3d-story-title">
+                  <span class="w3d-stage-pill" id="w3d-g-stage">Step 1 of 4</span>
+                  <span id="w3d-g-cap"></span>
+                  <span id="w3d-g-clock" style="font-size:11.5px;font-weight:700;color:#7fe3ff;margin-left:auto;"></span>
+                </div>
+                <div class="w3d-story-text" id="w3d-g-plain"></div>
+                <div class="w3d-look-cue" id="w3d-g-look">
+                  <span class="w3d-look-dot" id="w3d-g-look-dot"></span>
+                  <span id="w3d-g-look-txt"></span>
+                </div>
               </div>
-              <span style="font-size:11px;color:#7fa0be;">Scrub timeline or click any swimlane / step card</span>
+              <div class="w3d-story-nav">
+                <button type="button" class="w3d-btn" id="w3d-g-prev">← Back</button>
+                <button type="button" class="w3d-btn primary" id="w3d-g-next">Next Step →</button>
+                <button type="button" class="w3d-btn" id="w3d-g-play">Auto-Play</button>
+              </div>
             </div>
-            <div class="w3d-swim-rows" id="w3d-g-swims"></div>
+            <div class="w3d-progress"><i id="w3d-g-prog"></i></div>
           </div>
         </div>
 
@@ -216,7 +226,7 @@
             <button type="button" class="w3d-btn" id="w3d-h-notes-btn">Presenter Notes (P)</button>
             <button type="button" class="w3d-btn primary" id="w3d-h-auto">Play Story</button>
           </div>
-          <aside class="w3d-glass w3d-rail-l" style="top:auto;bottom:22px;width:410px;">
+          <aside class="w3d-glass w3d-rail-l">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span class="w3d-eyebrow" id="w3d-h-eye">Chapter 1 · Unified Fabric</span>
               <span class="w3d-badge pub">Cisco Architecture</span>
@@ -227,20 +237,40 @@
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
               <div class="w3d-dots" id="w3d-h-dots"></div>
               <div style="display:flex;gap:6px;">
-                <button type="button" class="w3d-btn" id="w3d-h-prev">← Prev</button>
-                <button type="button" class="w3d-btn primary" id="w3d-h-next">Next →</button>
+                <button type="button" class="w3d-btn" id="w3d-h-prev">← Chapter</button>
+                <button type="button" class="w3d-btn primary" id="w3d-h-next">Chapter →</button>
               </div>
             </div>
           </aside>
           <aside class="w3d-glass w3d-rail-r">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="w3d-eyebrow">How Products Reinforce</span>
-              <span class="w3d-badge mod">Detect → Verify</span>
+              <span class="w3d-eyebrow">How Products Work Together</span>
+              <span class="w3d-badge mod">4-Step Flow</span>
             </div>
             <div style="font-size:14.5px;font-weight:700;" id="w3d-h-rtitle"></div>
             <div id="w3d-h-roles"></div>
           </aside>
-          <div class="w3d-hint">Drag to orbit · Scroll to zoom · Use ← / → arrows to fly between architecture chapters</div>
+          <div class="w3d-glass w3d-story" id="w3d-h-story">
+            <div class="w3d-story-steps" id="w3d-h-steps"></div>
+            <div class="w3d-story-body">
+              <div class="w3d-story-copy">
+                <div class="w3d-story-title">
+                  <span class="w3d-stage-pill" id="w3d-h-stage">Step 1 of 4</span>
+                  <span id="w3d-h-stitle"></span>
+                </div>
+                <div class="w3d-story-text" id="w3d-h-stext"></div>
+                <div class="w3d-look-cue" id="w3d-h-look">
+                  <span class="w3d-look-dot" id="w3d-h-look-dot"></span>
+                  <span id="w3d-h-look-txt"></span>
+                </div>
+              </div>
+              <div class="w3d-story-nav">
+                <button type="button" class="w3d-btn" id="w3d-h-sback">← Back</button>
+                <button type="button" class="w3d-btn primary" id="w3d-h-snext">Next Step →</button>
+              </div>
+            </div>
+            <div class="w3d-progress"><i id="w3d-h-prog"></i></div>
+          </div>
         </div>
 
         <!-- 3. OPERATIONS TWIN CUTAWAY WALK -->
@@ -272,7 +302,28 @@
             <div class="w3d-eyebrow">Active Cisco Gear</div>
             <div id="w3d-wi-gear"></div>
           </aside>
-          <div class="w3d-hint">Click any floor pill for a smooth camera glide · Drag to orbit · Scroll to inspect gear</div>
+          <div class="w3d-glass w3d-story" id="w3d-w-story">
+            <div class="w3d-story-steps" id="w3d-w-steps"></div>
+            <div class="w3d-story-body">
+              <div class="w3d-story-copy">
+                <div class="w3d-story-title">
+                  <span class="w3d-stage-pill" id="w3d-w-stage">Step 1 of 4</span>
+                  <span id="w3d-w-stitle"></span>
+                </div>
+                <div class="w3d-story-text" id="w3d-w-stext"></div>
+                <div class="w3d-look-cue" id="w3d-w-look">
+                  <span class="w3d-look-dot" id="w3d-w-look-dot"></span>
+                  <span id="w3d-w-look-txt"></span>
+                </div>
+              </div>
+              <div class="w3d-story-nav">
+                <button type="button" class="w3d-btn" id="w3d-w-sback">← Back</button>
+                <button type="button" class="w3d-btn primary" id="w3d-w-snext">Next Step →</button>
+                <button type="button" class="w3d-btn" id="w3d-w-play">Auto-Play</button>
+              </div>
+            </div>
+            <div class="w3d-progress"><i id="w3d-w-prog"></i></div>
+          </div>
         </div>
       </div>
     `;
@@ -901,56 +952,124 @@
       }
     }
 
-    const STAGE_LABELS = {
-      with:    [["Detect","alert"],["Contain","sec"],["Enforce","info"],["Correlate","warn"],["Verified","ok"]],
-      without: [["Alert","alert"],["Spreading","alert"],["Degraded","warn"],["Impacted","alert"],["Manual Recovery","alert"]]
+    const GLOBE_STORY = {
+      ransomware: {
+        with: [
+          { pill:"1. Attack Starts", t:12, tone:"alert", clock:"T+0.0s", title:"A hacked laptop tries to lock files in London", text:"Ransomware begins encrypting files on London Floor 4 and immediately probes connections toward Frankfurt and Dublin.", look:"Look at London: the red warning ring pulses as red attack lines try to leave the city." },
+          { pill:"2. Lock One Port", t:35, tone:"sec",   clock:"T+0.4s", title:"Cisco isolates just that single infected port", text:"Instead of shutting down the whole office, Cisco Identity Services Engine cuts off that one laptop in 0.4 seconds.", look:"Look at London: a magenta security ring snaps shut and cuts the red lines off." },
+          { pill:"3. Shield Servers",t:60, tone:"info",  clock:"T+0.9s", title:"Cisco Hypershield blocks all 42 spread attempts", text:"An invisible micro-shield wraps nearby apps and servers so nothing else in the company can be touched.", look:"Look at London: the blue shield dome rises while telemetry beams up to Cloud Control." },
+          { pill:"4. Verified Safe", t:92, tone:"ok",    clock:"T+1.8s", title:"Problem solved in 1.8 seconds — zero offices affected", text:"Splunk and Cisco Cloud Control confirm zero files spread and all 12 global offices stayed online.", look:"Look at London: the shield and ripple turn Cisco green — 12 of 12 hubs protected." }
+        ],
+        without: [
+          { pill:"1. Attack Starts", t:10, tone:"alert", clock:"T+0.0h", title:"A hacked laptop starts encrypting files in London", text:"Without automatic port isolation, the infected laptop has open access across the company network.", look:"Look at London: red warning ripples erupt with no security barrier." },
+          { pill:"2. Hits Frankfurt",t:38, tone:"alert", clock:"T+2.5h", title:"Ransomware spreads unchecked to Frankfurt", text:"Alert queues flood IT teams with 1,400 unlinked warnings while the attack jumps to Germany.", look:"Look on the globe: a bright red infection line reaches Frankfurt and lights it red." },
+          { pill:"3. Hits Dublin",   t:64, tone:"alert", clock:"T+8.0h", title:"Dublin servers go down too", text:"Separate network and security teams still do not have a shared picture of how it is spreading.", look:"Look on the globe: red infection rings now cover London, Frankfurt, and Dublin." },
+          { pill:"4. 19.4h Outage",  t:92, tone:"alert", clock:"T+19.4h",title:"New York impacted — 38 servers fixed by hand", text:"The attack crosses the Atlantic before manual war rooms finally contain it 19.4 hours later.", look:"Look across the Atlantic: red blast arcs span 3 regions and 38 impacted hosts." }
+        ]
+      },
+      brownout: {
+        with: [
+          { pill:"1. ISP Degrades",  t:12, tone:"alert", clock:"T+0.0s", title:"Internet slowdown hits between Tokyo and Singapore", text:"An outside internet provider drops 4.8% of packets, threatening 18 live executive Webex video meetings.", look:"Look between Tokyo & Singapore: the red glowing fault orb marks the broken provider hop." },
+          { pill:"2. Pinpoint Fault",t:36, tone:"warn",  clock:"T+0.3s", title:"ThousandEyes proves the exact broken internet hop", text:"Built-in monitoring traces the path hop-by-hop and pinpoints external carrier Hop #6 in 0.3 seconds.", look:"Look between Tokyo & Singapore: the amber diagnostic beam locks straight onto the fault orb." },
+          { pill:"3. Shift to Fiber",t:62, tone:"ok",    clock:"T+0.9s", title:"Cisco SD-WAN switches calls to backup fiber automatically", text:"Before anyone hears a glitch, video and voice traffic move onto clean backup lines around the bad provider.", look:"Look out from Tokyo: bright green backup fiber arcs light up toward San Jose & Sydney." },
+          { pill:"4. Zero Drops",    t:92, tone:"ok",    clock:"T+1.7s", title:"Meetings stay crystal clear — carrier ticket auto-filed", text:"All 18 APAC conference rooms finish with 4.3/5 video quality and zero dropped calls.", look:"Look at Tokyo: green pulses flow smoothly on backup paths while the red hop is bypassed." }
+        ],
+        without: [
+          { pill:"1. Hidden Issue",  t:15, tone:"alert", clock:"T+0m",   title:"The internet line looks 'UP' while calls start freezing", text:"Because the link never fully disconnects, standard tools report everything green while video breaks up.", look:"Look between Tokyo & Singapore: the primary arc flashes red with stuttering packets." },
+          { pill:"2. Calls Freeze",  t:45, tone:"alert", clock:"T+15m",  title:"18 APAC boardroom Webex calls freeze", text:"IT teams and the internet provider argue over whose fault it is because nobody can see outside hops.", look:"Look at APAC: red disruption spreads from Singapore toward Sydney." },
+          { pill:"3. VPNs Flap",     t:72, tone:"alert", clock:"T+32m",  title:"Office VPN tunnels keep disconnecting and reconnecting", text:"Static routes bounce back and forth on the bad internet line, disconnecting remote workers.", look:"Look south of Singapore: the red link flashes on and off as tunnels flap." },
+          { pill:"4. 47m Outage",    t:95, tone:"alert", clock:"T+47m",  title:"47 minutes lost before manual reroute", text:"Engineers finally switch traffic by hand nearly an hour later after executive escalations.", look:"Look at Tokyo & Singapore: all traffic remained stuck on degraded red paths." }
+        ]
+      },
+      "ai-burst": {
+        with: [
+          { pill:"1. AI Job Surge",  t:12, tone:"info",  clock:"T+0.0s", title:"256 AI GPUs in Dallas sync a massive training burst", text:"All 256 GPUs transmit huge data blocks at once—normally this clogs standard data center switches.", look:"Look at Dallas: bright cyan energy rings start pulsing above the AI data center." },
+          { pill:"2. Balance 800G",  t:38, tone:"info",  clock:"T+0.5s", title:"Cisco Silicon One spreads traffic evenly across all paths", text:"800G switches dynamically balance every packet so no single cable bottlenecks or stalls the GPUs.", look:"Look out from Dallas: fast cyan optical paths stream evenly to San Jose, New York, & London." },
+          { pill:"3. Guard Runtime", t:66, tone:"sec",   clock:"T+1.2s", title:"Cisco AI Defense guards live AI prompts and models", text:"While Nexus Dashboard tunes network buffers live, AI Defense checks model endpoints for prompt attacks.", look:"Look at Dallas: a magenta guardrail ring spins around the AI cluster." },
+          { pill:"4. 98% GPU Speed", t:92, tone:"ok",    clock:"T+1.6s", title:"AI training finishes 31% faster with 98% GPU utilization", text:"Zero network stalls mean expensive GPU clusters stay busy computing instead of waiting.", look:"Look at Dallas: all optical links and the cluster glow steady Cisco green." }
+        ],
+        without: [
+          { pill:"1. Traffic Jam",   t:15, tone:"alert", clock:"T+0m",   title:"Huge AI flows collide onto one overloaded network path", text:"Basic routing sends multiple giant GPU transfers down the same switch cable while other paths sit empty.", look:"Look west of Dallas: one thick red arc saturates while other paths stay dark." },
+          { pill:"2. Pause Storm",   t:45, tone:"alert", clock:"T+5m",   title:"64 expensive AI GPUs freeze waiting on the network", text:"Congestion triggers a pause storm where switches halt traffic and packets pile up mid-flight.", look:"Look mid-arc west of Dallas: a pulsing red bottleneck orb freezes packets in place." },
+          { pill:"3. +42% Slower",   t:72, tone:"alert", clock:"T+22m",  title:"Training job slips 42% behind schedule", text:"Because GPU metrics and switch logs are separate, IT cannot see why the cluster is crawling.", look:"Look at Dallas: the red warning ripple shows wasted GPU capacity at 61%." },
+          { pill:"4. AI Unguarded",  t:95, tone:"alert", clock:"T+2h",   title:"Slow jobs plus zero runtime AI security", text:"Without AI Defense, live model endpoints also remain exposed to prompt injection attacks.", look:"Look at Dallas: stalled red path and zero security guardrail ring." }
+        ]
+      },
+      pqc: {
+        with: [
+          { pill:"1. Find Old Keys", t:15, tone:"warn",  clock:"Phase 1", title:"Cisco IQ scans the globe for older encryption links", text:"Before upgrading, Cisco automatically finds every office link still using older RSA/ECC encryption.", look:"Look across the globe: all links start amber as the cyan scanner ring sweeps north-to-south." },
+          { pill:"2. Upgrade Edge",  t:45, tone:"info",  clock:"Dec 2026",title:"IOS-XE routers & switches upgrade to quantum-safe links", text:"Cisco's public roadmap targets Dec 2026 for post-quantum encryption across WAN and campus switches.", look:"Look across the Americas & Atlantic: amber links turn bright cyan as they upgrade." },
+          { pill:"3. Lock Firewalls",t:72, tone:"sec",   clock:"2027 Track",title:"Secure Firewall & ISE roll out quantum-safe key exchange", text:"Firewalls and identity policies adopt CNSA 2.0 quantum-resistant keys across Europe and Asia.", look:"Look across Europe & Asia: remaining global links switch from amber to cyan/green." },
+          { pill:"4. Quantum Ready", t:94, tone:"ok",    clock:"CNSA 2.0",title:"Every global office tracked on one compliance dashboard", text:"All 14 global WAN corridors are inventoried and aligned with public post-quantum standards.", look:"Look around the whole globe: every WAN link now glows emerald quantum-safe green." }
+        ],
+        without: [
+          { pill:"1. Old Encryption",t:15, tone:"warn",  clock:"Risk 1",  title:"Global offices rely on classical encryption with no inventory", text:"Without automated discovery, IT teams rely on spreadsheets and cannot tell which links are exposed.", look:"Look across the globe: every global WAN line stays glowing vulnerable amber." },
+          { pill:"2. Traffic Stolen",t:45, tone:"alert", clock:"Risk 2",  title:"Attackers record encrypted data today to unlock later", text:"Long-lived financial or health data intercepted today could be decrypted once quantum computers mature.", look:"Look on the Atlantic & Europe arcs: red harvest beams tap straight into active links." },
+          { pill:"3. Missed Audits", t:72, tone:"alert", clock:"Risk 3",  title:"Piecemeal hardware upgrades miss compliance deadlines", text:"Multi-vendor gear forces slow, inconsistent replacements across hundreds of branch offices.", look:"Look across 3 global corridors: red siphon beams stay active with no defense." },
+          { pill:"4. Exposure Grows",t:95, tone:"alert", clock:"Risk 4",  title:"Ongoing 'Harvest Now, Decrypt Later' risk worldwide", text:"Regulated traffic stays vulnerable across global links without a unified post-quantum plan.", look:"Look at the globe: amber classical links remain tapped by red beams." }
+        ]
+      }
     };
+    const TONE_DOT = { alert:"#ff4d63", warn:"#fbab18", sec:"#e5007e", info:"#02c8ff", ok:"#6cc04a" };
 
-    function buildSwimDOM() {
-      const S = GLOBE_SCENS[gState.sc] || GLOBE_SCENS.ransomware;
-      const M = S[gState.mode];
-      const sw = document.getElementById("w3d-g-swims");
-      sw.innerHTML = M.lanes.map(ln => `
-        <div class="w3d-swim-row">
-          <div class="w3d-swim-lbl">${ln.n}</div>
-          <div class="w3d-swim-track">
-            ${ln.b.map(x => `<div class="w3d-swim-bar" data-l="${x.l}" data-r="${x.l + x.w}" style="left:${x.l}%;width:${x.w}%;background:${x.c}2b;border:1px solid ${x.c}aa;color:inherit;">${x.t}</div>`).join("")}
-            <div class="w3d-playhead" style="left:${gState.t}%;"></div>
-          </div>
-        </div>`).join("");
-      sw.querySelectorAll(".w3d-swim-bar").forEach(el => el.addEventListener("click", () => {
-        gState.t = +el.dataset.l + 4; gState.playing = false;
-        document.getElementById("w3d-g-play").textContent = "Play";
-        syncTimeline();
-      }));
+    gState.step = 0;
+    gState.targetT = 12;
+    gState.autoTimer = null;
+
+    function stopGlobeAuto() {
+      if (gState.autoTimer) { clearInterval(gState.autoTimer); gState.autoTimer = null; }
+      gState.playing = false;
+      const b = document.getElementById("w3d-g-play");
+      if (b) { b.textContent = "Auto-Play"; b.classList.remove("primary"); }
+    }
+    function startGlobeAuto() {
+      stopGlobeAuto();
+      gState.playing = true;
+      const b = document.getElementById("w3d-g-play");
+      if (b) { b.textContent = "Pause"; b.classList.add("primary"); }
+      gState.autoTimer = setInterval(() => {
+        if (!isOpen || currentWorld !== "globe") return;
+        setGlobeStep((gState.step + 1) % 4, false);
+      }, 5200);
     }
 
-    function syncTimeline() {
-      const S = GLOBE_SCENS[gState.sc] || GLOBE_SCENS.ransomware;
-      const M = S[gState.mode];
-      const stepIdx = Math.min(4, Math.floor(gState.t / 20));
-      const sec = ((gState.t / 100) * (gState.mode === "with" ? 1.8 : 19.4)).toFixed(1);
-      document.getElementById("w3d-g-clock").textContent = S.isPublic ? `Phase ${stepIdx + 1}/5` : (gState.mode === "with" ? `T+${sec}s` : `T+${sec}h`);
-      document.getElementById("w3d-g-cap").textContent = M.caps[stepIdx];
-      document.getElementById("w3d-g-scrub").value = Math.round(gState.t);
-      const [stName, stTone] = STAGE_LABELS[gState.mode][stepIdx];
-      const sp = document.getElementById("w3d-g-stage");
-      if (sp) { sp.textContent = `${stepIdx + 1}/5 · ${stName}`; sp.className = `w3d-stage-pill ${stTone}`; }
+    function setGlobeStep(idx, pauseManual = true) {
+      if (pauseManual) stopGlobeAuto();
+      const steps = (GLOBE_STORY[gState.sc] || GLOBE_STORY.ransomware)[gState.mode];
+      gState.step = (idx + steps.length) % steps.length;
+      const st = steps[gState.step];
+      gState.targetT = st.t;
+      gState.t = st.t;
 
-      document.querySelectorAll("#w3d-g-swims .w3d-playhead").forEach(ph => { ph.style.left = gState.t + "%"; });
-      document.querySelectorAll("#w3d-g-swims .w3d-swim-bar").forEach(bar => {
-        const l = +bar.dataset.l, r = +bar.dataset.r;
-        bar.classList.toggle("is-active", gState.t >= l && gState.t <= r);
-        bar.classList.toggle("is-done", gState.t > r);
-      });
-      const activeDock = Math.min(2, Math.floor(gState.t / 34));
+      const sp = document.getElementById("w3d-g-stage");
+      if (sp) { sp.textContent = `Step ${gState.step + 1} of 4`; sp.className = `w3d-stage-pill ${st.tone}`; }
+      document.getElementById("w3d-g-clock").textContent = st.clock;
+      document.getElementById("w3d-g-cap").textContent = st.title;
+      document.getElementById("w3d-g-plain").textContent = st.text;
+      const look = document.getElementById("w3d-g-look");
+      if (look) look.className = `w3d-look-cue ${st.tone}`;
+      const dot = document.getElementById("w3d-g-look-dot");
+      if (dot) { dot.style.background = TONE_DOT[st.tone] || "#02c8ff"; dot.style.boxShadow = `0 0 8px ${TONE_DOT[st.tone] || "#02c8ff"}`; }
+      document.getElementById("w3d-g-look-txt").textContent = st.look;
+      const prog = document.getElementById("w3d-g-prog");
+      if (prog) prog.style.width = `${(gState.step + 1) * 25}%`;
+
+      const stepsWrap = document.getElementById("w3d-g-steps");
+      if (stepsWrap) {
+        stepsWrap.innerHTML = steps.map((s, i) => {
+          const cls = i === gState.step ? `is-active ${s.tone === 'alert' ? 'alert' : s.tone === 'ok' ? 'ok' : ''}` : (i < gState.step ? "is-done" : "");
+          return `<button type="button" class="w3d-step-btn ${cls}" data-gs="${i}"><span class="num">${i < gState.step ? "✓" : i + 1}</span><span>${s.pill.replace(/^\d+\.\s*/, "")}</span></button>`;
+        }).join("");
+        stepsWrap.querySelectorAll(".w3d-step-btn").forEach(btn => btn.addEventListener("click", () => setGlobeStep(+btn.dataset.gs, true)));
+      }
+      const activeDock = Math.min(2, gState.step === 0 ? 0 : gState.step - 1);
       document.querySelectorAll("#w3d-g-tel .w3d-row").forEach((row, i) => {
         row.classList.toggle("is-active", i === activeDock);
         row.classList.toggle("is-pending", i > activeDock);
         row.classList.toggle("alert", gState.mode === "without");
-        row.classList.toggle("ok", gState.mode === "with" && i === 2 && gState.t >= 78);
+        row.classList.toggle("ok", gState.mode === "with" && i === 2 && gState.step === 3);
       });
-      updateStageActors(gState.t, clock ? clock.elapsedTime : 0);
+      updateStageActors(gState.targetT, clock ? clock.elapsedTime : 0);
     }
 
     function syncScenario(fly = true) {
@@ -991,35 +1110,25 @@
       ).join("");
       const telEl = document.getElementById("w3d-g-tel");
       telEl.innerHTML = M.docks.map(([t, b, m], idx) =>
-        `<div class="w3d-row interactive" data-jump="${idx * 34 + 12}"><div><div style="font-weight:700;">${t}</div><div class="w3d-sub">${b}</div></div><span class="w3d-rpill ${gState.mode==='with'?'ok':'bad'}">${m}</span></div>`
+        `<div class="w3d-row interactive" data-gstep="${Math.min(3, idx + 1)}"><div><div style="font-weight:700;">${t}</div><div class="w3d-sub">${b}</div></div><span class="w3d-rpill ${gState.mode==='with'?'ok':'bad'}">${m}</span></div>`
       ).join("");
       telEl.querySelectorAll(".w3d-row").forEach(r => r.addEventListener("click", () => {
-        gState.t = +r.dataset.jump; gState.playing = false;
-        document.getElementById("w3d-g-play").textContent = "Play";
-        syncTimeline();
+        setGlobeStep(+r.dataset.gstep, true);
       }));
-      buildSwimDOM();
-      syncTimeline();
+      setGlobeStep(0, false);
+      startGlobeAuto();
     }
 
     document.querySelectorAll("#w3d-g-scen button").forEach(b => b.addEventListener("click", () => {
-      gState.sc = b.dataset.sc; gState.t = 0; gState.playing = true;
-      document.getElementById("w3d-g-play").textContent = "Pause";
-      syncScenario(true);
+      gState.sc = b.dataset.sc; gState.t = 0; syncScenario(true);
     }));
     document.querySelectorAll("#w3d-g-mode button").forEach(b => b.addEventListener("click", () => {
-      gState.mode = b.dataset.m; gState.t = 0; gState.playing = true;
-      document.getElementById("w3d-g-play").textContent = "Pause";
-      syncScenario(false);
+      gState.mode = b.dataset.m; gState.t = 0; syncScenario(false);
     }));
-    document.getElementById("w3d-g-scrub")?.addEventListener("input", e => {
-      gState.t = +e.target.value; gState.playing = false;
-      document.getElementById("w3d-g-play").textContent = "Play";
-      syncTimeline();
-    });
-    document.getElementById("w3d-g-play")?.addEventListener("click", e => {
-      gState.playing = !gState.playing;
-      e.target.textContent = gState.playing ? "Pause" : "Play";
+    document.getElementById("w3d-g-prev")?.addEventListener("click", () => setGlobeStep(gState.step - 1, true));
+    document.getElementById("w3d-g-next")?.addEventListener("click", () => setGlobeStep(gState.step + 1, true));
+    document.getElementById("w3d-g-play")?.addEventListener("click", () => {
+      if (gState.autoTimer) stopGlobeAuto(); else startGlobeAuto();
     });
 
     return {
@@ -1027,13 +1136,13 @@
       setConfig(opts = {}) {
         if (opts.scenario && GLOBE_SCENS[opts.scenario]) gState.sc = opts.scenario;
         if (opts.mode === "with" || opts.mode === "without") gState.mode = opts.mode;
-        gState.t = 0;
+        gState.t = 0; gState.step = 0;
       },
       enter() {
         clearLabels();
         GLOBE_SITES.filter(s => s.hub).forEach(s => {
           addLabel3D(sitePins[s.id].headPos, s.name, "", "#02c8ff", () => {
-            const cp = siteMap[s.id].pos.clone().normalize().multiplyScalar(3.35).add(new THREE.Vector3(0, 0.45, 0));
+            const cp = siteMap[s.id].pos.clone().normalize().multiplyScalar(3.35).add(new THREE.Vector3(0, 0.25, 0));
             flyCamera(cp.x, cp.y, cp.z, 0, 0, 0);
           });
         });
@@ -1055,12 +1164,8 @@
           p.t = (p.t + dt * p.speed) % 1;
           p.sp.position.copy(p.curve.getPoint(p.t));
         });
-        if (gState.playing) {
-          gState.t = (gState.t + dt * 6.2) % 100;
-          syncTimeline();
-        } else {
-          updateStageActors(gState.t, elapsed);
-        }
+        gState.t += (gState.targetT - gState.t) * (1 - Math.exp(-dt * 4.2));
+        updateStageActors(gState.t, elapsed);
       }
     };
   }
@@ -1258,6 +1363,30 @@
       if (hexCallout && fb) {
         hexCallout.set(`${stepIdx + 1} · ${role.tag.toUpperCase()} — ${role.pr}`, role.why.slice(0, 52) + "…", role.tone, fb.top.clone().add(new THREE.Vector3(0, 1.35, 0)));
       }
+      const hStage = document.getElementById("w3d-h-stage");
+      if (hStage) { hStage.textContent = `Step ${stepIdx + 1} of 4 · ${role.tag}`; hStage.className = `w3d-stage-pill ${role.tone}`; }
+      const hTitle = document.getElementById("w3d-h-stitle");
+      if (hTitle) hTitle.textContent = `${role.pr} handles "${role.tag}"`;
+      const hText = document.getElementById("w3d-h-stext");
+      if (hText) hText.textContent = role.why;
+      const hLook = document.getElementById("w3d-h-look");
+      if (hLook) hLook.className = `w3d-look-cue ${role.tone}`;
+      const hDot = document.getElementById("w3d-h-look-dot");
+      const dc = role.tone === "ok" ? "#6cc04a" : role.tone === "sec" ? "#e5007e" : role.tone === "warn" ? "#fbab18" : "#02c8ff";
+      if (hDot) { hDot.style.background = dc; hDot.style.boxShadow = `0 0 8px ${dc}`; }
+      const hLookTxt = document.getElementById("w3d-h-look-txt");
+      if (hLookTxt) hLookTxt.textContent = `Look at the 3D map: watch the glowing ${fb ? fb.label : role.pr} pillar and the bright beam firing from it.`;
+      const hProg = document.getElementById("w3d-h-prog");
+      if (hProg) hProg.style.width = `${(stepIdx + 1) * 25}%`;
+      const hSteps = document.getElementById("w3d-h-steps");
+      if (hSteps) {
+        hSteps.innerHTML = c.roles.map((r, i) => {
+          const cls = i === stepIdx ? `is-active ${r.tone === 'ok' ? 'ok' : ''}` : (i < stepIdx ? "is-done" : "");
+          const shortPr = r.pr.replace(/^Cisco\s+/i, "").split(" ")[0];
+          return `<button type="button" class="w3d-step-btn ${cls}" data-hs="${i}"><span class="num">${i < stepIdx ? "✓" : i + 1}</span><span>${r.tag}: ${shortPr}</span></button>`;
+        }).join("");
+        hSteps.querySelectorAll(".w3d-step-btn").forEach(btn => btn.addEventListener("click", () => { stepIdx = +btn.dataset.hs; syncHexStep(); }));
+      }
     }
 
     function syncHex(fly = true) {
@@ -1298,6 +1427,8 @@
     }));
     document.getElementById("w3d-h-prev")?.addEventListener("click", () => setChap(chap - 1));
     document.getElementById("w3d-h-next")?.addEventListener("click", () => setChap(chap + 1));
+    document.getElementById("w3d-h-sback")?.addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; syncHexStep(); } else setChap(chap - 1); });
+    document.getElementById("w3d-h-snext")?.addEventListener("click", () => { if (stepIdx < 3) { stepIdx++; syncHexStep(); } else setChap(chap + 1); });
     document.getElementById("w3d-h-notes-btn")?.addEventListener("click", e => {
       e.target.classList.toggle("active"); document.getElementById("w3d-h-notes")?.classList.toggle("open");
     });
@@ -1626,7 +1757,73 @@
         const bad = wInc && !rerouted && i === 0;
         return `<div class="w3d-row"><div><div style="font-weight:700;">${n}</div><div class="w3d-sub">${s}</div></div><span class="w3d-rpill ${bad ? 'bad' : 'ok'}">${bad ? 'Alert' : 'Healthy'}</span></div>`;
       }).join("");
+
+      const WALK_STORY = [
+        { pill:"1. Normal Office", tone:"info", title:"All 3 floors run smoothly on one Cisco network", text:"Floor 3 hosts a crisp Webex boardroom call, Floor 2 powers Wi-Fi 7 desks, and Floor 1 runs the core fiber switches.", look:"Look inside the building: blue fiber lines carry healthy traffic up from Floor 1 to every floor." },
+        { pill:"2. Problems Hit",  tone:"alert",title:"Two problems strike at once on Floor 2 and Floor 3", text:"A suspicious device at Floor 2 Desk 8 probes servers on Floor 1 while the main internet line degrades the Floor 3 Webex call.", look:"Look at Floor 2 & Floor 3: Desk 8 glows red with a red probe line, and the Floor 3 Webex wall turns red." },
+        { pill:"3. Isolate Desk 8",tone:"sec",  title:"Cisco locks down ONLY Desk 8 in half a second", text:"Cisco ISE wraps Desk 8 in a zero-trust quarantine box automatically—blocking the probe while every other desk stays online.", look:"Look at Floor 2 Desk 8: the magenta security cage snaps shut around that one desk." },
+        { pill:"4. Save Webex",    tone:"ok",   title:"Backup fiber saves the Boardroom call with zero drops", text:"Cisco SD-WAN switches the meeting onto the green backup fiber trunk—look at the Floor 3 Webex wall turning green again!", look:"Look at Floor 3: the green backup fiber lights up on the right and Webex returns to MOS 4.4." }
+      ];
+      const wStoryIdx = !wInc ? 0 : (!wFix ? 1 : (wFixStep <= 2 ? 2 : 3));
+      const ws = WALK_STORY[wStoryIdx];
+      const wStg = document.getElementById("w3d-w-stage");
+      if (wStg) { wStg.textContent = `Step ${wStoryIdx + 1} of 4`; wStg.className = `w3d-stage-pill ${ws.tone}`; }
+      const wTi = document.getElementById("w3d-w-stitle"); if (wTi) wTi.textContent = ws.title;
+      const wTx = document.getElementById("w3d-w-stext"); if (wTx) wTx.textContent = ws.text;
+      const wLk = document.getElementById("w3d-w-look"); if (wLk) wLk.className = `w3d-look-cue ${ws.tone}`;
+      const wDc = ws.tone === "alert" ? "#ff4d63" : ws.tone === "sec" ? "#e5007e" : ws.tone === "ok" ? "#6cc04a" : "#02c8ff";
+      const wDt = document.getElementById("w3d-w-look-dot"); if (wDt) { wDt.style.background = wDc; wDt.style.boxShadow = `0 0 8px ${wDc}`; }
+      const wLt = document.getElementById("w3d-w-look-txt"); if (wLt) wLt.textContent = ws.look;
+      const wPr = document.getElementById("w3d-w-prog"); if (wPr) wPr.style.width = `${(wStoryIdx + 1) * 25}%`;
+      const wSteps = document.getElementById("w3d-w-steps");
+      if (wSteps) {
+        wSteps.innerHTML = WALK_STORY.map((s, i) => {
+          const cls = i === wStoryIdx ? `is-active ${s.tone === 'alert' ? 'alert' : s.tone === 'ok' ? 'ok' : ''}` : (i < wStoryIdx ? "is-done" : "");
+          return `<button type="button" class="w3d-step-btn ${cls}" data-ws="${i}"><span class="num">${i < wStoryIdx ? "✓" : i + 1}</span><span>${s.pill.replace(/^\d+\.\s*/, "")}</span></button>`;
+        }).join("");
+        wSteps.querySelectorAll(".w3d-step-btn").forEach(btn => btn.addEventListener("click", () => setWalkStoryStep(+btn.dataset.ws, true)));
+      }
     }
+
+    let wAutoTimer = null;
+    function stopWalkAuto() {
+      if (wAutoTimer) { clearInterval(wAutoTimer); wAutoTimer = null; }
+      const b = document.getElementById("w3d-w-play");
+      if (b) { b.textContent = "Auto-Play"; b.classList.remove("primary"); }
+    }
+    function setWalkStoryStep(idx, stopAuto = true) {
+      if (stopAuto) stopWalkAuto();
+      clearInterval(wFixTimer); wFixTimer = null;
+      const step = (idx + 4) % 4;
+      const incBtn = document.getElementById("w3d-w-inc");
+      const fixBtn = document.getElementById("w3d-w-fix");
+      if (step === 0) { wInc = false; wFix = false; wFixStep = 0; wZone = "campus"; }
+      else if (step === 1) { wInc = true; wFix = false; wFixStep = 0; wZone = "campus"; }
+      else if (step === 2) { wInc = true; wFix = true; wFixStep = 2; wZone = "workplace"; }
+      else { wInc = true; wFix = true; wFixStep = 4; wZone = "boardroom"; }
+      incBtn?.classList.toggle("active", wInc);
+      if (fixBtn) { fixBtn.style.display = wInc ? "inline-flex" : "none"; fixBtn.classList.toggle("active", wFix); }
+      document.querySelectorAll("#w3d-w-zones button").forEach(x => x.classList.toggle("active", x.dataset.z === wZone));
+      syncWalk(true);
+    }
+    document.getElementById("w3d-w-sback")?.addEventListener("click", () => {
+      const cur = !wInc ? 0 : (!wFix ? 1 : (wFixStep <= 2 ? 2 : 3));
+      setWalkStoryStep(cur - 1, true);
+    });
+    document.getElementById("w3d-w-snext")?.addEventListener("click", () => {
+      const cur = !wInc ? 0 : (!wFix ? 1 : (wFixStep <= 2 ? 2 : 3));
+      setWalkStoryStep(cur + 1, true);
+    });
+    document.getElementById("w3d-w-play")?.addEventListener("click", e => {
+      if (wAutoTimer) { stopWalkAuto(); return; }
+      e.target.textContent = "Pause"; e.target.classList.add("primary");
+      let cur = !wInc ? 0 : (!wFix ? 1 : (wFixStep <= 2 ? 2 : 3));
+      wAutoTimer = setInterval(() => {
+        if (!isOpen || currentWorld !== "walk") return;
+        cur = (cur + 1) % 4;
+        setWalkStoryStep(cur, false);
+      }, 4600);
+    });
 
     document.querySelectorAll("#w3d-w-zones button").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("#w3d-w-zones button").forEach(x => x.classList.remove("active"));

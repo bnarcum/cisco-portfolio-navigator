@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.8.1";
+  window.__CPN_BUILD="3.8.2";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -1550,22 +1550,25 @@
     #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
     /* Compact bottom-left toolbar (replaced the old legend panel). */
-    #tools{position:fixed;bottom:20px;left:20px;display:flex;gap:6px;z-index:50}
+    #tools{position:fixed;bottom:20px;left:20px;display:flex;gap:6px;z-index:55;flex-wrap:nowrap}
     body.planner-open #tools{} /* still visible — planner is on the right */
     .tools-btn{background:var(--glass-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
       border:1px solid var(--border);border-radius:7px;
       color:var(--muted);font-size:11px;font-weight:600;padding:6px 11px;cursor:pointer;
-      display:inline-flex;align-items:center;gap:6px;line-height:1;
+      display:inline-flex;align-items:center;gap:6px;line-height:1;white-space:nowrap;
       transition:border-color .15s,color .15s,background .15s,transform .12s}
     .tools-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--surface2)}
     .tools-btn:active{transform:translateY(1px)}
     .tools-btn .ti{font-size:13px;line-height:1;opacity:.85}
     .tools-btn.active{border-color:var(--accent);color:var(--accent);background:var(--surface2)}
 
-    #hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    #hint{position:fixed;bottom:20px;right:72px;left:auto;transform:none;
       background:var(--surface);border:1px solid var(--border);border-radius:20px;
-      padding:5px 14px;font-size:11px;color:var(--subtle);z-index:50;
+      padding:5px 14px;font-size:11px;color:var(--subtle);z-index:49;
       white-space:nowrap;pointer-events:none}
+    body.planner-open #hint{right:420px}
+    @media (max-width:1240px){#hint{display:none}}
+    @media (max-width:1540px){body.planner-open #hint{display:none}}
 
     /* Direct camera zoom + crossfade when opening a pillar from Overview (no empty overlay box) */
     #gs.pillar-zoom-out{
