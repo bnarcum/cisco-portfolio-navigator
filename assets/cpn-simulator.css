@@ -1,0 +1,329 @@
+/* Live Scenario & Packet Simulator — Cisco Obsidian Cinema HUD */
+
+/* Domain cluster halos behind Families graph */
+#cpn-domain-halos {
+  pointer-events: none;
+}
+
+/* SVG simulation overlay layer inside #gm */
+#cpn-sim-layer {
+  pointer-events: none;
+}
+.sim-arc-base {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke 0.35s ease, stroke-opacity 0.35s ease;
+}
+.sim-arc-glow {
+  fill: none;
+  stroke-linecap: round;
+  filter: blur(4px);
+}
+@keyframes simRingExpand {
+  0% { transform: scale(0.7); opacity: 0.92; }
+  100% { transform: scale(2.45); opacity: 0; }
+}
+.sim-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: simRingExpand 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Dim non-participating graph elements during active simulation */
+body.sim-active #gs .nd {
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+body.sim-active #gs .nd.sim-dim {
+  opacity: 0.14 !important;
+}
+body.sim-active #gs .nd.sim-lit {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 12px rgba(2, 200, 255, 0.72));
+}
+body.sim-active #gs .nd.sim-threat {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 14px rgba(255, 45, 95, 0.85));
+}
+body.sim-active #gs .nd.sim-shield {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 14px rgba(45, 206, 92, 0.85));
+}
+body.sim-active #gs .nd.sim-pqc-dec {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 12px rgba(2, 200, 255, 0.85));
+}
+body.sim-active #gs .nd.sim-pqc-2027 {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 12px rgba(45, 206, 92, 0.75));
+}
+body.sim-active #gs .nd.sim-pqc-assess {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 12px rgba(255, 144, 0, 0.8));
+}
+body.sim-active #gs line.lv {
+  stroke-opacity: 0.08 !important;
+}
+body.sim-active #hint,
+body.sim-active #first-path {
+  display: none !important;
+}
+
+/* Floating Top Cinema Scenario Bar */
+#sim-hud-top {
+  position: fixed;
+  top: calc(var(--topbar-h) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 380;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 12px;
+  border-radius: 13px;
+  max-width: calc(100vw - 28px);
+  flex-wrap: nowrap;
+  justify-content: center;
+  background: rgba(7, 17, 34, 0.92);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(2, 200, 255, 0.34);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.62), 0 0 28px rgba(2, 200, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+#sim-hud-top.show {
+  display: flex;
+}
+#sim-hud-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(2, 200, 255, 0.7), rgba(10, 96, 255, 0.5), transparent);
+}
+
+.sim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: #6de2ff;
+  padding-right: 4px;
+}
+.sim-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #02c8ff;
+  box-shadow: 0 0 10px #02c8ff;
+  animation: simPulseDot 1.6s infinite;
+}
+@keyframes simPulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.sim-scen-tabs {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 10px;
+  background: rgba(4, 10, 22, 0.7);
+  border: 1px solid rgba(140, 210, 255, 0.16);
+}
+.sim-scen-btn {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.sim-scen-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.sim-scen-btn.on {
+  background: rgba(2, 200, 255, 0.18);
+  border-color: rgba(2, 200, 255, 0.48);
+  color: #fff;
+}
+
+/* The Showstopper Toggle: Without Cisco vs With One Cisco */
+.sim-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(4, 10, 22, 0.78);
+  border: 1px solid rgba(140, 210, 255, 0.22);
+}
+.sim-mode-btn {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s;
+}
+.sim-mode-btn.on[data-sim-mode="with"] {
+  background: linear-gradient(135deg, #02c8ff 0%, #0a60ff 100%);
+  color: #04101f;
+  box-shadow: 0 2px 12px rgba(2, 200, 255, 0.34);
+}
+.sim-mode-btn.on[data-sim-mode="without"] {
+  background: linear-gradient(135deg, #ff2d5f 0%, #c81e45 100%);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(255, 45, 95, 0.36);
+}
+
+.sim-ctrl-btn {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(140, 210, 255, 0.22);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.sim-ctrl-btn:hover {
+  border-color: var(--accent);
+  background: rgba(2, 200, 255, 0.14);
+  color: #fff;
+}
+
+/* Floating Bottom Telemetry Ticker */
+#sim-hud-bot {
+  position: fixed;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 380;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  width: min(860px, calc(100vw - 32px));
+  padding: 11px 15px;
+  border-radius: 15px;
+  background: rgba(7, 17, 34, 0.93);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(140, 210, 255, 0.24);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+#sim-hud-bot.show {
+  display: flex;
+}
+#sim-hud-bot.is-without {
+  border-color: rgba(255, 45, 95, 0.45);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.64), 0 0 26px rgba(255, 45, 95, 0.16);
+}
+.sim-bot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sim-bot-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sim-outcome-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(45, 206, 92, 0.16);
+  border: 1px solid rgba(45, 206, 92, 0.44);
+  color: #6ee7b7;
+}
+#sim-hud-bot.is-without .sim-outcome-pill {
+  background: rgba(255, 45, 95, 0.16);
+  border-color: rgba(255, 45, 95, 0.48);
+  color: #fda4af;
+}
+
+.sim-steps-row {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+}
+.sim-step-card {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(140, 210, 255, 0.12);
+  opacity: 0.42;
+  transition: opacity 0.25s, border-color 0.25s, background 0.25s, transform 0.25s;
+}
+.sim-step-card.done {
+  opacity: 0.82;
+}
+.sim-step-card.cur {
+  opacity: 1;
+  background: rgba(2, 200, 255, 0.12);
+  border-color: rgba(2, 200, 255, 0.52);
+  transform: translateY(-1px);
+}
+#sim-hud-bot.is-without .sim-step-card.cur {
+  background: rgba(255, 45, 95, 0.13);
+  border-color: rgba(255, 45, 95, 0.55);
+}
+.sim-step-t {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #6de2ff;
+  margin-bottom: 2px;
+}
+#sim-hud-bot.is-without .sim-step-t {
+  color: #fda4af;
+}
+.sim-step-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+/* Light theme support */
+[data-theme="light"] #sim-hud-top,
+[data-theme="light"] #sim-hud-bot {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #cbd5e1;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.16);
+}
+[data-theme="light"] .sim-badge,
+[data-theme="light"] .sim-step-t { color: #0369a1; }
+[data-theme="light"] .sim-scen-tabs,
+[data-theme="light"] .sim-mode-toggle { background: #f1f5f9; border-color: #cbd5e1; }
+[data-theme="light"] .sim-scen-btn.on { background: #0284c7; border-color: #0284c7; color: #fff; }
+[data-theme="light"] .sim-mode-btn.on[data-sim-mode="with"] { color: #fff; }
+[data-theme="light"] .sim-ctrl-btn { background: #fff; border-color: #cbd5e1; color: #1e293b; }
+[data-theme="light"] .sim-step-card { background: #f8fafc; border-color: #e2e8f0; }
+[data-theme="light"] .sim-step-card.cur { background: #e0f2fe; border-color: #0284c7; }
+[data-theme="light"] .sim-outcome-pill { background: #dcfce7; border-color: #86efac; color: #15803d; }
+[data-theme="light"] #sim-hud-bot.is-without .sim-outcome-pill { background: #ffe4e6; border-color: #fda4af; color: #be123c; }

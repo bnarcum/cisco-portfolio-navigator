@@ -17,8 +17,16 @@
     const items = [];
     // 1. App Commands (always crisp & actionable)
     items.push(
+      { c: "cmd", tag: "Live Sim", title: "Simulate: Ransomware Lateral Movement", sub: "With One Cisco vs. Without Cisco live packet & containment animation", act: () => window.__cpnSimulator?.open?.({ scenario: "ransomware", mode: "with" }) },
+      { c: "cmd", tag: "Live Sim", title: "Simulate: Global Branch Brownout", sub: "ThousandEyes + SD-WAN + Secure Access sub-second failover", act: () => window.__cpnSimulator?.open?.({ scenario: "brownout", mode: "with" }) },
+      { c: "cmd", tag: "Live Sim", title: "Simulate: 256-GPU AI Training Burst", sub: "UCS AI Pods + Silicon One 800G + Hypershield / AI Defense", act: () => window.__cpnSimulator?.open?.({ scenario: "ai-burst", mode: "with" }) },
+      { c: "cmd", tag: "Live Sim", title: "Simulate: Post-Quantum Readiness Scan", sub: "Live Cisco public CNSA 2.0 / Dec 2026 & 2027 PQC roadmap sweep", act: () => window.__cpnSimulator?.open?.({ scenario: "pqc", mode: "with" }) },
+      { c: "cmd", tag: "Cinema", title: "33-Year Cisco Time Machine (1993 → 2026)", sub: "Watch Cisco's portfolio bloom chronologically across 33 years", act: () => window.__cpnTimeMachine?.open?.() },
+      { c: "cmd", tag: "3D Walk", title: "Step Inside 3D: AI-Ready Data Center Hall", sub: "Walkable 800G Nexus Spine–Leaf & UCS AI Pod hall in Walk 2.0", act: () => window.openDesignStudioExperience?.({ preset: "ai-dc", walk: true }) },
+      { c: "cmd", tag: "3D Walk", title: "Step Inside 3D: Smart Campus & Zero Trust Command", sub: "Walkable Catalyst 9500/9300X, Wi-Fi 7, ISE & Webex telehealth room", act: () => window.openDesignStudioExperience?.({ preset: "campus", walk: true }) },
       { c: "cmd", tag: "Command", title: "Open Guided Plan Live Studio", sub: "Build a live One Cisco architecture & pillar coverage blueprint", act: () => window.openGuidedWizard?.() },
       { c: "cmd", tag: "Command", title: "Open Solutions Workspace", sub: "31 business outcomes → layered multi-family architectures", act: () => window.__cpnSolutionsUI?.openOverlay?.() },
+      { c: "cmd", tag: "Command", title: "Open Cinema 3D Map", sub: "3D constellation with volumetric light streams & Cinema Orbit", act: () => window.applyViewLevel?.("spatial") },
       { c: "cmd", tag: "Command", title: "Open Design Studio", sub: "2D topology, 3D room planner, Walk 2.0 & CCW BOM prep", act: () => document.getElementById("design-studio-btn")?.click() },
       { c: "cmd", tag: "Command", title: "Open dCloud Hands-On Labs", sub: "Browse & launch Instant and Scheduled Cisco dCloud labs", act: () => window.openDcloudBrowser?.() },
       { c: "cmd", tag: "Command", title: "Open Acquisitions Timeline", sub: "258 Cisco acquisitions from 1993 to 2026 (M)", act: () => window.CPN_AcquisitionTimeline?.open?.() },

@@ -64,7 +64,7 @@ try {
     };
   });
 
-  if (state.version !== "3.6.0") errors.push(`expected 3.6.0, got ${state.version}`);
+  if (state.version !== "3.7.0") errors.push(`expected 3.7.0, got ${state.version}`);
   if (!state.panelOpen) errors.push("panel did not open");
   if (!state.hasHead) errors.push("missing phead content");
   if (!state.hasFooter) errors.push("missing pfooter content");

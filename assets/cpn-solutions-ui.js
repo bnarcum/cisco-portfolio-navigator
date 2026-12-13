@@ -323,7 +323,8 @@
           </div>
           <div class="sol-hero-actions">
             <button type="button" class="sol-act primary" data-action="graph-lens">Show on live graph →</button>
-            <button type="button" class="sol-act secondary" data-action="launch-ds">Design Studio 3D →</button>
+            <button type="button" class="sol-act secondary" data-action="simulate-outcome">▶ Simulate Live</button>
+            <button type="button" class="sol-act secondary" data-action="launch-ds">Step Inside 3D →</button>
             <button type="button" class="sol-act ghost" data-action="open-hub">Open anchor family</button>
             <button type="button" class="sol-act ghost" data-action="add-plan">${allInPlan ? "✓ In account" : "+ Add to account"}</button>
           </div>
@@ -393,9 +394,23 @@
       activateGraphLens(o.id);
     });
 
+    root.querySelector('[data-action="simulate-outcome"]')?.addEventListener("click", () => {
+      closeOverlay();
+      const hay = `${o.id} ${o.outcome} ${(o.useCases || []).join(" ")}`.toLowerCase();
+      const scen = /quantum|pqc/.test(hay) ? "pqc"
+        : o.pillarId === "ai-dc" ? "ai-burst"
+        : o.pillarId === "workplaces" ? "brownout"
+        : "ransomware";
+      window.__cpnSimulator?.open?.({ scenario: scen, mode: "with" });
+    });
+
     root.querySelector('[data-action="launch-ds"]')?.addEventListener("click", () => {
       closeOverlay();
-      document.getElementById("design-studio-btn")?.click();
+      if (typeof window.openDesignStudioExperience === "function") {
+        window.openDesignStudioExperience({ preset: o.pillarId, walk: true });
+      } else {
+        document.getElementById("design-studio-btn")?.click();
+      }
     });
 
     root.querySelector('[data-action="open-hub"]')?.addEventListener("click", () => {

@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.6.0";
+  window.__CPN_BUILD="3.7.0";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -39,7 +39,8 @@
   (function(){
     var v=encodeURIComponent(window.__CPN_BUILD);
     ["magnetic.css","cpn-ui.css","cpn-light.css","cpn-iq-theme.css","cpn-logo-intro.css",
-     "cpn-acquisitions-timeline.css","cpn-refresh-timeline.css","cpn-solutions.css","cpn-guided-studio.css"].forEach(function(f){
+     "cpn-acquisitions-timeline.css","cpn-refresh-timeline.css","cpn-solutions.css","cpn-guided-studio.css",
+     "cpn-simulator.css","cpn-timemachine.css"].forEach(function(f){
       var l=document.createElement("link");
       l.rel="stylesheet";
       l.href="assets/"+f+"?v="+v;
@@ -1996,6 +1997,18 @@
       </button>
       <div class="res-menu-div" role="separator"></div>
       <div class="res-menu-sec">Explore &amp; Learn</div>
+      <button id="res-sim-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Live Scenario &amp; Packet Simulator — With vs. Without Cisco" onclick="document.getElementById('resources-menu').hidden=true;window.__cpnSimulator?.open?.()">
+        <span class="res-ico res-ico--cyan" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 2.8 13.2 8 4 13.2V2.8z" fill="currentColor"/></svg>
+        </span>
+        <span class="res-copy"><span class="res-t">Live Scenario Simulator</span><span class="res-s">Ransomware, Brownout, AI Burst &amp; PQC</span></span>
+      </button>
+      <button id="res-tm-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="33-Year Cisco Portfolio Time Machine (1993–2026)" onclick="document.getElementById('resources-menu').hidden=true;window.__cpnTimeMachine?.open?.()">
+        <span class="res-ico res-ico--blue" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span class="res-copy"><span class="res-t">33-Year Time Machine</span><span class="res-s">Watch Cisco bloom from 1993 → 2026</span></span>
+      </button>
       <button id="res-acq-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Open Cisco Acquisitions Timeline (M)">
         <span class="res-ico res-ico--amber" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M4.5 5.5 2 8l2.5 2.5M11.5 5.5 14 8l-2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg>
@@ -6469,7 +6482,7 @@ function iconKey(n) {
            computing:"chip", observability:"chart-line"})[n.category] || "product";
 }
 
-const root = svg.append("g");
+const root = svg.append("g").attr("id", "gm");
 const zoom = d3.zoom().scaleExtent([0.2,4])
   .on("start", () => {
     allProductsZoomGesturing = viewMode === "all-products";
@@ -9703,11 +9716,55 @@ function bindSpatialStyleBar(){
   const bar = document.getElementById("spatial-style-bar");
   if (!bar) return;
   bar.addEventListener("click", e => {
+    const orbitBtn = e.target.closest("#spatial-orbit-btn");
+    if (orbitBtn) {
+      toggleSpatialCinemaOrbit();
+      return;
+    }
     const btn = e.target.closest("button[data-spatial-style]");
     if (!btn || btn.disabled) return;
     setSpatialLinkPreset(btn.dataset.spatialStyle);
   });
   spatialState.styleBarReady = true;
+}
+
+function stopSpatialCinemaOrbit(){
+  if (spatialState.orbitRaf) {
+    cancelAnimationFrame(spatialState.orbitRaf);
+    spatialState.orbitRaf = 0;
+  }
+  spatialState.orbiting = false;
+  const btn = document.getElementById("spatial-orbit-btn");
+  if (btn) btn.classList.remove("active");
+}
+
+function toggleSpatialCinemaOrbit(){
+  if (spatialState.orbiting) {
+    stopSpatialCinemaOrbit();
+    return;
+  }
+  if (!spatialState.graph) return;
+  spatialState.orbiting = true;
+  const btn = document.getElementById("spatial-orbit-btn");
+  if (btn) btn.classList.add("active");
+  const cam = spatialState.graph.camera();
+  let angle = Math.atan2(cam.position.x, cam.position.z || 1);
+  const radius = Math.max(220, Math.hypot(cam.position.x, cam.position.z));
+  const baseY = cam.position.y;
+  const step = () => {
+    if (!spatialState.active || !spatialState.orbiting || !spatialState.graph) {
+      stopSpatialCinemaOrbit();
+      return;
+    }
+    angle += 0.0032;
+    spatialState.graph.cameraPosition({
+      x: Math.sin(angle) * radius,
+      y: baseY + Math.sin(angle * 1.4) * 18,
+      z: Math.cos(angle) * radius
+    });
+    spatialState.orbitRaf = requestAnimationFrame(step);
+  };
+  spatialState.orbitRaf = requestAnimationFrame(step);
 }
 
 function spatialLinkOpacity(l){
@@ -9800,16 +9857,16 @@ function spatialLinkParticles(l){
   const tier = spatialLinkHighlightTier(l);
   if (tier === "dim") return 0;
   if (tier === "hot"){
-    if (l.type === "direct") return 1;
-    if (l.type === "adjacent") return 1;
-    return 0;
+    if (l.type === "direct") return 3;
+    if (l.type === "adjacent") return 2;
+    return 1;
   }
   if (tier === "all" || tier === "mid" || tier === "orbit"){
-    if (l.type === "direct") return 1;
+    if (l.type === "direct") return 2;
     if (l.type === "adjacent") return 1;
     return 0;
   }
-  if (l.type === "direct") return 1;
+  if (l.type === "direct") return 2;
   return 0;
 }
 
@@ -10118,6 +10175,7 @@ function ensureSpatialDOM(){
       <button type="button" data-spatial-style="curved" data-title="Curved mesh — all integrations lit">Curved mesh</button>
       <button type="button" data-spatial-style="straight" data-title="Straight spokes — all integrations lit">Straight</button>
       <button type="button" data-spatial-style="focus" data-title="Dim background — click a family to spotlight its links">Focus</button>
+      <button type="button" id="spatial-orbit-btn" data-title="Smooth 360° cinematic drift — ideal for EBC &amp; kiosk displays">Cinema Orbit</button>
     </div>
     <div id="spatial-hud"></div>
     <div id="spatial-graph"></div>`;
@@ -10152,6 +10210,7 @@ function configureSpatialBackground(){
 function initSpatialGraph(){
   const el = document.getElementById("spatial-graph");
   if (!el || spatialState.graph) return;
+  el.addEventListener("pointerdown", () => { if (spatialState.orbiting) stopSpatialCinemaOrbit(); }, { passive: true });
   const { w, h } = getSpatialDims();
   spatialState.graph = ForceGraph3D()(el)
     .width(w).height(h)
@@ -10331,6 +10390,7 @@ function enterSpatialView(){
 }
 
 function exitSpatialView(){
+  stopSpatialCinemaOrbit();
   spatialState.active = false;
   spatialState.focusFamily = null;
   pauseSpatialRender();
@@ -10349,6 +10409,10 @@ function applyViewLevel(mode, opts){
   if (!opts.initial) {
     window.__cpnSolutionsUI?.closeOverlay?.();
     window.closeGuidedWizard?.(false);
+    if (mode !== "families") {
+      window.__cpnSimulator?.close?.();
+      window.__cpnTimeMachine?.close?.();
+    }
   }
   if (window.__CPN_ROOM_MODE && (mode === "spatial" || mode === "all-products")) {
     mode = "overview";
@@ -16043,7 +16107,8 @@ function renderGuidedStudio() {
         </div>
         <div class="gw-hero-ctas">
           <button type="button" class="gw-cta prim" id="gw-explore-graph">Apply &amp; Explore on Graph →</button>
-          <button type="button" class="gw-cta sec" id="gw-open-ds">Launch in Design Studio 3D →</button>
+          <button type="button" class="gw-cta sec" id="gw-simulate-live">▶ Simulate Live</button>
+          <button type="button" class="gw-cta sec" id="gw-open-ds">Step Inside 3D →</button>
           <button type="button" class="gw-cta ghost" id="gw-ask-ai">Ask AI</button>
         </div>
       </div>
@@ -16135,10 +16200,25 @@ function renderGuidedStudio() {
     applyViewLevel("families");
     setTimeout(() => highlightStack(), 350);
   });
+  $("#gw-simulate-live")?.addEventListener("click", () => {
+    wizardApplyPlan();
+    closeGuidedWizard(false);
+    const scen = wizardState.domains.has("ai") || wizardState.domains.has("dc") ? "ai-burst"
+      : wizardState.domains.has("wan") || wizardState.domains.has("collab") ? "brownout"
+      : "ransomware";
+    window.__cpnSimulator?.open?.({ scenario: scen, mode: "with" });
+  });
   $("#gw-open-ds")?.addEventListener("click", () => {
     wizardApplyPlan();
     closeGuidedWizard(false);
-    document.getElementById("design-studio-btn")?.click();
+    const preset = wizardState.domains.has("ai") || wizardState.domains.has("dc") ? "ai-dc"
+      : wizardState.domains.has("collab") ? "workplaces"
+      : "campus";
+    if (typeof window.openDesignStudioExperience === "function") {
+      window.openDesignStudioExperience({ preset, walk: true });
+    } else {
+      document.getElementById("design-studio-btn")?.click();
+    }
   });
   $("#gw-ask-ai")?.addEventListener("click", () => {
     wizardApplyPlan();
@@ -19603,6 +19683,7 @@ window.__cpnV2 = {
 (function(){
   var v=encodeURIComponent(window.__CPN_BUILD);
   ["assets/family-heroes.js","assets/product-photos.js","assets/cpn-problems.js","assets/cpn-pqc.js","assets/cpn-solutions.js","assets/cpn-solutions-ui.js","assets/cpn-outcome-card.js","assets/cpn-cmdk.js",
+   "assets/cpn-simulator.js","assets/cpn-timemachine.js",
    "assets/cpn-cloud-control-ops.js","assets/cpn-lazy-load.js","assets/cpn-kiosk.js","assets/cpn-acquisitions-data.js",
    "assets/cpn-refresh-timeline.js","assets/cpn-acquisitions-timeline.js","assets/cpn-logo-intro.js"].forEach(function(src){
     document.write('<script src="'+src+"?v="+v+'"><\/script>');
