@@ -396,12 +396,11 @@
 
     root.querySelector('[data-action="simulate-outcome"]')?.addEventListener("click", () => {
       closeOverlay();
-      const hay = `${o.id} ${o.outcome} ${(o.useCases || []).join(" ")}`.toLowerCase();
-      const scen = /quantum|pqc/.test(hay) ? "pqc"
-        : o.pillarId === "ai-dc" ? "ai-burst"
-        : o.pillarId === "workplaces" ? "brownout"
-        : "ransomware";
-      window.__cpnSimulator?.open?.({ scenario: scen, mode: "with" });
+      if (window.__cpnSimulator?.openForSolution) {
+        window.__cpnSimulator.openForSolution(o);
+      } else {
+        window.__cpnSimulator?.open?.({ scenario: "ransomware", mode: "with" });
+      }
     });
 
     root.querySelector('[data-action="launch-ds"]')?.addEventListener("click", () => {
