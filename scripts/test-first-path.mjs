@@ -40,7 +40,7 @@ try {
     };
   });
 
-  if (first.version !== "3.7.0") errors.push(`expected 3.7.0, got ${first.version}`);
+  if (first.version !== "3.7.1") errors.push(`expected 3.7.1, got ${first.version}`);
   if (first.mode !== "overview") errors.push(`expected overview, got ${first.mode}`);
   if (first.fpHidden) errors.push("first-path should show on a cold Overview visit");
   if (first.fpTitle !== "Where do you want to go?") errors.push(`first-path title: ${first.fpTitle}`);

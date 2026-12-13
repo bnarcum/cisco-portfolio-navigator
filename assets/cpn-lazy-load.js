@@ -103,9 +103,4 @@
 
   window.__cpnLazy = { loadDesignStudio, loadThree, loadScript, loadStylesheet };
   window.ensureDesignStudio = loadDesignStudio;
-  window.openDesignStudioExperience = async function (opts = {}) {
-    const ds = await loadDesignStudio();
-    if (ds?.openExperience) ds.openExperience(opts);
-    else ds?.open?.();
-  };
 })();

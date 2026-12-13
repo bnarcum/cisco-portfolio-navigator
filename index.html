@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.7.0";
+  window.__CPN_BUILD="3.7.1";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -9716,55 +9716,11 @@ function bindSpatialStyleBar(){
   const bar = document.getElementById("spatial-style-bar");
   if (!bar) return;
   bar.addEventListener("click", e => {
-    const orbitBtn = e.target.closest("#spatial-orbit-btn");
-    if (orbitBtn) {
-      toggleSpatialCinemaOrbit();
-      return;
-    }
     const btn = e.target.closest("button[data-spatial-style]");
     if (!btn || btn.disabled) return;
     setSpatialLinkPreset(btn.dataset.spatialStyle);
   });
   spatialState.styleBarReady = true;
-}
-
-function stopSpatialCinemaOrbit(){
-  if (spatialState.orbitRaf) {
-    cancelAnimationFrame(spatialState.orbitRaf);
-    spatialState.orbitRaf = 0;
-  }
-  spatialState.orbiting = false;
-  const btn = document.getElementById("spatial-orbit-btn");
-  if (btn) btn.classList.remove("active");
-}
-
-function toggleSpatialCinemaOrbit(){
-  if (spatialState.orbiting) {
-    stopSpatialCinemaOrbit();
-    return;
-  }
-  if (!spatialState.graph) return;
-  spatialState.orbiting = true;
-  const btn = document.getElementById("spatial-orbit-btn");
-  if (btn) btn.classList.add("active");
-  const cam = spatialState.graph.camera();
-  let angle = Math.atan2(cam.position.x, cam.position.z || 1);
-  const radius = Math.max(220, Math.hypot(cam.position.x, cam.position.z));
-  const baseY = cam.position.y;
-  const step = () => {
-    if (!spatialState.active || !spatialState.orbiting || !spatialState.graph) {
-      stopSpatialCinemaOrbit();
-      return;
-    }
-    angle += 0.0032;
-    spatialState.graph.cameraPosition({
-      x: Math.sin(angle) * radius,
-      y: baseY + Math.sin(angle * 1.4) * 18,
-      z: Math.cos(angle) * radius
-    });
-    spatialState.orbitRaf = requestAnimationFrame(step);
-  };
-  spatialState.orbitRaf = requestAnimationFrame(step);
 }
 
 function spatialLinkOpacity(l){
@@ -9857,16 +9813,16 @@ function spatialLinkParticles(l){
   const tier = spatialLinkHighlightTier(l);
   if (tier === "dim") return 0;
   if (tier === "hot"){
-    if (l.type === "direct") return 3;
-    if (l.type === "adjacent") return 2;
-    return 1;
-  }
-  if (tier === "all" || tier === "mid" || tier === "orbit"){
-    if (l.type === "direct") return 2;
+    if (l.type === "direct") return 1;
     if (l.type === "adjacent") return 1;
     return 0;
   }
-  if (l.type === "direct") return 2;
+  if (tier === "all" || tier === "mid" || tier === "orbit"){
+    if (l.type === "direct") return 1;
+    if (l.type === "adjacent") return 1;
+    return 0;
+  }
+  if (l.type === "direct") return 1;
   return 0;
 }
 
@@ -10175,7 +10131,6 @@ function ensureSpatialDOM(){
       <button type="button" data-spatial-style="curved" data-title="Curved mesh — all integrations lit">Curved mesh</button>
       <button type="button" data-spatial-style="straight" data-title="Straight spokes — all integrations lit">Straight</button>
       <button type="button" data-spatial-style="focus" data-title="Dim background — click a family to spotlight its links">Focus</button>
-      <button type="button" id="spatial-orbit-btn" data-title="Smooth 360° cinematic drift — ideal for EBC &amp; kiosk displays">Cinema Orbit</button>
     </div>
     <div id="spatial-hud"></div>
     <div id="spatial-graph"></div>`;
@@ -10210,7 +10165,6 @@ function configureSpatialBackground(){
 function initSpatialGraph(){
   const el = document.getElementById("spatial-graph");
   if (!el || spatialState.graph) return;
-  el.addEventListener("pointerdown", () => { if (spatialState.orbiting) stopSpatialCinemaOrbit(); }, { passive: true });
   const { w, h } = getSpatialDims();
   spatialState.graph = ForceGraph3D()(el)
     .width(w).height(h)
@@ -10390,7 +10344,6 @@ function enterSpatialView(){
 }
 
 function exitSpatialView(){
-  stopSpatialCinemaOrbit();
   spatialState.active = false;
   spatialState.focusFamily = null;
   pauseSpatialRender();
@@ -16108,7 +16061,7 @@ function renderGuidedStudio() {
         <div class="gw-hero-ctas">
           <button type="button" class="gw-cta prim" id="gw-explore-graph">Apply &amp; Explore on Graph →</button>
           <button type="button" class="gw-cta sec" id="gw-simulate-live">▶ Simulate Live</button>
-          <button type="button" class="gw-cta sec" id="gw-open-ds">Step Inside 3D →</button>
+          <button type="button" class="gw-cta sec" id="gw-open-ds">Launch in Design Studio 3D →</button>
           <button type="button" class="gw-cta ghost" id="gw-ask-ai">Ask AI</button>
         </div>
       </div>
@@ -16211,14 +16164,7 @@ function renderGuidedStudio() {
   $("#gw-open-ds")?.addEventListener("click", () => {
     wizardApplyPlan();
     closeGuidedWizard(false);
-    const preset = wizardState.domains.has("ai") || wizardState.domains.has("dc") ? "ai-dc"
-      : wizardState.domains.has("collab") ? "workplaces"
-      : "campus";
-    if (typeof window.openDesignStudioExperience === "function") {
-      window.openDesignStudioExperience({ preset, walk: true });
-    } else {
-      document.getElementById("design-studio-btn")?.click();
-    }
+    document.getElementById("design-studio-btn")?.click();
   });
   $("#gw-ask-ai")?.addEventListener("click", () => {
     wizardApplyPlan();

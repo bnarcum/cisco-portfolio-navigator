@@ -3086,34 +3086,6 @@ Account: ${this.design.account}`;
     }
   }
 
-  window.DesignStudio = {
-    open: () => studio.open(),
-    close: () => studio.close(),
-    openExperience: (opts = {}) => {
-      const presetMap = {
-        "ai-dc": "aiDataCenterHall",
-        "workplaces": "execBoardroom",
-        "resilience": "smartClinicalCampus",
-        "campus": "smartClinicalCampus"
-      };
-      const tplKey = presetMap[opts.preset] || opts.roomTemplate || "aiDataCenterHall";
-      studio.open();
-      setTimeout(() => {
-        const existing = (studio.design.rooms || []).find(r => r.template === tplKey);
-        if (existing) {
-          studio.activeRoomId = existing.id;
-          studio.design.activeRoomId = existing.id;
-          studio.setTab("room");
-          studio.fitView();
-        } else {
-          studio.addRoomTemplate(tplKey);
-        }
-        if (opts.walk) {
-          setTimeout(() => studio.openWalk?.(), 260);
-        }
-      }, 120);
-    },
-    instance: studio
-  };
+  window.DesignStudio = { open: () => studio.open(), close: () => studio.close(), instance: studio };
   window.initDesignStudio = initDesignStudio;
 })();
