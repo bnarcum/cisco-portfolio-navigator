@@ -24,7 +24,7 @@ try {
     filtersHidden: !!document.querySelector(".actionbar-filters")?.hidden,
     plans: document.getElementById("plans-btn")?.textContent.trim()
   }));
-  if (cold.version !== "3.8.2") errors.push(`expected 3.8.2, got ${cold.version}`);
+  if (cold.version !== "3.8.3") errors.push(`expected 3.8.3, got ${cold.version}`);
   if (cold.present) errors.push("present should be off by default");
   if (!cold.compositionHidden) errors.push("composition should be hidden on Overview");
   if (!cold.filtersHidden) errors.push("filters should be hidden on Overview");

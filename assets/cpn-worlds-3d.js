@@ -955,58 +955,58 @@
     const GLOBE_STORY = {
       ransomware: {
         with: [
-          { pill:"1. Attack Starts", t:12, tone:"alert", clock:"T+0.0s", title:"A hacked laptop tries to lock files in London", text:"Ransomware begins encrypting files on London Floor 4 and immediately probes connections toward Frankfurt and Dublin.", look:"Look at London: the red warning ring pulses as red attack lines try to leave the city." },
-          { pill:"2. Lock One Port", t:35, tone:"sec",   clock:"T+0.4s", title:"Cisco isolates just that single infected port", text:"Instead of shutting down the whole office, Cisco Identity Services Engine cuts off that one laptop in 0.4 seconds.", look:"Look at London: a magenta security ring snaps shut and cuts the red lines off." },
-          { pill:"3. Shield Servers",t:60, tone:"info",  clock:"T+0.9s", title:"Cisco Hypershield blocks all 42 spread attempts", text:"An invisible micro-shield wraps nearby apps and servers so nothing else in the company can be touched.", look:"Look at London: the blue shield dome rises while telemetry beams up to Cloud Control." },
-          { pill:"4. Verified Safe", t:92, tone:"ok",    clock:"T+1.8s", title:"Problem solved in 1.8 seconds — zero offices affected", text:"Splunk and Cisco Cloud Control confirm zero files spread and all 12 global offices stayed online.", look:"Look at London: the shield and ripple turn Cisco green — 12 of 12 hubs protected." }
+          { pill:"1. Attack Starts", t:12, tone:"alert", clock:"T+0.0s", cam:[51.5, -0.1, 2.52, 0.12], title:"A hacked laptop tries to lock files in London", text:"Ransomware begins encrypting files on London Floor 4 and immediately probes connections toward Frankfurt and Dublin.", look:"Look at London: the red warning ring pulses as red attack lines try to leave the city." },
+          { pill:"2. Lock One Port", t:35, tone:"sec",   clock:"T+0.4s", cam:[50.5, -6.5, 2.28, 0.18], title:"Cisco isolates just that single infected port", text:"Instead of shutting down the whole office, Cisco Identity Services Engine cuts off that one laptop in 0.4 seconds.", look:"Look at London: a magenta security ring snaps shut and cuts the red lines off." },
+          { pill:"3. Shield Servers",t:60, tone:"info",  clock:"T+0.9s", cam:[48.0, 10.0, 2.62, 0.36], title:"Cisco Hypershield blocks all 42 spread attempts", text:"An invisible micro-shield wraps nearby apps and servers so nothing else in the company can be touched.", look:"Look at London: the blue shield dome rises while telemetry beams up to Cloud Control." },
+          { pill:"4. Verified Safe", t:92, tone:"ok",    clock:"T+1.8s", cam:[44.0, -24.0, 3.55, 0.24], title:"Problem solved in 1.8 seconds — zero offices affected", text:"Splunk and Cisco Cloud Control confirm zero files spread and all 12 global offices stayed online.", look:"Look across Europe & Atlantic: London turns Cisco green — 12 of 12 hubs protected." }
         ],
         without: [
-          { pill:"1. Attack Starts", t:10, tone:"alert", clock:"T+0.0h", title:"A hacked laptop starts encrypting files in London", text:"Without automatic port isolation, the infected laptop has open access across the company network.", look:"Look at London: red warning ripples erupt with no security barrier." },
-          { pill:"2. Hits Frankfurt",t:38, tone:"alert", clock:"T+2.5h", title:"Ransomware spreads unchecked to Frankfurt", text:"Alert queues flood IT teams with 1,400 unlinked warnings while the attack jumps to Germany.", look:"Look on the globe: a bright red infection line reaches Frankfurt and lights it red." },
-          { pill:"3. Hits Dublin",   t:64, tone:"alert", clock:"T+8.0h", title:"Dublin servers go down too", text:"Separate network and security teams still do not have a shared picture of how it is spreading.", look:"Look on the globe: red infection rings now cover London, Frankfurt, and Dublin." },
-          { pill:"4. 19.4h Outage",  t:92, tone:"alert", clock:"T+19.4h",title:"New York impacted — 38 servers fixed by hand", text:"The attack crosses the Atlantic before manual war rooms finally contain it 19.4 hours later.", look:"Look across the Atlantic: red blast arcs span 3 regions and 38 impacted hosts." }
+          { pill:"1. Attack Starts", t:10, tone:"alert", clock:"T+0.0h", cam:[51.5, -0.1, 2.52, 0.12], title:"A hacked laptop starts encrypting files in London", text:"Without automatic port isolation, the infected laptop has open access across the company network.", look:"Look at London: red warning ripples erupt with no security barrier." },
+          { pill:"2. Hits Frankfurt",t:38, tone:"alert", clock:"T+2.5h", cam:[50.5, 8.5, 2.58, 0.12], title:"Ransomware spreads unchecked to Frankfurt", text:"Alert queues flood IT teams with 1,400 unlinked warnings while the attack jumps to Germany.", look:"Look east to Frankfurt: a bright red infection line reaches Frankfurt and lights it red." },
+          { pill:"3. Hits Dublin",   t:64, tone:"alert", clock:"T+8.0h", cam:[52.5, -5.0, 2.82, 0.16], title:"Dublin servers go down too", text:"Separate network and security teams still do not have a shared picture of how it is spreading.", look:"Look northwest to Dublin: red infection rings now cover London, Frankfurt, and Dublin." },
+          { pill:"4. 19.4h Outage",  t:92, tone:"alert", clock:"T+19.4h",cam:[43.0, -46.0, 3.30, 0.18], title:"New York impacted — 38 servers fixed by hand", text:"The attack crosses the Atlantic before manual war rooms finally contain it 19.4 hours later.", look:"Look across the Atlantic to New York: red blast arcs span 3 regions and 38 impacted hosts." }
         ]
       },
       brownout: {
         with: [
-          { pill:"1. ISP Degrades",  t:12, tone:"alert", clock:"T+0.0s", title:"Internet slowdown hits between Tokyo and Singapore", text:"An outside internet provider drops 4.8% of packets, threatening 18 live executive Webex video meetings.", look:"Look between Tokyo & Singapore: the red glowing fault orb marks the broken provider hop." },
-          { pill:"2. Pinpoint Fault",t:36, tone:"warn",  clock:"T+0.3s", title:"ThousandEyes proves the exact broken internet hop", text:"Built-in monitoring traces the path hop-by-hop and pinpoints external carrier Hop #6 in 0.3 seconds.", look:"Look between Tokyo & Singapore: the amber diagnostic beam locks straight onto the fault orb." },
-          { pill:"3. Shift to Fiber",t:62, tone:"ok",    clock:"T+0.9s", title:"Cisco SD-WAN switches calls to backup fiber automatically", text:"Before anyone hears a glitch, video and voice traffic move onto clean backup lines around the bad provider.", look:"Look out from Tokyo: bright green backup fiber arcs light up toward San Jose & Sydney." },
-          { pill:"4. Zero Drops",    t:92, tone:"ok",    clock:"T+1.7s", title:"Meetings stay crystal clear — carrier ticket auto-filed", text:"All 18 APAC conference rooms finish with 4.3/5 video quality and zero dropped calls.", look:"Look at Tokyo: green pulses flow smoothly on backup paths while the red hop is bypassed." }
+          { pill:"1. ISP Degrades",  t:12, tone:"alert", clock:"T+0.0s", cam:[20.0, 124.0, 2.92, 0.12], title:"Internet slowdown hits between Tokyo and Singapore", text:"An outside internet provider drops 4.8% of packets, threatening 18 live executive Webex video meetings.", look:"Look between Tokyo & Singapore: the red glowing fault orb marks the broken provider hop." },
+          { pill:"2. Pinpoint Fault",t:36, tone:"warn",  clock:"T+0.3s", cam:[18.5, 120.5, 2.38, 0.14], title:"ThousandEyes proves the exact broken internet hop", text:"Built-in monitoring traces the path hop-by-hop and pinpoints external carrier Hop #6 in 0.3 seconds.", look:"Look right at Hop #6: the amber diagnostic beam locks straight onto the fault orb." },
+          { pill:"3. Shift to Fiber",t:62, tone:"ok",    clock:"T+0.9s", cam:[24.0, 152.0, 3.32, 0.18], title:"Cisco SD-WAN switches calls to backup fiber automatically", text:"Before anyone hears a glitch, video and voice traffic move onto clean backup lines around the bad provider.", look:"Look out across the Pacific: bright green backup fiber arcs light up toward San Jose & Sydney." },
+          { pill:"4. Zero Drops",    t:92, tone:"ok",    clock:"T+1.7s", cam:[14.0, 136.0, 3.55, 0.20], title:"Meetings stay crystal clear — carrier ticket auto-filed", text:"All 18 APAC conference rooms finish with 4.3/5 video quality and zero dropped calls.", look:"Look across APAC: green pulses flow smoothly on backup paths while the red hop is bypassed." }
         ],
         without: [
-          { pill:"1. Hidden Issue",  t:15, tone:"alert", clock:"T+0m",   title:"The internet line looks 'UP' while calls start freezing", text:"Because the link never fully disconnects, standard tools report everything green while video breaks up.", look:"Look between Tokyo & Singapore: the primary arc flashes red with stuttering packets." },
-          { pill:"2. Calls Freeze",  t:45, tone:"alert", clock:"T+15m",  title:"18 APAC boardroom Webex calls freeze", text:"IT teams and the internet provider argue over whose fault it is because nobody can see outside hops.", look:"Look at APAC: red disruption spreads from Singapore toward Sydney." },
-          { pill:"3. VPNs Flap",     t:72, tone:"alert", clock:"T+32m",  title:"Office VPN tunnels keep disconnecting and reconnecting", text:"Static routes bounce back and forth on the bad internet line, disconnecting remote workers.", look:"Look south of Singapore: the red link flashes on and off as tunnels flap." },
-          { pill:"4. 47m Outage",    t:95, tone:"alert", clock:"T+47m",  title:"47 minutes lost before manual reroute", text:"Engineers finally switch traffic by hand nearly an hour later after executive escalations.", look:"Look at Tokyo & Singapore: all traffic remained stuck on degraded red paths." }
+          { pill:"1. Hidden Issue",  t:15, tone:"alert", clock:"T+0m",   cam:[21.0, 124.0, 2.68, 0.12], title:"The internet line looks 'UP' while calls start freezing", text:"Because the link never fully disconnects, standard tools report everything green while video breaks up.", look:"Look between Tokyo & Singapore: the primary arc flashes red with stuttering packets." },
+          { pill:"2. Calls Freeze",  t:45, tone:"alert", clock:"T+15m",  cam:[2.0, 126.0, 2.98, 0.10],  title:"18 APAC boardroom Webex calls freeze", text:"IT teams and the internet provider argue over whose fault it is because nobody can see outside hops.", look:"Look south of Singapore: red disruption spreads across APAC." },
+          { pill:"3. VPNs Flap",     t:72, tone:"alert", clock:"T+32m",  cam:[-15.0, 132.0, 2.72, 0.12],title:"Office VPN tunnels keep disconnecting and reconnecting", text:"Static routes bounce back and forth on the bad internet line, disconnecting remote workers.", look:"Look between Singapore & Sydney: the red link flashes on and off as tunnels flap." },
+          { pill:"4. 47m Outage",    t:95, tone:"alert", clock:"T+47m",  cam:[12.0, 132.0, 3.52, 0.18], title:"47 minutes lost before manual reroute", text:"Engineers finally switch traffic by hand nearly an hour later after executive escalations.", look:"Look across APAC: all traffic remained stuck on degraded red paths." }
         ]
       },
       "ai-burst": {
         with: [
-          { pill:"1. AI Job Surge",  t:12, tone:"info",  clock:"T+0.0s", title:"256 AI GPUs in Dallas sync a massive training burst", text:"All 256 GPUs transmit huge data blocks at once—normally this clogs standard data center switches.", look:"Look at Dallas: bright cyan energy rings start pulsing above the AI data center." },
-          { pill:"2. Balance 800G",  t:38, tone:"info",  clock:"T+0.5s", title:"Cisco Silicon One spreads traffic evenly across all paths", text:"800G switches dynamically balance every packet so no single cable bottlenecks or stalls the GPUs.", look:"Look out from Dallas: fast cyan optical paths stream evenly to San Jose, New York, & London." },
-          { pill:"3. Guard Runtime", t:66, tone:"sec",   clock:"T+1.2s", title:"Cisco AI Defense guards live AI prompts and models", text:"While Nexus Dashboard tunes network buffers live, AI Defense checks model endpoints for prompt attacks.", look:"Look at Dallas: a magenta guardrail ring spins around the AI cluster." },
-          { pill:"4. 98% GPU Speed", t:92, tone:"ok",    clock:"T+1.6s", title:"AI training finishes 31% faster with 98% GPU utilization", text:"Zero network stalls mean expensive GPU clusters stay busy computing instead of waiting.", look:"Look at Dallas: all optical links and the cluster glow steady Cisco green." }
+          { pill:"1. AI Job Surge",  t:12, tone:"info",  clock:"T+0.0s", cam:[32.8, -96.8, 2.38, 0.12], title:"256 AI GPUs in Dallas sync a massive training burst", text:"All 256 GPUs transmit huge data blocks at once—normally this clogs standard data center switches.", look:"Look at Dallas: bright cyan energy rings start pulsing above the AI data center." },
+          { pill:"2. Balance 800G",  t:38, tone:"info",  clock:"T+0.5s", cam:[36.0, -96.0, 3.12, 0.20], title:"Cisco Silicon One spreads traffic evenly across all paths", text:"800G switches dynamically balance every packet so no single cable bottlenecks or stalls the GPUs.", look:"Look across North America: fast cyan 800G optical paths stream evenly to San Jose & New York." },
+          { pill:"3. Guard Runtime", t:66, tone:"sec",   clock:"T+1.2s", cam:[30.0, -86.0, 2.42, 0.28], title:"Cisco AI Defense guards live AI prompts and models", text:"While Nexus Dashboard tunes network buffers live, AI Defense checks model endpoints for prompt attacks.", look:"Look tightly at Dallas: a magenta guardrail ring spins around the AI cluster." },
+          { pill:"4. 98% GPU Speed", t:92, tone:"ok",    clock:"T+1.6s", cam:[36.0, -76.0, 3.52, 0.22], title:"AI training finishes 31% faster with 98% GPU utilization", text:"Zero network stalls mean expensive GPU clusters stay busy computing instead of waiting.", look:"Look across the US & Atlantic: all optical links and Dallas glow steady Cisco green." }
         ],
         without: [
-          { pill:"1. Traffic Jam",   t:15, tone:"alert", clock:"T+0m",   title:"Huge AI flows collide onto one overloaded network path", text:"Basic routing sends multiple giant GPU transfers down the same switch cable while other paths sit empty.", look:"Look west of Dallas: one thick red arc saturates while other paths stay dark." },
-          { pill:"2. Pause Storm",   t:45, tone:"alert", clock:"T+5m",   title:"64 expensive AI GPUs freeze waiting on the network", text:"Congestion triggers a pause storm where switches halt traffic and packets pile up mid-flight.", look:"Look mid-arc west of Dallas: a pulsing red bottleneck orb freezes packets in place." },
-          { pill:"3. +42% Slower",   t:72, tone:"alert", clock:"T+22m",  title:"Training job slips 42% behind schedule", text:"Because GPU metrics and switch logs are separate, IT cannot see why the cluster is crawling.", look:"Look at Dallas: the red warning ripple shows wasted GPU capacity at 61%." },
-          { pill:"4. AI Unguarded",  t:95, tone:"alert", clock:"T+2h",   title:"Slow jobs plus zero runtime AI security", text:"Without AI Defense, live model endpoints also remain exposed to prompt injection attacks.", look:"Look at Dallas: stalled red path and zero security guardrail ring." }
+          { pill:"1. Traffic Jam",   t:15, tone:"alert", clock:"T+0m",   cam:[34.5, -106.0, 2.68, 0.14],title:"Huge AI flows collide onto one overloaded network path", text:"Basic routing sends multiple giant GPU transfers down the same switch cable while other paths sit empty.", look:"Look west from Dallas to San Jose: one thick red arc saturates while other paths stay dark." },
+          { pill:"2. Pause Storm",   t:45, tone:"alert", clock:"T+5m",   cam:[35.5, -110.5, 2.32, 0.14],title:"64 expensive AI GPUs freeze waiting on the network", text:"Congestion triggers a pause storm where switches halt traffic and packets pile up mid-flight.", look:"Look at the red bottleneck orb mid-arc: packets freeze in place on Spine #3." },
+          { pill:"3. +42% Slower",   t:72, tone:"alert", clock:"T+22m",  cam:[32.8, -92.0, 2.72, 0.16], title:"Training job slips 42% behind schedule", text:"Because GPU metrics and switch logs are separate, IT cannot see why the cluster is crawling.", look:"Look back at Dallas: red warning ripples show wasted GPU capacity at 61%." },
+          { pill:"4. AI Unguarded",  t:95, tone:"alert", clock:"T+2h",   cam:[36.0, -98.0, 3.35, 0.20], title:"Slow jobs plus zero runtime AI security", text:"Without AI Defense, live model endpoints also remain exposed to prompt injection attacks.", look:"Look across the US: stalled red path and zero security guardrail ring." }
         ]
       },
       pqc: {
         with: [
-          { pill:"1. Find Old Keys", t:15, tone:"warn",  clock:"Phase 1", title:"Cisco IQ scans the globe for older encryption links", text:"Before upgrading, Cisco automatically finds every office link still using older RSA/ECC encryption.", look:"Look across the globe: all links start amber as the cyan scanner ring sweeps north-to-south." },
-          { pill:"2. Upgrade Edge",  t:45, tone:"info",  clock:"Dec 2026",title:"IOS-XE routers & switches upgrade to quantum-safe links", text:"Cisco's public roadmap targets Dec 2026 for post-quantum encryption across WAN and campus switches.", look:"Look across the Americas & Atlantic: amber links turn bright cyan as they upgrade." },
-          { pill:"3. Lock Firewalls",t:72, tone:"sec",   clock:"2027 Track",title:"Secure Firewall & ISE roll out quantum-safe key exchange", text:"Firewalls and identity policies adopt CNSA 2.0 quantum-resistant keys across Europe and Asia.", look:"Look across Europe & Asia: remaining global links switch from amber to cyan/green." },
-          { pill:"4. Quantum Ready", t:94, tone:"ok",    clock:"CNSA 2.0",title:"Every global office tracked on one compliance dashboard", text:"All 14 global WAN corridors are inventoried and aligned with public post-quantum standards.", look:"Look around the whole globe: every WAN link now glows emerald quantum-safe green." }
+          { pill:"1. Find Old Keys", t:15, tone:"warn",  clock:"Phase 1",   cam:[42.0, -40.0, 3.52, 0.36], title:"Cisco IQ scans the globe for older encryption links", text:"Before upgrading, Cisco automatically finds every office link still using older RSA/ECC encryption.", look:"Look around the globe: all links start amber as the cyan scanner ring sweeps north-to-south." },
+          { pill:"2. Upgrade Edge",  t:45, tone:"info",  clock:"Dec 2026",  cam:[38.0, -72.0, 3.10, 0.18], title:"IOS-XE routers & switches upgrade to quantum-safe links", text:"Cisco's public roadmap targets Dec 2026 for post-quantum encryption across WAN and campus switches.", look:"Look across the Americas & Atlantic: amber links turn bright cyan as they upgrade." },
+          { pill:"3. Lock Firewalls",t:72, tone:"sec",   clock:"2027 Track",cam:[32.0, 56.0, 3.22, 0.18],  title:"Secure Firewall & ISE roll out quantum-safe key exchange", text:"Firewalls and identity policies adopt CNSA 2.0 quantum-resistant keys across Europe and Asia.", look:"Look across Europe & Asia: remaining global links switch from amber to cyan/green." },
+          { pill:"4. Quantum Ready", t:94, tone:"ok",    clock:"CNSA 2.0",  cam:[24.0, 10.0, 3.75, 0.24],  title:"Every global office tracked on one compliance dashboard", text:"All 14 global WAN corridors are inventoried and aligned with public post-quantum standards.", look:"Look around the whole globe: every WAN link now glows emerald quantum-safe green." }
         ],
         without: [
-          { pill:"1. Old Encryption",t:15, tone:"warn",  clock:"Risk 1",  title:"Global offices rely on classical encryption with no inventory", text:"Without automated discovery, IT teams rely on spreadsheets and cannot tell which links are exposed.", look:"Look across the globe: every global WAN line stays glowing vulnerable amber." },
-          { pill:"2. Traffic Stolen",t:45, tone:"alert", clock:"Risk 2",  title:"Attackers record encrypted data today to unlock later", text:"Long-lived financial or health data intercepted today could be decrypted once quantum computers mature.", look:"Look on the Atlantic & Europe arcs: red harvest beams tap straight into active links." },
-          { pill:"3. Missed Audits", t:72, tone:"alert", clock:"Risk 3",  title:"Piecemeal hardware upgrades miss compliance deadlines", text:"Multi-vendor gear forces slow, inconsistent replacements across hundreds of branch offices.", look:"Look across 3 global corridors: red siphon beams stay active with no defense." },
-          { pill:"4. Exposure Grows",t:95, tone:"alert", clock:"Risk 4",  title:"Ongoing 'Harvest Now, Decrypt Later' risk worldwide", text:"Regulated traffic stays vulnerable across global links without a unified post-quantum plan.", look:"Look at the globe: amber classical links remain tapped by red beams." }
+          { pill:"1. Old Encryption",t:15, tone:"warn",  clock:"Risk 1", cam:[34.0, -35.0, 3.52, 0.20], title:"Global offices rely on classical encryption with no inventory", text:"Without automated discovery, IT teams rely on spreadsheets and cannot tell which links are exposed.", look:"Look across the globe: every global WAN line stays glowing vulnerable amber." },
+          { pill:"2. Traffic Stolen",t:45, tone:"alert", clock:"Risk 2", cam:[47.0, -36.0, 2.52, 0.24], title:"Attackers record encrypted data today to unlock later", text:"Long-lived financial or health data intercepted today could be decrypted once quantum computers mature.", look:"Look at the Atlantic corridor: a red harvest beam taps straight into the NYC–London link." },
+          { pill:"3. Missed Audits", t:72, tone:"alert", clock:"Risk 3", cam:[38.0, 28.0, 3.02, 0.22],  title:"Piecemeal hardware upgrades miss compliance deadlines", text:"Multi-vendor gear forces slow, inconsistent replacements across hundreds of branch offices.", look:"Look east over Europe & Asia: red siphon beams stay active with no defense." },
+          { pill:"4. Exposure Grows",t:95, tone:"alert", clock:"Risk 4", cam:[35.0, -15.0, 3.58, 0.24], title:"Ongoing 'Harvest Now, Decrypt Later' risk worldwide", text:"Regulated traffic stays vulnerable across global links without a unified post-quantum plan.", look:"Look across Atlantic & Europe: amber classical links remain tapped by red beams." }
         ]
       }
     };
@@ -1033,13 +1033,22 @@
       }, 5200);
     }
 
+    function flyGlobeCam(camSpec) {
+      if (!camSpec) return;
+      const [lat, lon, dist = 3.1, yOff = 0.16] = camSpec;
+      const v = latLonToVec3(lat, lon, 1.0).normalize().multiplyScalar(dist);
+      v.y += yOff;
+      flyCamera(v.x, v.y, v.z, 0, 0, 0);
+    }
+
     function setGlobeStep(idx, pauseManual = true) {
       if (pauseManual) stopGlobeAuto();
       const steps = (GLOBE_STORY[gState.sc] || GLOBE_STORY.ransomware)[gState.mode];
       gState.step = (idx + steps.length) % steps.length;
       const st = steps[gState.step];
       gState.targetT = st.t;
-      gState.t = st.t;
+      if (gState.step === 0) gState.t = st.t;
+      flyGlobeCam(st.cam);
 
       const sp = document.getElementById("w3d-g-stage");
       if (sp) { sp.textContent = `Step ${gState.step + 1} of 4`; sp.className = `w3d-stage-pill ${st.tone}`; }
@@ -1164,7 +1173,7 @@
           p.t = (p.t + dt * p.speed) % 1;
           p.sp.position.copy(p.curve.getPoint(p.t));
         });
-        gState.t += (gState.targetT - gState.t) * (1 - Math.exp(-dt * 4.2));
+        gState.t += (gState.targetT - gState.t) * (1 - Math.exp(-dt * 7.5));
         updateStageActors(gState.t, elapsed);
       }
     };
@@ -1971,8 +1980,21 @@
       off.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.032);
       camCtrl.desiredPos.copy(camCtrl.desiredTarget).add(off);
     }
-    camCtrl.pos.lerp(camCtrl.desiredPos, 1 - Math.exp(-dt * 4.5));
-    camCtrl.target.lerp(camCtrl.desiredTarget, 1 - Math.exp(-dt * 4.5));
+    const k = 1 - Math.exp(-dt * 4.5);
+    if (currentWorld === "globe") {
+      const sCur = new THREE.Spherical().setFromVector3(camCtrl.pos);
+      const sDst = new THREE.Spherical().setFromVector3(camCtrl.desiredPos);
+      let dTheta = sDst.theta - sCur.theta;
+      while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+      while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+      sCur.theta += dTheta * k;
+      sCur.phi += (sDst.phi - sCur.phi) * k;
+      sCur.radius += (sDst.radius - sCur.radius) * k;
+      camCtrl.pos.setFromSpherical(sCur);
+    } else {
+      camCtrl.pos.lerp(camCtrl.desiredPos, k);
+    }
+    camCtrl.target.lerp(camCtrl.desiredTarget, k);
     camera.position.copy(camCtrl.pos);
     camera.lookAt(camCtrl.target);
 
