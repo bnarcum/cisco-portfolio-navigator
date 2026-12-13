@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.7.1";
+  window.__CPN_BUILD="3.7.2";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -114,7 +114,7 @@
     [data-theme="light"] .zone-headers .zone-title{fill:#006e8f}
     [data-theme="light"] .pillar-guides .zone-hot .zone-tint{fill-opacity:.06}
     [data-theme="light"] .pillar-guides .zone-dim .zone-tint{fill-opacity:.02}
-    [data-theme="light"] .pillar-guides .zone-spine-label{fill:#475569}
+    [data-theme="light"] .pillar-guides .zone-spine-label{fill:#0f172a}
     [data-theme="light"] .pillar-guides .zone-stats{fill:#64748b}
     [data-theme="light"] .pp{background:rgba(7,24,45,.03);border-color:rgba(7,24,45,.14);color:#64748b}
     [data-theme="light"] .pp:hover{background:rgba(7,24,45,.06);color:#07182d}
@@ -687,7 +687,10 @@
     .zone-headers .zone-header.is-dim{opacity:.35}
     .pillar-guides .zone-dim .zone-header{opacity:.35}
     .pillar-guides .zone-count{font-size:10px;font-weight:600;fill:#cbd5e1;text-anchor:middle}
-    .pillar-guides .zone-spine{stroke-dasharray:6 5;opacity:.72}
+    .pillar-guides .zone-spine{stroke-dasharray:5 6;opacity:.78}
+    .pillar-guides .zone-spine-flow{fill:none;stroke-dasharray:4 16;stroke-linecap:round;animation:cpnSpineFlow 3.4s linear infinite}
+    @keyframes cpnSpineFlow{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+    @media (prefers-reduced-motion:reduce){.pillar-guides .zone-spine-flow{animation:none}}
     .pillar-guides .zone-hit{cursor:pointer}
     .zone-headers .zone-header-hit{cursor:pointer}
     .zone-headers .zone-header.is-hover .zone-title{fill:#fff}
@@ -700,7 +703,7 @@
     .pillar-guides .zone-hot .zone-tint{fill-opacity:.16}
     .pillar-guides .zone-border{filter:url(#pillar-zone-glow)}
     .pillar-guides .zone-stats{font-size:10px;font-weight:600;fill:#94a3b8}
-    .pillar-guides .zone-spine-label{font-size:12px;font-weight:600;fill:#e8f6ff;text-anchor:middle}
+    .pillar-guides .zone-spine-label{font-size:12px;font-weight:700;letter-spacing:.025em;fill:#eaf7ff;text-anchor:middle}
     body.families-mode .bg-glow{
       background:radial-gradient(ellipse 58% 48% at 22% 32%, rgba(10,96,255,.16) 0%, transparent 68%)}
     body.families-mode .bg-glow-floor{
@@ -7568,34 +7571,104 @@ function updatePillarGuides(){
   const hasWp = (buckets.workplaces?.length || 0) > 0;
   const hasRes = (buckets.resilience?.length || 0) > 0;
   if (allPillarsSelected() && hasAi && hasWp && hasRes && laidOut["ai-dc"] && laidOut.workplaces && laidOut.resilience){
-    const hubX = 0;
+    const light = isLightTheme();
     const connG = g.append("g").attr("class", "pillar-connectors").style("pointer-events", "none");
     const ai = laidOut["ai-dc"], wp = laidOut.workplaces, res = laidOut.resilience;
     const aiBot = { x: ai.cx, y: ai.cy + ai.h / 2 };
     const wpBot = { x: wp.cx, y: wp.cy + wp.h / 2 };
     const resTop = { x: res.cx, y: res.cy - res.h / 2 };
-    [ [aiBot.x, aiBot.y, hubX, hubY], [wpBot.x, wpBot.y, hubX, hubY], [hubX, hubY, resTop.x, resTop.y] ]
-      .forEach(([x1, y1, x2, y2]) => {
-        connG.append("line").attr("class", "zone-spine").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2)
-          .attr("stroke", T.connStroke).attr("stroke-opacity", 0.58).attr("stroke-width", 1.75);
-      });
-    connG.append("circle").attr("cx", hubX).attr("cy", hubY).attr("r", 3.5)
-      .attr("fill", T.cardBorder).attr("fill-opacity", 0.75);
-    const spineY = hubY - 18;
-    const leftX = ai.cx + ai.w / 2;
-    const rightX = wp.cx - wp.w / 2;
+    const hubX = resTop.x;
+    const midY = (Math.max(aiBot.y, wpBot.y) + resTop.y) / 2;
+
+    if (!defs.select("#pillar-conn-pill-grad").size()){
+      const pg = defs.append("linearGradient").attr("id", "pillar-conn-pill-grad")
+        .attr("x1", "0%").attr("y1", "0%").attr("x2", "100%").attr("y2", "0%");
+      pg.append("stop").attr("offset", "0%").attr("stop-color", "#0A60FF");
+      pg.append("stop").attr("offset", "50%").attr("stop-color", "#02C8FF");
+      pg.append("stop").attr("offset", "100%").attr("stop-color", "#2DCE5C");
+    }
+    if (!defs.select("#pillar-conn-ai-grad").size()){
+      const g1 = defs.append("linearGradient").attr("id", "pillar-conn-ai-grad")
+        .attr("x1", "0%").attr("y1", "0%").attr("x2", "100%").attr("y2", "100%");
+      g1.append("stop").attr("offset", "0%").attr("stop-color", "#0A60FF");
+      g1.append("stop").attr("offset", "100%").attr("stop-color", "#02C8FF");
+    }
+    if (!defs.select("#pillar-conn-wp-grad").size()){
+      const g2 = defs.append("linearGradient").attr("id", "pillar-conn-wp-grad")
+        .attr("x1", "100%").attr("y1", "0%").attr("x2", "0%").attr("y2", "100%");
+      g2.append("stop").attr("offset", "0%").attr("stop-color", "#2DCE5C");
+      g2.append("stop").attr("offset", "100%").attr("stop-color", "#02C8FF");
+    }
+    if (!defs.select("#pillar-conn-res-grad").size()){
+      const g3 = defs.append("linearGradient").attr("id", "pillar-conn-res-grad")
+        .attr("x1", "0%").attr("y1", "0%").attr("x2", "0%").attr("y2", "100%");
+      g3.append("stop").attr("offset", "0%").attr("stop-color", "#02C8FF");
+      g3.append("stop").attr("offset", "100%").attr("stop-color", "#FF9000");
+    }
+
     const connLabel = ONE_CISCO.connectivityLabel;
-    const labelW = connLabel.length * 6.8 + 14;
-    const gapHalf = labelW / 2 + 8;
-    const midX = (leftX + rightX) / 2;
-    connG.append("line").attr("class", "zone-spine")
-      .attr("x1", leftX).attr("y1", spineY).attr("x2", midX - gapHalf).attr("y2", spineY)
-      .attr("stroke", T.spineStroke).attr("stroke-opacity", 0.62).attr("stroke-width", 1.5);
-    connG.append("line").attr("class", "zone-spine")
-      .attr("x1", midX + gapHalf).attr("y1", spineY).attr("x2", rightX).attr("y2", spineY)
-      .attr("stroke", T.spineStroke).attr("stroke-opacity", 0.62).attr("stroke-width", 1.5);
-    connG.append("text").attr("class", "zone-spine-label")
-      .attr("x", midX).attr("y", spineY + 4).attr("fill", T.connLabel).text(connLabel);
+    const pillW = Math.max(228, connLabel.length * 7.6 + 46);
+    const pillH = 30;
+    const pillLeft = hubX - pillW / 2;
+    const pillRight = hubX + pillW / 2;
+    const pillBot = midY + pillH / 2;
+
+    const aiPath = `M ${aiBot.x} ${aiBot.y} C ${aiBot.x} ${midY}, ${pillLeft - 42} ${midY}, ${pillLeft} ${midY}`;
+    const wpPath = `M ${wpBot.x} ${wpBot.y} C ${wpBot.x} ${midY}, ${pillRight + 42} ${midY}, ${pillRight} ${midY}`;
+    const resPath = `M ${hubX} ${pillBot} L ${resTop.x} ${resTop.y}`;
+
+    [
+      { d: aiPath, stroke: "url(#pillar-conn-ai-grad)", pulse: "#6de2ff" },
+      { d: wpPath, stroke: "url(#pillar-conn-wp-grad)", pulse: "#6ee7b7" },
+      { d: resPath, stroke: "url(#pillar-conn-res-grad)", pulse: "#ffd166" }
+    ].forEach(c => {
+      connG.append("path").attr("d", c.d).attr("fill", "none")
+        .attr("stroke", c.stroke).attr("stroke-opacity", light ? 0.16 : 0.24)
+        .attr("stroke-width", 6).attr("stroke-linecap", "round");
+      connG.append("path").attr("d", c.d).attr("fill", "none")
+        .attr("stroke", c.stroke).attr("stroke-opacity", light ? 0.72 : 0.85)
+        .attr("stroke-width", 1.75).attr("stroke-linecap", "round");
+      connG.append("path").attr("class", "zone-spine-flow").attr("d", c.d)
+        .attr("stroke", c.pulse).attr("stroke-opacity", light ? 0.75 : 0.92)
+        .attr("stroke-width", 2.1);
+    });
+
+    // Glowing anchor terminals on each pillar edge
+    [
+      { x: aiBot.x, y: aiBot.y, c: "#0A60FF" },
+      { x: wpBot.x, y: wpBot.y, c: "#2DCE5C" },
+      { x: resTop.x, y: resTop.y, c: "#FF9000" }
+    ].forEach(pt => {
+      connG.append("circle").attr("cx", pt.x).attr("cy", pt.y).attr("r", 6.5)
+        .attr("fill", pt.c).attr("fill-opacity", light ? 0.18 : 0.28);
+      connG.append("circle").attr("cx", pt.x).attr("cy", pt.y).attr("r", 3.2)
+        .attr("fill", light ? "#ffffff" : "#e8f8ff").attr("stroke", pt.c).attr("stroke-width", 1.6);
+    });
+
+    // Center Obsidian Glass Pill ("Secure global connectivity")
+    const pillG = connG.append("g").attr("class", "zone-spine-pill");
+    pillG.append("rect")
+      .attr("x", pillLeft - 2).attr("y", midY - pillH / 2 - 2)
+      .attr("width", pillW + 4).attr("height", pillH + 4).attr("rx", (pillH + 4) / 2)
+      .attr("fill", "url(#pillar-conn-pill-grad)").attr("fill-opacity", light ? 0.1 : 0.16);
+    pillG.append("rect")
+      .attr("x", pillLeft).attr("y", midY - pillH / 2)
+      .attr("width", pillW).attr("height", pillH).attr("rx", pillH / 2)
+      .attr("fill", light ? "#ffffff" : "#07162d")
+      .attr("fill-opacity", light ? 0.96 : 0.94)
+      .attr("stroke", "url(#pillar-conn-pill-grad)")
+      .attr("stroke-width", 1.35);
+
+    // Subtle status beacon + crisp label inside pill
+    const iconX = pillLeft + 18;
+    pillG.append("circle").attr("cx", iconX).attr("cy", midY).attr("r", 5.5)
+      .attr("fill", "#02C8FF").attr("fill-opacity", light ? 0.18 : 0.24);
+    pillG.append("circle").attr("cx", iconX).attr("cy", midY).attr("r", 2.6)
+      .attr("fill", light ? "#0284c7" : "#02C8FF");
+    pillG.append("text").attr("class", "zone-spine-label")
+      .attr("x", hubX + 8).attr("y", midY + 4.2)
+      .attr("fill", light ? "#0f172a" : "#eaf7ff")
+      .text(connLabel);
   }
   PILLAR_LAYOUT.zones.forEach(z => {
     if (!pillarIsVisible(z.id)) return;
