@@ -93,9 +93,10 @@
   function openOverlay(initialProblemId) {
     const el = ov();
     if (!el) return;
-    // Close Timelines if open so workspaces never stack awkwardly
+    // Close Timelines & Guided Plan if open so workspaces never stack awkwardly
     window.CPN_RefreshTimeline?.close?.();
     window.CPN_AcquisitionTimeline?.close?.();
+    window.closeGuidedWizard?.(false);
     el.classList.add("open");
     el.classList.remove("mobile-detail");
     el.setAttribute("aria-hidden", "false");
@@ -322,8 +323,9 @@
           </div>
           <div class="sol-hero-actions">
             <button type="button" class="sol-act primary" data-action="graph-lens">Show on live graph →</button>
-            <button type="button" class="sol-act secondary" data-action="add-plan">${allInPlan ? "✓ Full stack in account" : "+ Add full stack to account"}</button>
+            <button type="button" class="sol-act secondary" data-action="launch-ds">Design Studio 3D →</button>
             <button type="button" class="sol-act ghost" data-action="open-hub">Open anchor family</button>
+            <button type="button" class="sol-act ghost" data-action="add-plan">${allInPlan ? "✓ In account" : "+ Add to account"}</button>
           </div>
         </div>
         <h3 class="sol-hero-title">${escapeHtml(o.outcome)}</h3>
@@ -389,6 +391,11 @@
 
     root.querySelector('[data-action="graph-lens"]')?.addEventListener("click", () => {
       activateGraphLens(o.id);
+    });
+
+    root.querySelector('[data-action="launch-ds"]')?.addEventListener("click", () => {
+      closeOverlay();
+      document.getElementById("design-studio-btn")?.click();
     });
 
     root.querySelector('[data-action="open-hub"]')?.addEventListener("click", () => {

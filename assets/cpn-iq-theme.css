@@ -187,22 +187,34 @@ html:root:not([data-theme="light"]) body #app-chrome #plans-btn:hover {
   box-shadow: 0 0 16px rgba(2, 200, 255, 0.14) !important;
 }
 html:root:not([data-theme="light"]) body #app-chrome #present-btn.active,
-html:root:not([data-theme="light"]) body #app-chrome #solutions-btn.active {
+html:root:not([data-theme="light"]) body #app-chrome #solutions-btn.active,
+html:root:not([data-theme="light"]) body #app-chrome #guided-btn.active {
   background: rgba(2, 200, 255, 0.16) !important;
   border-color: var(--accent) !important;
   color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(2, 200, 255, 0.16) !important;
 }
-html:root:not([data-theme="light"]) body #app-chrome #planner-btn {
-  background: linear-gradient(135deg, #02c8ff 0%, #0a60ff 100%) !important;
-  color: #04101f !important;
-  border: 1px solid rgba(2, 200, 255, 0.45) !important;
+/* De-emphasize Account planning buttons so Design Studio, Solutions & Guided Plan lead */
+html:root:not([data-theme="light"]) body #app-chrome #planner-btn,
+html:root:not([data-theme="light"]) body #app-chrome #plans-btn {
+  background: rgba(255, 255, 255, 0.025) !important;
+  color: var(--subtle) !important;
+  border: 1px solid rgba(140, 210, 255, 0.12) !important;
   border-radius: 9px;
-  font-weight: 800;
-  box-shadow: 0 4px 18px rgba(2, 200, 255, 0.3) !important;
+  font-weight: 600;
+  box-shadow: none !important;
 }
-html:root:not([data-theme="light"]) body #app-chrome #planner-btn:hover {
-  filter: brightness(1.08) !important;
-  box-shadow: 0 6px 24px rgba(2, 200, 255, 0.42) !important;
+html:root:not([data-theme="light"]) body #app-chrome #planner-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #plans-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #planner-btn.active {
+  background: rgba(2, 200, 255, 0.1) !important;
+  border-color: rgba(2, 200, 255, 0.38) !important;
+  color: var(--text) !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+.sol-count-pill, .sol-fcnt, .dcloud-overlay-count, .res-badge, .gw-hud-pill {
+  font-variant-numeric: tabular-nums;
 }
 html:root:not([data-theme="light"]) body #app-chrome #guided-btn.has-plan {
   color: #2dce5c !important;
@@ -481,10 +493,19 @@ html[data-theme="light"] body #app-chrome #design-studio-btn,
 html[data-theme="light"] body #app-chrome #solutions-btn,
 html[data-theme="light"] body #app-chrome #present-btn,
 html[data-theme="light"] body #app-chrome #resources-btn,
-html[data-theme="light"] body #app-chrome #plans-btn {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(7, 24, 45, 0.14);
-  color: #0f172a;
+html[data-theme="light"] body #app-chrome #plans-btn,
+html[data-theme="light"] body #app-chrome #planner-btn {
+  background: rgba(255, 255, 255, 0.65) !important;
+  border-color: rgba(7, 24, 45, 0.12) !important;
+  color: #64748b !important;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body #app-chrome #guided-btn.active,
+html[data-theme="light"] body #app-chrome #solutions-btn.active {
+  background: #e0f2fe !important;
+  border-color: #0284c7 !important;
+  color: #0369a1 !important;
 }
 html[data-theme="light"] body #app-chrome #guided-btn:hover,
 html[data-theme="light"] body #app-chrome #design-studio-btn:hover,
