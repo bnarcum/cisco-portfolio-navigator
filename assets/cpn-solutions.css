@@ -35,11 +35,10 @@ body.solutions-open #fbadge {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 72% 52% at 16% 0%, rgba(10, 96, 255, 0.2) 0%, transparent 62%),
-    radial-gradient(ellipse 62% 48% at 84% 12%, rgba(2, 200, 255, 0.14) 0%, transparent 60%),
-    radial-gradient(ellipse 56% 42% at 54% 100%, rgba(168, 85, 247, 0.08) 0%, transparent 60%),
-    radial-gradient(circle at 1px 1px, rgba(140, 210, 255, 0.07) 1px, transparent 0) 0 0 / 28px 28px,
-    #050a14;
+    radial-gradient(900px 520px at 85% -8%, rgba(0, 188, 235, 0.16) 0%, transparent 70%),
+    radial-gradient(720px 440px at -6% 32%, rgba(108, 192, 74, 0.08) 0%, transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(155, 231, 255, 0.055) 1px, transparent 0) 0 0 / 28px 28px,
+    #050e1d;
 }
 
 /* Top HUD bar matching #tl-head / #acq-head */

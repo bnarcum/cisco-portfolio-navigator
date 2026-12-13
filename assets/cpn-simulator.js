@@ -800,11 +800,14 @@
     const pauseBtn = document.getElementById("sim-pause-btn");
     if (pauseBtn) pauseBtn.textContent = state.paused ? "▶ Play" : "❚❚ Pause";
 
+    const provClass = sc.isPqc ? "sim-prov is-public" : "sim-prov";
+    const provLabel = sc.isPqc ? "PUBLIC ROADMAP" : "ILLUSTRATIVE";
     bot.classList.toggle("is-without", state.mode === "without");
     bot.innerHTML = `
       <div class="sim-bot-top">
         <div class="sim-bot-title">
           <span>${sc.title}</span>
+          <span class="${provClass}">${provLabel}</span>
         </div>
         <span class="sim-outcome-pill">${track.outcome}</span>
       </div>

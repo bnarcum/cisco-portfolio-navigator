@@ -248,6 +248,23 @@ body.sim-active #first-path {
   align-items: center;
   gap: 8px;
 }
+.sim-prov {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: #fbab18;
+  border: 1px solid rgba(251, 171, 24, 0.45);
+  background: rgba(251, 171, 24, 0.1);
+}
+.sim-prov.is-public {
+  color: #6cc04a;
+  border-color: rgba(108, 192, 74, 0.45);
+  background: rgba(108, 192, 74, 0.12);
+}
 .sim-outcome-pill {
   font-size: 10.5px;
   font-weight: 800;
@@ -327,3 +344,5 @@ body.sim-active #first-path {
 [data-theme="light"] .sim-step-card.cur { background: #e0f2fe; border-color: #0284c7; }
 [data-theme="light"] .sim-outcome-pill { background: #dcfce7; border-color: #86efac; color: #15803d; }
 [data-theme="light"] #sim-hud-bot.is-without .sim-outcome-pill { background: #ffe4e6; border-color: #fda4af; color: #be123c; }
+[data-theme="light"] .sim-prov { color: #b45309; border-color: #fcd34d; background: #fef3c7; }
+[data-theme="light"] .sim-prov.is-public { color: #15803d; border-color: #86efac; background: #dcfce7; }

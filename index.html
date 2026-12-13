@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.7.5";
+  window.__CPN_BUILD="3.7.6";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -2358,8 +2358,8 @@ const PILLAR_FIT = {
   focus: { pad: 20, widthFill: 0.94, heightFill: 0.90, maxK: 1.65, minK: 0.78, marginX: 40, marginY: 68 },
 };
 
-/** All-products graph — full network ~68% wide × ~77% tall with margin. */
-const ALL_FIT = { padExtra: 22, widthFill: 0.68, heightFill: 0.77, maxK: 2.35, minK: 0.52, marginX: 48, marginY: 96 };
+/** All-products graph — full 5-domain solar system atlas framed cleanly inside the viewport. */
+const ALL_FIT = { padExtra: 22, widthFill: 0.92, heightFill: 0.88, maxK: 2.35, minK: 0.34, marginX: 40, marginY: 88 };
 /** Semantic zoom bands for All view (families → product dots → full labels). */
 const ALL_ZOOM = { farMax: 0.78, midMax: 1.38, closeLabels: 1.72, labelDensity: 38, labelCap: 96 };
 const ALL_LAYERS_KEY = "cpn-all-products-layers-v1";
@@ -5296,6 +5296,7 @@ function applyAllProductsGraphVisibility(opts){
   if (lhit) lhit.style("display", linkDisplay);
   applyAllProductsNodeStyles(selected, { labels: opts.labels !== false });
   applyAllProductsLinkStyles(selected);
+  updateAllProductsGuides();
 }
 
 function usePillarLayout(){
@@ -7018,7 +7019,7 @@ function fitPillarLayoutView(immediate = false){
 let graphFitTimer = null;
 function scheduleGraphFit(mode){
   clearTimeout(graphFitTimer);
-  const delay = mode === "composition" ? 0 : 280;
+  const delay = (mode === "composition" || mode === "all-products") ? 0 : 280;
   const run = () => {
     if (viewMode === "composition") fitCompositionView();
     else if (viewMode === "overview") fitOverviewDeckView();
@@ -7553,48 +7554,118 @@ let allProductsDomainBoxes = [];
 
 function updateAllProductsGuides(){
   lyr.select("g.all-domain-zones").remove();
+  ndG.select("g.all-orbit-badges").remove();
   if (viewMode !== "all-products" || !allProductsDomainBoxes.length) return;
   const light = isLightTheme();
+  const filterVis = allProductsFilterVis;
+  const band = allProductsZoomBand(allProductsZoomK);
+
+  // Count only currently visible families & products per domain so empty ghost boxes never render
+  const visFamByDom = new Map();
+  const visProdByFam = new Map();
+  viewNodes.forEach(d => {
+    if (filterVis && !filterVis.has(d.id)) return;
+    if (d._kind === "family") {
+      if (!allProductsLayers.families) return;
+      const c = d.category || "networking";
+      if (!visFamByDom.has(c)) visFamByDom.set(c, []);
+      visFamByDom.get(c).push(d);
+    } else if (d._kind === "product") {
+      const f = d._family;
+      visProdByFam.set(f, (visProdByFam.get(f) || 0) + 1);
+    }
+  });
+
   const g = lyr.insert("g", ":first-child").attr("class", "all-domain-zones").style("pointer-events", "none");
   allProductsDomainBoxes.forEach(box => {
+    const visFams = visFamByDom.get(box.id) || [];
+    if (!visFams.length) return; // Never box an empty domain when filtered
+    const visProdTotal = visFams.reduce((acc, fn) => acc + (visProdByFam.get(fn.id) || 0), 0);
     const zg = g.append("g").attr("class", "all-domain-zone");
     zg.append("rect")
       .attr("x", box.x).attr("y", box.y)
       .attr("width", box.w).attr("height", box.h)
       .attr("rx", 18)
-      .attr("fill", light ? "rgba(255,255,255,0.88)" : "rgba(5,16,34,0.72)")
-      .attr("stroke", box.color)
-      .attr("stroke-opacity", light ? 0.42 : 0.48)
-      .attr("stroke-width", 1.5);
+      .attr("fill", light ? "rgba(255,255,255,0.88)" : "rgba(10,30,58,0.52)")
+      .attr("stroke", light ? box.color : "rgba(155,231,255,0.16)")
+      .attr("stroke-opacity", light ? 0.38 : 1)
+      .attr("stroke-width", 1.25);
     zg.append("rect")
       .attr("x", box.x).attr("y", box.y)
       .attr("width", box.w).attr("height", box.h)
       .attr("rx", 18)
       .attr("fill", box.color)
-      .attr("fill-opacity", light ? 0.035 : 0.055);
-    // Crisp top-left domain pill header
+      .attr("fill-opacity", light ? 0.03 : 0.045);
+
+    // Crisp Cisco Midnight mono domain header pill with live filtered counts
     const hdrX = box.x + 22;
     const hdrY = box.y + 18;
-    const lblText = `${box.label}  ·  ${box.familyCount} families · ${box.productCount} products`;
-    const pillW = Math.max(210, lblText.length * 7.1 + 34);
+    const famWord = visFams.length === 1 ? "family" : "families";
+    const prodWord = visProdTotal === 1 ? "product" : "products";
+    const lblText = `${box.label.toUpperCase()}  ·  ${visFams.length} ${famWord} · ${visProdTotal} ${prodWord}`;
+    const pillW = Math.max(220, lblText.length * 6.9 + 36);
     zg.append("rect")
       .attr("x", hdrX).attr("y", hdrY)
-      .attr("width", pillW).attr("height", 30)
-      .attr("rx", 15)
-      .attr("fill", light ? "rgba(248,250,252,0.96)" : "rgba(4,12,26,0.92)")
+      .attr("width", pillW).attr("height", 28)
+      .attr("rx", 14)
+      .attr("fill", light ? "rgba(248,250,252,0.96)" : "rgba(5,14,29,0.88)")
       .attr("stroke", box.color)
-      .attr("stroke-opacity", light ? 0.45 : 0.55)
-      .attr("stroke-width", 1.2);
+      .attr("stroke-opacity", light ? 0.45 : 0.48)
+      .attr("stroke-width", 1.15);
     zg.append("circle")
-      .attr("cx", hdrX + 15).attr("cy", hdrY + 15).attr("r", 4.5)
+      .attr("cx", hdrX + 14).attr("cy", hdrY + 14).attr("r", 4)
       .attr("fill", box.color);
     zg.append("text")
-      .attr("x", hdrX + 27).attr("y", hdrY + 19.5)
-      .attr("font-size", "12.5px").attr("font-weight", "800")
-      .attr("letter-spacing", "0.02em")
-      .attr("fill", light ? "#0f172a" : "#eaf6ff")
+      .attr("x", hdrX + 25).attr("y", hdrY + 18)
+      .attr("font-family", "ui-monospace, SFMono-Regular, Menlo, monospace")
+      .attr("font-size", "11px").attr("font-weight", "700")
+      .attr("letter-spacing", "0.04em")
+      .attr("fill", light ? "#0f172a" : "#e8f1f8")
       .text(lblText);
   });
+
+  // At far zoom (before orbiting product dots appear), render subtle orbital preview rings
+  // + crisp mono product-count badges so every family visibly advertises what is inside.
+  if (band === "far" && allProductsLayers.families && allProductsLayers.products) {
+    const bg = ndG.append("g").attr("class", "all-orbit-badges").style("pointer-events", "none");
+    visFamByDom.forEach((fams, domId) => {
+      const col = CATS[domId]?.color || "#00bceb";
+      fams.forEach(fn => {
+        const cnt = visProdByFam.get(fn.id) || 0;
+        if (!cnt) return;
+        const fx = fn.fx != null ? fn.fx : fn.x;
+        const fy = fn.fy != null ? fn.fy : fn.y;
+        if (fx == null || fy == null) return;
+        // Subtle dashed orbital preview halo indicating expandable child products
+        bg.append("circle")
+          .attr("cx", fx).attr("cy", fy)
+          .attr("r", (fn._r || 23) + 10)
+          .attr("fill", "none")
+          .attr("stroke", col)
+          .attr("stroke-width", 1.2)
+          .attr("stroke-dasharray", cnt >= 8 ? "2 3.5" : "3 5")
+          .attr("stroke-opacity", light ? 0.42 : 0.36);
+        // Mono count badge tucked neatly on the upper-right shoulder
+        const bx = fx + 19;
+        const by = fy - 19;
+        const bw = cnt >= 10 ? 25 : 20;
+        bg.append("rect")
+          .attr("x", bx - bw / 2).attr("y", by - 9.5)
+          .attr("width", bw).attr("height", 19)
+          .attr("rx", 9.5)
+          .attr("fill", light ? "#ffffff" : "#050e1d")
+          .attr("stroke", col)
+          .attr("stroke-width", 1.25);
+        bg.append("text")
+          .attr("x", bx).attr("y", by + 3.8)
+          .attr("text-anchor", "middle")
+          .attr("font-family", "ui-monospace, SFMono-Regular, Menlo, monospace")
+          .attr("font-size", "10.5px").attr("font-weight", "800")
+          .attr("fill", light ? "#0f172a" : "#9be7ff")
+          .text(String(cnt));
+      });
+    });
+  }
 }
 
 function updatePillarGuides(){
@@ -8872,7 +8943,12 @@ function buildAllProductsView(){
     if (!byCat.has(c)) byCat.set(c, []);
     byCat.get(c).push(n);
   });
-  byCat.forEach(arr => arr.sort((a, b) => a.name.localeCompare(b.name)));
+  byCat.forEach(arr => arr.sort((a, b) => {
+    const ac = (prodsByFam.get(a.id) || []).some(p => (p.status || "current") === "current") ? 0 : 1;
+    const bc = (prodsByFam.get(b.id) || []).some(p => (p.status || "current") === "current") ? 0 : 1;
+    if (ac !== bc) return ac - bc;
+    return a.name.localeCompare(b.name);
+  }));
 
   // Measure each row's boxes first so both rows center symmetrically around x = 0
   const rowLayouts = ROW_SPEC.map(row => {
@@ -10311,7 +10387,7 @@ function pqcFamilyPasses(famId){
 }
 
 function familyNodeVisible(n){
-  if (activePillars.size > 0 && !activePillars.has(familyPillar(n.id))) return false;
+  if (viewMode === "families" && activePillars.size > 0 && !activePillars.has(familyPillar(n.id))) return false;
   if (!activeCats.has(n.category)) return false;
   if (activeUC && !(n.useCases || []).includes(activeUC)) return false;
   if (activeInd && !(n.industries || []).includes(activeInd)) return false;
@@ -11777,7 +11853,7 @@ function applyFilters() {
     if (lhit) lhit.style("display",l=>vis.has(sid(l))&&vis.has(tid(l))?null:"none");
   }
   const badge=document.getElementById("fbadge");
-  const f=activePillars.size>0||activeUC||activeInd||activeCats.size<Object.keys(CATS).length
+  const f=(viewMode === "families" && activePillars.size>0)||activeUC||activeInd||activeCats.size<Object.keys(CATS).length
     || facetState.status.size !== 1 || !facetState.status.has("current") || facetState.tier.size > 0 || facetState.pqc.size > 0;
   if(f){
     const total = viewMode === "all-products" ? (NODES.length + PRODUCTS.length) : NODES.length;
