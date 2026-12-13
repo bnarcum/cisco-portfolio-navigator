@@ -824,6 +824,7 @@
         <button type="button" id="ds-fit">Fit</button>
         <button type="button" id="ds-cmdk-btn" title="Command palette (⌘K / Ctrl+K)">⌘K</button>
         <button type="button" id="ds-walk-corridor" class="ds-walk-toolbar" hidden title="Open guided solution walkthrough">Present</button>
+        <button type="button" id="ds-cutaway-3d" class="ds-walk-toolbar" hidden title="Open 3-floor Executive Cutaway 3D Walk">Cutaway 3D</button>
         <input type="file" id="ds-floor-input" accept="image/*" hidden/>`;
       LAYERS.forEach(l => { const o = document.createElement("option"); o.value = l; o.textContent = LAYER_LABELS[l]; document.getElementById("ds-layer-filter").appendChild(o); });
       MEDIA_TYPES.forEach(m => { const o = document.createElement("option"); o.value = m.id; o.textContent = m.label; document.getElementById("ds-link-media").appendChild(o); });
@@ -908,6 +909,7 @@
       const tb = document.getElementById("ds-toolbar");
       tb?.addEventListener("click", e => {
         if (e.target.closest("#ds-walk-corridor")) { e.preventDefault(); this.openWalk(); }
+        if (e.target.closest("#ds-cutaway-3d")) { e.preventDefault(); window.__cpnWorlds3D?.open?.("walk"); }
       });
       $("ds-auto-layout").onclick = () => {
         if (this.tab === "room" && this.activeRoomId) autoLayoutRoom(this.design, this.activeRoomId);
@@ -1386,6 +1388,7 @@
       if (tab === "network" && this.roomView === "grid") this.roomView = "diagram";
       const showCanvas = tab === "room" || tab === "network";
       document.getElementById("ds-walk-corridor")?.toggleAttribute("hidden", !showCanvas);
+      document.getElementById("ds-cutaway-3d")?.toggleAttribute("hidden", !showCanvas);
       document.getElementById("ds-canvas-view-toggle")?.toggleAttribute("hidden", !showCanvas);
       this.updateRoomPicker();
       this.renderRoomGuide();

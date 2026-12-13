@@ -979,6 +979,7 @@
         <button type="button" class="sim-mode-btn" data-sim-mode="without">Without Cisco</button>
         <button type="button" class="sim-mode-btn on" data-sim-mode="with">With One Cisco</button>
       </div>
+      <button type="button" class="sim-ctrl-btn" id="sim-globe-btn" title="Open this scenario in the 3D Mission Globe">3D Globe</button>
       <button type="button" class="sim-ctrl-btn" id="sim-pause-btn">❚❚ Pause</button>
       <button type="button" class="sim-ctrl-btn" id="sim-close-btn" aria-label="Close simulator">✕</button>`;
     document.body.appendChild(top);
@@ -1006,6 +1007,12 @@
       }
       renderHud();
       updateStepCards(state.lastStepIdx);
+    });
+    document.getElementById("sim-globe-btn")?.addEventListener("click", () => {
+      const sc = state.scenarioId;
+      const md = state.mode;
+      close();
+      window.__cpnWorlds3D?.open?.("globe", { scenario: sc, mode: md });
     });
     document.getElementById("sim-close-btn")?.addEventListener("click", close);
 

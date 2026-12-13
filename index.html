@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <script>
-  window.__CPN_BUILD="3.7.6";
+  window.__CPN_BUILD="3.8.0";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -40,7 +40,7 @@
     var v=encodeURIComponent(window.__CPN_BUILD);
     ["magnetic.css","cpn-ui.css","cpn-light.css","cpn-iq-theme.css","cpn-logo-intro.css",
      "cpn-acquisitions-timeline.css","cpn-refresh-timeline.css","cpn-solutions.css","cpn-guided-studio.css",
-     "cpn-simulator.css","cpn-timemachine.css"].forEach(function(f){
+     "cpn-simulator.css","cpn-timemachine.css","cpn-worlds-3d.css"].forEach(function(f){
       var l=document.createElement("link");
       l.rel="stylesheet";
       l.href="assets/"+f+"?v="+v;
@@ -7617,9 +7617,9 @@ function updateAllProductsGuides(){
       .attr("fill", box.color);
     zg.append("text")
       .attr("x", hdrX + 25).attr("y", hdrY + 18)
-      .attr("font-family", "ui-monospace, SFMono-Regular, Menlo, monospace")
-      .attr("font-size", "11px").attr("font-weight", "700")
-      .attr("letter-spacing", "0.04em")
+      .attr("font-family", '"CiscoSansTT", "Segoe UI", system-ui, sans-serif')
+      .attr("font-size", "11.5px").attr("font-weight", "700")
+      .attr("letter-spacing", "0.02em")
       .attr("fill", light ? "#0f172a" : "#e8f1f8")
       .text(lblText);
   });
@@ -7659,8 +7659,8 @@ function updateAllProductsGuides(){
         bg.append("text")
           .attr("x", bx).attr("y", by + 3.8)
           .attr("text-anchor", "middle")
-          .attr("font-family", "ui-monospace, SFMono-Regular, Menlo, monospace")
-          .attr("font-size", "10.5px").attr("font-weight", "800")
+          .attr("font-family", '"CiscoSansTT", "Segoe UI", system-ui, sans-serif')
+          .attr("font-size", "10.5px").attr("font-weight", "700")
           .attr("fill", light ? "#0f172a" : "#9be7ff")
           .text(String(cnt));
       });
@@ -19943,7 +19943,7 @@ window.__cpnV2 = {
 (function(){
   var v=encodeURIComponent(window.__CPN_BUILD);
   ["assets/family-heroes.js","assets/product-photos.js","assets/cpn-problems.js","assets/cpn-pqc.js","assets/cpn-solutions.js","assets/cpn-solutions-ui.js","assets/cpn-outcome-card.js","assets/cpn-cmdk.js",
-   "assets/cpn-simulator.js","assets/cpn-timemachine.js",
+   "assets/cpn-simulator.js","assets/cpn-timemachine.js","assets/cpn-worlds-3d.js",
    "assets/cpn-cloud-control-ops.js","assets/cpn-lazy-load.js","assets/cpn-kiosk.js","assets/cpn-acquisitions-data.js",
    "assets/cpn-refresh-timeline.js","assets/cpn-acquisitions-timeline.js","assets/cpn-logo-intro.js"].forEach(function(src){
     document.write('<script src="'+src+"?v="+v+'"><\/script>');
