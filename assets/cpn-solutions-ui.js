@@ -259,23 +259,28 @@
         <div class="ba-box ba-after"><div class="ba-lbl">After</div>${escapeHtml(proof.after || "—")}</div>
       </div>` : "";
 
+    const usePlain = !!window.__cpnLearn?.isPlainEnglish?.();
     const layersHtml = o.layers.map((layer, idx) => {
       const connector = idx > 0 ? `<div class="sol-tier-connector" aria-hidden="true"></div>` : "";
       const cards = layer.rows.map(r => {
         const models = modelCountForFamily(r.familyId);
         const inPlan = isInAccountStack(r.familyId);
         const catColor = CAT_HEX[r.category] || "#02c8ff";
+        const plainInfo = window.__cpnLearn?.getFamilyPlain?.(r.familyId);
+        const descText = (usePlain && plainInfo?.plain) ? plainInfo.plain : r.shortDesc;
+        const roleTag = (usePlain && plainInfo?.role) ? `<span class="sol-role-pill">${escapeHtml(plainInfo.role)}</span>` : "";
         return `
           <article class="sol-node-card" style="--node-cat:${catColor}">
             <div class="sol-node-top">
               <div class="sol-node-name">
                 <span>${escapeHtml(r.name)}</span>
+                ${roleTag}
                 ${r.core ? '<span class="tag-core">CORE</span>' : ""}
                 ${inPlan ? '<span class="tag-inplan">In account ✓</span>' : ""}
               </div>
               ${models ? `<span class="sol-node-models">${models} model${models === 1 ? "" : "s"}</span>` : ""}
             </div>
-            <div class="sol-node-desc">${escapeHtml(r.shortDesc)}</div>
+            <div class="sol-node-desc">${escapeHtml(descText)}</div>
             <div class="sol-node-foot">
               <button type="button" class="sol-node-btn" data-inspect-family="${escapeHtml(r.familyId)}">Inspect family →</button>
               <button type="button" class="sol-node-btn sol-node-btn--plan${inPlan ? " added" : ""}" data-plan-family="${escapeHtml(r.familyId)}">${inPlan ? "✓ In account" : "+ Add to account"}</button>
@@ -422,6 +427,8 @@
     document.getElementById("sol-open-dcloud")?.addEventListener("click", () => {
       window.openDcloudBrowser?.({ query: window.nodeById?.[o.hubFamilyId]?.name || "" });
     });
+
+    window.__cpnLearn?.annotateGlossary?.(root);
   }
 
   function addSolutionToPlan(problemId) {
@@ -499,7 +506,14 @@
     wireChrome();
   }
 
-  window.__cpnSolutionsUI = { init, openOverlay, closeOverlay, renderDetail, activateGraphLens };
+  window.__cpnSolutionsUI = {
+    init,
+    openOverlay,
+    closeOverlay,
+    renderDetail,
+    activateGraphLens,
+    refreshActive: () => { if (activeProblemId) renderDetail(activeProblemId); }
+  };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {

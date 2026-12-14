@@ -157,6 +157,7 @@
   function remountPanel(host, familyId) {
     host.innerHTML = buildPanelHtml(familyId);
     wirePanelBlock(host, familyId);
+    window.__cpnLearn?.annotateGlossary?.(host);
   }
 
   function mountPanelOutcome(host, familyId, opts) {

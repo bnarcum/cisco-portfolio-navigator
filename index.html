@@ -40,7 +40,7 @@
     var v=encodeURIComponent(window.__CPN_BUILD);
     ["magnetic.css","cpn-ui.css","cpn-light.css","cpn-iq-theme.css","cpn-logo-intro.css",
      "cpn-acquisitions-timeline.css","cpn-refresh-timeline.css","cpn-solutions.css","cpn-guided-studio.css",
-     "cpn-simulator.css","cpn-timemachine.css","cpn-worlds-3d.css"].forEach(function(f){
+     "cpn-simulator.css","cpn-timemachine.css","cpn-worlds-3d.css","cpn-learn.css"].forEach(function(f){
       var l=document.createElement("link");
       l.rel="stylesheet";
       l.href="assets/"+f+"?v="+v;
@@ -52,10 +52,15 @@
     window.__CPN_KIOSK_MODE = /(?:^|[?&])mode=kiosk(?:&|$)/.test(q);
     window.__CPN_ROOM_MODE = /(?:^|[?&])(?:mode=room|lite=1)(?:&|$)/.test(q) || window.__CPN_KIOSK_MODE;
     var urlPresent = /(?:^|[?&])(?:present=1|mode=present)(?:&|$)/.test(q);
+    var urlLearn = /(?:^|[?&])(?:learn=1|mode=learn)(?:&|$)/.test(q);
     var storedPresent = false;
+    var storedLearn = false;
     try { storedPresent = localStorage.getItem("cpn-present-v1") === "1"; } catch (e) {}
-    window.__CPN_PRESENT_MODE = !window.__CPN_KIOSK_MODE && (urlPresent || storedPresent);
+    try { storedLearn = localStorage.getItem("cpn-learn-v1") === "1"; } catch (e) {}
+    window.__CPN_PRESENT_MODE = !window.__CPN_KIOSK_MODE && !urlLearn && (urlPresent || (storedPresent && !storedLearn));
+    window.__CPN_LEARN_MODE = !window.__CPN_KIOSK_MODE && !window.__CPN_PRESENT_MODE && (urlLearn || storedLearn);
     if (window.__CPN_PRESENT_MODE) document.documentElement.classList.add("cpn-present-mode");
+    if (window.__CPN_LEARN_MODE) document.documentElement.classList.add("cpn-learn-mode");
     if (window.__CPN_ROOM_MODE) {
       document.documentElement.classList.add("cpn-room-mode");
       var rl = document.createElement("link");
@@ -1982,6 +1987,7 @@
     </svg>
     This account
   </button>
+  <button id="learn-btn" type="button" title="Learn Mode — plain English, 5-step IT mental model, and simplified workspace" aria-pressed="false">Learn</button>
   <button id="present-btn" type="button" title="Present — hide power tools for a customer conversation" aria-pressed="false">Present</button>
   <div id="resources-wrap">
     <button type="button" id="resources-btn" aria-expanded="false" aria-controls="resources-menu">Resources</button>
@@ -2003,6 +2009,18 @@
       </button>
       <div class="res-menu-div" role="separator"></div>
       <div class="res-menu-sec">Explore &amp; Learn</div>
+      <button id="res-learn-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Learn Mode — plain English explanations and 5-step IT mental model">
+        <span class="res-ico res-ico--green" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 5.5 8 2.5l6 3-6 3-6-3z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M4.2 7.2v3.6c0 .9 1.7 1.9 3.8 1.9s3.8-1 3.8-1.9V7.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+        </span>
+        <span class="res-copy"><span class="res-t">Learn Mode (Beginner)</span><span class="res-s">Plain English &amp; 5-step IT network map</span></span>
+      </button>
+      <button id="res-glossary-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Plain-English IT &amp; Cisco acronym glossary">
+        <span class="res-ico res-ico--cyan" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 2.8h7.5a2 2 0 0 1 2 2v8.4H5a2 2 0 0 0-2 2V2.8z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.5 6h4.5M5.5 8.5h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </span>
+        <span class="res-copy"><span class="res-t">IT &amp; Cisco Glossary</span><span class="res-s">Plain-English definitions for acronyms</span></span>
+      </button>
       <button id="res-sim-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Live Scenario &amp; Packet Simulator — With vs. Without Cisco" onclick="document.getElementById('resources-menu').hidden=true;window.__cpnSimulator?.open?.()">
         <span class="res-ico res-ico--cyan" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 2.8 13.2 8 4 13.2V2.8z" fill="currentColor"/></svg>
@@ -2097,6 +2115,7 @@
   <div class="lwc-head"><span class="lwc-type"></span><span class="lwc-label"></span></div>
   <div class="lwc-nodes"></div>
   <div class="lwc-why"></div>
+  <div class="lwc-plain" hidden></div>
   <div class="lwc-overlap"></div>
 </div>
 <div id="outcome-card" class="mg-panel" aria-hidden="true"></div>
@@ -2233,6 +2252,13 @@
   <p class="fp-kicker">Start here</p>
   <h2 class="fp-title" id="fp-title">Where do you want to go?</h2>
   <p class="fp-sub">Click a pillar, or pick a path. Design Studio is in the top bar. Refresh and Acquisitions timelines are at the lower left.</p>
+  <div class="fp-beginner">
+    <div class="fp-beginner-copy"><b>New to IT or Cisco?</b> Switch to Plain English, explore the 5-step office network map, or watch how Cisco products work together live.</div>
+    <div class="fp-beginner-btns">
+      <button type="button" data-fp="learn">Start Learn Mode</button>
+      <button type="button" data-fp="sim">▶ Watch how it works</button>
+    </div>
+  </div>
   <div class="fp-actions">
     <button type="button" data-fp="pillar">Explore a pillar</button>
     <button type="button" data-fp="solutions">Find a solution</button>
@@ -8561,6 +8587,17 @@ function showLinkWhyCard(ev, link){
   card.querySelector(".lwc-nodes").textContent = `${sn} ↔ ${tn}`;
   const why = connectionTypeDesc(link.type);
   card.querySelector(".lwc-why").textContent = link.label ? `${why} — ${link.label}` : why;
+  const plainEl = card.querySelector(".lwc-plain");
+  if (plainEl){
+    const plainText = window.__cpnLearn?.explainLink?.(sid(link), tid(link), link.label, sn, tn);
+    if (plainText){
+      plainEl.hidden = false;
+      plainEl.innerHTML = `<span class="lwc-plain-lbl">How they work together</span>${escapeHtml(plainText)}`;
+    } else {
+      plainEl.hidden = true;
+      plainEl.innerHTML = "";
+    }
+  }
   const ov = card.querySelector(".lwc-overlap");
   if (overlap.length){
     ov.style.display = "block";
@@ -8569,6 +8606,7 @@ function showLinkWhyCard(ev, link){
     ov.style.display = "none";
     ov.innerHTML = "";
   }
+  window.__cpnLearn?.annotateGlossary?.(card);
   card.style.display = "block";
   card.setAttribute("aria-hidden", "false");
   positionLinkWhyCard(ev);
@@ -8708,15 +8746,18 @@ function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function renderConnectionRow(r){
+function renderConnectionRow(r, fromNode){
   const sub = r.depth === 1
     ? `${r.type === "direct" ? "Direct integration" : "Adjacent / complementary"} · ${escapeHtml(r.label)}`
     : `Via ${escapeHtml(r.via?.name || "?")} · ${escapeHtml(r.label)}`;
   const hop = r.depth > 1 ? `<span class="conn-hop">${r.depth} hops</span>` : "";
+  const plain = (r.depth === 1 && fromNode && window.__cpnLearn?.isPlainEnglish?.())
+    ? window.__cpnLearn.explainLink(fromNode.id, r.node.id, r.label, fromNode.name, r.node.name)
+    : "";
   return `<div class="ri${r.depth > 1 ? " ri-ext" : ""}" onclick="jumpTo('${r.node.id}')">
     <div class="rd" style="background:${catColor(r.node.category)}"></div>
     <div class="rif"><div class="rn">${escapeHtml(r.node.name)}${hop}</div>
-    <div class="rt">${sub}</div></div>
+    <div class="rt">${sub}</div>${plain ? `<div class="rc-plain">${escapeHtml(plain)}</div>` : ""}</div>
     <div class="ra">›</div></div>`;
 }
 
@@ -8728,9 +8769,9 @@ function renderConnectionsSectionBody(d){
     ? "Show direct connections only"
     : `Show extended ecosystem${extTotal ? ` (+${extTotal} at 2 hops)` : ""}`;
   let body = `<button type="button" class="conn-depth-btn" onclick="toggleConnectionDepth('${d.id}')">${toggleLabel}</button>`;
-  body += `<div class="conn-sub-t">Direct (${direct.length})</div><div class="rl">${direct.map(renderConnectionRow).join("") || `<div class="rt" style="padding:4px 2px;color:#a8b2bf">None mapped.</div>`}</div>`;
+  body += `<div class="conn-sub-t">Direct (${direct.length})</div><div class="rl">${direct.map(r => renderConnectionRow(r, d)).join("") || `<div class="rt" style="padding:4px 2px;color:#a8b2bf">None mapped.</div>`}</div>`;
   if (depth >= 2 && extended.length){
-    body += `<div class="conn-sub-t">Extended — 2 hops (${extended.length})</div><div class="rl">${extended.map(renderConnectionRow).join("")}</div>`;
+    body += `<div class="conn-sub-t">Extended — 2 hops (${extended.length})</div><div class="rl">${extended.map(r => renderConnectionRow(r, d)).join("")}</div>`;
   }
   return { body, total };
 }
@@ -8827,6 +8868,18 @@ function renderFamilyCard(d, productCount){
   const more = hasPqc
     ? `<button type="button" class="fam-card-more" aria-expanded="false" aria-controls="fam-pqc-rest" data-show-label="${escapeHtml(showLabel)}" data-hide-label="${escapeHtml(hideLabel)}">${showLabel}</button>`
     : "";
+  const plainInfo = window.__cpnLearn?.getFamilyPlain?.(d.id);
+  const usePlain = !!(plainInfo && window.__cpnLearn?.isPlainEnglish?.());
+  const plainToggle = plainInfo
+    ? `<button type="button" class="fam-plain-toggle" data-plain-toggle="1" aria-pressed="${usePlain ? "true" : "false"}" title="Toggle Plain English beginner explanation">${usePlain ? "Plain English · On" : "Plain English"}</button>`
+    : "";
+  const bodyLead = usePlain
+    ? `<div class="fam-plain-box">
+        <span class="fam-plain-role">${escapeHtml(plainInfo.role)}</span>
+        <p class="fam-plain-text">${escapeHtml(plainInfo.plain)}</p>
+        ${plainInfo.without ? `<p class="fam-plain-without"><b>Without it:</b> ${escapeHtml(plainInfo.without)}</p>` : ""}
+      </div>`
+    : `<p class="fam-card-lead">${escapeHtml(d.desc || "")}</p>`;
   return `<section class="fam-card" style="--card-accent:${cat.color};--card-ink:${ink}">
     <div class="fam-card-mark" aria-hidden="true">
       <svg viewBox="0 0 64 40" width="64" height="40">
@@ -8837,15 +8890,32 @@ function renderFamilyCard(d, productCount){
         <rect x="48" y="16" width="8" height="8" rx="1" fill="currentColor"/>
       </svg>
     </div>
-    <p class="fam-card-kicker">${escapeHtml(cat.label)}</p>
+    <div class="fam-card-head-row">
+      <p class="fam-card-kicker">${escapeHtml(cat.label)}</p>
+      ${plainToggle}
+    </div>
     <h2 class="fam-card-name">${escapeHtml(d.name)}</h2>
-    <p class="fam-card-lead">${escapeHtml(d.desc || "")}</p>
+    ${bodyLead}
     <ul class="fam-card-pills">${facts.map(f => `<li><span>${escapeHtml(f.label)}</span><b>${escapeHtml(f.value)}</b></li>`).join("")}</ul>
     ${more}
   </section>`;
 }
 
 function bindFamilyCardMore(root){
+  const plainBtn = root?.querySelector("[data-plain-toggle]");
+  if (plainBtn && !plainBtn.dataset.wired){
+    plainBtn.dataset.wired = "1";
+    plainBtn.addEventListener("click", () => {
+      if (!window.__cpnLearn) return;
+      if (window.__cpnLearn.isLearnMode()){
+        // In Learn Mode, allow switching this view between Plain English and Technical by turning off Learn Mode? No: just toggle plainEnglish directly if not forced, or toggle Learn Mode off cleanly if turning Plain English off.
+        window.__cpnLearn.setLearnMode(false);
+        window.__cpnLearn.setPlainEnglish(false);
+      } else {
+        window.__cpnLearn.setPlainEnglish(!window.__cpnLearn.isPlainEnglish());
+      }
+    });
+  }
   const more = root?.querySelector(".fam-card-more");
   const rest = root?.querySelector("#fam-pqc-rest");
   if (!more || !rest) return;
@@ -10939,10 +11009,11 @@ function markFirstPathSeen(){
 function syncFirstPathVisibility(){
   const el = document.getElementById("first-path");
   if (!el) return;
-  const show = !el.dataset.done && !firstPathSeen() && !window.__CPN_ROOM_MODE && !window.__CPN_PRESENT_MODE && viewMode === "overview";
+  const show = !el.dataset.done && !firstPathSeen() && !window.__CPN_ROOM_MODE && !window.__CPN_PRESENT_MODE && !window.__CPN_LEARN_MODE && viewMode === "overview";
   el.hidden = !show;
   document.body.classList.toggle("first-path-open", show);
 }
+window.syncFirstPathVisibility = syncFirstPathVisibility;
 function dismissFirstPath(){
   const el = document.getElementById("first-path");
   if (el) el.dataset.done = "1";
@@ -10957,6 +11028,16 @@ function wireFirstPath(){
     const btn = ev.target.closest("[data-fp]");
     if (!btn) return;
     const act = btn.dataset.fp;
+    if (act === "learn"){
+      dismissFirstPath();
+      window.__cpnLearn?.setLearnMode?.(true);
+      return;
+    }
+    if (act === "sim"){
+      dismissFirstPath();
+      window.__cpnSimulator?.open?.({ scenario: "office-day1", mode: "with" });
+      return;
+    }
     if (act === "pillar"){
       dismissFirstPath();
       return;
@@ -11616,6 +11697,7 @@ function showDetailPanel(d) {
     panelEl.dataset.panelTab = activeTab;
   }
   mountPanelOutcomeBlock(d.id);
+  window.__cpnLearn?.annotateGlossary?.(pb);
   wirePanelHeaderAdd(d.id, "node", inStk);
   renderPanelFooter(d.id, "node", inStk);
 
@@ -11642,6 +11724,7 @@ function showDetailPanel(d) {
   openPanel();
   catalogDeepLink("family", d.id);
 }
+window.showDetailPanel = showDetailPanel;
 
 window.showProductDetail = function(id) {
   const p = prodById[id]; if(!p) return;
@@ -11701,6 +11784,7 @@ window.showProductDetail = function(id) {
 
   bindPanelTabs();
   if (node) mountPanelOutcomeBlock(node.id);
+  window.__cpnLearn?.annotateGlossary?.(pb);
   wirePanelHeaderAdd(id, "product", inStk);
   renderPanelFooter(id, "product", inStk);
   openPanel();
@@ -19700,8 +19784,12 @@ const PRESENT_KEY = "cpn-present-v1";
 function isPresentMode(){
   return document.documentElement.classList.contains("cpn-present-mode");
 }
+window.isPresentMode = isPresentMode;
 function applyPresentMode(on){
   if (window.__CPN_KIOSK_MODE) on = false;
+  if (on && window.__cpnLearn?.isLearnMode?.()){
+    window.__cpnLearn.setLearnMode(false);
+  }
   window.__CPN_PRESENT_MODE = !!on;
   document.documentElement.classList.toggle("cpn-present-mode", !!on);
   const btn = document.getElementById("present-btn");
@@ -19718,6 +19806,7 @@ function applyPresentMode(on){
   }
   if (typeof syncFirstPathVisibility === "function") syncFirstPathVisibility();
 }
+window.applyPresentMode = applyPresentMode;
 function wireResourcesMenu(){
   const wrap = document.getElementById("resources-wrap");
   const btn = document.getElementById("resources-btn");
@@ -19945,7 +20034,7 @@ window.__cpnV2 = {
 <script>
 (function(){
   var v=encodeURIComponent(window.__CPN_BUILD);
-  ["assets/family-heroes.js","assets/product-photos.js","assets/cpn-problems.js","assets/cpn-pqc.js","assets/cpn-solutions.js","assets/cpn-solutions-ui.js","assets/cpn-outcome-card.js","assets/cpn-cmdk.js",
+  ["assets/family-heroes.js","assets/product-photos.js","assets/cpn-problems.js","assets/cpn-learn.js","assets/cpn-pqc.js","assets/cpn-solutions.js","assets/cpn-solutions-ui.js","assets/cpn-outcome-card.js","assets/cpn-cmdk.js",
    "assets/cpn-simulator.js","assets/cpn-timemachine.js","assets/cpn-worlds-3d.js",
    "assets/cpn-cloud-control-ops.js","assets/cpn-lazy-load.js","assets/cpn-kiosk.js","assets/cpn-acquisitions-data.js",
    "assets/cpn-refresh-timeline.js","assets/cpn-acquisitions-timeline.js","assets/cpn-logo-intro.js"].forEach(function(src){

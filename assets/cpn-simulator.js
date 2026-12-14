@@ -10,29 +10,98 @@
 
   const SCENARIOS = [
     {
+      id: "office-day1",
+      short: "Day 1: Open an App",
+      title: "How Your Laptop Opens a Cloud App at Work",
+      beginner: true,
+      with: {
+        outcome: "Fast, safe connection · IT sees every hop automatically",
+        plainOutcome: "Your laptop connects safely in seconds — and IT can see every hop if anything slows down",
+        color: "#34d399",
+        steps: [
+          { t: "STEP 1", from: "catalyst-wireless", to: "catalyst-access", role: "lit",
+            label: "Laptop joins office Wi-Fi; AP sends traffic to the closet switch",
+            plain: "Your laptop joins office Wi-Fi, and the ceiling access point passes traffic to the closet switch" },
+          { t: "STEP 2", from: "catalyst-access", to: "ise", role: "shield",
+            label: "Switch asks ISE (NAC) to confirm user identity & device health",
+            plain: "The switch checks with ISE (the network bouncer) to confirm who you are and that your laptop is safe" },
+          { t: "STEP 3", from: "ise", to: "sf-branch", role: "shield",
+            label: "Verified session passes through Secure Firewall for threat inspection",
+            plain: "Now verified, your traffic passes through the office firewall, which blocks dangerous sites and malware" },
+          { t: "STEP 4", from: "sf-branch", to: "sdwan", role: "shield",
+            label: "SD-WAN steers your request onto the fastest, cleanest ISP path",
+            plain: "SD-WAN acts like GPS, picking the fastest internet line out to your cloud app (like Webex or Salesforce)" },
+          { t: "STEP 5", from: "sdwan", to: "thousandeyes", role: "shield",
+            label: "ThousandEyes monitors every internet hop so IT spots slowdowns early",
+            plain: "ThousandEyes watches every hop across the internet so IT spots problems before you even complain" }
+        ]
+      },
+      without: {
+        outcome: "Slow apps · unverified devices · hours of guessing",
+        plainOutcome: "Slow Wi-Fi, risky open ports, and hours of guessing who to blame",
+        color: "#ff2d5f",
+        steps: [
+          { t: "GAP 1", from: "catalyst-wireless", to: "catalyst-access", role: "threat",
+            label: "Laptop joins Wi-Fi with zero visibility into client health",
+            plain: "Your laptop connects to Wi-Fi, but IT can't see whether slowness is Wi-Fi, the switch, or the internet" },
+          { t: "GAP 2", from: "catalyst-access", to: "isr-routers", role: "threat",
+            label: "No NAC check — personal or infected devices share the same VLAN",
+            plain: "With no network bouncer, an infected personal laptop sits on the same network as company servers" },
+          { t: "GAP 3", from: "isr-routers", to: "sf-branch", role: "threat",
+            label: "Static single-ISP route clogs up; video & SaaS apps stall",
+            plain: "All office traffic squeezes down one busy internet line — video calls freeze and cloud apps time out" },
+          { t: "GAP 4", from: "sf-branch", to: "webex-app", role: "threat",
+            label: "Users file 'Wi-Fi is broken' tickets while teams guess at root cause",
+            plain: "Employees blame the Wi-Fi while IT spends hours calling the internet provider with no proof" }
+        ]
+      }
+    },
+    {
       id: "ransomware",
       short: "Ransomware",
       title: "Ransomware Lateral Movement",
       with: {
         outcome: "1 endpoint isolated · 0 lateral spread · 1.4s containment",
+        plainOutcome: "1 infected laptop locked down in 1.4 seconds — the rest of the company stays safe",
         color: "#02c8ff",
         steps: [
-          { t: "T+0.0s", from: "secure-endpoint", to: "catalyst-access", role: "alert", label: "Anomalous encryption detected on endpoint" },
-          { t: "T+0.4s", from: "catalyst-access", to: "ise", role: "shield", label: "ISE quarantines MAC & revokes SGT policy" },
-          { t: "T+0.9s", from: "ise", to: "hypershield", role: "shield", label: "Hypershield drops East–West lateral probes" },
-          { t: "T+1.4s", from: "hypershield", to: "xdr", role: "shield", label: "XDR + Splunk correlate & close incident" },
-          { t: "T+1.8s", from: "xdr", to: "splunk", role: "shield", label: "Agentic SOC publishes verified containment" }
+          { t: "T+0.0s", from: "secure-endpoint", to: "catalyst-access", role: "alert",
+            label: "Anomalous encryption detected on endpoint",
+            plain: "Laptop security software catches ransomware trying to lock files on one computer" },
+          { t: "T+0.4s", from: "catalyst-access", to: "ise", role: "shield",
+            label: "ISE quarantines MAC & revokes SGT policy",
+            plain: "ISE (the network bouncer) immediately tells the office switch to isolate that laptop" },
+          { t: "T+0.9s", from: "ise", to: "hypershield", role: "shield",
+            label: "Hypershield drops East–West lateral probes",
+            plain: "Hypershield blocks the virus from trying to hop sideways into company servers" },
+          { t: "T+1.4s", from: "hypershield", to: "xdr", role: "shield",
+            label: "XDR + Splunk correlate & close incident",
+            plain: "XDR connects every clue into one timeline so security analysts see what happened in seconds" },
+          { t: "T+1.8s", from: "xdr", to: "splunk", role: "shield",
+            label: "Agentic SOC publishes verified containment",
+            plain: "Splunk logs the full incident and confirms the threat is completely stopped" }
         ]
       },
       without: {
         outcome: "9 families exposed · hours of manual triage",
+        plainOutcome: "One infected laptop spreads across the building and into company servers",
         color: "#ff2d5f",
         steps: [
-          { t: "T+0.0s", from: "secure-endpoint", to: "catalyst-access", role: "threat", label: "Compromised laptop enters flat access VLAN" },
-          { t: "T+0.8s", from: "catalyst-access", to: "catalyst-core", role: "threat", label: "No NAC segmentation — spreads to campus core" },
-          { t: "T+1.5s", from: "catalyst-core", to: "nexus", role: "threat", label: "Lateral scan breaches data center switching" },
-          { t: "T+2.2s", from: "nexus", to: "ucs", role: "threat", label: "Compute & workload tiers encrypted across cluster" },
-          { t: "T+3.0s", from: "catalyst-core", to: "sf-enterprise", role: "threat", label: "Disconnected SOC alerts buried in noise" }
+          { t: "T+0.0s", from: "secure-endpoint", to: "catalyst-access", role: "threat",
+            label: "Compromised laptop enters flat access VLAN",
+            plain: "An infected laptop plugs into an open office network with no guardrails" },
+          { t: "T+0.8s", from: "catalyst-access", to: "catalyst-core", role: "threat",
+            label: "No NAC segmentation — spreads to campus core",
+            plain: "With no network bouncer blocking it, the ransomware spreads across every floor" },
+          { t: "T+1.5s", from: "catalyst-core", to: "nexus", role: "threat",
+            label: "Lateral scan breaches data center switching",
+            plain: "The attack reaches the data center where core company applications live" },
+          { t: "T+2.2s", from: "nexus", to: "ucs", role: "threat",
+            label: "Compute & workload tiers encrypted across cluster",
+            plain: "Company servers get locked up by ransomware, causing a major business outage" },
+          { t: "T+3.0s", from: "catalyst-core", to: "sf-enterprise", role: "threat",
+            label: "Disconnected SOC alerts buried in noise",
+            plain: "Security analysts drown in separate, disconnected alerts across too many screens" }
         ]
       }
     },
@@ -42,23 +111,43 @@
       title: "Global Branch ISP Brownout",
       with: {
         outcome: "Sub-second SD-WAN failover · 0 dropped Webex calls",
+        plainOutcome: "Traffic shifts to a healthy internet line in under a second — nobody's call drops",
         color: "#02c8ff",
         steps: [
-          { t: "T+0.0s", from: "secure-routers", to: "thousandeyes", role: "alert", label: "ThousandEyes spots 6% transit packet loss" },
-          { t: "T+0.4s", from: "thousandeyes", to: "sdwan", role: "shield", label: "App-aware policy triggers automated path shift" },
-          { t: "T+0.8s", from: "sdwan", to: "secure-access", role: "shield", label: "Secure Access preserves ZTNA & SSE inspection" },
-          { t: "T+1.2s", from: "secure-access", to: "webex-app", role: "shield", label: "Webex & Room Systems stay crystal clear" },
-          { t: "T+1.5s", from: "webex-app", to: "room-systems", role: "shield", label: "Hybrid meeting continues without interruption" }
+          { t: "T+0.0s", from: "secure-routers", to: "thousandeyes", role: "alert",
+            label: "ThousandEyes spots 6% transit packet loss",
+            plain: "ThousandEyes notices the main internet provider is dropping data packets" },
+          { t: "T+0.4s", from: "thousandeyes", to: "sdwan", role: "shield",
+            label: "App-aware policy triggers automated path shift",
+            plain: "SD-WAN automatically reroutes office traffic onto the backup internet line" },
+          { t: "T+0.8s", from: "sdwan", to: "secure-access", role: "shield",
+            label: "Secure Access preserves ZTNA & SSE inspection",
+            plain: "Cloud security stays active on the new path with zero interruption" },
+          { t: "T+1.2s", from: "secure-access", to: "webex-app", role: "shield",
+            label: "Webex & Room Systems stay crystal clear",
+            plain: "Video meetings and cloud apps keep running smoothly" },
+          { t: "T+1.5s", from: "webex-app", to: "room-systems", role: "shield",
+            label: "Hybrid meeting continues without interruption",
+            plain: "People in the conference room never even realize an ISP brownout happened" }
         ]
       },
       without: {
         outcome: "45 min finger-pointing · calls & SaaS stall",
+        plainOutcome: "Video calls freeze and teams spend 45 minutes guessing what broke",
         color: "#ff2d5f",
         steps: [
-          { t: "T+0.0s", from: "isr-routers", to: "wan-routers", role: "threat", label: "Primary ISP circuit degrades with hidden jitter" },
-          { t: "T+0.9s", from: "wan-routers", to: "webex-meetings", role: "threat", label: "Static routing keeps pinning video to bad path" },
-          { t: "T+1.8s", from: "webex-meetings", to: "room-systems", role: "threat", label: "Executive boardroom video freezes & drops" },
-          { t: "T+2.6s", from: "isr-routers", to: "webex-calling", role: "threat", label: "No shared visibility between ISP & IT teams" }
+          { t: "T+0.0s", from: "isr-routers", to: "wan-routers", role: "threat",
+            label: "Primary ISP circuit degrades with hidden jitter",
+            plain: "The main internet connection slows down, though it hasn't gone completely offline" },
+          { t: "T+0.9s", from: "wan-routers", to: "webex-meetings", role: "threat",
+            label: "Static routing keeps pinning video to bad path",
+            plain: "Traditional routers keep sending video calls down the broken internet line" },
+          { t: "T+1.8s", from: "webex-meetings", to: "room-systems", role: "threat",
+            label: "Executive boardroom video freezes & drops",
+            plain: "Conference room calls freeze, stutter, and drop mid-meeting" },
+          { t: "T+2.6s", from: "isr-routers", to: "webex-calling", role: "threat",
+            label: "No shared visibility between ISP & IT teams",
+            plain: "IT and the internet provider point fingers with no shared proof of where traffic slowed" }
         ]
       }
     },
@@ -68,23 +157,43 @@
       title: "256-GPU AI Training & Inference Burst",
       with: {
         outcome: "Lossless 800G Ethernet · runtime AI guardrails active",
+        plainOutcome: "AI servers run at full speed without traffic jams, while AI Defense guards against unsafe prompts",
         color: "#5b8cff",
         steps: [
-          { t: "T+0.0s", from: "ucs", to: "silicon-one", role: "shield", label: "UCS AI Pods fire synchronized RoCEv2 bursts" },
-          { t: "T+0.5s", from: "silicon-one", to: "nexus", role: "shield", label: "Silicon One / Nexus 9000 balances 800G fabric" },
-          { t: "T+1.0s", from: "nexus", to: "nexus-dashboard", role: "shield", label: "Nexus Dashboard + Intersight tune congestion" },
-          { t: "T+1.5s", from: "nexus-dashboard", to: "intersight", role: "shield", label: "Power, thermal & GPU utilization synchronized" },
-          { t: "T+2.0s", from: "nexus", to: "ai-defense", role: "shield", label: "AI Defense + Hypershield guard runtime prompts" }
+          { t: "T+0.0s", from: "ucs", to: "silicon-one", role: "shield",
+            label: "UCS AI Pods fire synchronized RoCEv2 bursts",
+            plain: "AI servers send massive bursts of training data across the data center" },
+          { t: "T+0.5s", from: "silicon-one", to: "nexus", role: "shield",
+            label: "Silicon One / Nexus 9000 balances 800G fabric",
+            plain: "High-speed Nexus switches powered by Silicon One chips balance traffic with zero drops" },
+          { t: "T+1.0s", from: "nexus", to: "nexus-dashboard", role: "shield",
+            label: "Nexus Dashboard + Intersight tune congestion",
+            plain: "Nexus Dashboard watches for traffic jams and keeps AI jobs moving smoothly" },
+          { t: "T+1.5s", from: "nexus-dashboard", to: "intersight", role: "shield",
+            label: "Power, thermal & GPU utilization synchronized",
+            plain: "Intersight monitors server power, heat, and GPU health from one cloud screen" },
+          { t: "T+2.0s", from: "nexus", to: "ai-defense", role: "shield",
+            label: "AI Defense + Hypershield guard runtime prompts",
+            plain: "AI Defense blocks prompt-injection tricks and stops company AI from leaking private data" }
         ]
       },
       without: {
         outcome: "38% idle GPU stalls · unguarded model endpoints",
+        plainOutcome: "Expensive AI chips sit idle waiting on network jams, and AI apps lack safety guardrails",
         color: "#ff2d5f",
         steps: [
-          { t: "T+0.0s", from: "ucs", to: "nexus", role: "threat", label: "Elephant flows collide on oversubscribed fabric" },
-          { t: "T+0.9s", from: "nexus", to: "wan-routers", role: "threat", label: "Tail-latency spikes stall GPU collective ops" },
-          { t: "T+1.8s", from: "ucs", to: "sf-enterprise", role: "threat", label: "Legacy perimeter blind to prompt injection" },
-          { t: "T+2.6s", from: "nexus", to: "appdynamics", role: "threat", label: "Siloed compute & network tools miss root cause" }
+          { t: "T+0.0s", from: "ucs", to: "nexus", role: "threat",
+            label: "Elephant flows collide on oversubscribed fabric",
+            plain: "Huge AI data transfers collide on an overloaded data center network" },
+          { t: "T+0.9s", from: "nexus", to: "wan-routers", role: "threat",
+            label: "Tail-latency spikes stall GPU collective ops",
+            plain: "Expensive AI GPUs sit waiting for delayed data instead of doing useful work" },
+          { t: "T+1.8s", from: "ucs", to: "sf-enterprise", role: "threat",
+            label: "Legacy perimeter blind to prompt injection",
+            plain: "Older firewalls can't tell when someone is trying to trick a company AI model" },
+          { t: "T+2.6s", from: "nexus", to: "appdynamics", role: "threat",
+            label: "Siloed compute & network tools miss root cause",
+            plain: "Server and network teams use separate tools and struggle to find the bottleneck" }
         ]
       }
     },
@@ -95,21 +204,37 @@
       isPqc: true,
       with: {
         outcome: "Live Cisco public PQC roadmap — Dec 2026 & 2027 targets",
+        plainOutcome: "Upgrading encryption now so future quantum computers can't unlock today's recorded data",
         color: "#02c8ff",
         steps: [
-          { t: "SCAN 1", from: "cisco-iq", to: "secure-routers", role: "shield", label: "Cisco IQ inventories crypto across WAN & edge" },
-          { t: "SCAN 2", from: "secure-routers", to: "catalyst-core", role: "shield", label: "IOS-XE MACsec, IPsec & SSH target Dec 2026 PQC" },
-          { t: "SCAN 3", from: "catalyst-core", to: "sf-enterprise", role: "shield", label: "Secure Firewall & ISE enforce quantum-safe tunnels" },
-          { t: "SCAN 4", from: "sf-enterprise", to: "nexus", role: "shield", label: "Data center fabric & Cloud Control align to CNSA 2.0" }
+          { t: "SCAN 1", from: "cisco-iq", to: "secure-routers", role: "shield",
+            label: "Cisco IQ inventories crypto across WAN & edge",
+            plain: "Cisco IQ checks every office router and device to see which encryption upgrades are needed" },
+          { t: "SCAN 2", from: "secure-routers", to: "catalyst-core", role: "shield",
+            label: "IOS-XE MACsec, IPsec & SSH target Dec 2026 PQC",
+            plain: "Office switches and routers prepare quantum-safe encryption on cables and tunnels" },
+          { t: "SCAN 3", from: "catalyst-core", to: "sf-enterprise", role: "shield",
+            label: "Secure Firewall & ISE enforce quantum-safe tunnels",
+            plain: "Firewalls and identity tools switch to next-generation encryption that resists quantum attacks" },
+          { t: "SCAN 4", from: "sf-enterprise", to: "nexus", role: "shield",
+            label: "Data center fabric & Cloud Control align to CNSA 2.0",
+            plain: "Data center networks align to government quantum-safety standards (CNSA 2.0)" }
         ]
       },
       without: {
         outcome: "Harvest-Now-Decrypt-Later exposure on legacy tunnels",
+        plainOutcome: "Hackers record encrypted traffic today, planning to crack it later with quantum computers",
         color: "#ff9000",
         steps: [
-          { t: "RISK 1", from: "isr-routers", to: "wan-routers", role: "threat", label: "Classical RSA/ECC VPN traffic recorded in transit" },
-          { t: "RISK 2", from: "wan-routers", to: "sf-branch", role: "threat", label: "Long-lived financial & clinical data remains exposed" },
-          { t: "RISK 3", from: "sf-branch", to: "nexus", role: "threat", label: "Manual cert inventory misses shadow tunnels" }
+          { t: "RISK 1", from: "isr-routers", to: "wan-routers", role: "threat",
+            label: "Classical RSA/ECC VPN traffic recorded in transit",
+            plain: "Attackers quietly save copies of today's older encrypted office traffic" },
+          { t: "RISK 2", from: "wan-routers", to: "sf-branch", role: "threat",
+            label: "Long-lived financial & clinical data remains exposed",
+            plain: "Sensitive medical or financial records that must stay secret for decades are put at risk" },
+          { t: "RISK 3", from: "sf-branch", to: "nexus", role: "threat",
+            label: "Manual cert inventory misses shadow tunnels",
+            plain: "Without automated tracking, forgotten legacy connections stay un-upgraded" }
         ]
       }
     }
@@ -801,7 +926,9 @@
     if (pauseBtn) pauseBtn.textContent = state.paused ? "▶ Play" : "❚❚ Pause";
 
     const provClass = sc.isPqc ? "sim-prov is-public" : "sim-prov";
-    const provLabel = sc.isPqc ? "PUBLIC ROADMAP" : "ILLUSTRATIVE";
+    const provLabel = sc.isPqc ? "PUBLIC ROADMAP" : (sc.beginner ? "BEGINNER WALKTHROUGH" : "ILLUSTRATIVE");
+    const usePlain = !!window.__cpnLearn?.isPlainEnglish?.();
+    const outcomeText = (usePlain && track.plainOutcome) ? track.plainOutcome : track.outcome;
     bot.classList.toggle("is-without", state.mode === "without");
     bot.innerHTML = `
       <div class="sim-bot-top">
@@ -809,15 +936,16 @@
           <span>${sc.title}</span>
           <span class="${provClass}">${provLabel}</span>
         </div>
-        <span class="sim-outcome-pill">${track.outcome}</span>
+        <span class="sim-outcome-pill">${outcomeText}</span>
       </div>
       <div class="sim-steps-row">
         ${track.steps.map((s, i) => `
           <div class="sim-step-card" data-sim-step="${i}">
             <div class="sim-step-t">${s.t}</div>
-            <div class="sim-step-lbl">${s.label}</div>
+            <div class="sim-step-lbl">${(usePlain && s.plain) ? s.plain : s.label}</div>
           </div>`).join("")}
       </div>`;
+    window.__cpnLearn?.annotateGlossary?.(bot);
   }
 
   function updateStepCards(curIdx) {
@@ -1036,7 +1164,7 @@
     setTimeout(refreshDomainHalos, 1200);
   }
 
-  window.__cpnSimulator = { open, openForSolution, close, refreshDomainHalos, isActive: () => state.active };
+  window.__cpnSimulator = { open, openForSolution, close, refreshDomainHalos, refreshHud: renderHud, isActive: () => state.active };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountHud);
