@@ -260,6 +260,7 @@
   }
 
   function open(opts = {}) {
+    window.__cpnPqcStudio?.close?.();
     window.__cpnSimulator?.close?.();
     window.__cpnSolutionsUI?.closeOverlay?.();
     window.closeGuidedWizard?.(false);

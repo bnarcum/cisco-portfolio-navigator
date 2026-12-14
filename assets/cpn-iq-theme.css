@@ -165,6 +165,7 @@ html:root:not([data-theme="light"]) body #vm-seg.mg-segmented button.active {
 html:root:not([data-theme="light"]) body #app-chrome #guided-btn,
 html:root:not([data-theme="light"]) body #app-chrome #design-studio-btn,
 html:root:not([data-theme="light"]) body #app-chrome #solutions-btn,
+html:root:not([data-theme="light"]) body #app-chrome #pqc-btn,
 html:root:not([data-theme="light"]) body #app-chrome #present-btn,
 html:root:not([data-theme="light"]) body #app-chrome #resources-btn,
 html:root:not([data-theme="light"]) body #app-chrome #plans-btn {
@@ -178,6 +179,7 @@ html:root:not([data-theme="light"]) body #app-chrome #plans-btn {
 html:root:not([data-theme="light"]) body #app-chrome #guided-btn:hover,
 html:root:not([data-theme="light"]) body #app-chrome #design-studio-btn:hover,
 html:root:not([data-theme="light"]) body #app-chrome #solutions-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #pqc-btn:hover,
 html:root:not([data-theme="light"]) body #app-chrome #present-btn:hover,
 html:root:not([data-theme="light"]) body #app-chrome #resources-btn:hover,
 html:root:not([data-theme="light"]) body #app-chrome #plans-btn:hover {
@@ -188,6 +190,7 @@ html:root:not([data-theme="light"]) body #app-chrome #plans-btn:hover {
 }
 html:root:not([data-theme="light"]) body #app-chrome #present-btn.active,
 html:root:not([data-theme="light"]) body #app-chrome #solutions-btn.active,
+html:root:not([data-theme="light"]) body #app-chrome #pqc-btn.active,
 html:root:not([data-theme="light"]) body #app-chrome #guided-btn.active {
   background: rgba(2, 200, 255, 0.16) !important;
   border-color: var(--accent) !important;
@@ -487,6 +490,7 @@ html[data-theme="light"] body #vm-seg.mg-segmented button.active {
 html[data-theme="light"] body #app-chrome #guided-btn,
 html[data-theme="light"] body #app-chrome #design-studio-btn,
 html[data-theme="light"] body #app-chrome #solutions-btn,
+html[data-theme="light"] body #app-chrome #pqc-btn,
 html[data-theme="light"] body #app-chrome #present-btn,
 html[data-theme="light"] body #app-chrome #resources-btn,
 html[data-theme="light"] body #app-chrome #plans-btn,
@@ -498,7 +502,8 @@ html[data-theme="light"] body #app-chrome #planner-btn {
   box-shadow: none !important;
 }
 html[data-theme="light"] body #app-chrome #guided-btn.active,
-html[data-theme="light"] body #app-chrome #solutions-btn.active {
+html[data-theme="light"] body #app-chrome #solutions-btn.active,
+html[data-theme="light"] body #app-chrome #pqc-btn.active {
   background: #e0f2fe !important;
   border-color: #0284c7 !important;
   color: #0369a1 !important;
@@ -506,6 +511,7 @@ html[data-theme="light"] body #app-chrome #solutions-btn.active {
 html[data-theme="light"] body #app-chrome #guided-btn:hover,
 html[data-theme="light"] body #app-chrome #design-studio-btn:hover,
 html[data-theme="light"] body #app-chrome #solutions-btn:hover,
+html[data-theme="light"] body #app-chrome #pqc-btn:hover,
 html[data-theme="light"] body #app-chrome #present-btn:hover,
 html[data-theme="light"] body #app-chrome #resources-btn:hover,
 html[data-theme="light"] body #app-chrome #plans-btn:hover {

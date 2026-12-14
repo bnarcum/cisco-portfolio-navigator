@@ -2026,6 +2026,7 @@
   }
 
   async function open(worldId = "globe", opts = {}) {
+    window.__cpnPqcStudio?.close?.();
     window.__cpnSimulator?.close?.();
     window.__cpnTimeMachine?.close?.();
     window.__cpnSolutionsUI?.closeOverlay?.();

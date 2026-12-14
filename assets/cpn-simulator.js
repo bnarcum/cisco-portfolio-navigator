@@ -1024,6 +1024,7 @@
   }
 
   function open(opts = {}) {
+    window.__cpnPqcStudio?.close?.();
     window.__cpnTimeMachine?.close?.();
     window.__cpnSolutionsUI?.closeOverlay?.();
     window.closeGuidedWizard?.(false);

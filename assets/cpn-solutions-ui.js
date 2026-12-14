@@ -93,7 +93,8 @@
   function openOverlay(initialProblemId) {
     const el = ov();
     if (!el) return;
-    // Close Timelines & Guided Plan if open so workspaces never stack awkwardly
+    // Close Timelines, Post-Quantum & Guided Plan if open so workspaces never stack awkwardly
+    window.__cpnPqcStudio?.close?.();
     window.CPN_RefreshTimeline?.close?.();
     window.CPN_AcquisitionTimeline?.close?.();
     window.closeGuidedWizard?.(false);
