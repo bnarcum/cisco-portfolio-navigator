@@ -42,7 +42,7 @@
   transform: translate(-50%, -100%);
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(5, 16, 34, 0.86);
+  background: rgba(5, 16, 34, 0.92);
   border: 1px solid rgba(155, 231, 255, 0.30);
   color: #f3f9ff;
   font-size: 11.5px;
@@ -52,8 +52,6 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
   pointer-events: auto;
   cursor: pointer;
@@ -133,10 +131,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 18px;
-  background: linear-gradient(180deg, rgba(4, 12, 26, 0.92) 0%, rgba(4, 12, 26, 0.62) 100%);
+  background: linear-gradient(180deg, rgba(4, 12, 26, 0.94) 0%, rgba(4, 12, 26, 0.78) 100%);
   border-bottom: 1px solid rgba(155, 231, 255, 0.16);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 [data-theme="light"] .w3d-topbar {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.84) 100%);
@@ -205,11 +203,11 @@
 
 /* ── Shared Glass & Controls ── */
 .w3d-glass {
-  background: rgba(8, 24, 48, 0.76);
+  background: rgba(8, 24, 48, 0.88);
   border: 1px solid rgba(155, 231, 255, 0.18);
   border-radius: 16px;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.44);
 }
 [data-theme="light"] .w3d-glass {
@@ -531,9 +529,8 @@
   color: #a6c0d8;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(6, 18, 38, 0.84);
+  background: rgba(6, 18, 38, 0.92);
   border: 1px solid rgba(155, 231, 255, 0.16);
-  backdrop-filter: blur(10px);
   white-space: nowrap;
 }
 [data-theme="light"] .w3d-hint {

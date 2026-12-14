@@ -1713,8 +1713,8 @@
     state.cables = [];
     state.colliders = [];
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "default" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(style.features.voxel ? 0x8ec8f8 : 0x030a14, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace || renderer.outputEncoding;
     if (THREE.ACESFilmicToneMapping) {
@@ -3182,6 +3182,7 @@
       state.animId = 0;
     }
     state.lastFrame = 0;
+    state._lastRenderMs = 0;
     try {
       if (document.pointerLockElement && state.overlay?.contains(document.pointerLockElement)) {
         document.exitPointerLock();
@@ -3216,7 +3217,15 @@
     if (!state.renderer || !state.scene || !state.camera) return;
     if (!shouldRenderWalk()) return;
 
-    const t = (now || performance.now()) / 1000;
+    const nowMs = now || performance.now();
+    // Cap to ~60fps so 120Hz ProMotion displays don't double-render WebGL.
+    if (state._lastRenderMs && nowMs - state._lastRenderMs < 15.5) {
+      state.animId = requestAnimationFrame(loop);
+      return;
+    }
+    state._lastRenderMs = nowMs;
+
+    const t = nowMs / 1000;
     const dt = Math.min(0.05, state.lastFrame ? t - state.lastFrame : 0.016);
     state.lastFrame = t;
     state.clock += dt;

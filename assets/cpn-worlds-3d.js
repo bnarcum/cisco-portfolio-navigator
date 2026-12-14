@@ -1911,8 +1911,8 @@
     canvas = document.getElementById("cpn-worlds-canvas");
     labelsEl = document.getElementById("cpn-worlds-labels");
 
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -1969,9 +1969,30 @@
     syncThemeUI();
   }
 
-  function loop() {
+  let lastFrameMs = 0;
+  let visBound = false;
+
+  function onVisibilityChange() {
     if (!isOpen) return;
+    if (document.hidden) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else if (!rafId) {
+      if (clock) clock.getDelta();
+      lastFrameMs = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function loop(now) {
+    if (!isOpen || document.hidden) {
+      rafId = 0;
+      return;
+    }
     rafId = requestAnimationFrame(loop);
+    // Cap to ~60fps so 120Hz ProMotion displays don't double-render WebGL.
+    if (lastFrameMs && now - lastFrameMs < 15.5) return;
+    lastFrameMs = now;
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
 
@@ -2009,20 +2030,28 @@
     window.__cpnTimeMachine?.close?.();
     window.__cpnSolutionsUI?.closeOverlay?.();
     await bootEngine();
+    if (!visBound) {
+      document.addEventListener("visibilitychange", onVisibilityChange);
+      visBound = true;
+    }
     const ov = document.getElementById("cpn-worlds-overlay");
     ov?.classList.add("open");
+    document.body.classList.add("worlds-3d-open");
     document.getElementById("tools-worlds-btn")?.classList.add("active");
     isOpen = true;
+    lastFrameMs = 0;
     clock.start();
     selectWorld(worldId, opts);
     cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(loop);
+    rafId = document.hidden ? 0 : requestAnimationFrame(loop);
   }
 
   function close() {
     if (!isOpen) return;
     isOpen = false;
     cancelAnimationFrame(rafId);
+    rafId = 0;
+    document.body.classList.remove("worlds-3d-open");
     document.getElementById("cpn-worlds-overlay")?.classList.remove("open");
     document.getElementById("tools-worlds-btn")?.classList.remove("active");
   }

@@ -22,9 +22,9 @@ html:root:not([data-theme="light"]) {
   --muted: #9db2cc;
   --subtle: #647c99;
   --accent: #02c8ff;
-  --glass-bg: rgba(7, 17, 34, 0.84);
-  --glass-bg2: rgba(10, 22, 42, 0.78);
-  --glass-blur: 20px;
+  --glass-bg: rgba(7, 17, 34, 0.86);
+  --glass-bg2: rgba(10, 22, 42, 0.82);
+  --glass-blur: 12px;
   --glass-edge: rgba(2, 200, 255, 0.34);
   --chrome-shadow: 0 12px 36px rgba(0, 0, 0, 0.52);
 
@@ -92,9 +92,9 @@ html:root:not([data-theme="light"]) body.graph-focus #bg-mesh {
 
 /* ── Top Liquid-Glass Chrome ─────────────────────────────────── */
 html:root:not([data-theme="light"]) body #app-chrome.mg-header {
-  background: rgba(6, 14, 28, 0.82);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  background: rgba(6, 14, 28, 0.86);
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
   border-bottom: 1px solid var(--border);
   box-shadow: var(--chrome-shadow);
 }
@@ -272,9 +272,9 @@ html:root:not([data-theme="light"]) body #app-chrome .tbs:focus {
 /* Note: #panel keeps border-radius: 12px for layout consistency */
 html:root:not([data-theme="light"]) body #panel.mg-panel,
 html:root:not([data-theme="light"]) body #planner.mg-panel {
-  background: rgba(8, 19, 38, 0.88);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  background: rgba(8, 19, 38, 0.9);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
   border: 1px solid rgba(140, 210, 255, 0.22);
   border-radius: 12px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -374,9 +374,9 @@ html:root:not([data-theme="light"]) body #resources-menu.mg-menu,
 html:root:not([data-theme="light"]) body #plans-menu.mg-menu,
 html:root:not([data-theme="light"]) body #link-why-card.mg-panel,
 html:root:not([data-theme="light"]) body #outcome-card.mg-panel {
-  background: rgba(8, 19, 38, 0.92);
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  background: rgba(8, 19, 38, 0.94);
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
   border: 1px solid rgba(140, 210, 255, 0.24);
   border-radius: 12px;
   box-shadow: 0 20px 54px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -396,9 +396,9 @@ html:root:not([data-theme="light"]) body #first-path,
 html:root:not([data-theme="light"]) body #vm-crumb,
 html:root:not([data-theme="light"]) body #fbadge,
 html:root:not([data-theme="light"]) body #all-products-layers {
-  background: rgba(8, 19, 38, 0.82);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(8, 19, 38, 0.86);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
   border-color: rgba(140, 210, 255, 0.2);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
@@ -430,15 +430,11 @@ line.lv {
 }
 line.lv.link-signal {
   stroke-dasharray: 10 8;
-  animation: obsidian-link-signal 1.85s linear infinite;
-  filter: drop-shadow(0 0 5px var(--link-signal-color, rgba(2, 200, 255, 0.65)));
 }
 line.lv.link-hot {
   stroke-opacity: 1 !important;
   stroke-width: 3 !important;
   stroke-dasharray: 10 6;
-  animation: obsidian-link-signal 1.15s linear infinite;
-  filter: drop-shadow(0 0 7px var(--link-hot-color, #02c8ff));
 }
 html.cpn-room-mode line.lv.link-signal,
 html.cpn-room-mode line.lv.link-hot {
@@ -454,9 +450,9 @@ html.cpn-room-mode line.lv.link-hot {
 
 /* ── Light Theme Chrome Polish (frosted white glass) ─────────── */
 html[data-theme="light"] body #app-chrome.mg-header {
-  background: rgba(248, 251, 255, 0.88);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  background: rgba(248, 251, 255, 0.9);
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
   border-bottom: 1px solid rgba(7, 24, 45, 0.1);
   box-shadow: 0 4px 18px rgba(7, 24, 45, 0.06);
 }

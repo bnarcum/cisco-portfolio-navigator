@@ -959,7 +959,9 @@
   function tick(now) {
     if (!state.active) return;
     state.rafId = requestAnimationFrame(tick);
-    if (state.paused) return;
+    if (state.paused || document.hidden) return;
+    if (state._lastFrameMs && now - state._lastFrameMs < 15.5) return;
+    state._lastFrameMs = now;
 
     const STEP_MS = 1450;
     const HOLD_MS = 1800;
@@ -1014,6 +1016,7 @@
     state.lastStepIdx = -1;
     state.elapsedBeforePause = 0;
     state.startTime = performance.now();
+    state._lastFrameMs = 0;
     state.paused = false;
     rebuildArcs();
     renderHud();
