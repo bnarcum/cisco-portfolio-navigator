@@ -67,7 +67,9 @@ Symptoms:
 gh api graphql -f query='query { repository(owner:"bnarcum", name:"cisco-portfolio-navigator") { deployments(first:8, environments:["github-pages"], orderBy:{field:CREATED_AT, direction:DESC}) { nodes { id commitOid latestStatus { state } } } } }' \
   --jq '.data.repository.deployments.nodes[] | {id, oid: .commitOid[0:7], state: .latestStatus.state}'
 
-# 2) Delete wedged FAILURE deployment nodes (use id from step 1)
+# 2) Delete wedged FAILURE deployment nodes AND inactivate+delete blocking older SUCCESS deployment
+#    (Simply marking INACTIVE is not enough — deleteDeployment clears the lock)
+gh api graphql -f query='mutation { createDeploymentStatus(input:{deploymentId:"<OLD_SUCCESS_ID>", state:INACTIVE}) { deploymentStatus { state } } }'
 gh api graphql -f query='mutation { deleteDeployment(input:{id:"<DEPLOYMENT_ID>"}) { clientMutationId } }'
 
 # 3) Reaffirm legacy-only Pages

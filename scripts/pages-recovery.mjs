@@ -3,9 +3,16 @@
  * Unwedge GitHub Pages legacy deploys blocked by stale github-pages deployments.
  *
  * Root cause: GitHub's built-in pages-build-deployment workflow uses
- * actions/deploy-pages, which creates github-pages environment deployments.
- * A stale SUCCESS (or piled-up FAILURE) deployment blocks new deploys with
- * "in progress deployment", leaving legacy builds stuck in building/errored.
+ * actions/deploy-pages, which registers github-pages environment deployments.
+ * Sometimes a prior commit's deployment keeps a lock on GitHub's backend,
+ * causing the next deploy to fail in ~25s with:
+ *   "Deployment request failed for <NEW> due to in progress deployment.
+ *    Please cancel <OLD> first or wait for it to complete."
+ * Meanwhile /pages/builds stays stuck at status="building" (duration: 0).
+ *
+ * Simply marking the old deployment INACTIVE is not enough — it must be
+ * inactivated AND deleted (and cancelled via /pages/deployments/<sha>/cancel
+ * if still mid-flight), then a fresh legacy build queued via POST /pages/builds.
  *
  * Usage:
  *   node scripts/pages-recovery.mjs --repo production
@@ -43,25 +50,29 @@ function log(msg, quiet) {
   if (!quiet) console.log(msg);
 }
 
-function ghApi(path, { method = "GET", fields = null } = {}) {
-  let cmd = `gh api -X ${method} ${path}`;
+function ghApi(endpoint, { method = "GET", fields = null } = {}) {
+  let cmd = `gh api -X ${method} ${endpoint}`;
   if (fields) {
     for (const [k, v] of Object.entries(fields)) {
       cmd += ` -f ${k}=${JSON.stringify(v)}`;
     }
   }
   try {
-    const out = execSync(cmd, { encoding: "utf8", cwd: ROOT });
+    const out = execSync(cmd, { encoding: "utf8", cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
     return out.trim() ? JSON.parse(out) : null;
   } catch (err) {
     const stderr = err.stderr?.toString() || err.message;
-    throw new Error(stderr.trim() || `gh api failed: ${path}`);
+    throw new Error(stderr.trim() || `gh api failed: ${endpoint}`);
   }
 }
 
 function ghGraphql(query) {
   const q = query.replace(/'/g, "'\\''");
-  const out = execSync(`gh api graphql -f query='${q}'`, { encoding: "utf8", cwd: ROOT });
+  const out = execSync(`gh api graphql -f query='${q}'`, {
+    encoding: "utf8",
+    cwd: ROOT,
+    stdio: ["ignore", "pipe", "pipe"]
+  });
   const parsed = JSON.parse(out);
   if (parsed.errors?.length) {
     throw new Error(parsed.errors.map(e => e.message).join("; "));
@@ -78,7 +89,7 @@ function ghAvailable() {
   }
 }
 
-function expectedSha(opts, slug) {
+function expectedSha(opts) {
   if (opts.sha) return opts.sha;
   try {
     if (opts.repo === "production") {
@@ -97,6 +108,43 @@ function listDeployments(owner, name) {
   return data?.repository?.deployments?.nodes || [];
 }
 
+function listPagesWorkflowRuns(slug, limit = 8) {
+  try {
+    const out = execSync(
+      `gh run list --repo ${slug} --workflow=pages-build-deployment --limit ${limit} --json databaseId,status,conclusion,headSha,createdAt`,
+      { encoding: "utf8", cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] }
+    );
+    return JSON.parse(out);
+  } catch {
+    return [];
+  }
+}
+
+function extractBlockingShaFromRun(slug, runId) {
+  try {
+    const out = execSync(`gh run view ${runId} --repo ${slug} --log-failed`, {
+      encoding: "utf8",
+      cwd: ROOT,
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+    const m = out.match(/Please cancel ([0-9a-f]{40}) first/i);
+    return m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+function cancelPagesDeploymentBySha(slug, sha) {
+  if (!sha) return false;
+  try {
+    ghApi(`repos/${slug}/pages/deployments/${sha}/cancel`, { method: "POST" });
+    return true;
+  } catch {
+    // 400 "already finished" or 404 is expected when the lock is on the environment deployment record
+    return false;
+  }
+}
+
 function deleteDeployment(id) {
   try {
     ghGraphql(`mutation { deleteDeployment(input:{id:"${id}"}) { clientMutationId } }`);
@@ -113,51 +161,77 @@ function inactivateDeployment(id) {
   );
 }
 
+function inactivateAndDeleteDeployment(d) {
+  const state = d.latestStatus?.state || "UNKNOWN";
+  const oid7 = d.commitOid?.slice(0, 7) || "?";
+  if (deleteDeployment(d.id)) return `deleted ${state} ${oid7}`;
+  inactivateDeployment(d.id);
+  if (deleteDeployment(d.id)) return `inactivated+deleted ${state} ${oid7}`;
+  return `inactivated ${state} ${oid7}`;
+}
+
 function clearDeployment(d) {
   const state = d.latestStatus?.state;
   if (state === "FAILURE" || state === "ERROR") {
-    if (deleteDeployment(d.id)) return `deleted ${state} ${d.commitOid?.slice(0, 7)}`;
-    inactivateDeployment(d.id);
-    return `inactivated ${state} ${d.commitOid?.slice(0, 7)}`;
+    return inactivateAndDeleteDeployment(d);
   }
   if (state === "IN_PROGRESS" || state === "QUEUED" || state === "PENDING") {
-    inactivateDeployment(d.id);
-    return `inactivated ${state} ${d.commitOid?.slice(0, 7)}`;
+    return inactivateAndDeleteDeployment(d);
   }
   return null;
 }
 
-function cancelStuckPagesWorkflowRuns(slug, quiet) {
-  try {
-    const out = execSync(
-      `gh run list --repo ${slug} --workflow=pages-build-deployment --limit 10 --json databaseId,status,conclusion`,
-      { encoding: "utf8", cwd: ROOT }
-    );
-    const runs = JSON.parse(out);
-    const actions = [];
-    for (const r of runs) {
-      if (r.status === "in_progress" || r.status === "queued") continue;
-      if (r.conclusion === "failure" || r.conclusion === "cancelled") {
-        try {
-          execSync(`gh run delete ${r.databaseId} --repo ${slug}`, { stdio: "ignore", cwd: ROOT });
-          actions.push(`deleted failed workflow ${String(r.databaseId).slice(-6)}`);
-        } catch { /* ignore */ }
-      }
+function cleanupFailedPagesWorkflowRuns(slug, runs, quiet) {
+  const actions = [];
+  for (const r of runs) {
+    if (r.status === "in_progress" || r.status === "queued") continue;
+    if (r.conclusion === "failure" || r.conclusion === "cancelled") {
+      try {
+        execSync(`gh run delete ${r.databaseId} --repo ${slug}`, { stdio: "ignore", cwd: ROOT });
+        actions.push(`deleted failed workflow ${String(r.databaseId).slice(-6)}`);
+      } catch { /* ignore */ }
     }
-    return actions;
-  } catch (err) {
-    log(`  workflow cleanup skipped: ${err.message}`, quiet);
-    return [];
   }
+  return actions;
 }
 
-function isWedged(pagesMeta, build, deployments, expectedShaFull) {
+function isWedged(pagesMeta, build, deployments, expectedShaFull, runs = []) {
   if (!pagesMeta) return false;
   const sha7 = expectedShaFull?.slice(0, 7);
   const buildAgeSec = build?.created_at ? (Date.now() - Date.parse(build.created_at)) / 1000 : 0;
   const buildForExpected = !sha7 || !build?.commit || build.commit.startsWith(sha7);
 
-  // Never sabotage a fresh in-flight build (< 3 min old) for the expected commit.
+  const activeRun = runs.find(r => r.status === "in_progress" || r.status === "queued");
+  const activeRunAgeSec = activeRun?.createdAt ? (Date.now() - Date.parse(activeRun.createdAt)) / 1000 : 0;
+  const latestRunForExpected = sha7 ? runs.find(r => r.headSha?.startsWith(sha7)) : runs[0];
+
+  const successExpected = deployments.find(
+    d => d.latestStatus?.state === "SUCCESS" && sha7 && d.commitOid?.startsWith(sha7)
+  );
+
+  // Never sabotage a genuinely running workflow (< 3 min old) for the expected commit.
+  if (activeRun && (!sha7 || activeRun.headSha?.startsWith(sha7)) && activeRunAgeSec < 180) {
+    return false;
+  }
+
+  // Immediate wedge signal: pages-build-deployment already failed for expected commit,
+  // even if /pages/builds is still stuck reporting status="building" (duration: 0).
+  if (
+    latestRunForExpected &&
+    latestRunForExpected.status === "completed" &&
+    latestRunForExpected.conclusion === "failure" &&
+    !successExpected
+  ) {
+    return true;
+  }
+
+  // Failure deployment node for expected commit with no active workflow run.
+  const expectedFailedDep = sha7 && deployments.some(
+    d => d.commitOid?.startsWith(sha7) && (d.latestStatus?.state === "FAILURE" || d.latestStatus?.state === "ERROR")
+  );
+  if (expectedFailedDep && !successExpected && !activeRun) return true;
+
+  // Never sabotage a fresh legacy build (< 3 min) when no workflow failure has occurred.
   if (buildForExpected && build?.status === "building" && buildAgeSec < 180) {
     return false;
   }
@@ -170,11 +244,8 @@ function isWedged(pagesMeta, build, deployments, expectedShaFull) {
   const inProgress = deployments.filter(d =>
     ["IN_PROGRESS", "QUEUED", "PENDING"].includes(d.latestStatus?.state)
   );
-  const successExpected = deployments.find(
-    d => d.latestStatus?.state === "SUCCESS" && sha7 && d.commitOid?.startsWith(sha7)
-  );
 
-  if (failures.length > 0 && !successExpected && (!buildForExpected || build?.status !== "building")) return true;
+  if (failures.length > 0 && !successExpected && !activeRun) return true;
   if (inProgress.length > 1) return true;
   return false;
 }
@@ -185,10 +256,11 @@ export async function recoverPages(target, opts = {}) {
   if (!cfg) throw new Error(`Unknown repo target: ${target}`);
 
   const [owner, name] = cfg.slug.split("/");
-  const sha = expectedSha({ repo: target, sha: opts.sha }, cfg.slug);
+  const sha = expectedSha({ repo: target, sha: opts.sha });
+  const sha7 = sha?.slice(0, 7);
   const actions = [];
 
-  log(`\n[pages-recovery:${target}] repo=${cfg.slug} expected=${sha?.slice(0, 7) || "?"}`, quiet);
+  log(`\n[pages-recovery:${target}] repo=${cfg.slug} expected=${sha7 || "?"}`, quiet);
 
   let pagesMeta = null;
   let build = null;
@@ -208,56 +280,82 @@ export async function recoverPages(target, opts = {}) {
     return { recovered: false, reason: "no-gh" };
   }
 
-  const wedged = isWedged(pagesMeta, build, deployments, sha);
-  log(`  pages=${pagesMeta?.status || "?"} build=${build?.status || "?"} deployments=${deployments.length} wedged=${wedged}`, quiet);
+  const runs = listPagesWorkflowRuns(cfg.slug, 8);
+  const wedged = isWedged(pagesMeta, build, deployments, sha, runs);
+  const latestRun = sha7 ? runs.find(r => r.headSha?.startsWith(sha7)) : runs[0];
+  log(
+    `  pages=${pagesMeta?.status || "?"} build=${build?.status || "?"} run=${latestRun?.conclusion || latestRun?.status || "?"} deployments=${deployments.length} wedged=${wedged}`,
+    quiet
+  );
 
   if (!wedged) {
     log(`  no recovery needed`, quiet);
     return { recovered: false, reason: "healthy" };
   }
 
-  // Cancel any stuck in_progress pages-build-deployment run older than 3 min
-  try {
-    const rawRuns = execSync(
-      `gh run list --repo ${cfg.slug} --workflow=pages-build-deployment --limit 5 --json databaseId,status,createdAt`,
-      { encoding: "utf8", cwd: ROOT }
-    );
-    for (const r of JSON.parse(rawRuns)) {
-      const age = (Date.now() - Date.parse(r.createdAt)) / 1000;
-      if ((r.status === "in_progress" || r.status === "queued") && age >= 180) {
-        try {
-          execSync(`gh run cancel ${r.databaseId} --repo ${cfg.slug}`, { stdio: "ignore", cwd: ROOT });
-          actions.push(`cancelled stuck run ${String(r.databaseId).slice(-6)}`);
-        } catch { /* ignore */ }
+  // Extract any explicitly named blocking SHA ("Please cancel <SHA> first") before deleting failed runs.
+  let blockingSha = null;
+  const failedExpectedRun = runs.find(
+    r => r.status === "completed" && r.conclusion === "failure" && (!sha7 || r.headSha?.startsWith(sha7))
+  );
+  if (failedExpectedRun) {
+    blockingSha = extractBlockingShaFromRun(cfg.slug, failedExpectedRun.databaseId);
+    if (blockingSha) {
+      log(`  detected blocking SHA from workflow log: ${blockingSha.slice(0, 7)}`, quiet);
+      if (cancelPagesDeploymentBySha(cfg.slug, blockingSha)) {
+        actions.push(`cancelled pages deployment ${blockingSha.slice(0, 7)}`);
       }
     }
-  } catch { /* ignore */ }
+  }
 
-  actions.push(...cancelStuckPagesWorkflowRuns(cfg.slug, quiet));
+  // Cancel any stuck in_progress/queued pages-build-deployment run older than 3 min
+  for (const r of runs) {
+    const age = (Date.now() - Date.parse(r.createdAt)) / 1000;
+    if ((r.status === "in_progress" || r.status === "queued") && age >= 180) {
+      try {
+        execSync(`gh run cancel ${r.databaseId} --repo ${cfg.slug}`, { stdio: "ignore", cwd: ROOT });
+        actions.push(`cancelled stuck run ${String(r.databaseId).slice(-6)}`);
+      } catch { /* ignore */ }
+    }
+  }
 
-  // 1) Clear wedged deployment nodes (IN_PROGRESS / ERROR / FAILURE)
+  actions.push(...cleanupFailedPagesWorkflowRuns(cfg.slug, runs, quiet));
+
+  // 1) Clear wedged deployment nodes (IN_PROGRESS / ERROR / FAILURE) via inactivate + delete
   for (const d of deployments) {
-    const msg = clearDeployment(d);
-    if (msg) actions.push(msg);
+    try {
+      const msg = clearDeployment(d);
+      if (msg) actions.push(msg);
+    } catch (err) {
+      log(`  could not clear ${d.id}: ${err.message}`, quiet);
+    }
   }
 
   // Refresh after clears
   deployments = listDeployments(owner, name);
-  const sha7 = sha?.slice(0, 7);
   const hasSuccessForExpected = deployments.some(
-    d => d.latestStatus?.state === "SUCCESS" && d.commitOid?.startsWith(sha7)
+    d => d.latestStatus?.state === "SUCCESS" && sha7 && d.commitOid?.startsWith(sha7)
   );
 
-  // 2) Inactivate stale SUCCESS on older commits that block new deploys
+  // 2) Delete the explicitly blocking SHA's deployment record (even if already INACTIVE)
+  //    AND inactivate+delete stale SUCCESS deployments on older commits.
+  //    Simply marking INACTIVE is not sufficient — GitHub Pages continues rejecting
+  //    new deploys with "Please cancel <OLD> first" until the deployment node is deleted.
   if (!hasSuccessForExpected) {
-    for (const d of deployments.filter(x => x.latestStatus?.state === "SUCCESS")) {
-      if (!d.commitOid?.startsWith(sha7)) {
-        try {
-          inactivateDeployment(d.id);
-          actions.push(`inactivated SUCCESS ${d.commitOid?.slice(0, 7)}`);
-        } catch (err) {
-          log(`  could not inactivate ${d.id}: ${err.message}`, quiet);
+    const blockingSha7 = blockingSha?.slice(0, 7);
+    for (const d of deployments) {
+      if (sha7 && d.commitOid?.startsWith(sha7)) continue;
+      const isNamedBlocker = blockingSha7 && d.commitOid?.startsWith(blockingSha7);
+      const isStaleSuccess = d.latestStatus?.state === "SUCCESS";
+      if (!isNamedBlocker && !isStaleSuccess) continue;
+      try {
+        if (d.commitOid && cancelPagesDeploymentBySha(cfg.slug, d.commitOid)) {
+          actions.push(`cancelled pages deployment ${d.commitOid.slice(0, 7)}`);
         }
+        const msg = inactivateAndDeleteDeployment(d);
+        if (msg) actions.push(msg);
+      } catch (err) {
+        log(`  could not delete blocking deployment ${d.id}: ${err.message}`, quiet);
       }
     }
   }
@@ -275,15 +373,12 @@ export async function recoverPages(target, opts = {}) {
     }
   }
 
-  // 4) Queue a legacy build. Do NOT rerun pages-build-deployment — it uses
-  // actions/deploy-pages and piles up github-pages deployments that block
-  // legacy builds with "in progress deployment" / "cancel … first" errors.
-  const buildInFlight = build?.status === "building" || build?.status === "queued";
-  const needsLegacyBuild =
-    pagesMeta?.status === "errored" ||
-    build?.status === "errored" ||
-    (!hasSuccessForExpected && !buildInFlight);
-  if (needsLegacyBuild) {
+  // 4) Queue a fresh legacy build whenever no workflow run is currently active.
+  //    Do NOT trust /pages/builds status === "building" here — after a 400
+  //    deploy-pages failure, /pages/builds stays stuck at "building" (duration 0).
+  const refreshedRuns = listPagesWorkflowRuns(cfg.slug, 3);
+  const hasActiveWorkflowRun = refreshedRuns.some(r => r.status === "in_progress" || r.status === "queued");
+  if (!hasSuccessForExpected && !hasActiveWorkflowRun) {
     try {
       ghApi(`repos/${cfg.slug}/pages/builds`, { method: "POST" });
       actions.push("queued legacy pages build");

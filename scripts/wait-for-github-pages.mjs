@@ -120,6 +120,28 @@ function latestBuild(repo) {
   }
 }
 
+function latestPagesRun(repo) {
+  try {
+    const raw = execSync(
+      `gh run list --repo ${repo} --workflow=pages-build-deployment --limit 1 --json databaseId,status,conclusion,headSha,createdAt`,
+      { encoding: "utf8", cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] }
+    );
+    const list = JSON.parse(raw);
+    return list[0] || null;
+  } catch {
+    return null;
+  }
+}
+
+function expectedTargetSha(name) {
+  try {
+    const ref = name === "production" ? "origin/main" : "HEAD";
+    return execSync(`git rev-parse ${ref}`, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  } catch {
+    return null;
+  }
+}
+
 async function fetchLiveVersion(pageUrl) {
   const res = await fetch(`${pageUrl}?_cb=${Date.now()}`, {
     redirect: "follow",
@@ -135,22 +157,27 @@ async function waitForTarget(name, target, expected, timeoutSec, intervalSec, us
   let lastLive = null;
   let lastBuild = null;
   let polls = 0;
-  let recoveryAttempted = false;
+  let recoveryAttempts = 0;
+  let lastRecoveryAt = 0;
+  const targetSha = expectedTargetSha(name);
+  const sha7 = targetSha?.slice(0, 7) || null;
 
-  console.log(`\n[${name}] waiting for v${expected}`);
+  console.log(`\n[${name}] waiting for v${expected}${sha7 ? ` (${sha7})` : ""}`);
   console.log(`  ${target.url}`);
 
   while (Date.now() < deadline) {
     polls++;
     let buildStatus = "unknown";
     let pagesStatus = null;
+    let latestRun = null;
     if (useGh) {
       const meta = pagesMeta(target.repo);
       pagesStatus = meta?.status || null;
       const build = latestBuild(target.repo);
       lastBuild = build;
+      latestRun = latestPagesRun(target.repo);
       if (meta?.build_type === "workflow") {
-        const localSha = execSync("git rev-parse --short HEAD", { cwd: ROOT, encoding: "utf8" }).trim();
+        const localSha = sha7 || execSync("git rev-parse --short HEAD", { cwd: ROOT, encoding: "utf8" }).trim();
         const dep = latestDeploymentStatus(target.repo, localSha);
         buildStatus = dep || meta?.status || "unknown";
       } else {
@@ -158,15 +185,19 @@ async function waitForTarget(name, target, expected, timeoutSec, intervalSec, us
       }
     }
 
+    const runSummary = latestRun
+      ? ` run=${latestRun.conclusion || latestRun.status}(${(latestRun.headSha || "").slice(0, 7)})`
+      : "";
+
     try {
       lastLive = await fetchLiveVersion(target.url);
     } catch (err) {
       lastLive = null;
-      console.log(`  poll ${polls}: build=${buildStatus} live=error (${err.message})`);
+      console.log(`  poll ${polls}: build=${buildStatus}${runSummary} live=error (${err.message})`);
     }
 
     if (lastLive !== null) {
-      console.log(`  poll ${polls}: build=${buildStatus} live=v${lastLive || "?"}`);
+      console.log(`  poll ${polls}: build=${buildStatus}${runSummary} live=v${lastLive || "?"}`);
     }
 
     if (lastLive === expected) {
@@ -174,22 +205,36 @@ async function waitForTarget(name, target, expected, timeoutSec, intervalSec, us
       return { ok: true, live: lastLive, build: lastBuild };
     }
 
-    // Auto-recover only on genuine wedge signals — NEVER interrupt a fresh (<3m) building deploy!
+    // Immediate wedge detection: if pages-build-deployment for our SHA already
+    // completed with conclusion="failure", don't wait 3 minutes — recover now.
+    // Still protect genuinely running workflow builds (<3m old) from interference.
+    const runForExpected = latestRun && (!sha7 || latestRun.headSha?.startsWith(sha7));
+    const runFailedForExpected =
+      runForExpected && latestRun.status === "completed" && latestRun.conclusion === "failure";
+    const runActiveAndFresh =
+      runForExpected &&
+      (latestRun.status === "in_progress" || latestRun.status === "queued") &&
+      (Date.now() - Date.parse(latestRun.createdAt)) / 1000 < 180;
+
     const buildAgeSec = lastBuild?.created_at ? (Date.now() - Date.parse(lastBuild.created_at)) / 1000 : 0;
-    const isFreshBuilding = buildStatus === "building" && buildAgeSec < 180;
+    const isFreshBuilding = !runFailedForExpected && (runActiveAndFresh || (buildStatus === "building" && buildAgeSec < 180));
+    const cooldownOk = Date.now() - lastRecoveryAt >= 45000;
     const wedged =
       useGh &&
-      !recoveryAttempted &&
+      recoveryAttempts < 2 &&
+      cooldownOk &&
       !isFreshBuilding &&
-      polls >= 4 &&
-      (buildStatus === "errored" ||
-        (pagesStatus === "errored" && buildStatus !== "building") ||
-        (buildStatus === "building" && buildAgeSec >= 180 && lastLive !== expected));
+      (runFailedForExpected ||
+        (polls >= 4 &&
+          (buildStatus === "errored" ||
+            (pagesStatus === "errored" && buildStatus !== "building") ||
+            (buildStatus === "building" && buildAgeSec >= 180 && lastLive !== expected))));
     if (wedged) {
-      recoveryAttempted = true;
-      console.log(`  [${name}] wedged deploy detected — running pages-recovery…`);
+      recoveryAttempts++;
+      lastRecoveryAt = Date.now();
+      console.log(`  [${name}] wedged deploy detected (${runFailedForExpected ? "workflow failed" : buildStatus}) — running pages-recovery (#${recoveryAttempts})…`);
       try {
-        const result = await recoverPages(name, { quiet: true });
+        const result = await recoverPages(name, { quiet: true, sha: targetSha });
         console.log(`  recovery: ${result.recovered ? result.actions?.join("; ") : result.reason}`);
         await sleep(Math.max(intervalSec, 15) * 1000);
         continue;
