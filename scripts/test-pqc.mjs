@@ -58,6 +58,10 @@ try {
       whySase: /identities/i.test(Q.WHY?.["secure-access"] || ""),
       faqStandards: (Q.FAQ || []).some(t => /FIPS 203/.test(t) && /FIPS 204/.test(t) && /FIPS 205/.test(t)),
       faqNoDate: (Q.FAQ || []).some(t => /no agreed arrival date/i.test(t)),
+      faqAiStressTest: (Q.FAQ || []).some(t => /2\^1000/.test(t) && /NSA, CISA, and ONCD/.test(t)),
+      faqChromeCutoff: (Q.FAQ || []).some(t => /March 15, 2027/.test(t) && /ECDSA P-256/.test(t)),
+      faqCryptoAgility: (Q.FAQ || []).some(t => /crypto agility/i.test(t) && /Cisco Live Protect/.test(t)),
+      blogSourceOk: /^https:\/\/blogs\.cisco\.com\/security\/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate$/.test(Q.SOURCES?.blogAiStressTest || ""),
       saseInProblem: ["secure-access", "umbrella"].every(f => (prob?.families || []).includes(f)),
       saseUseCase: ["secure-access", "umbrella"].every(f => (window.nodeById[f]?.useCases || []).includes("Post-Quantum Readiness")),
       guideOnProblem: /Boot with trust/.test(JSON.stringify(prob?.guide || [])) && /FIPS 203/.test(JSON.stringify(prob?.guide || []))
@@ -82,6 +86,7 @@ try {
   if (caps.some((t, i) => model.capabilities[i] !== t)) errors.push("PQC overview capabilities missing or out of order");
   if (!model.whyRouting || !model.whyWireless || !model.whySase) errors.push("area guidance missing for routing, wireless, or secure access");
   if (!model.faqStandards || !model.faqNoDate) errors.push("PQC FAQ facts from the Cisco overview missing");
+  if (!model.faqAiStressTest || !model.faqChromeCutoff || !model.faqCryptoAgility || !model.blogSourceOk) errors.push("PQC Dec 2026 Cisco Security blog guidance missing");
   if (!model.saseInProblem || !model.saseUseCase) errors.push("Secure Access and Umbrella should be in the PQC problem");
   if (!model.guideOnProblem) errors.push("PQC problem should show the overview capabilities and FIPS standards");
 
@@ -126,7 +131,8 @@ try {
       famBlock: !!fam,
       famHasRoadmap: /Dec 2026/.test(famText) && /Jun 2027/.test(famText),
       famHasIqLink: famLinks.some(h => /cisco-iq/.test(h)),
-      famHasAsOf: /As of December 8, 2026/.test(famText),
+      famHasBlogLink: famLinks.some(h => /blogs\.cisco\.com\/security\/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate/.test(h)),
+      famHasAsOf: /As of December 17, 2026/.test(famText),
       famHasCaveat: /does not establish support across a product family/i.test(famText),
       famHasCapabilities: /Boot with trust/.test(famText) && /Modernize in phases/.test(famText),
       famCard,
@@ -138,6 +144,7 @@ try {
   if (!panels.famBlock) errors.push("family panel: PQC block missing for secure-routers");
   if (!panels.famHasRoadmap) errors.push("family panel: roadmap dates missing");
   if (!panels.famHasIqLink) errors.push("family panel: Cisco IQ assessment link missing");
+  if (!panels.famHasBlogLink) errors.push("family panel: Cisco Security blog link missing");
   if (!panels.famHasAsOf) errors.push("family panel: as-of date missing");
   if (!panels.famHasCaveat) errors.push("family panel: family-level support caveat missing");
   if (!panels.famHasCapabilities) errors.push("family panel: four PQC capabilities missing");
@@ -145,6 +152,25 @@ try {
   if (!panels.roadmapHidden) errors.push("family panel: roadmap should start closed");
   if (!panels.prodBlock) errors.push("product panel: sr-8100 PQC note missing");
   if (!panels.noneBlock) errors.push("product panel: UCS X210c should show no PQC note");
+
+  // Standalone PQC Studio overlay: verify Dec 2026 blog guidance and links render cleanly.
+  const studio = await page.evaluate(() => {
+    window.__cpnPqcStudio?.open?.({ step: 0 });
+    const ov = document.getElementById("pqc-ov");
+    const txt = ov?.textContent || "";
+    const links = [...(ov?.querySelectorAll("a") || [])].map(a => a.href);
+    window.__cpnPqcStudio?.close?.();
+    return {
+      mounted: !!ov,
+      hasDontPause: /Don't pause\. Accelerate/i.test(txt) && /NSA, CISA, and ONCD/.test(txt),
+      hasChromeDate: /March 15, 2027/.test(txt) && /ECDSA P-256/.test(txt),
+      hasCbomPlan: /CBOM/.test(txt) && /90-day execution plan/i.test(txt) && /Cisco Live Protect/.test(txt),
+      hasBlogLink: links.some(h => /blogs\.cisco\.com\/security\/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate/.test(h))
+    };
+  });
+  if (!studio.mounted || !studio.hasDontPause || !studio.hasChromeDate || !studio.hasCbomPlan || !studio.hasBlogLink) {
+    errors.push(`PQC Studio overlay missing expected Dec 2026 blog guidance: ${JSON.stringify(studio)}`);
+  }
 
   // Search: typing a PQC term surfaces families.
   await page.evaluate(() => { document.getElementById("search").value = ""; });

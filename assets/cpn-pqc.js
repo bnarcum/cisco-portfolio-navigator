@@ -17,11 +17,12 @@
 (function () {
   "use strict";
 
-  const AS_OF = "December 8, 2026";
+  const AS_OF = "December 17, 2026";
   const SOURCES = {
     // Cisco's PQC overview page links the roadmap PDF. The PDF URL itself
     // returned 404 when checked (Dec 7, 2026), so link the overview instead.
     landing: "https://www.cisco.com/site/us/en/about/why-cisco/secure-networking/post-quantum-cryptography.html",
+    blogAiStressTest: "https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate",
     macsecGuide: "https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/sec-crypto/macsec/macsec-encryption-configuration-guide/macsec-encryption.html",
     iqWhatsNew: "https://www.cisco.com/c/en/us/support/docs/cx/cisco-iq/onboarding-guide/cx225783-cisco-iq-what-s-new.html",
     iqWebinar: "https://www.cisco.com/c/en/us/customer-success/video/webinar/cisco-iq-fundamentals-turning-insights-into-action.html",
@@ -138,7 +139,10 @@
   const FAQ = [
     "There is no agreed arrival date for a quantum computer capable of breaking today's public-key cryptography. Prioritize information that must remain confidential for years.",
     "NIST has published FIPS 203 (ML-KEM) for key establishment and FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) for digital signatures. These standards do not set one deadline for every organization.",
+    "AI-assisted research (Nov 30, 2026) described a theoretical quantum shortcut targeting lattice math behind ML-KEM and ML-DSA, but it requires over 2^1000 quantum operations and poses no practical threat at standardized key sizes. On Dec 2, 2026, NSA, CISA, and ONCD reinforced that organizations should accelerate—not pause—PQC migration.",
+    "Legacy certificate trust is shifting ahead of quantum hardware: starting March 15, 2027, Chrome intends to stop trusting website certificate chains relying on ECDSA P-256 CA keys. Use a cryptographic inventory to verify full certificate chains (including intermediates).",
     "Where supported, hybrid key establishment combines post-quantum and classical methods. Support and negotiation vary by product, protocol, and configuration.",
+    "Migration alone is not the goal—crypto agility is: building cryptographic diversity (pure and hybrid PQC) so algorithms can be switched as AI and quantum research evolve, backed by timely updates, hardware root of trust, segmentation, and Cisco Live Protect.",
     "Some changes may be available through supported software updates; others may require hardware prerequisites or refresh.",
     "Boot-integrity evidence alone does not prove that a post-quantum signature was checked."
   ];
@@ -170,7 +174,7 @@
     "ise": SASE,
     "secure-access": SASE_UNDATED,
     "umbrella": SASE_UNDATED,
-    "cisco-iq": "Identify long-lived data, critical systems, and cryptographic dependencies, and account for inventory outside the assessment scope."
+    "cisco-iq": "Identify long-lived data, critical systems, and cryptographic dependencies via CBOM visibility, bridge to a validated 90-day execution plan, and account for inventory outside the assessment scope."
   };
 
   // Product-level facts that Cisco documents for a specific model.
@@ -231,8 +235,8 @@
       <p class="pqc-note" style="margin-top:0">${esc(CAVEAT)}</p>
       ${body}
       <ul class="pqc-list">${FAQ.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-      <p class="pqc-iq-line">Check your own devices: <a href="${SOURCES.iqWhatsNew}" target="_blank" rel="noopener noreferrer">Cisco IQ Quantum Readiness Assessment ↗</a>. Supported platforms and Cisco IQ Link telemetry apply.</p>
-      <p class="pqc-note">As of ${AS_OF}. Portfolio-level targets from Cisco's public roadmap; support varies by model, release, and protocol. Roadmap may change. <a href="${SOURCES.landing}" target="_blank" rel="noopener noreferrer">Cisco PQC overview (links roadmap) ↗</a> · <a href="${SOURCES.nsaFaq}" target="_blank" rel="noopener noreferrer">NSA CNSA 2.0 FAQ ↗</a> (National Security Systems: new acquisitions from Jan 1, 2027; non-compliant equipment phased out by Dec 31, 2030).</p>
+      <p class="pqc-iq-line">Check your own devices: <a href="${SOURCES.iqWhatsNew}" target="_blank" rel="noopener noreferrer">Cisco IQ Quantum Readiness Assessment ↗</a> (CBOM cryptographic visibility + prioritized 90-day execution plan). Supported platforms and Cisco IQ Link telemetry apply.</p>
+      <p class="pqc-note">As of ${AS_OF}. Portfolio-level targets from Cisco's public roadmap (majority of core portfolio targeting quantum-safe communications by mid-2027); support varies by model, release, and protocol. Roadmap may change. <a href="${SOURCES.landing}" target="_blank" rel="noopener noreferrer">Cisco PQC overview ↗</a> · <a href="${SOURCES.blogAiStressTest}" target="_blank" rel="noopener noreferrer">Cisco Security Blog: Don't Pause, Accelerate (Dec 2026) ↗</a> · <a href="${SOURCES.nsaFaq}" target="_blank" rel="noopener noreferrer">NSA CNSA 2.0 FAQ ↗</a> (National Security Systems: new acquisitions from Jan 1, 2027; non-compliant equipment phased out by Dec 31, 2030).</p>
     </div>`;
   }
 

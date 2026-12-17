@@ -1104,28 +1104,28 @@
       id: "pqc-readiness",
       pillar: "resilience",
       symptom: "Every quantum headline makes us ask: are we exposed, and should we pause our post-quantum migration?",
-      outcome: "A known list of which devices and connections still rely on classical cryptography, and a phased plan to upgrade or refresh them.",
+      outcome: "A cryptographic inventory (CBOM) showing which devices, certificates, and connections rely on legacy crypto, plus a crypto-agile, phased plan to accelerate migration.",
       proof: {
-        metric: "Quantum readiness by device",
+        metric: "Quantum readiness by device (CBOM → 90-day plan)",
         before: "Exposure is unclear without a cryptographic inventory",
-        after: "Each supported device classified as quantum-ready, needing a software upgrade, or needing a hardware refresh",
-        source: "Cisco IQ Quantum Readiness Assessment (public Cisco documentation)"
+        after: "Supported devices inventoried via CBOM and classified for software upgrade or hardware refresh into a prioritized 90-day execution plan",
+        source: "Cisco IQ Quantum Readiness Assessment & Cisco Security PQC guidance (Dec 2026)"
       },
       personas: {
         netops: {
-          line: "Separate the switches, routers, and firewalls that need a software upgrade from the ones that need a refresh.",
-          symptom: "Nobody can tell me which devices still depend on classical cryptography.",
+          line: "Build a cryptographic inventory (CBOM) to separate devices needing software updates from hardware refreshes — and verify ECDSA P-256 certificate chains ahead of Chrome's March 15, 2027 cutoff.",
+          symptom: "Nobody can tell me which devices, protocols, or certificates still depend on classical cryptography.",
           proof: { metric: "Upgrade vs. refresh decisions", before: "Device-by-device guesswork", after: "Devices classified as quantum-ready, software upgrade, or hardware refresh" }
         },
         ciso: {
-          line: "Start with long-lived data in transit. Connections that must stay confidential for years come first.",
-          symptom: "Attackers can record encrypted traffic today and decrypt it once quantum computers are available.",
-          proof: { metric: "Priority of long-lived data paths", before: "Every connection treated the same", after: "Highest-priority paths identified and tested first" }
+          line: "Don't pause—accelerate: protect long-lived data paths, segment networks, shield with Cisco Live Protect, and build crypto agility across pure and hybrid PQC.",
+          symptom: "Attackers can record encrypted traffic today and decrypt it later, while AI-assisted research increases the pace of cryptographic scrutiny.",
+          proof: { metric: "Priority of long-lived data paths & agility", before: "Every connection treated the same on rigid classical crypto", after: "Highest-priority paths protected with hybrid PQC and crypto-agile resilience" }
         },
         cio: {
-          line: "Plan the migration in phases that follow normal refresh cycles, rather than pausing or replacing everything at once.",
-          symptom: "Each new headline restarts the debate and stalls the plan.",
-          proof: { metric: "Migration plan continuity", before: "Reactive scrambles after each new headline", after: "Phased plan aligned to supported upgrades and planned refresh" }
+          line: "Translate CBOM visibility into a validated 90-day execution plan aligned with normal refresh cycles and NSA/CISA/ONCD guidance to accelerate—not pause—migration.",
+          symptom: "Each new AI or quantum headline restarts the debate and stalls the plan.",
+          proof: { metric: "Migration plan continuity", before: "Reactive scrambles after each new headline", after: "Phased, crypto-agile plan aligned to supported upgrades and planned refresh" }
         }
       },
       useCases: ["Post-Quantum Readiness"],

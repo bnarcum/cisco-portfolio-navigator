@@ -289,6 +289,18 @@ body.pqc-open #bg-mesh { display: none !important; }
 [data-theme="light"] .pqcs-p { color: #415368; }
 [data-theme="light"] .pqcs-p strong { color: #07182d; }
 
+.pqcs-cta-list {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: #b4c6dc;
+}
+.pqcs-cta-list li { margin-bottom: 7px; }
+.pqcs-cta-list strong { color: #ffffff; }
+[data-theme="light"] .pqcs-cta-list { color: #415368; }
+[data-theme="light"] .pqcs-cta-list strong { color: #07182d; }
+
 /* Non-clickable plain-English callout (left border rule, reads as prose) */
 .pqcs-note {
   border-left: 3px solid #02c8ff;

@@ -17,26 +17,26 @@
   const SURFACE_META = {
     certs: {
       label: "Certificates & PKI",
-      sub: "HTTPS, internal CAs, certs",
-      text: "<strong>Certificates &amp; PKI — Start with inventory:</strong> Find every internal certificate authority, TLS endpoint, and automated renewal script. Post-quantum certificates are larger than RSA/ECC certs, so testing certificate chains early avoids surprises.",
+      sub: "HTTPS, CAs, ECDSA P-256",
+      text: "<strong>Certificates &amp; PKI — Act ahead of March 15, 2027:</strong> Chrome intends to stop trusting website certificate chains relying on <strong>ECDSA P-256</strong> CA keys starting <strong>March 15, 2027</strong>. Use a cryptographic inventory to verify full certificate chains (including intermediates) and test larger PQC certificates early.",
       families: ["ise", "duo", "meraki-mx", "webex-app", "thousandeyes", "cisco-iq"]
     },
     vpns: {
       label: "VPNs & Links",
       sub: "IPsec, SD-WAN, MACsec, SSH",
-      text: "<strong>VPNs &amp; Encrypted Links — Highest harvest-now priority:</strong> Site-to-site IPsec, SD-WAN tunnels, MACsec, and SSH carry sensitive traffic across public wires today. Enabling hybrid key exchange (ECDH + ML-KEM) closes the capture window.",
+      text: "<strong>VPNs &amp; Encrypted Links — Highest harvest-now priority:</strong> Site-to-site IPsec, SD-WAN tunnels, MACsec, and SSH carry long-lived data across public wires today. Enabling pure and hybrid key exchange (ECDH + ML-KEM) closes the capture window while preserving crypto diversity.",
       families: ["secure-routers", "sdwan", "wan-routers", "sf-branch", "sf-enterprise", "secure-client", "catalyst-access", "catalyst-core"]
     },
     firmware: {
       label: "Firmware & Gear",
-      sub: "Switches, routers, firewalls",
-      text: "<strong>Firmware &amp; Hardware — Plan around refresh cycles:</strong> Switches, routers, firewalls, and industrial gear stay deployed for 7–10+ years. Check vendor PQC firmware and software-signing roadmaps before multi-year hardware purchases.",
+      sub: "Root of trust & refresh",
+      text: "<strong>Firmware &amp; Hardware — Build on a hardware root of trust:</strong> Switches, routers, and firewalls stay deployed for 7–10+ years. Keep infrastructure current, prioritize platforms with a hardware root of trust (Cisco began integrating LDWM secure-boot signatures in 2013), and check PQC roadmaps before multi-year refresh.",
       families: ["catalyst-access", "catalyst-core", "catalyst-wireless", "industrial-eth", "nexus", "aci", "secure-routers", "sf-enterprise"]
     },
     hsms: {
-      label: "HSMs & Root Keys",
-      sub: "Security modules & vaults",
-      text: "<strong>HSMs &amp; Root Keys — Protect the crown jewels:</strong> Hardware Security Modules guard root signing keys and trust anchors. Confirm whether existing HSMs support ML-KEM and ML-DSA via firmware update or require next-generation modules.",
+      label: "Inventory & CBOM",
+      sub: "Cisco IQ, HSMs & trust",
+      text: "<strong>Cryptographic Inventory (CBOM) &amp; Root Keys — Know before you migrate:</strong> Inventory algorithms, key sizes, protocols, devices, and HSMs. <strong>Cisco IQ</strong> surfaces cryptographic assets via a <strong>CBOM</strong> and turns Quantum Readiness Assessment findings into a validated <strong>90-day execution plan</strong>.",
       families: ["cisco-iq", "ise", "splunk", "nexus-dashboard", "secure-access", "umbrella"]
     }
   };
@@ -105,10 +105,10 @@
                 Future quantum computers will break those locks, so the networking industry is already transitioning to quantum-safe standards.
               </p>
               <div class="pqcs-note">
-                <b>Built for everyone on the team</b>
-                Written for curious non-specialists and beginner networking or IT engineers. Four animated visual steps — zero PhD math.
+                <b>Don't pause. Accelerate. (Dec 2026 update)</b>
+                AI-assisted research (Nov 30, 2026) stress-tested lattice math with a theoretical shortcut requiring over 2<sup>1000</sup> quantum operations — no practical threat to standardized ML-KEM or ML-DSA. Both Cisco and the Dec 2, 2026 NSA, CISA, and ONCD joint statement urge teams to accelerate PQC migration and build <strong>crypto agility</strong> now.
               </div>
-              <p class="pqcs-meta"><strong>3-minute interactive guide</strong> &nbsp;·&nbsp; Live animated diagrams &nbsp;·&nbsp; Connected to Cisco's public PQC roadmap</p>
+              <p class="pqcs-meta"><strong>3-minute interactive guide</strong> &nbsp;·&nbsp; Built for everyone on the team &nbsp;·&nbsp; Connected to Cisco's public PQC roadmap</p>
             </div>
             <div class="pqcs-stage">
               <div class="pqcs-stage-head">
@@ -222,6 +222,10 @@
                 <b>Plain-English picture</b>
                 Like stealing a locked safe today and stashing it in a warehouse until a master lockpick is invented. If the secrets inside still matter in 5–10 years, the risk already started.
               </div>
+              <div class="pqcs-note">
+                <b>Near-term legacy deadline: March 15, 2027</b>
+                Legacy cryptography is shifting before quantum hardware arrives: starting <strong>March 15, 2027</strong>, Chrome intends to stop trusting website certificate chains using <strong>ECDSA P-256</strong> CA keys. Verify full certificate chains (including intermediates) in your inventory now.
+              </div>
               <p class="pqcs-meta"><strong>Most exposed today:</strong> Healthcare records &nbsp;·&nbsp; R&amp;D &amp; IP &nbsp;·&nbsp; Financial &amp; government VPNs</p>
             </div>
             <div class="pqcs-stage">
@@ -267,9 +271,10 @@
                 backed up by <strong>hash-based</strong> and <strong>code-based</strong> algorithms.
               </p>
               <div class="pqcs-note">
-                <b>NIST's standardized workhorses</b>
-                <strong>ML-KEM</strong> (FIPS 203) replaces RSA/ECDH for key encapsulation, and <strong>ML-DSA</strong> (FIPS 204) replaces RSA/ECDSA for digital signatures.
+                <b>NIST workhorses &amp; the AI stress test</b>
+                <strong>ML-KEM</strong> (FIPS 203) and <strong>ML-DSA</strong> (FIPS 204) remain the benchmarks — Anthropic's Nov 30, 2026 theoretical lattice shortcut is less efficient than existing tools at real key sizes (&gt;2<sup>1000</sup> quantum ops). Still, AI speeds up cryptanalysis, so the real goal is <strong>crypto agility</strong> and <strong>cryptographic diversity</strong> (pure + hybrid PQC across independent math families).
               </div>
+              <p class="pqcs-meta"><strong>Cisco direction:</strong> Quantum-safe communications across the majority of Cisco's core portfolio by <strong>mid-2027</strong> (NIST &amp; CNSA 2.0 aligned), backed by IETF, OpenSSL Foundation, and Open Quantum Safe.</p>
             </div>
             <div class="pqcs-stage">
               <div class="pqcs-stage-head">
@@ -299,12 +304,13 @@
               <div class="pqcs-kicker">Actionable Takeaway</div>
               <h2 class="pqcs-h" id="pqcs-h4">What you can actually do right now</h2>
               <p class="pqcs-p">
-                Migrating cryptography is a <strong>multi-year journey</strong> across certificates, VPNs, firmware, and HSMs — so teams don't wait for a single flag day.
+                The math will keep evolving — your ability to respond is what you control. Migration alone isn't the goal; <strong>crypto agility</strong> is. Three immediate steps from Cisco's Dec 2026 guidance:
               </p>
-              <p class="pqcs-p">
-                Start now with two practical moves: <strong>inventory where RSA/ECC lives today</strong>, and turn on
-                <strong>hybrid deployments</strong> (classical + PQC together) as platforms roll them out.
-              </p>
+              <ol class="pqcs-cta-list">
+                <li><strong>Establish visibility:</strong> Build a cryptographic inventory (<strong>CBOM</strong> via Cisco IQ) and run a Quantum Readiness Assessment for a validated <strong>90-day execution plan</strong>.</li>
+                <li><strong>Enhance resilience:</strong> Keep infrastructure current, prioritize platforms with a hardware root of trust, segment networks, and shield with <strong>Cisco Live Protect</strong>.</li>
+                <li><strong>Prioritize crypto agility:</strong> Deploy pure and <strong>hybrid</strong> PQC capabilities so algorithms can switch without an architectural overhaul.</li>
+              </ol>
 
               <div class="pqcs-stage" style="padding:14px 15px">
                 <div class="pqcs-stage-head" style="margin-bottom:9px">
@@ -397,8 +403,9 @@
           <span><span class="pqcs-fam-dot y2027" style="display:inline-block;margin-right:4px"></span>2027 target</span>
           <span><span class="pqcs-fam-dot assess" style="display:inline-block;margin-right:4px"></span>Assessment / Overview</span>
         </span><br/>
-        Public Cisco roadmap as of ${Q.AS_OF} — support varies by model, release, and protocol.
+        Public Cisco roadmap as of ${Q.AS_OF} — majority of core portfolio targeting quantum-safe communications by mid-2027; support varies by model, release, and protocol.
         <a href="${Q.SOURCES.landing}" target="_blank" rel="noopener noreferrer">Cisco PQC Overview ↗</a> ·
+        <a href="${Q.SOURCES.blogAiStressTest}" target="_blank" rel="noopener noreferrer">Cisco Blog: Don't Pause, Accelerate ↗</a> ·
         <a href="${Q.SOURCES.iqWhatsNew}" target="_blank" rel="noopener noreferrer">Cisco IQ Quantum Assessment ↗</a>`;
     }
   }
