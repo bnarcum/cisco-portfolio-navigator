@@ -7,7 +7,7 @@
 | **Production** | https://bnarcum.github.io/cisco-portfolio-navigator/ | `main` on `origin` |
 | **Preview** | https://bnarcum.github.io/cisco-portfolio-navigator-preview/ | `dev` pushed to `preview` remote |
 
-Production also appears on the [Cisco internal tools hub](https://wwwin-github.cisco.com/pages/bnarcum/cisco-tools/). Only merge to `main` when you intend to update that live site.
+Only merge to `main` when you intend to update the live production site.
 
 ## Remotes
 

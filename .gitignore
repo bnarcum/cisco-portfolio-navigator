@@ -10,3 +10,6 @@ PN Video/
 .worktrees/
 mockups/
 .tmp-firewall-photos/
+*.pptx
+*.PPTX
+docs/polish-*.png

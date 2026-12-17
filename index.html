@@ -9,8 +9,9 @@
   <meta name="theme-color" content="#050a14"/>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.6";
+  window.__CPN_BUILD="3.8.7";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -80,7 +81,7 @@
   <script type="importmap">
   {"imports":{"three":"./vendor/three.module.min.js"}}
   </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js" integrity="sha384-su5kReKyYlIFrI62mbQRKXHzFobMa7BHp1cK6julLPbnYcCW9NIZKJiTODjLPeDh" crossorigin="anonymous"></script>
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     @font-face{
@@ -6301,7 +6302,7 @@ function enterMatrixFullShowroom(){
   };
   window.addEventListener("message", onAck);
   try {
-    frame?.contentWindow?.postMessage({ type: "cpn-matrix-camera", mode: "ring" }, "*");
+    frame?.contentWindow?.postMessage({ type: "cpn-matrix-camera", mode: "ring" }, new URL(MATRIX_SITE).origin);
   } catch (_) {}
   window.setTimeout(() => {
     window.removeEventListener("message", onAck);
@@ -14712,7 +14713,7 @@ function renderPlansMenu(){
     <div class="pm-section">Current plan</div>
     <button class="pm-item" data-act="save">
       <div class="pm-item-info">
-        <div class="pm-item-name">${$("#acct-name").value || "Untitled plan"}</div>
+        <div class="pm-item-name">${escapeHtml($("#acct-name").value || "Untitled plan")}</div>
         <div class="pm-item-meta">${stack.size} item${stack.size!==1?"s":""} · ${legacySel.size} legacy</div>
       </div>
       <div class="pm-item-act" style="opacity:1"><div class="pm-actbtn">Save</div></div>
@@ -15284,6 +15285,8 @@ async function exportPPTX(){
     showToast("Loading PPTX library…");
     const s = document.createElement("script");
     s.src = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.min.js";
+    s.integrity = "sha384-hK7gX9u0oUco/pFqSXo84Uwh/YCSmg482hWVq97/wuhEZuQ7HJy3PirwvCEfDKk5";
+    s.crossOrigin = "anonymous";
     s.onload  = () => { exportPPTX().catch(err => { console.warn("PPTX export failed", err); showToast("PPTX export failed — try PDF"); }); };
     s.onerror = () => showToast("PPTX export needs internet — try PDF instead");
     document.head.appendChild(s);
@@ -17214,7 +17217,7 @@ const LEARNING_DEFAULTS = {
   partnerTitle: "Partner enablement",
   partnerHint: "Eligible Black Belt courses for the Partner Value Index (CCO ID required).",
   skillsNote: "Cisco ID login may be required",
-  partnerNote: "Partner-only · Stage 1 = 1, Stage 2 = 1.5, Stage 3 = 2 · completed in the last 36 months"
+  partnerNote: "Cisco Partner login (CCO ID) required for Black Belt courses"
 };
 const LEARNING_SOURCES = {
   "cisco-u": { label: "Cisco U", cta: "Open course ↗" },
