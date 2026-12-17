@@ -153,24 +153,41 @@ try {
   if (!panels.prodBlock) errors.push("product panel: sr-8100 PQC note missing");
   if (!panels.noneBlock) errors.push("product panel: UCS X210c should show no PQC note");
 
-  // Standalone PQC Studio overlay: verify Dec 2026 blog guidance and links render cleanly.
+  // Standalone PQC Studio overlay: verify Dec 2026 blog guidance, links, and interactive explainer modal.
   const studio = await page.evaluate(() => {
     window.__cpnPqcStudio?.open?.({ step: 0 });
     const ov = document.getElementById("pqc-ov");
     const txt = ov?.textContent || "";
     const links = [...(ov?.querySelectorAll("a") || [])].map(a => a.href);
-    window.__cpnPqcStudio?.close?.();
+    const hasTopBtn = !!document.getElementById("pqcs-explainer-btn");
+    const hasNoteCta = !!ov?.querySelector("[data-pqcs-open-explainer]");
     return {
       mounted: !!ov,
+      hasTopBtn,
+      hasNoteCta,
       hasDontPause: /Don't pause\. Accelerate/i.test(txt) && /NSA, CISA, and ONCD/.test(txt),
       hasChromeDate: /March 15, 2027/.test(txt) && /ECDSA P-256/.test(txt),
       hasCbomPlan: /CBOM/.test(txt) && /90-day execution plan/i.test(txt) && /Cisco Live Protect/.test(txt),
-      hasBlogLink: links.some(h => /blogs\.cisco\.com\/security\/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate/.test(h))
+      hasBlogLink: links.some(h => /blogs\.cisco\.com\/security\/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate/.test(h)),
+      hasStandaloneLink: links.some(h => /pqc-explainer\.html/.test(h))
     };
   });
-  if (!studio.mounted || !studio.hasDontPause || !studio.hasChromeDate || !studio.hasCbomPlan || !studio.hasBlogLink) {
-    errors.push(`PQC Studio overlay missing expected Dec 2026 blog guidance: ${JSON.stringify(studio)}`);
+  if (!studio.mounted || !studio.hasTopBtn || !studio.hasNoteCta || !studio.hasDontPause || !studio.hasChromeDate || !studio.hasCbomPlan || !studio.hasBlogLink || !studio.hasStandaloneLink) {
+    errors.push(`PQC Studio overlay missing expected Dec 2026 blog guidance or explainer launch controls: ${JSON.stringify(studio)}`);
   }
+
+  // Open embedded explainer modal and confirm pqc-explainer.html loads cleanly & tears down on close.
+  await page.click("#pqcs-explainer-btn");
+  await page.waitForFunction(() => document.getElementById("pqcs-explainer-modal")?.classList.contains("open"), { timeout: 10000 });
+  const explainerFrame = page.frameLocator("#pqcs-explainer-frame");
+  await explainerFrame.locator("#start-overlay").waitFor({ state: "visible", timeout: 15000 });
+  const frameSceneCount = await explainerFrame.locator(".scene").count();
+  if (frameSceneCount !== 7) errors.push(`pqc-explainer.html expected 7 scenes, got ${frameSceneCount}`);
+  await page.click("#pqcs-explainer-close");
+  await page.waitForFunction(() => !document.getElementById("pqcs-explainer-modal")?.classList.contains("open"), { timeout: 5000 });
+  const clearedSrc = await page.evaluate(() => document.getElementById("pqcs-explainer-frame")?.getAttribute("src") || "");
+  if (clearedSrc !== "about:blank") errors.push(`explainer iframe src should reset to about:blank on close, got ${clearedSrc}`);
+  await page.evaluate(() => window.__cpnPqcStudio?.close?.());
 
   // Search: typing a PQC term surfaces families.
   await page.evaluate(() => { document.getElementById("search").value = ""; });

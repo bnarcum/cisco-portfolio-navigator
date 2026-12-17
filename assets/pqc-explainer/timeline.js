@@ -1,0 +1,102 @@
+window.__PRELOADED_TIMELINE = {
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+2%",
+  "total_duration": 193.017,
+  "total_frames": 5791,
+  "scenes": [
+    {
+      "index": 0,
+      "id": "01_hook",
+      "title": "AI Just Stress-Tested PQC",
+      "chapter": "THE HEADLINE",
+      "start": 0.0,
+      "end": 23.652,
+      "duration": 23.652,
+      "vo_start": 1.05,
+      "vo_end": 22.802,
+      "vo_duration": 21.752,
+      "narration": "Late on November 30, 2026, Anthropic published four research papers from an unreleased Claude model, describing a theoretical quantum shortcut aimed at the math behind ML-KEM and ML-DSA \u2014 the two NIST post-quantum standards. The headlines sparked an immediate question across security teams: should we pause our post-quantum migration?"
+    },
+    {
+      "index": 1,
+      "id": "02_reality_check",
+      "title": "No Imminent Threat \u2014 Don't Pause",
+      "chapter": "REALITY CHECK",
+      "start": 23.652,
+      "end": 54.306,
+      "duration": 30.654,
+      "vo_start": 24.202,
+      "vo_end": 53.456,
+      "vo_duration": 29.254,
+      "narration": "The short answer is no \u2014 definitely not. At the key sizes used in production today, the shortcut is less efficient than existing tools and would require more than two to the power of one thousand quantum operations \u2014 astronomically beyond practical reach. ML-KEM and ML-DSA remain the benchmarks. And on December 2, the NSA, CISA, and ONCD issued a joint statement reinforcing the message: don't pause. Accelerate."
+    },
+    {
+      "index": 2,
+      "id": "03_velocity_deadline",
+      "title": "Velocity & Deadlines",
+      "chapter": "THE WARNING SIGNAL",
+      "start": 54.306,
+      "end": 84.791,
+      "duration": 30.485,
+      "vo_start": 54.856,
+      "vo_end": 83.941,
+      "vo_duration": 29.085,
+      "narration": "Nothing was compromised, yet the signal is unmistakable. AI and quantum computing are accelerating how quickly cryptographic assumptions get stress-tested. Meanwhile, legacy cryptography is already losing trust: starting March 15, 2027, Chrome intends to stop trusting website certificate chains relying on ECDSA P-256 certificate authority keys \u2014 making full chain verification urgent right now."
+    },
+    {
+      "index": 3,
+      "id": "04_inventory_assess",
+      "title": "Step 1: Inventory & Assess",
+      "chapter": "STEP 1 \u00b7 VISIBILITY",
+      "start": 84.791,
+      "end": 113.259,
+      "duration": 28.468,
+      "vo_start": 85.341,
+      "vo_end": 112.409,
+      "vo_duration": 27.068,
+      "narration": "Step one: start with what you have. You cannot update protocols if you don't know where they live. Build a complete cryptographic inventory \u2014 algorithms, key sizes, protocols, devices, and long-lived data at risk of harvest-now, decrypt-later attacks. Cisco IQ surfaces cryptographic assets through a CBOM, and Cisco's Quantum Readiness Assessment turns that visibility into a validated 90-day execution plan."
+    },
+    {
+      "index": 4,
+      "id": "05_resilience",
+      "title": "Step 2: Resilient Infrastructure",
+      "chapter": "STEP 2 \u00b7 RESILIENCE",
+      "start": 113.259,
+      "end": 138.883,
+      "duration": 25.624,
+      "vo_start": 113.809,
+      "vo_end": 138.033,
+      "vo_duration": 24.224,
+      "narration": "Step two: make resilient infrastructure your operational baseline. Keep systems current with timely security updates. Prioritize platforms built on a hardware root of trust with post-quantum capabilities. And shrink the blast radius using network segmentation and Cisco Live Protect \u2014 because the real risk isn't just algorithm math, it's how hard it is to update rigid systems."
+    },
+    {
+      "index": 5,
+      "id": "06_agility_roadmap",
+      "title": "Step 3: Crypto Agility & Roadmap",
+      "chapter": "STEP 3 \u00b7 CRYPTO AGILITY",
+      "start": 138.883,
+      "end": 170.188,
+      "duration": 31.305,
+      "vo_start": 139.433,
+      "vo_end": 169.338,
+      "vo_duration": 29.905,
+      "narration": "Step three: plan for crypto agility, not just a one-time migration. Build cryptographic diversity with both pure and hybrid post-quantum capabilities so no single math assumption carries the entire burden. Cisco is implementing quantum-safe communications across the majority of our core portfolio by mid-2027, aligned with NIST and CNSA 2.0 standards, and backed by deep investment in the OpenSSL Foundation and Open Quantum Safe."
+    },
+    {
+      "index": 6,
+      "id": "07_cta",
+      "title": "Don't Pause. Accelerate.",
+      "chapter": "TAKE ACTION",
+      "start": 170.188,
+      "end": 193.017,
+      "duration": 22.829,
+      "vo_start": 170.738,
+      "vo_end": 190.617,
+      "vo_duration": 19.879,
+      "narration": "Three immediate steps: establish visibility with a cryptographic inventory, enhance resilience across your infrastructure, and prioritize crypto agility. The math will keep changing. Your ability to respond effectively is the part you control. Learn more at cisco.com/go/pqc."
+    }
+  ]
+};

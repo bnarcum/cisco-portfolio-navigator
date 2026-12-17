@@ -743,3 +743,123 @@ body.pqc-open #bg-mesh { display: none !important; }
   color: var(--accent, #02c8ff) !important;
   border-color: rgba(2, 200, 255, 0.48) !important;
 }
+
+/* Watch Explainer CTA (Sticky Bar + Step 0 Note) */
+.pqcs-util-btn.explainer {
+  background: linear-gradient(135deg, rgba(2, 200, 255, 0.20), rgba(10, 96, 255, 0.24));
+  border-color: rgba(2, 200, 255, 0.58);
+  color: #ffffff;
+}
+.pqcs-util-btn.explainer:hover {
+  background: linear-gradient(135deg, rgba(2, 200, 255, 0.32), rgba(10, 96, 255, 0.36));
+  border-color: #02c8ff;
+}
+[data-theme="light"] .pqcs-util-btn.explainer {
+  background: linear-gradient(135deg, #0a60ff, #02a8e8);
+  border-color: #0a60ff;
+  color: #ffffff;
+}
+
+.pqcs-note-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 11px;
+}
+.pqcs-explainer-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(2, 200, 255, 0.65);
+  background: linear-gradient(135deg, rgba(10, 96, 255, 0.36), rgba(2, 200, 255, 0.24));
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.pqcs-explainer-cta:hover {
+  transform: translateY(-1px);
+  border-color: #02c8ff;
+  box-shadow: 0 6px 18px rgba(2, 200, 255, 0.24);
+}
+[data-theme="light"] .pqcs-explainer-cta {
+  background: linear-gradient(135deg, #0a60ff, #0099d6);
+  border-color: #0a60ff;
+  color: #ffffff;
+}
+.pqcs-explainer-link {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #56dcff;
+  text-decoration: none;
+}
+.pqcs-explainer-link:hover { text-decoration: underline; }
+[data-theme="light"] .pqcs-explainer-link { color: #0a60ff; }
+
+/* Cinema Lightbox Modal for Embedded Interactive Explainer */
+#pqcs-explainer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 10, 20, 0.86);
+  backdrop-filter: blur(8px);
+}
+#pqcs-explainer-modal.open { display: flex; }
+
+.pqcs-explainer-shell {
+  width: min(1320px, 96vw);
+  height: min(860px, 92vh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #040e1c;
+  border: 1px solid rgba(2, 200, 255, 0.36);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72);
+}
+.pqcs-explainer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(7, 24, 45, 0.96);
+  border-bottom: 1px solid rgba(140, 210, 255, 0.16);
+}
+.pqcs-explainer-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+.pqcs-explainer-title .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #02c8ff;
+  box-shadow: 0 0 10px #02c8ff;
+}
+.pqcs-explainer-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pqcs-explainer-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #040e1c;
+}

@@ -49,6 +49,7 @@
 
   const state = {
     open: false,
+    explainerOpen: false,
     step: 0,
     showAll: false,
     quantumOn: false,
@@ -86,6 +87,7 @@
             <button type="button" class="pqcs-step-btn" data-pqcs-goto="4" role="tab" aria-selected="false"><span class="pqcs-step-num">4</span>What you can actually do</button>
           </div>
           <div class="pqcs-bar-actions">
+            <button type="button" class="pqcs-util-btn explainer" id="pqcs-explainer-btn" title="Watch the 3-minute narrated Cisco PQC explainer">▶ Watch Explainer</button>
             <button type="button" class="pqcs-util-btn" id="pqcs-all-btn" title="Show all 5 steps stacked vertically">View All</button>
             <button type="button" class="pqcs-util-btn" id="pqcs-share-btn" title="Copy direct link to Post-Quantum section">Copy Link</button>
             <button type="button" class="pqcs-close-btn" id="pqcs-close-btn" title="Return to Portfolio Navigator (Esc)">✕ Close</button>
@@ -107,6 +109,10 @@
               <div class="pqcs-note">
                 <b>Don't pause. Accelerate. (Dec 2026 update)</b>
                 AI-assisted research (Nov 30, 2026) stress-tested lattice math with a theoretical shortcut requiring over 2<sup>1000</sup> quantum operations — no practical threat to standardized ML-KEM or ML-DSA. Both Cisco and the Dec 2, 2026 NSA, CISA, and ONCD joint statement urge teams to accelerate PQC migration and build <strong>crypto agility</strong> now.
+                <div class="pqcs-note-actions">
+                  <button type="button" class="pqcs-explainer-cta" data-pqcs-open-explainer>▶ Watch 3-min Interactive Explainer</button>
+                  <a class="pqcs-explainer-link" href="pqc-explainer.html" target="_blank" rel="noopener noreferrer">Open standalone ↗</a>
+                </div>
               </div>
               <p class="pqcs-meta"><strong>3-minute interactive guide</strong> &nbsp;·&nbsp; Built for everyone on the team &nbsp;·&nbsp; Connected to Cisco's public PQC roadmap</p>
             </div>
@@ -357,6 +363,32 @@
     `;
 
     document.body.appendChild(ov);
+
+    if (!el("pqcs-explainer-modal")) {
+      const modal = document.createElement("div");
+      modal.id = "pqcs-explainer-modal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-labelledby", "pqcs-explainer-title");
+      modal.setAttribute("aria-hidden", "true");
+      modal.innerHTML = `
+        <div class="pqcs-explainer-shell">
+          <div class="pqcs-explainer-head">
+            <div class="pqcs-explainer-title" id="pqcs-explainer-title">
+              <span class="dot" aria-hidden="true"></span>
+              <span>AI Just Stress-Tested Post-Quantum Cryptography — Interactive Explainer (3:13)</span>
+            </div>
+            <div class="pqcs-explainer-head-actions">
+              <a class="pqcs-util-btn" href="pqc-explainer.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open in New Tab ↗</a>
+              <button type="button" class="pqcs-close-btn" id="pqcs-explainer-close" title="Close Explainer (Esc)">✕ Close</button>
+            </div>
+          </div>
+          <iframe id="pqcs-explainer-frame" class="pqcs-explainer-frame" title="Cisco Post-Quantum Cryptography Interactive Explainer" allow="autoplay; fullscreen" allowfullscreen src="about:blank"></iframe>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
     bindEvents();
     updateShelfUI();
     renderCiscoFamilies();
@@ -450,6 +482,19 @@
     });
 
     el("pqcs-close-btn")?.addEventListener("click", close);
+    el("pqcs-explainer-btn")?.addEventListener("click", openExplainer);
+    ov.querySelectorAll("[data-pqcs-open-explainer]").forEach(btn => {
+      btn.addEventListener("click", openExplainer);
+    });
+    el("pqcs-explainer-close")?.addEventListener("click", closeExplainer);
+    el("pqcs-explainer-modal")?.addEventListener("click", (e) => {
+      if (e.target === el("pqcs-explainer-modal")) closeExplainer();
+    });
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "cpn-pqc-explainer-close" && state.explainerOpen) {
+        closeExplainer();
+      }
+    });
 
     el("pqcs-all-btn")?.addEventListener("click", () => {
       state.showAll = !state.showAll;
@@ -553,6 +598,10 @@
     // Keyboard shortcuts when overlay is open
     document.addEventListener("keydown", (e) => {
       if (!state.open) return;
+      if (state.explainerOpen) {
+        if (e.key === "Escape") { e.preventDefault(); closeExplainer(); }
+        return;
+      }
       if (e.key === "Escape") { e.preventDefault(); close(); return; }
       if (state.showAll || e.target?.tagName === "INPUT") return;
       if (e.key === "ArrowRight") { e.preventDefault(); goToStep(state.step + 1); }
@@ -1350,7 +1399,35 @@
     startLoop();
   }
 
+  function openExplainer() {
+    mountDOM();
+    if (!state.open) open({ step: 0 });
+    const modal = el("pqcs-explainer-modal");
+    const frame = el("pqcs-explainer-frame");
+    if (!modal || !frame) return;
+    const v = encodeURIComponent(window.__CPN_BUILD || "1");
+    frame.src = `pqc-explainer.html?embed=1&v=${v}`;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    state.explainerOpen = true;
+    stopLoop();
+  }
+
+  function closeExplainer() {
+    if (!state.explainerOpen) return;
+    state.explainerOpen = false;
+    const modal = el("pqcs-explainer-modal");
+    const frame = el("pqcs-explainer-frame");
+    if (modal) {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+    if (frame) frame.src = "about:blank";
+    if (state.open) startLoop();
+  }
+
   function close() {
+    if (state.explainerOpen) closeExplainer();
     if (!state.open) return;
     state.open = false;
     stopLoop();
@@ -1385,6 +1462,9 @@
     open,
     close,
     goToStep,
-    isOpen: () => state.open
+    openExplainer,
+    closeExplainer,
+    isOpen: () => state.open,
+    isExplainerOpen: () => state.explainerOpen
   };
 })();

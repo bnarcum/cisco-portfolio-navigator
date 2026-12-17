@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Just Stress-Tested Post-Quantum Cryptography. Don't Pause. Accelerate. — Cisco Explainer</title>
+<style>
+  :root {
+    --bg: #07182D;
+    --bg-deep: #040E1C;
+    --bg-card: rgba(14, 38, 68, 0.78);
+    --bg-card-strong: rgba(15, 43, 77, 0.92);
+    --border-subtle: rgba(214, 214, 214, 0.14);
+    --border-cyan: rgba(2, 200, 255, 0.42);
+    --text-primary: #FFFFFF;
+    --text-secondary: #B4B9C0;
+    --text-tertiary: #525E6C;
+    --cyan: #02C8FF;
+    --blue: #0A60FF;
+    --magenta: #FF007F;
+    --orange: #FF9000;
+    --light-gray: #D6D6D6;
+    --dark-gray: #6B6B6B;
+    --brand-gradient: linear-gradient(90deg, #3070E5 0%, #1ABBE9 35%, #1ABBE9 43%, #FD017F 60%, #FCA601 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'CiscoSansTT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    user-select: none;
+  }
+
+  #player-shell {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(1200px 700px at 50% 30%, #0A1E38 0%, #030A14 100%);
+  }
+
+  #stage-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 16px 20px 8px;
+  }
+
+  body.embed-mode #stage-viewport {
+    padding: 10px 14px 4px;
+  }
+  body.embed-mode #control-dock {
+    padding: 6px 14px 10px;
+    gap: 7px;
+  }
+  body.embed-mode .kbd-hint,
+  body.embed-mode #back-nav-link {
+    display: none;
+  }
+
+  #stage-scaler {
+    position: relative;
+    flex: 0 0 auto;
+    width: 1920px;
+    height: 1080px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(2, 200, 255, 0.16);
+  }
+
+  /* Render mode overrides (?render=1) */
+  body.render-mode {
+    width: 1920px;
+    height: 1080px;
+    background: var(--bg);
+  }
+  body.render-mode #player-shell {
+    width: 1920px;
+    height: 1080px;
+    display: block;
+    background: var(--bg);
+  }
+  body.render-mode #stage-viewport {
+    padding: 0;
+    width: 1920px;
+    height: 1080px;
+    display: block;
+  }
+  body.render-mode #stage-scaler {
+    width: 1920px !important;
+    height: 1080px !important;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body.render-mode #stage {
+    transform: none !important;
+  }
+  body.render-mode #control-dock,
+  body.render-mode #start-overlay,
+  body.render-mode #caption-box {
+    display: none !important;
+  }
+
+  /* Start overlay (respects browser autoplay policy) */
+  #start-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: radial-gradient(circle at 50% 48%, rgba(7, 24, 45, 0.48) 0%, rgba(4, 14, 28, 0.78) 100%);
+    backdrop-filter: blur(4px);
+    cursor: pointer;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  #start-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .play-orb-btn {
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    border: 2px solid rgba(2, 200, 255, 0.75);
+    background: rgba(7, 24, 45, 0.88);
+    box-shadow: 0 0 0 12px rgba(2, 200, 255, 0.12), 0 18px 50px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .play-orb-btn:hover {
+    transform: scale(1.07);
+    border-color: #FFFFFF;
+    box-shadow: 0 0 0 18px rgba(2, 200, 255, 0.20), 0 22px 60px rgba(2, 200, 255, 0.28);
+  }
+  .play-orb-btn svg { width: 42px; height: 42px; margin-left: 6px; fill: #FFFFFF; }
+  .start-meta {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .start-meta .sm-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.01em;
+  }
+  .start-meta .sm-sub {
+    font-size: 16px;
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
+  }
+
+  /* Live Captions Overlay inside stage */
+  #caption-box {
+    position: absolute;
+    left: 190px;
+    right: 190px;
+    bottom: 64px;
+    z-index: 65;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  #caption-box.off { opacity: 0; }
+  #caption-text {
+    max-width: 1360px;
+    padding: 13px 26px;
+    border-radius: 12px;
+    background: rgba(4, 14, 28, 0.84);
+    border: 1px solid rgba(2, 200, 255, 0.24);
+    backdrop-filter: blur(10px);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.38;
+    text-align: center;
+    color: #FFFFFF;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  #caption-text.visible { opacity: 1; }
+
+  /* Interactive Bottom Control Dock */
+  #control-dock {
+    width: 100%;
+    max-width: 1360px;
+    padding: 10px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 90;
+  }
+
+  .chapter-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: center;
+    align-items: center;
+  }
+  .chapter-strip::-webkit-scrollbar { display: none; }
+  .chap-btn,
+  .nav-back-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(214, 214, 214, 0.16);
+    background: rgba(14, 38, 68, 0.62);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .nav-back-pill {
+    border-color: rgba(2, 200, 255, 0.34);
+    color: var(--cyan);
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .chap-btn:hover,
+  .nav-back-pill:hover {
+    border-color: rgba(2, 200, 255, 0.55);
+    color: #FFFFFF;
+    background: rgba(14, 38, 68, 0.92);
+  }
+  .chap-btn.active {
+    border-color: var(--cyan);
+    background: rgba(2, 200, 255, 0.16);
+    color: #FFFFFF;
+    box-shadow: 0 0 14px rgba(2, 200, 255, 0.22);
+  }
+
+  .ctrl-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(10, 28, 52, 0.88);
+    border: 1px solid rgba(214, 214, 214, 0.14);
+    border-radius: 14px;
+    padding: 8px 14px;
+    backdrop-filter: blur(12px);
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(214, 214, 214, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover {
+    background: rgba(2, 200, 255, 0.18);
+    border-color: rgba(2, 200, 255, 0.5);
+  }
+  .icon-btn.primary {
+    background: var(--blue);
+    border-color: rgba(2, 200, 255, 0.55);
+    min-width: 42px;
+  }
+  .icon-btn.primary:hover { background: #1B70FF; }
+  .icon-btn.toggled {
+    background: rgba(2, 200, 255, 0.20);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .time-readout {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    min-width: 92px;
+    text-align: center;
+  }
+  #scrub-track {
+    position: relative;
+    flex: 1 1 auto;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .scrub-rail {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: visible;
+  }
+  #scrub-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--brand-gradient);
+    box-shadow: 0 0 12px rgba(2, 200, 255, 0.5);
+  }
+  #scrub-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid var(--cyan);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px rgba(2, 200, 255, 0.75);
+    pointer-events: none;
+  }
+  .scrub-tick {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+  }
+  #scrub-tip {
+    position: absolute;
+    bottom: 24px;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(7, 24, 45, 0.96);
+    border: 1px solid rgba(2, 200, 255, 0.45);
+    color: #FFFFFF;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+  #scrub-track:hover #scrub-tip { opacity: 1; }
+  #vol-slider {
+    width: 72px;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  .kbd-hint {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  /* =========================================================
+     1920x1080 CISCO DARK MOTION-GRAPHICS STAGE
+  ========================================================= */
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    background: radial-gradient(1400px 900px at 78% 18%, #0E2A4D 0%, #07182D 58%, #051121 100%);
+    overflow: hidden;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  #orb1 { width: 760px; height: 760px; background: rgba(10, 96, 255, 0.17); left: -120px; top: -180px; }
+  #orb2 { width: 680px; height: 680px; background: rgba(2, 200, 255, 0.14); right: -100px; bottom: -180px; }
+  #orb3 { width: 540px; height: 540px; background: rgba(255, 0, 127, 0.09); left: 720px; top: 520px; }
+
+  #bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 85% 80% at 50% 48%, rgba(0,0,0,0.85) 20%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 48%, rgba(0,0,0,0.85) 20%, transparent 100%);
+    pointer-events: none;
+  }
+
+  #top-bar {
+    position: absolute;
+    top: 42px;
+    left: 88px;
+    right: 88px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 40;
+  }
+  #chapter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 22px;
+    border-radius: 999px;
+    background: rgba(14, 38, 68, 0.86);
+    border: 1px solid rgba(2, 200, 255, 0.38);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    opacity: 0;
+  }
+  #chapter-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+  }
+  #top-logo {
+    color: #FFFFFF;
+    width: 112px;
+    height: 58px;
+    opacity: 0.94;
+  }
+
+  #bottom-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 50;
+  }
+  #progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--brand-gradient);
+    box-shadow: 0 0 18px rgba(2, 200, 255, 0.6);
+  }
+
+  #footer-meta {
+    position: absolute;
+    left: 88px;
+    right: 88px;
+    bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.03em;
+    z-index: 40;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    padding: 116px 88px 82px 88px;
+    display: none;
+    z-index: 20;
+  }
+  .scene.active { display: block; }
+
+  .eyebrow {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 12px;
+  }
+  .h2 {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+  .lead {
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1.38;
+    color: var(--text-secondary);
+  }
+  .gradient-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--brand-gradient);
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    backdrop-filter: blur(18px);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* SCENE 0 */
+  .s0-grid { display: flex; align-items: center; justify-content: space-between; height: 100%; padding-top: 8px; }
+  .s0-left { width: 1060px; }
+  .s0-pill {
+    display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px; border-radius: 999px;
+    border: 1px solid rgba(2, 200, 255, 0.45); background: rgba(2, 200, 255, 0.10); color: var(--cyan);
+    font-size: 17px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 28px;
+  }
+  .s0-title-mask { overflow: hidden; padding-bottom: 6px; }
+  .s0-title-line { font-size: 92px; font-weight: 900; line-height: 1.02; letter-spacing: -0.025em; }
+  .s0-title-line.accent { color: var(--cyan); }
+  .s0-bar { margin: 28px 0 26px; width: 320px; transform-origin: left center; }
+  .s0-sub { font-size: 30px; font-weight: 300; color: var(--text-secondary); line-height: 1.38; max-width: 920px; margin-bottom: 38px; }
+  .s0-tags { display: flex; gap: 18px; flex-wrap: wrap; }
+  .s0-tag {
+    padding: 15px 24px; border-radius: 14px; background: rgba(14, 38, 68, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14); font-size: 21px; font-weight: 700; color: #FFFFFF;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .s0-tag .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .s0-right { width: 600px; height: 600px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .s0-pause-chip {
+    position: absolute; bottom: 26px; padding: 12px 26px; border-radius: 999px;
+    background: rgba(255, 0, 127, 0.16); border: 1.5px solid rgba(255, 0, 127, 0.72); color: #FFFFFF;
+    font-size: 20px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    box-shadow: 0 12px 34px rgba(255, 0, 127, 0.28);
+  }
+
+  /* SCENE 1 */
+  .s1-head { margin-bottom: 30px; }
+  .s1-layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; height: 676px; }
+  .s1-math-card { padding: 36px 38px; display: flex; flex-direction: column; justify-content: space-between; border-color: rgba(2, 200, 255, 0.28); }
+  .s1-big-stat { display: flex; align-items: baseline; gap: 16px; margin: 14px 0 8px; }
+  .s1-big-num {
+    font-size: 112px; font-weight: 900; line-height: 0.95; letter-spacing: -0.03em;
+    background: linear-gradient(90deg, #FFFFFF 0%, #02C8FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .s1-big-num sup { font-size: 56px; vertical-align: super; -webkit-text-fill-color: #02C8FF; }
+  .s1-stat-label { font-size: 24px; font-weight: 500; color: var(--text-secondary); }
+  .scale-bars { display: flex; flex-direction: column; gap: 18px; margin-top: 16px; }
+  .scale-row { display: flex; flex-direction: column; gap: 8px; }
+  .scale-meta { display: flex; justify-content: space-between; font-size: 18px; font-weight: 500; color: var(--text-secondary); }
+  .scale-track { height: 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .scale-fill { height: 100%; border-radius: 999px; width: 0%; }
+  .s1-footnote { padding: 18px 22px; border-radius: 14px; background: rgba(2, 200, 255, 0.08); border: 1px solid rgba(2, 200, 255, 0.25); font-size: 20px; line-height: 1.42; color: #E8F4FF; }
+  .s1-right-col { display: flex; flex-direction: column; gap: 24px; }
+  .s1-bench-card { padding: 30px 34px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+  .bench-item { padding: 22px 24px; border-radius: 16px; background: rgba(7, 24, 45, 0.72); border: 1px solid rgba(2, 200, 255, 0.34); }
+  .bench-item .b-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .bench-item .b-name { font-size: 30px; font-weight: 900; color: #FFFFFF; }
+  .bench-item .b-fips { font-size: 14px; font-weight: 700; color: var(--cyan); letter-spacing: 0.1em; }
+  .bench-item .b-desc { font-size: 18px; color: var(--text-secondary); line-height: 1.35; }
+  .s1-joint-card { padding: 30px 34px; border-color: rgba(255, 0, 127, 0.35); background: linear-gradient(135deg, rgba(14, 38, 68, 0.90) 0%, rgba(28, 22, 62, 0.86) 100%); }
+  .agency-pills { display: flex; gap: 12px; margin: 14px 0 22px; }
+  .agency-pill { padding: 9px 20px; border-radius: 10px; background: rgba(10, 96, 255, 0.20); border: 1px solid rgba(2, 200, 255, 0.45); font-size: 20px; font-weight: 800; letter-spacing: 0.08em; color: #FFFFFF; }
+  .verdict-flip { display: flex; align-items: center; gap: 22px; padding-top: 6px; }
+  .v-pause { font-size: 38px; font-weight: 900; color: var(--text-tertiary); text-decoration: line-through; text-decoration-color: var(--magenta); text-decoration-thickness: 5px; }
+  .v-arrow { font-size: 34px; color: var(--cyan); font-weight: 900; }
+  .v-accel { font-size: 46px; font-weight: 900; letter-spacing: 0.04em; color: var(--cyan); text-shadow: 0 0 26px rgba(2, 200, 255, 0.45); }
+
+  /* SCENE 2 */
+  .s2-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; height: 670px; }
+  .s2-panel { padding: 34px 36px; display: flex; flex-direction: column; justify-content: space-between; }
+  .s2-panel.deadline { border-color: rgba(255, 144, 0, 0.48); background: linear-gradient(160deg, rgba(14, 38, 68, 0.88) 0%, rgba(44, 28, 34, 0.78) 100%); }
+  .s2-card-title { font-size: 30px; font-weight: 700; color: #FFFFFF; margin-bottom: 8px; }
+  .s2-card-sub { font-size: 20px; color: var(--text-secondary); line-height: 1.4; }
+  .date-hero { display: flex; align-items: center; gap: 22px; margin: 18px 0; padding: 22px 26px; border-radius: 18px; background: rgba(255, 144, 0, 0.12); border: 1.5px solid rgba(255, 144, 0, 0.55); }
+  .date-hero .dh-date { font-size: 52px; font-weight: 900; color: var(--orange); line-height: 1; white-space: nowrap; }
+  .date-hero .dh-desc { font-size: 20px; line-height: 1.38; color: #FFFFFF; }
+  .chain-box { padding: 22px 24px; border-radius: 16px; background: rgba(7, 24, 45, 0.78); border: 1px solid rgba(255, 255, 255, 0.12); }
+  .chain-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+  .chain-node { flex: 1; padding: 16px 14px; border-radius: 12px; text-align: center; background: rgba(14, 38, 68, 0.9); border: 1px solid rgba(2, 200, 255, 0.35); }
+  .chain-node.warn { border-color: var(--orange); background: rgba(255, 144, 0, 0.14); }
+  .chain-node .cn-k { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+  .chain-node .cn-v { font-size: 19px; font-weight: 700; color: #FFFFFF; margin-top: 4px; }
+  .chain-arrow { font-size: 24px; color: var(--cyan); font-weight: 700; }
+
+  /* SCENE 3 */
+  .s3-pipe { display: grid; grid-template-columns: 1fr 56px 1fr 56px 1fr; align-items: stretch; margin-top: 30px; height: 520px; }
+  .s3-step { padding: 32px 30px; display: flex; flex-direction: column; justify-content: space-between; }
+  .s3-step.highlight { border-color: rgba(2, 200, 255, 0.48); background: linear-gradient(165deg, rgba(14, 45, 82, 0.90) 0%, rgba(10, 30, 58, 0.88) 100%); }
+  .s3-num { font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; margin-bottom: 10px; }
+  .s3-title { font-size: 32px; font-weight: 800; color: #FFFFFF; margin-bottom: 12px; }
+  .s3-desc { font-size: 19px; color: var(--text-secondary); line-height: 1.42; }
+  .s3-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .s3-chip { padding: 9px 14px; border-radius: 10px; background: rgba(7, 24, 45, 0.82); border: 1px solid rgba(2, 200, 255, 0.30); font-size: 16px; font-weight: 600; color: #E8F4FF; }
+  .s3-connector { display: flex; align-items: center; justify-content: center; }
+  .cbom-bars { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+  .cbom-row { display: flex; flex-direction: column; gap: 5px; }
+  .cbom-label { display: flex; justify-content: space-between; font-size: 15px; color: var(--text-secondary); }
+  .cbom-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; }
+  .cbom-fill { height: 100%; border-radius: 999px; width: 0%; }
+  .plan-90 { margin-top: 18px; padding: 20px 22px; border-radius: 16px; background: rgba(2, 200, 255, 0.12); border: 1.5px solid rgba(2, 200, 255, 0.55); text-align: center; }
+  .plan-90 .p90-big { font-size: 44px; font-weight: 900; color: var(--cyan); line-height: 1; }
+  .plan-90 .p90-sub { font-size: 17px; color: #FFFFFF; margin-top: 6px; font-weight: 500; }
+  .s3-banner { margin-top: 26px; padding: 22px 32px; border-radius: 16px; background: rgba(14, 38, 68, 0.72); border: 1px solid rgba(214, 214, 214, 0.16); display: flex; align-items: center; justify-content: space-between; font-size: 22px; color: var(--text-secondary); }
+  .s3-banner strong { color: #FFFFFF; }
+
+  /* SCENE 4 */
+  .s4-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 30px; height: 530px; }
+  .s4-card { padding: 34px 32px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+  .s4-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+  .s4-card.c1::before { background: var(--cyan); }
+  .s4-card.c2::before { background: var(--blue); }
+  .s4-card.c3::before { background: linear-gradient(90deg, var(--magenta), var(--orange)); }
+  .s4-visual { height: 196px; border-radius: 16px; background: rgba(7, 24, 45, 0.72); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: center; margin: 14px 0 18px; }
+  .s4-ctitle { font-size: 30px; font-weight: 800; color: #FFFFFF; margin-bottom: 10px; }
+  .s4-cdesc { font-size: 19px; color: var(--text-secondary); line-height: 1.42; }
+  .s4-quote { margin-top: 24px; padding: 20px 30px; border-radius: 16px; border-left: 5px solid var(--magenta); background: rgba(255, 0, 127, 0.08); font-size: 22px; color: #FFFFFF; font-weight: 500; }
+
+  /* SCENE 5 */
+  .s5-layout { display: grid; grid-template-columns: 0.96fr 1.04fr; gap: 28px; margin-top: 28px; height: 672px; }
+  .s5-panel { padding: 34px 36px; display: flex; flex-direction: column; justify-content: space-between; }
+  .agility-lanes { display: flex; flex-direction: column; gap: 16px; margin: 18px 0; }
+  .lane-card { padding: 20px 22px; border-radius: 16px; background: rgba(7, 24, 45, 0.80); border: 1px solid rgba(2, 200, 255, 0.30); }
+  .lane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .lane-title { font-size: 22px; font-weight: 700; color: #FFFFFF; }
+  .lane-tag { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; background: rgba(2, 200, 255, 0.15); color: var(--cyan); }
+  .algo-slots { display: flex; gap: 10px; }
+  .algo-slot { flex: 1; padding: 12px 10px; border-radius: 10px; text-align: center; font-size: 16px; font-weight: 700; background: rgba(14, 38, 68, 0.92); border: 1px solid rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+  .algo-slot.active-swap { border-color: var(--cyan); background: rgba(2, 200, 255, 0.16); color: var(--cyan); }
+  .roadmap-list { display: flex; flex-direction: column; gap: 18px; margin-top: 16px; position: relative; }
+  .rm-item { display: grid; grid-template-columns: 160px 1fr; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 16px; background: rgba(7, 24, 45, 0.78); border: 1px solid rgba(214, 214, 214, 0.14); }
+  .rm-item.featured { border-color: var(--cyan); background: linear-gradient(135deg, rgba(2, 200, 255, 0.14) 0%, rgba(10, 96, 255, 0.18) 100%); box-shadow: 0 10px 30px rgba(2, 200, 255, 0.16); }
+  .rm-year { font-size: 28px; font-weight: 900; color: var(--cyan); line-height: 1.05; }
+  .rm-title { font-size: 22px; font-weight: 700; color: #FFFFFF; margin-bottom: 4px; }
+  .rm-sub { font-size: 17px; color: var(--text-secondary); line-height: 1.38; }
+
+  /* SCENE 6 */
+  #s6-actions { position: absolute; inset: 116px 88px 82px 88px; display: flex; flex-direction: column; justify-content: center; }
+  .s6-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 36px; }
+  .s6-card { padding: 36px 34px; display: flex; flex-direction: column; gap: 16px; }
+  .s6-step-num {
+    align-self: flex-start; font-size: 56px; font-weight: 900; line-height: 1;
+    background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .s6-step-title { font-size: 32px; font-weight: 800; color: #FFFFFF; }
+  .s6-step-body { font-size: 21px; color: var(--text-secondary); line-height: 1.45; }
+  #s6-closing { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; opacity: 0; padding: 60px 140px; text-align: center; }
+  .closing-ring-wrap { position: relative; width: 280px; height: 280px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+  .closing-title { font-size: 76px; font-weight: 900; letter-spacing: -0.025em; color: #FFFFFF; line-height: 1.02; }
+  .closing-quote { font-size: 30px; font-weight: 300; color: var(--text-secondary); max-width: 1100px; line-height: 1.38; }
+  .closing-quote strong { color: #FFFFFF; font-weight: 600; }
+  .cta-pill { margin-top: 8px; padding: 16px 40px; border-radius: 999px; background: rgba(2, 200, 255, 0.14); border: 2px solid var(--cyan); font-size: 28px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.04em; box-shadow: 0 0 34px rgba(2, 200, 255, 0.28); }
+  .closing-byline { font-size: 17px; color: var(--text-tertiary); letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+<div id="player-shell">
+  <div id="stage-viewport">
+    <div id="stage-scaler">
+      <div id="stage">
+        <div id="orb1" class="orb"></div>
+        <div id="orb2" class="orb"></div>
+        <div id="orb3" class="orb"></div>
+        <div id="bg-grid"></div>
+
+        <!-- Official Cisco Logo Vector Symbol -->
+        <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <symbol id="cisco-logo" viewBox="532.5 24 44.5 24">
+            <g fill="currentColor" fill-rule="evenodd">
+              <path d="M545.34,39.70H547.22V47.12H545.34Z"/>
+              <path d="M562.33,41.83 C561.85,41.56 561.30,41.43 560.75,41.43 C559.54,41.43 558.70,42.27 558.70,43.41 C558.70,44.51 559.51,45.39 560.75,45.39 C561.30,45.39 561.85,45.25 562.33,44.99 L562.33,46.99 C561.78,47.16 561.20,47.25 560.62,47.25 C558.51,47.25 556.66,45.80 556.66,43.41 C556.66,41.20 558.34,39.57 560.62,39.57 C561.20,39.57 561.78,39.66 562.33,39.84 L562.33,41.83 Z"/>
+              <path d="M542.76,41.83 C542.28,41.56 541.74,41.43 541.19,41.43 C539.97,41.43 539.13,42.27 539.13,43.41 C539.13,44.51 539.94,45.39 541.19,45.39 C541.74,45.39 542.28,45.25 542.76,44.99 L542.76,46.99 C542.21,47.16 541.63,47.24 541.05,47.25 C538.95,47.25 537.10,45.80 537.10,43.41 C537.10,41.19 538.77,39.57 541.05,39.57 C541.63,39.57 542.21,39.66 542.76,39.83 L542.76,41.83 Z"/>
+              <path d="M572.15,43.41 C572.15,45.53 570.52,47.25 568.23,47.25 C565.94,47.25 564.30,45.53 564.30,43.41 C564.30,41.29 565.94,39.57 568.23,39.57 C570.52,39.57 572.15,41.29 572.15,43.41 M568.23,41.46 C567.15,41.45 566.27,42.31 566.26,43.39 C566.25,44.47 567.12,45.35 568.20,45.36 C569.27,45.37 570.16,44.50 570.17,43.42 C570.17,43.42 570.17,43.42 570.17,43.41 C570.18,42.35 569.34,41.48 568.28,41.46 C568.26,41.46 568.25,41.46 568.23,41.46 Z"/>
+              <path d="M554.32,41.39 C553.85,41.25 553.35,41.18 552.86,41.16 C552.11,41.16 551.70,41.41 551.70,41.77 C551.70,42.22 552.24,42.38 552.56,42.47 L553.08,42.64 C554.29,43.02 554.85,43.86 554.85,44.76 C554.85,46.62 553.21,47.25 551.76,47.25 C551.08,47.24 550.41,47.17 549.74,47.04 L549.74,45.34 C550.31,45.51 550.91,45.60 551.51,45.62 C552.44,45.62 552.87,45.34 552.87,44.92 C552.87,44.55 552.50,44.33 552.03,44.18 L551.63,44.05 C550.59,43.72 549.72,43.11 549.72,41.88 C549.72,40.49 550.76,39.56 552.49,39.56 C553.10,39.57 553.72,39.65 554.32,39.80 L554.32,41.39 Z"/>
+              <path d="M535.11,31.73 C535.11,31.22 534.70,30.80 534.18,30.80 C533.67,30.80 533.25,31.22 533.25,31.73 L533.25,33.68 C533.25,34.19 533.67,34.61 534.18,34.61 C534.70,34.61 535.11,34.19 535.11,33.68 L535.11,31.73 Z"/>
+              <path d="M540.22,29.17 C540.22,28.66 539.81,28.25 539.29,28.25 C538.78,28.25 538.36,28.66 538.36,29.17 L538.36,33.68 C538.36,34.19 538.78,34.61 539.29,34.61 C539.81,34.61 540.22,34.19 540.22,33.68 L540.22,29.17 Z"/>
+              <path d="M545.34,25.68 C545.34,25.17 544.92,24.75 544.40,24.75 C543.89,24.75 543.47,25.17 543.47,25.68 L543.47,35.53 C543.47,36.04 543.89,36.46 544.40,36.46 C544.92,36.46 545.34,36.04 545.34,35.53 L545.34,25.68 Z"/>
+              <path d="M550.45,29.17 C550.45,28.66 550.03,28.25 549.52,28.25 C549.00,28.25 548.59,28.66 548.59,29.17 L548.59,33.68 C548.59,34.19 549.00,34.61 549.52,34.61 C550.03,34.61 550.45,34.19 550.45,33.68 L550.45,29.17 Z"/>
+              <path d="M555.55,31.73 C555.53,31.22 555.10,30.82 554.58,30.84 C554.10,30.86 553.72,31.25 553.70,31.73 L553.70,33.68 C553.67,34.19 554.07,34.62 554.58,34.64 C555.10,34.67 555.53,34.27 555.55,33.76 C555.55,33.73 555.55,33.70 555.55,33.68 L555.55,31.73 Z"/>
+              <path d="M560.67,29.17 C560.67,28.66 560.25,28.25 559.74,28.25 C559.23,28.25 558.81,28.66 558.81,29.17 L558.81,33.68 C558.81,34.19 559.23,34.60 559.74,34.60 C560.25,34.60 560.67,34.19 560.67,33.68 L560.67,29.17 Z"/>
+              <path d="M565.78,25.68 C565.78,25.17 565.37,24.75 564.85,24.75 C564.34,24.75 563.93,25.17 563.93,25.68 L563.93,35.53 C563.93,36.04 564.34,36.45 564.85,36.45 C565.37,36.45 565.78,36.04 565.78,35.53 L565.78,25.68 Z"/>
+              <path d="M570.90,29.17 C570.87,28.66 570.44,28.26 569.92,28.28 C569.44,28.31 569.05,28.69 569.03,29.17 L569.03,33.68 C569.05,34.19 569.49,34.59 570.00,34.57 C570.49,34.55 570.88,34.16 570.90,33.68 L570.90,29.17 Z"/>
+              <path d="M576.00,31.73 C575.98,31.22 575.54,30.82 575.03,30.84 C574.55,30.86 574.16,31.25 574.14,31.73 L574.14,33.68 C574.12,34.19 574.52,34.62 575.03,34.64 C575.54,34.67 575.98,34.27 576.00,33.76 C576.00,33.73 576.00,33.70 576.00,33.68 L576.00,31.73 Z"/>
+            </g>
+          </symbol>
+        </svg>
+
+        <!-- Persistent Top Bar -->
+        <div id="top-bar">
+          <div id="chapter-pill"><span class="dot"></span><span id="chapter-text">THE HEADLINE</span></div>
+          <svg id="top-logo"><use href="#cisco-logo"/></svg>
+        </div>
+
+        <!-- SCENE 0: HOOK -->
+        <section id="scene-0" class="scene">
+          <div class="s0-grid">
+            <div class="s0-left">
+              <div id="s0-pill" class="s0-pill">
+                <span style="width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);"></span>
+                CISCO SECURITY BLOG &nbsp;·&nbsp; DEC 3, 2026
+              </div>
+              <div class="s0-title-mask"><div id="s0-t1" class="s0-title-line">AI Just Stress-Tested</div></div>
+              <div class="s0-title-mask"><div id="s0-t2" class="s0-title-line accent">Post-Quantum</div></div>
+              <div class="s0-title-mask"><div id="s0-t3" class="s0-title-line">Cryptography.</div></div>
+              <div id="s0-bar" class="gradient-bar s0-bar"></div>
+              <div id="s0-sub" class="s0-sub">
+                Nov 30, 2026: Anthropic published four papers from an unreleased Claude model describing a theoretical quantum shortcut targeting NIST PQC math.
+              </div>
+              <div class="s0-tags">
+                <div id="s0-tag1" class="s0-tag"><span class="dot" style="background:var(--magenta)"></span>4 Research Papers</div>
+                <div id="s0-tag2" class="s0-tag"><span class="dot" style="background:var(--cyan)"></span>ML-KEM · NIST FIPS 203</div>
+                <div id="s0-tag3" class="s0-tag"><span class="dot" style="background:var(--blue)"></span>ML-DSA · NIST FIPS 204</div>
+              </div>
+            </div>
+
+            <div class="s0-right">
+              <svg width="560" height="560" viewBox="0 0 560 560" style="overflow:visible;">
+                <defs>
+                  <linearGradient id="s0RingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3070E5"/>
+                    <stop offset="36%" stop-color="#1ABBE9"/>
+                    <stop offset="68%" stop-color="#FD017F"/>
+                    <stop offset="100%" stop-color="#FCA601"/>
+                  </linearGradient>
+                  <clipPath id="s0CircleClip"><circle cx="280" cy="280" r="228"/></clipPath>
+                </defs>
+                <circle cx="280" cy="280" r="236" fill="#07182D" stroke="rgba(2,200,255,0.16)" stroke-width="2"/>
+                <g clip-path="url(#s0CircleClip)" id="s0-lattice" opacity="0.9">
+                  <g stroke="rgba(2,200,255,0.22)" stroke-width="1.5">
+                    <line x1="70" y1="140" x2="490" y2="140"/><line x1="70" y1="210" x2="490" y2="210"/>
+                    <line x1="70" y1="280" x2="490" y2="280"/><line x1="70" y1="350" x2="490" y2="350"/>
+                    <line x1="70" y1="420" x2="490" y2="420"/>
+                    <line x1="140" y1="70" x2="140" y2="490"/><line x1="210" y1="70" x2="210" y2="490"/>
+                    <line x1="280" y1="70" x2="280" y2="490"/><line x1="350" y1="70" x2="350" y2="490"/>
+                    <line x1="420" y1="70" x2="420" y2="490"/>
+                    <line x1="100" y1="100" x2="460" y2="460" stroke="rgba(255,0,127,0.16)"/>
+                    <line x1="460" y1="100" x2="100" y2="460" stroke="rgba(255,0,127,0.16)"/>
+                  </g>
+                  <g fill="#02C8FF">
+                    <circle cx="140" cy="140" r="4.5"/><circle cx="210" cy="140" r="4.5"/><circle cx="280" cy="140" r="4.5"/><circle cx="350" cy="140" r="4.5"/><circle cx="420" cy="140" r="4.5"/>
+                    <circle cx="140" cy="210" r="4.5"/><circle cx="210" cy="210" r="5.5"/><circle cx="280" cy="210" r="5.5"/><circle cx="350" cy="210" r="5.5"/><circle cx="420" cy="210" r="4.5"/>
+                    <circle cx="140" cy="280" r="4.5"/><circle cx="210" cy="280" r="5.5"/><circle cx="350" cy="280" r="5.5"/><circle cx="420" cy="280" r="4.5"/>
+                    <circle cx="140" cy="350" r="4.5"/><circle cx="210" cy="350" r="5.5"/><circle cx="280" cy="350" r="5.5"/><circle cx="350" cy="350" r="5.5"/><circle cx="420" cy="350" r="4.5"/>
+                    <circle cx="140" cy="420" r="4.5"/><circle cx="210" cy="420" r="4.5"/><circle cx="280" cy="420" r="4.5"/><circle cx="350" cy="420" r="4.5"/><circle cx="420" cy="420" r="4.5"/>
+                  </g>
+                  <circle id="s0-wave1" cx="280" cy="280" r="40" fill="none" stroke="#FF007F" stroke-width="3" opacity="0"/>
+                  <circle id="s0-wave2" cx="280" cy="280" r="40" fill="none" stroke="#02C8FF" stroke-width="2.5" opacity="0"/>
+                </g>
+                <g id="s0-ring-rot" transform="rotate(0 280 280)">
+                  <circle id="s0-ring" cx="280" cy="280" r="244" fill="none" stroke="url(#s0RingGrad)" stroke-width="24" stroke-linecap="round" stroke-dasharray="1533" stroke-dashoffset="1533"/>
+                </g>
+              </svg>
+              <svg id="s0-logo" style="position:absolute;width:210px;height:114px;color:#FFFFFF;filter:drop-shadow(0 0 28px rgba(2,200,255,0.42));"><use href="#cisco-logo"/></svg>
+              <div id="s0-pause-chip" class="s0-pause-chip">Should we pause migration?</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 1: REALITY CHECK -->
+        <section id="scene-1" class="scene">
+          <div id="s1-head" class="s1-head">
+            <div class="eyebrow">REALITY CHECK · LIMITED PRACTICAL IMPACT</div>
+            <div class="h2">No Imminent Threat. Don't Pause — Accelerate.</div>
+          </div>
+          <div class="s1-layout">
+            <div id="s1-math" class="card s1-math-card">
+              <div>
+                <div class="badge" style="background:rgba(2,200,255,0.12);border:1px solid rgba(2,200,255,0.4);color:var(--cyan);">THEORETICAL QUANTUM SHORTCUT</div>
+                <div class="s1-big-stat"><div id="s1-exp" class="s1-big-num">&gt; 2<sup>1000</sup></div></div>
+                <div class="s1-stat-label">Quantum operations required — astronomically beyond practical reach</div>
+                <div class="scale-bars">
+                  <div class="scale-row">
+                    <div class="scale-meta"><span>Standardized Production Key Sizes</span><span style="color:var(--cyan);font-weight:700;">Safe · Outperforms Shortcut</span></div>
+                    <div class="scale-track"><div id="s1-bar1" class="scale-fill" style="background:linear-gradient(90deg,#0A60FF,#02C8FF);"></div></div>
+                  </div>
+                  <div class="scale-row">
+                    <div class="scale-meta"><span>Shortcut Threshold (Non-Standard Sizes)</span><span style="color:var(--magenta);font-weight:700;">&gt; 2¹⁰⁰⁰ Quantum Ops</span></div>
+                    <div class="scale-track"><div id="s1-bar2" class="scale-fill" style="background:linear-gradient(90deg,#FF007F,#FF9000);"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="s1-footnote">
+                <strong style="color:var(--cyan);">Bottom line:</strong> At real-world key sizes used in standardized PQC deployments today, Anthropic's theoretical shortcut is <strong>less efficient than existing tools</strong>.
+              </div>
+            </div>
+            <div class="s1-right-col">
+              <div id="s1-bench" class="card s1-bench-card">
+                <div>
+                  <div class="eyebrow" style="margin-bottom:6px;">NIST POST-QUANTUM BENCHMARKS HOLD</div>
+                  <div style="font-size:21px;color:var(--text-secondary);">Both standardized algorithms remain the go-to foundation for public-key cryptography.</div>
+                </div>
+                <div class="bench-grid">
+                  <div id="s1-mlkem" class="bench-item">
+                    <div class="b-top"><span class="b-name">ML-KEM</span><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="rgba(2,200,255,0.16)" stroke="#02C8FF" stroke-width="2"/><path d="M8.5 14.5 L12.2 18.2 L19.8 10.4" fill="none" stroke="#02C8FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <div class="b-fips">NIST FIPS 203 · KEY EXCHANGE</div>
+                    <div class="b-desc" style="margin-top:6px;">Quantum-safe key encapsulation for TLS, IPsec, MACsec &amp; SSH.</div>
+                  </div>
+                  <div id="s1-mldsa" class="bench-item">
+                    <div class="b-top"><span class="b-name">ML-DSA</span><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="rgba(2,200,255,0.16)" stroke="#02C8FF" stroke-width="2"/><path d="M8.5 14.5 L12.2 18.2 L19.8 10.4" fill="none" stroke="#02C8FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <div class="b-fips">NIST FIPS 204 · SIGNATURES</div>
+                    <div class="b-desc" style="margin-top:6px;">Quantum-safe digital signatures for certificates &amp; firmware.</div>
+                  </div>
+                </div>
+              </div>
+              <div id="s1-joint" class="card s1-joint-card">
+                <div class="eyebrow" style="color:var(--magenta);margin-bottom:6px;">DEC 2, 2026 JOINT STATEMENT</div>
+                <div style="font-size:21px;color:#E8F4FF;">U.S. cyber leadership reinforced immediate action:</div>
+                <div class="agency-pills"><div class="agency-pill">NSA</div><div class="agency-pill">CISA</div><div class="agency-pill">ONCD</div></div>
+                <div id="s1-verdict" class="verdict-flip"><span class="v-pause">PAUSE</span><span class="v-arrow">→</span><span class="v-accel">ACCELERATE</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 2: VELOCITY & DEADLINE -->
+        <section id="scene-2" class="scene">
+          <div id="s2-head">
+            <div class="eyebrow">THE WARNING SIGNAL · VELOCITY &amp; DEADLINES</div>
+            <div class="h2">The Math Moves Faster — And Legacy Deadlines Are Here</div>
+          </div>
+          <div class="s2-layout">
+            <div id="s2-left" class="card s2-panel">
+              <div>
+                <div class="badge" style="background:rgba(2,200,255,0.12);border:1px solid rgba(2,200,255,0.38);color:var(--cyan);margin-bottom:14px;">AI × QUANTUM SCRUTINY VELOCITY</div>
+                <div class="s2-card-title">Cryptography Has Always Moved — Now Speed Changes</div>
+                <div class="s2-card-sub">Nothing was compromised, yet AI and quantum computing are accelerating how rapidly mathematical assumptions get stress-tested.</div>
+              </div>
+              <svg width="760" height="310" viewBox="0 0 760 310" style="width:100%;height:auto;margin:10px 0;">
+                <defs>
+                  <linearGradient id="velCurveGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0A60FF"/><stop offset="48%" stop-color="#02C8FF"/><stop offset="82%" stop-color="#FF007F"/><stop offset="100%" stop-color="#FF9000"/>
+                  </linearGradient>
+                  <linearGradient id="velAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="rgba(2,200,255,0.28)"/><stop offset="100%" stop-color="rgba(2,200,255,0.0)"/>
+                  </linearGradient>
+                </defs>
+                <g stroke="rgba(255,255,255,0.08)" stroke-width="1">
+                  <line x1="48" y1="50" x2="720" y2="50"/><line x1="48" y1="120" x2="720" y2="120"/>
+                  <line x1="48" y1="190" x2="720" y2="190"/><line x1="48" y1="260" x2="720" y2="260"/>
+                </g>
+                <line x1="48" y1="260" x2="720" y2="260" stroke="rgba(255,255,255,0.26)" stroke-width="2"/>
+                <line x1="48" y1="30" x2="48" y2="260" stroke="rgba(255,255,255,0.26)" stroke-width="2"/>
+                <path id="s2-area" d="M 48 250 C 210 246, 360 226, 480 165 C 580 112, 650 66, 712 36 L 712 260 L 48 260 Z" fill="url(#velAreaGrad)" opacity="0"/>
+                <path id="s2-curve" d="M 48 250 C 210 246, 360 226, 480 165 C 580 112, 650 66, 712 36" fill="none" stroke="url(#velCurveGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="760" stroke-dashoffset="760"/>
+                <circle id="s2-dot" cx="48" cy="250" r="9" fill="#FFFFFF" stroke="#02C8FF" stroke-width="4" opacity="0"/>
+                <text x="64" y="290" fill="#B4B9C0" font-size="15" font-weight="500">Classical Era</text>
+                <text x="340" y="290" fill="#02C8FF" font-size="15" font-weight="700">AI-Assisted Research</text>
+                <text x="580" y="290" fill="#FF9000" font-size="15" font-weight="700">AI + Quantum Era</text>
+                <text x="60" y="42" fill="#B4B9C0" font-size="14" letter-spacing="1.5">SCRUTINY VELOCITY</text>
+              </svg>
+              <div style="font-size:19px;color:#E8F4FF;padding:14px 18px;border-radius:12px;background:rgba(10,96,255,0.12);border:1px solid rgba(10,96,255,0.34);">
+                A pause leaves organizations stuck on classical public-key crypto that quantum computing is already expected to break.
+              </div>
+            </div>
+            <div id="s2-right" class="card s2-panel deadline">
+              <div>
+                <div class="badge" style="background:rgba(255,144,0,0.16);border:1px solid rgba(255,144,0,0.55);color:var(--orange);margin-bottom:14px;">IMMEDIATE INDUSTRY MILESTONE</div>
+                <div class="s2-card-title">Legacy Certificate Trust Is Shifting Now</div>
+                <div class="date-hero">
+                  <div class="dh-date">Mar 15,<br/>2027</div>
+                  <div class="dh-desc"><strong>Chrome</strong> intends to stop trusting website certificate chains relying on <strong style="color:var(--orange);">ECDSA P-256</strong> CA keys.</div>
+                </div>
+              </div>
+              <div id="s2-chain" class="chain-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:16px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--cyan);">VERIFY FULL CERTIFICATE CHAIN</span>
+                  <span id="s2-scan-status" style="font-size:15px;font-weight:700;color:var(--orange);">Inspecting intermediates...</span>
+                </div>
+                <div class="chain-row">
+                  <div id="s2-n1" class="chain-node warn"><div class="cn-k">Root CA</div><div class="cn-v">Check Key Type</div></div>
+                  <div class="chain-arrow">→</div>
+                  <div id="s2-n2" class="chain-node warn"><div class="cn-k">Intermediate CA</div><div class="cn-v">ECDSA P-256 Risk</div></div>
+                  <div class="chain-arrow">→</div>
+                  <div id="s2-n3" class="chain-node"><div class="cn-k">Website Leaf</div><div class="cn-v">Replace Before Cutoff</div></div>
+                </div>
+              </div>
+              <div style="font-size:19px;color:var(--text-secondary);line-height:1.4;">
+                Use your cryptographic inventory to audit root &amp; intermediate keys and coordinate replacements with your CA or hosting provider well ahead of the deadline.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 3: STEP 1 — INVENTORY & ASSESS -->
+        <section id="scene-3" class="scene">
+          <div id="s3-head">
+            <div class="eyebrow">STEP 1 · START WITH WHAT YOU HAVE</div>
+            <div class="h2">From Cryptographic Inventory to a 90-Day Plan</div>
+          </div>
+          <div class="s3-pipe">
+            <div id="s3-c1" class="card s3-step">
+              <div>
+                <div class="s3-num">01 · INVENTORY</div>
+                <div class="s3-title">Map Every Asset</div>
+                <div class="s3-desc">Know where cryptography lives across your entire environment before headlines force a scramble.</div>
+                <div class="s3-chips">
+                  <span class="s3-chip">Algorithms</span><span class="s3-chip">Key Sizes</span><span class="s3-chip">Protocols</span><span class="s3-chip">Devices</span><span class="s3-chip">Cert Chains</span>
+                </div>
+              </div>
+              <div style="padding:14px 16px;border-radius:12px;background:rgba(255,0,127,0.10);border:1px solid rgba(255,0,127,0.35);font-size:16px;color:#FFE2F0;">
+                <strong>Priority:</strong> Identify long-lived data exposed to <em>harvest-now, decrypt-later</em> collection.
+              </div>
+            </div>
+            <div class="s3-connector"><svg width="46" height="46" viewBox="0 0 46 46"><path d="M8 23 H36 M27 14 L37 23 L27 32" fill="none" stroke="#02C8FF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div id="s3-c2" class="card s3-step highlight">
+              <div>
+                <div class="s3-num">02 · CISCO IQ · CBOM</div>
+                <div class="s3-title">Visibility + Risk</div>
+                <div class="s3-desc"><strong>Cisco IQ</strong> gives teams unified visibility into cryptographic assets through a live <strong>CBOM</strong> and attached exposure risk.</div>
+                <div class="cbom-bars">
+                  <div class="cbom-row"><div class="cbom-label"><span>TLS &amp; Certificate Chains</span><span style="color:var(--orange);font-weight:700;">Audit</span></div><div class="cbom-track"><div id="s3-b1" class="cbom-fill" style="background:var(--orange);"></div></div></div>
+                  <div class="cbom-row"><div class="cbom-label"><span>VPNs / IPsec / SSH Links</span><span style="color:var(--magenta);font-weight:700;">High Priority</span></div><div class="cbom-track"><div id="s3-b2" class="cbom-fill" style="background:var(--magenta);"></div></div></div>
+                  <div class="cbom-row"><div class="cbom-label"><span>PQC-Capable Hardware</span><span style="color:var(--cyan);font-weight:700;">Upgrade Path</span></div><div class="cbom-track"><div id="s3-b3" class="cbom-fill" style="background:var(--cyan);"></div></div></div>
+                </div>
+              </div>
+              <div style="font-size:16px;color:var(--cyan);font-weight:600;">Cryptographic Bill of Materials (CBOM)</div>
+            </div>
+            <div class="s3-connector"><svg width="46" height="46" viewBox="0 0 46 46"><path d="M8 23 H36 M27 14 L37 23 L27 32" fill="none" stroke="#02C8FF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div id="s3-c3" class="card s3-step">
+              <div>
+                <div class="s3-num">03 · ASSESSMENT</div>
+                <div class="s3-title">Actionable Strategy</div>
+                <div class="s3-desc">Cisco's <strong>Quantum Readiness Assessment</strong> prioritizes hardware refreshes and software upgrades by business impact.</div>
+              </div>
+              <div id="s3-plan" class="plan-90"><div class="p90-big">90-Day</div><div class="p90-sub">Validated Execution Plan</div></div>
+            </div>
+          </div>
+          <div id="s3-banner" class="s3-banner">
+            <span>Without an inventory, every headline triggers a reactive response.</span>
+            <strong>With it, you have a prioritized list.</strong>
+          </div>
+        </section>
+
+        <!-- SCENE 4: STEP 2 — RESILIENT INFRASTRUCTURE -->
+        <section id="scene-4" class="scene">
+          <div id="s4-head">
+            <div class="eyebrow">STEP 2 · OPERATIONAL BASELINE</div>
+            <div class="h2">Establish Resilient Infrastructure Today</div>
+          </div>
+          <div class="s4-cards">
+            <div id="s4-c1" class="card s4-card c1">
+              <div>
+                <div class="s3-num">CONTROL 01</div>
+                <div class="s4-ctitle">Keep Infrastructure Current</div>
+                <div class="s4-visual">
+                  <svg width="160" height="160" viewBox="0 0 160 160">
+                    <circle cx="80" cy="80" r="56" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="12"/>
+                    <circle id="s4-ring1" cx="80" cy="80" r="56" fill="none" stroke="#02C8FF" stroke-width="12" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 80 80)"/>
+                    <path d="M58 82 L74 97 L104 65" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="s4-cdesc">Timely security updates remain the single most cost-effective control available to any organization.</div>
+              </div>
+            </div>
+            <div id="s4-c2" class="card s4-card c2">
+              <div>
+                <div class="s3-num" style="color:#4D94FF;">CONTROL 02</div>
+                <div class="s4-ctitle">Hardware Root of Trust</div>
+                <div class="s4-visual">
+                  <svg width="180" height="160" viewBox="0 0 180 160">
+                    <g stroke="#0A60FF" stroke-width="3" opacity="0.75">
+                      <line x1="40" y1="55" x2="22" y2="55"/><line x1="40" y1="80" x2="22" y2="80"/><line x1="40" y1="105" x2="22" y2="105"/>
+                      <line x1="140" y1="55" x2="158" y2="55"/><line x1="140" y1="80" x2="158" y2="80"/><line x1="140" y1="105" x2="158" y2="105"/>
+                      <line x1="65" y1="30" x2="65" y2="12"/><line x1="90" y1="30" x2="90" y2="12"/><line x1="115" y1="30" x2="115" y2="12"/>
+                      <line x1="65" y1="130" x2="65" y2="148"/><line x1="90" y1="130" x2="90" y2="148"/><line x1="115" y1="130" x2="115" y2="148"/>
+                    </g>
+                    <rect x="42" y="32" width="96" height="96" rx="16" fill="rgba(10,96,255,0.18)" stroke="#02C8FF" stroke-width="3"/>
+                    <path id="s4-shield" d="M90 50 L114 60 V82 C114 98 103 108 90 114 C77 108 66 98 66 82 V60 Z" fill="rgba(2,200,255,0.22)" stroke="#FFFFFF" stroke-width="3"/>
+                    <circle cx="90" cy="80" r="7" fill="#02C8FF"/>
+                  </svg>
+                </div>
+                <div class="s4-cdesc">Invest in platforms with a hardware root of trust and post-quantum capabilities built for multi-year transitions.</div>
+              </div>
+            </div>
+            <div id="s4-c3" class="card s4-card c3">
+              <div>
+                <div class="s3-num" style="color:var(--magenta);">CONTROL 03</div>
+                <div class="s4-ctitle">Minimize Blast Radius</div>
+                <div class="s4-visual">
+                  <svg width="200" height="160" viewBox="0 0 200 160">
+                    <circle cx="100" cy="80" r="64" fill="none" stroke="rgba(255,144,0,0.35)" stroke-width="2.5" stroke-dasharray="8 6"/>
+                    <circle id="s4-seg-ring" cx="100" cy="80" r="44" fill="rgba(255,0,127,0.10)" stroke="#FF007F" stroke-width="3"/>
+                    <circle cx="100" cy="80" r="18" fill="rgba(2,200,255,0.25)" stroke="#02C8FF" stroke-width="3"/>
+                    <circle id="s4-pulse" cx="100" cy="80" r="18" fill="none" stroke="#FF9000" stroke-width="2.5" opacity="0"/>
+                    <text x="100" y="85" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">CORE</text>
+                  </svg>
+                </div>
+                <div class="s4-cdesc"><strong>Cisco Live Protect</strong> and network segmentation shield vulnerabilities and limit lateral movement — whatever comes next.</div>
+              </div>
+            </div>
+          </div>
+          <div id="s4-quote" class="s4-quote">
+            The real issue isn't just algorithm vulnerability — it's how difficult it is to update systems that lack built-in adaptability.
+          </div>
+        </section>
+
+        <!-- SCENE 5: STEP 3 — CRYPTO AGILITY & CISCO ROADMAP -->
+        <section id="scene-5" class="scene">
+          <div id="s5-head">
+            <div class="eyebrow">STEP 3 · CRYPTO AGILITY &amp; CISCO'S ROADMAP</div>
+            <div class="h2">Plan for Agility, Not Just a One-Time Swap</div>
+          </div>
+          <div class="s5-layout">
+            <div id="s5-left" class="card s5-panel">
+              <div>
+                <div class="badge" style="background:rgba(2,200,255,0.12);border:1px solid rgba(2,200,255,0.38);color:var(--cyan);margin-bottom:12px;">CRYPTOGRAPHIC DIVERSITY</div>
+                <div class="s2-card-title">Switch Algorithms Without an Overhaul</div>
+                <div class="s2-card-sub">True crypto agility lets teams swap algorithms rapidly as math and threats evolve — ensuring no single assumption carries the entire burden.</div>
+              </div>
+              <div class="agility-lanes">
+                <div id="s5-lane1" class="lane-card">
+                  <div class="lane-head"><span class="lane-title">Hybrid PQC Mode</span><span class="lane-tag">Defense in Depth</span></div>
+                  <div class="algo-slots">
+                    <div class="algo-slot">Classical ECDH</div><div class="algo-slot active-swap">+ ML-KEM</div><div class="algo-slot">Zero Lock-In</div>
+                  </div>
+                </div>
+                <div id="s5-lane2" class="lane-card">
+                  <div class="lane-head"><span class="lane-title">Pure PQC + Diverse Backups</span><span class="lane-tag" style="background:rgba(255,0,127,0.16);color:#FF79BC;">Future-Ready</span></div>
+                  <div class="algo-slots">
+                    <div class="algo-slot active-swap">ML-KEM / ML-DSA</div><div class="algo-slot">Hash / Code Backups</div><div class="algo-slot">Modular Swap</div>
+                  </div>
+                </div>
+              </div>
+              <div style="font-size:18px;color:var(--text-secondary);">
+                <strong style="color:#FFFFFF;">Open-source ecosystem:</strong> Cisco sponsors the <strong style="color:var(--cyan);">OpenSSL Foundation</strong> and contributes to <strong style="color:var(--cyan);">Open Quantum Safe</strong> (OpenSSL &amp; OpenSSH).
+              </div>
+            </div>
+            <div id="s5-right" class="card s5-panel">
+              <div>
+                <div class="badge" style="background:rgba(10,96,255,0.20);border:1px solid rgba(2,200,255,0.45);color:#FFFFFF;margin-bottom:12px;">WHERE CISCO IS HEADED</div>
+                <div class="s2-card-title">Over a Decade of Quantum-Resistant Engineering</div>
+              </div>
+              <div class="roadmap-list">
+                <div id="s5-r1" class="rm-item">
+                  <div class="rm-year">2013</div>
+                  <div><div class="rm-title">Secure Boot PQC Pioneer</div><div class="rm-sub">Cisco began integrating quantum-resistant LDWM signatures into secure boot processes over a decade ago.</div></div>
+                </div>
+                <div id="s5-r2" class="rm-item">
+                  <div class="rm-year">IETF &amp; OQS</div>
+                  <div><div class="rm-title">Driving Global Standards</div><div class="rm-sub">Active standards leadership across IETF, OpenSSL Foundation, and Open Quantum Safe to accelerate PQC availability.</div></div>
+                </div>
+                <div id="s5-r3" class="rm-item featured">
+                  <div class="rm-year" style="color:#FFFFFF;">Mid-2027</div>
+                  <div><div class="rm-title">Core Portfolio Quantum-Safe Target</div><div class="rm-sub" style="color:#E8F4FF;">Quantum-safe communications across the majority of Cisco's core portfolio, aligned with <strong>NIST</strong> &amp; <strong>CNSA 2.0</strong> — and new platforms quantum-safe by design.</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 6: CTA & CLOSING LOCKUP -->
+        <section id="scene-6" class="scene">
+          <div id="s6-actions">
+            <div id="s6-ahead">
+              <div class="eyebrow">CALL TO ACTION · THREE IMMEDIATE STEPS</div>
+              <div class="h2">Move From Reactive Headlines to Strategic Execution</div>
+            </div>
+            <div class="s6-grid">
+              <div id="s6-a1" class="card s6-card"><div class="s6-step-num">01</div><div class="s6-step-title">Establish Visibility</div><div class="s6-step-body">Build your cryptographic inventory (CBOM via Cisco IQ) and run a Quantum Readiness Assessment.</div></div>
+              <div id="s6-a2" class="card s6-card"><div class="s6-step-num">02</div><div class="s6-step-title">Enhance Resilience</div><div class="s6-step-body">Keep infrastructure current, leverage segmentation, and shield with Cisco Live Protect to limit exposure.</div></div>
+              <div id="s6-a3" class="card s6-card"><div class="s6-step-num">03</div><div class="s6-step-title">Prioritize Agility</div><div class="s6-step-body">Build pure and hybrid cryptographic diversity and partner with Cisco to adapt as technology evolves.</div></div>
+            </div>
+          </div>
+          <div id="s6-closing">
+            <div class="closing-ring-wrap">
+              <svg width="280" height="280" viewBox="0 0 280 280">
+                <defs>
+                  <linearGradient id="closeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3070E5"/><stop offset="35%" stop-color="#1ABBE9"/><stop offset="68%" stop-color="#FD017F"/><stop offset="100%" stop-color="#FCA601"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="140" cy="140" r="118" fill="#07182D"/>
+                <g id="s6-ring-rot" transform="rotate(0 140 140)">
+                  <circle id="s6-ring" cx="140" cy="140" r="118" fill="none" stroke="url(#closeGrad)" stroke-width="19" stroke-linecap="round" stroke-dasharray="742" stroke-dashoffset="742"/>
+                </g>
+              </svg>
+              <svg style="position:absolute;width:146px;height:78px;color:#FFFFFF;filter:drop-shadow(0 0 22px rgba(2,200,255,0.38));"><use href="#cisco-logo"/></svg>
+            </div>
+            <div id="s6-title" class="closing-title">Don't Pause. Accelerate.</div>
+            <div id="s6-bar" class="gradient-bar" style="width:300px;"></div>
+            <div id="s6-quote" class="closing-quote">“The math will keep changing. <strong>Your ability to respond effectively is the part you control.</strong>”</div>
+            <div id="s6-cta" class="cta-pill">cisco.com/go/pqc</div>
+            <div id="s6-byline" class="closing-byline">Source: Jonathan Felten, VP Engineering, Security &amp; Trust Organization · Cisco Blogs (Dec 3, 2026)</div>
+          </div>
+        </section>
+
+        <!-- Live Synced Captions -->
+        <div id="caption-box"><div id="caption-text"></div></div>
+
+        <!-- Click-to-Play Overlay -->
+        <div id="start-overlay" role="button" tabindex="0" aria-label="Play Explainer Video">
+          <div class="play-orb-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="start-meta">
+            <div class="sm-title">Watch Interactive Explainer</div>
+            <div class="sm-sub" id="start-duration-meta">Cisco Security Blog · Neural Narration + Ambient Audio</div>
+          </div>
+        </div>
+
+        <div id="footer-meta">
+          <span>© 2026 Cisco and/or its affiliates. All rights reserved.</span>
+          <span>Post-Quantum Cryptography · Security &amp; Trust</span>
+        </div>
+        <div id="bottom-bar"><div id="progress-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Control Dock -->
+  <div id="control-dock">
+    <div id="chapter-strip" class="chapter-strip"></div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <button id="btn-prev" class="icon-btn" title="Previous Chapter (←)">⏮</button>
+        <button id="btn-play" class="icon-btn primary" title="Play / Pause (Space)">▶</button>
+        <button id="btn-next" class="icon-btn" title="Next Chapter (→)">⏭</button>
+        <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+      </div>
+      <div id="scrub-track" role="slider" aria-label="Timeline scrubber">
+        <div class="scrub-rail" id="scrub-rail">
+          <div id="scrub-fill"></div>
+          <div id="scrub-thumb"></div>
+        </div>
+        <div id="scrub-tip">0:00</div>
+      </div>
+      <div class="ctrl-group">
+        <button id="btn-cc" class="icon-btn toggled" title="Toggle Captions (C)">CC</button>
+        <button id="btn-speed" class="icon-btn" title="Playback Speed">1x</button>
+        <button id="btn-mute" class="icon-btn" title="Mute / Unmute (M)">🔊</button>
+        <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"/>
+        <button id="btn-fs" class="icon-btn" title="Fullscreen (F)">⛶</button>
+      </div>
+    </div>
+    <div class="kbd-hint">Space: Play/Pause · ←/→: Chapters · C: Captions · M: Mute · F: Fullscreen</div>
+  </div>
+</div>
+
+<audio id="master-audio" src="assets/pqc-explainer/master_audio.m4a" preload="auto"></audio>
+<script src="assets/pqc-explainer/timeline.js"></script>
+<script>
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const easeOutCubic = x => 1 - Math.pow(1 - clamp01(x), 3);
+const easeOutQuart = x => 1 - Math.pow(1 - clamp01(x), 4);
+const easeInOutCubic = x => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const prog = (t, start, dur) => clamp01((t - start) / Math.max(0.001, dur));
+const lerp = (a, b, p) => a + (b - a) * p;
+
+function setReveal(el, p, dy = 26, scaleFrom = 1) {
+  if (!el) return;
+  const e = easeOutCubic(p);
+  el.style.opacity = e.toFixed(4);
+  el.style.transform = `translate3d(0, ${lerp(dy, 0, e).toFixed(2)}px, 0) scale(${lerp(scaleFrom, 1, e).toFixed(4)})`;
+}
+
+function cubicBezierPt(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  return {
+    x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+    y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y,
+  };
+}
+
+const FALLBACK_TIMELINE = {
+  fps: 30, width: 1920, height: 1080, total_duration: 105.0, total_frames: 3150,
+  scenes: [
+    { index: 0, id: "01_hook", title: "AI Just Stress-Tested PQC", chapter: "THE HEADLINE", start: 0, end: 15, duration: 15, vo_start: 1.05, vo_end: 14.15, vo_duration: 13.1, narration: "Late on November 30, 2026, Anthropic published four research papers from an unreleased Claude model, describing a theoretical quantum shortcut aimed at ML-KEM and ML-DSA." },
+    { index: 1, id: "02_reality_check", title: "No Imminent Threat — Don't Pause", chapter: "REALITY CHECK", start: 15, end: 31, duration: 16, vo_start: 15.55, vo_end: 30.15, vo_duration: 14.6, narration: "The short answer is no — definitely not. Running this shortcut would require more than two to the power of one thousand quantum operations. Don't pause. Accelerate." },
+    { index: 2, id: "03_velocity_deadline", title: "Velocity & Deadlines", chapter: "THE WARNING SIGNAL", start: 31, end: 47, duration: 16, vo_start: 31.55, vo_end: 46.15, vo_duration: 14.6, narration: "AI and quantum computing are accelerating scrutiny velocity. Starting March 15, 2027, Chrome intends to stop trusting ECDSA P-256 CA certificate chains." },
+    { index: 3, id: "04_inventory_assess", title: "Step 1: Inventory & Assess", chapter: "STEP 1 · VISIBILITY", start: 47, end: 63, duration: 16, vo_start: 47.55, vo_end: 62.15, vo_duration: 14.6, narration: "Build a cryptographic inventory. Cisco IQ surfaces assets via CBOM, and the Quantum Readiness Assessment delivers a validated 90-day execution plan." },
+    { index: 4, id: "05_resilience", title: "Step 2: Resilient Infrastructure", chapter: "STEP 2 · RESILIENCE", start: 63, end: 77, duration: 14, vo_start: 63.55, vo_end: 76.15, vo_duration: 12.6, narration: "Keep systems current, invest in hardware root of trust, and shrink the blast radius with segmentation and Cisco Live Protect." },
+    { index: 5, id: "06_agility_roadmap", title: "Step 3: Crypto Agility & Roadmap", chapter: "STEP 3 · CRYPTO AGILITY", start: 77, end: 92, duration: 15, vo_start: 77.55, vo_end: 91.15, vo_duration: 13.6, narration: "Plan for crypto agility with pure and hybrid PQC. Cisco targets quantum-safe core portfolio communications by mid-2027." },
+    { index: 6, id: "07_cta", title: "Don't Pause. Accelerate.", chapter: "TAKE ACTION", start: 92, end: 105, duration: 13, vo_start: 92.55, vo_end: 102.6, vo_duration: 10.05, narration: "Establish visibility, enhance resilience, prioritize agility. Learn more at cisco.com/go/pqc." }
+  ]
+};
+
+const params = new URLSearchParams(window.location.search);
+const isRenderMode = params.get('render') === '1';
+const isEmbedMode = params.get('embed') === '1';
+if (isRenderMode) document.body.classList.add('render-mode');
+if (isEmbedMode) document.body.classList.add('embed-mode');
+
+window.__TIMELINE = window.__PRELOADED_TIMELINE || FALLBACK_TIMELINE;
+
+function buildCaptionChunks(sc) {
+  const raw = (sc.narration || "").trim();
+  if (!raw) return [];
+  const sentences = raw.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) || [raw];
+  const chunks = [];
+  for (const sent of sentences) {
+    const clean = sent.trim();
+    if (clean.length <= 105) chunks.push(clean);
+    else {
+      const words = clean.split(/\s+/);
+      const mid = Math.ceil(words.length / 2);
+      chunks.push(words.slice(0, mid).join(' '));
+      chunks.push(words.slice(mid).join(' '));
+    }
+  }
+  const totalChars = chunks.reduce((a, b) => a + b.length, 0) || 1;
+  const voStart = sc.vo_start ?? sc.start;
+  const voEnd = sc.vo_end ?? sc.end;
+  const voSpan = Math.max(0.5, voEnd - voStart);
+  let cursor = voStart;
+  return chunks.map(txt => {
+    const dur = (txt.length / totalChars) * voSpan;
+    const item = { start: cursor, end: cursor + dur, text: txt };
+    cursor += dur;
+    return item;
+  });
+}
+
+let captionCache = [];
+function rebuildCaptionCache() {
+  captionCache = (window.__TIMELINE?.scenes || []).map(buildCaptionChunks);
+}
+rebuildCaptionCache();
+
+window.setTimeline = function(tl) {
+  window.__TIMELINE = tl;
+  rebuildCaptionCache();
+  if (!isRenderMode) buildPlayerChrome();
+};
+
+window.renderAtTime = function(globalT) {
+  const tl = window.__TIMELINE;
+  if (!tl) return;
+  const totalDur = tl.total_duration;
+  const t = Math.max(0, Math.min(totalDur, globalT));
+
+  document.getElementById('progress-fill').style.width = `${(t / totalDur * 100).toFixed(3)}%`;
+  document.getElementById('orb1').style.transform = `translate3d(${(Math.sin(t * 0.28) * 40).toFixed(1)}px, ${(Math.cos(t * 0.22) * 30).toFixed(1)}px, 0)`;
+  document.getElementById('orb2').style.transform = `translate3d(${(Math.cos(t * 0.24) * 45).toFixed(1)}px, ${(Math.sin(t * 0.30) * 35).toFixed(1)}px, 0)`;
+  document.getElementById('orb3').style.transform = `translate3d(${(Math.sin(t * 0.35 + 1.2) * 50).toFixed(1)}px, ${(Math.cos(t * 0.26) * 25).toFixed(1)}px, 0)`;
+
+  let activeIdx = tl.scenes.length - 1;
+  for (let i = 0; i < tl.scenes.length; i++) {
+    if (t < tl.scenes[i].end) { activeIdx = i; break; }
+  }
+  const sc = tl.scenes[activeIdx];
+  const lt = Math.max(0, t - sc.start);
+  const d = sc.duration;
+  const p = clamp01(lt / d);
+
+  const fadeIn = activeIdx === 0 ? easeOutCubic(prog(lt, 0, 0.50)) : easeOutCubic(prog(lt, 0, 0.42));
+  const fadeOut = activeIdx === tl.scenes.length - 1 ? 1.0 : (1.0 - easeInOutCubic(prog(lt, d - 0.40, 0.40)));
+  const sceneAlpha = fadeIn * fadeOut;
+
+  for (let i = 0; i < tl.scenes.length; i++) {
+    const el = document.getElementById(`scene-${i}`);
+    if (!el) continue;
+    if (i === activeIdx) {
+      el.classList.add('active');
+      el.style.opacity = sceneAlpha.toFixed(4);
+    } else {
+      el.classList.remove('active');
+    }
+  }
+
+  const pill = document.getElementById('chapter-pill');
+  const topLogo = document.getElementById('top-logo');
+  const isClosing = (activeIdx === tl.scenes.length - 1 && p > 0.50);
+  if (activeIdx === 0 || isClosing) {
+    pill.style.opacity = '0';
+  } else {
+    pill.style.opacity = (sceneAlpha * 0.96).toFixed(3);
+    document.getElementById('chapter-text').textContent = sc.chapter || sc.title;
+  }
+  topLogo.style.opacity = (activeIdx === 0 || isClosing) ? '0' : '0.92';
+
+  if (!isRenderMode) {
+    const capEl = document.getElementById('caption-text');
+    const chunks = captionCache[activeIdx] || [];
+    const activeChunk = chunks.find(c => t >= c.start - 0.08 && t <= c.end + 0.25);
+    if (activeChunk) {
+      capEl.textContent = activeChunk.text;
+      capEl.classList.add('visible');
+    } else {
+      capEl.classList.remove('visible');
+    }
+  }
+
+  if (activeIdx === 0) renderScene0(lt, d, p, t);
+  else if (activeIdx === 1) renderScene1(lt, d, p, t);
+  else if (activeIdx === 2) renderScene2(lt, d, p, t);
+  else if (activeIdx === 3) renderScene3(lt, d, p, t);
+  else if (activeIdx === 4) renderScene4(lt, d, p, t);
+  else if (activeIdx === 5) renderScene5(lt, d, p, t);
+  else if (activeIdx === 6) renderScene6(lt, d, p, t);
+};
+
+function renderScene0(lt, d) {
+  setReveal(document.getElementById('s0-pill'), prog(lt, 0.10, 0.55), 18);
+  setReveal(document.getElementById('s0-t1'), prog(lt, 0.22, 0.65), 68);
+  setReveal(document.getElementById('s0-t2'), prog(lt, 0.36, 0.65), 68);
+  setReveal(document.getElementById('s0-t3'), prog(lt, 0.50, 0.65), 68);
+  const barP = easeOutQuart(prog(lt, 0.72, 0.70));
+  const bar = document.getElementById('s0-bar');
+  bar.style.opacity = barP.toFixed(4);
+  bar.style.transform = `scaleX(${Math.max(0.01, barP).toFixed(4)})`;
+  setReveal(document.getElementById('s0-sub'), prog(lt, 0.95, 0.70), 22);
+  setReveal(document.getElementById('s0-tag1'), prog(lt, d * 0.22, 0.55), 22);
+  setReveal(document.getElementById('s0-tag2'), prog(lt, d * 0.36, 0.55), 22);
+  setReveal(document.getElementById('s0-tag3'), prog(lt, d * 0.48, 0.55), 22);
+  const ringP = easeOutQuart(prog(lt, 0.25, 1.40));
+  document.getElementById('s0-ring').setAttribute('stroke-dashoffset', (1533 * (1 - ringP)).toFixed(2));
+  document.getElementById('s0-ring-rot').setAttribute('transform', `rotate(${(lt * 11).toFixed(2)} 280 280)`);
+  setReveal(document.getElementById('s0-logo'), prog(lt, 0.55, 0.75), 14, 0.92);
+  const w1 = (lt * 0.48) % 1, w2 = ((lt * 0.48) + 0.5) % 1;
+  const w1El = document.getElementById('s0-wave1'), w2El = document.getElementById('s0-wave2');
+  w1El.setAttribute('r', (35 + w1 * 195).toFixed(1));
+  w1El.setAttribute('opacity', ((1 - w1) * 0.75 * ringP).toFixed(3));
+  w2El.setAttribute('r', (35 + w2 * 195).toFixed(1));
+  w2El.setAttribute('opacity', ((1 - w2) * 0.65 * ringP).toFixed(3));
+  const pauseP = prog(lt, d * 0.66, 0.60);
+  const pulse = pauseP > 0.9 ? (1 + 0.03 * Math.sin(lt * 6)) : 1;
+  const chip = document.getElementById('s0-pause-chip');
+  chip.style.opacity = easeOutCubic(pauseP).toFixed(4);
+  chip.style.transform = `translate3d(0, ${lerp(24, 0, easeOutCubic(pauseP)).toFixed(1)}px, 0) scale(${pulse.toFixed(4)})`;
+}
+
+function renderScene1(lt, d) {
+  setReveal(document.getElementById('s1-head'), prog(lt, 0.06, 0.50), 22);
+  setReveal(document.getElementById('s1-math'), prog(lt, 0.22, 0.65), 28, 0.97);
+  setReveal(document.getElementById('s1-bench'), prog(lt, d * 0.34, 0.65), 28, 0.97);
+  setReveal(document.getElementById('s1-joint'), prog(lt, d * 0.56, 0.65), 28, 0.97);
+  const expP = easeOutQuart(prog(lt, 0.45, 1.55));
+  document.getElementById('s1-exp').innerHTML = `&gt; 2<sup>${Math.max(10, Math.round(1000 * expP))}</sup>`;
+  document.getElementById('s1-bar1').style.width = `${(32 * easeOutQuart(prog(lt, d * 0.14, 1.10))).toFixed(1)}%`;
+  document.getElementById('s1-bar2').style.width = `${(98 * easeOutQuart(prog(lt, d * 0.24, 1.25))).toFixed(1)}%`;
+  setReveal(document.getElementById('s1-mlkem'), prog(lt, d * 0.40, 0.50), 16);
+  setReveal(document.getElementById('s1-mldsa'), prog(lt, d * 0.48, 0.50), 16);
+  setReveal(document.getElementById('s1-verdict'), prog(lt, d * 0.68, 0.55), 18, 0.95);
+}
+
+function renderScene2(lt, d, p) {
+  setReveal(document.getElementById('s2-head'), prog(lt, 0.06, 0.50), 22);
+  setReveal(document.getElementById('s2-left'), prog(lt, 0.18, 0.65), 28, 0.97);
+  setReveal(document.getElementById('s2-right'), prog(lt, d * 0.34, 0.65), 28, 0.97);
+  const cP = easeOutCubic(prog(lt, 0.45, 2.10));
+  document.getElementById('s2-curve').setAttribute('stroke-dashoffset', (760 * (1 - cP)).toFixed(2));
+  document.getElementById('s2-area').setAttribute('opacity', (cP * 0.9).toFixed(3));
+  const dot = document.getElementById('s2-dot');
+  if (cP > 0.02) {
+    const segT = cP < 0.6 ? (cP / 0.6) : ((cP - 0.6) / 0.4);
+    const pt = cP < 0.6
+      ? cubicBezierPt({x:48,y:250}, {x:210,y:246}, {x:360,y:226}, {x:480,y:165}, segT)
+      : cubicBezierPt({x:480,y:165}, {x:580,y:112}, {x:650,y:66}, {x:712,y:36}, segT);
+    dot.setAttribute('cx', pt.x.toFixed(1));
+    dot.setAttribute('cy', pt.y.toFixed(1));
+    dot.setAttribute('opacity', '1');
+  } else dot.setAttribute('opacity', '0');
+  setReveal(document.getElementById('s2-chain'), prog(lt, d * 0.50, 0.55), 18);
+  setReveal(document.getElementById('s2-n1'), prog(lt, d * 0.55, 0.45), 12);
+  setReveal(document.getElementById('s2-n2'), prog(lt, d * 0.63, 0.45), 12);
+  setReveal(document.getElementById('s2-n3'), prog(lt, d * 0.71, 0.45), 12);
+  const statusEl = document.getElementById('s2-scan-status');
+  statusEl.textContent = p > 0.76 ? "Action: Replace P-256 CA Keys" : "Inspecting intermediates...";
+  statusEl.style.color = p > 0.76 ? "#02C8FF" : "#FF9000";
+}
+
+function renderScene3(lt, d) {
+  setReveal(document.getElementById('s3-head'), prog(lt, 0.06, 0.50), 22);
+  setReveal(document.getElementById('s3-c1'), prog(lt, 0.18, 0.60), 28, 0.97);
+  setReveal(document.getElementById('s3-c2'), prog(lt, d * 0.36, 0.60), 28, 0.97);
+  setReveal(document.getElementById('s3-c3'), prog(lt, d * 0.58, 0.60), 28, 0.97);
+  document.getElementById('s3-b1').style.width = `${(74 * easeOutQuart(prog(lt, d * 0.42, 1.0))).toFixed(1)}%`;
+  document.getElementById('s3-b2').style.width = `${(88 * easeOutQuart(prog(lt, d * 0.48, 1.0))).toFixed(1)}%`;
+  document.getElementById('s3-b3').style.width = `${(64 * easeOutQuart(prog(lt, d * 0.54, 1.0))).toFixed(1)}%`;
+  setReveal(document.getElementById('s3-plan'), prog(lt, d * 0.66, 0.55), 16, 0.95);
+  setReveal(document.getElementById('s3-banner'), prog(lt, d * 0.74, 0.55), 18);
+}
+
+function renderScene4(lt, d) {
+  setReveal(document.getElementById('s4-head'), prog(lt, 0.06, 0.50), 22);
+  setReveal(document.getElementById('s4-c1'), prog(lt, 0.18, 0.60), 30, 0.96);
+  setReveal(document.getElementById('s4-c2'), prog(lt, d * 0.28, 0.60), 30, 0.96);
+  setReveal(document.getElementById('s4-c3'), prog(lt, d * 0.50, 0.60), 30, 0.96);
+  document.getElementById('s4-ring1').setAttribute('stroke-dashoffset', (352 * (1 - easeOutQuart(prog(lt, 0.35, 1.35)))).toFixed(2));
+  const pulseT = (lt * 0.65) % 1;
+  const pulseEl = document.getElementById('s4-pulse');
+  pulseEl.setAttribute('r', (18 + pulseT * 46).toFixed(1));
+  pulseEl.setAttribute('opacity', ((1 - pulseT) * 0.85).toFixed(3));
+  setReveal(document.getElementById('s4-quote'), prog(lt, d * 0.70, 0.55), 20);
+}
+
+function renderScene5(lt, d) {
+  setReveal(document.getElementById('s5-head'), prog(lt, 0.06, 0.50), 22);
+  setReveal(document.getElementById('s5-left'), prog(lt, 0.16, 0.62), 28, 0.97);
+  setReveal(document.getElementById('s5-right'), prog(lt, d * 0.38, 0.62), 28, 0.97);
+  setReveal(document.getElementById('s5-lane1'), prog(lt, d * 0.12, 0.55), 18);
+  setReveal(document.getElementById('s5-lane2'), prog(lt, d * 0.24, 0.55), 18);
+  setReveal(document.getElementById('s5-r1'), prog(lt, d * 0.44, 0.55), 18);
+  setReveal(document.getElementById('s5-r2'), prog(lt, d * 0.56, 0.55), 18);
+  setReveal(document.getElementById('s5-r3'), prog(lt, d * 0.66, 0.60), 20, 0.96);
+}
+
+function renderScene6(lt, d, p) {
+  const actWrap = document.getElementById('s6-actions');
+  const closeWrap = document.getElementById('s6-closing');
+  const actOut = 1 - easeInOutCubic(prog(p, 0.46, 0.08));
+  actWrap.style.opacity = actOut.toFixed(4);
+  actWrap.style.transform = `translate3d(0, ${lerp(0, -24, 1 - actOut).toFixed(1)}px, 0)`;
+  setReveal(document.getElementById('s6-ahead'), prog(lt, 0.06, 0.50), 20);
+  setReveal(document.getElementById('s6-a1'), prog(lt, d * 0.06, 0.55), 24, 0.96);
+  setReveal(document.getElementById('s6-a2'), prog(lt, d * 0.18, 0.55), 24, 0.96);
+  setReveal(document.getElementById('s6-a3'), prog(lt, d * 0.28, 0.55), 24, 0.96);
+  const closeIn = easeOutCubic(prog(p, 0.52, 0.08));
+  closeWrap.style.opacity = closeIn.toFixed(4);
+  const ringP = easeOutQuart(prog(p, 0.52, 0.15));
+  document.getElementById('s6-ring').setAttribute('stroke-dashoffset', (742 * (1 - ringP)).toFixed(2));
+  document.getElementById('s6-ring-rot').setAttribute('transform', `rotate(${(lt * 15).toFixed(2)} 140 140)`);
+  setReveal(document.getElementById('s6-title'), prog(p, 0.56, 0.10), 24);
+  setReveal(document.getElementById('s6-bar'), prog(p, 0.60, 0.08), 10);
+  setReveal(document.getElementById('s6-quote'), prog(p, 0.64, 0.10), 20);
+  setReveal(document.getElementById('s6-cta'), prog(p, 0.72, 0.10), 20, 0.95);
+  setReveal(document.getElementById('s6-byline'), prog(p, 0.78, 0.10), 14);
+}
+
+/* =========================================================
+   INTERACTIVE PLAYER ENGINE
+========================================================= */
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+}
+
+function fitStageToViewport() {
+  if (isRenderMode) return;
+  const vp = document.getElementById('stage-viewport');
+  const scaler = document.getElementById('stage-scaler');
+  const stage = document.getElementById('stage');
+  const padX = isEmbedMode ? 24 : 40;
+  const padY = isEmbedMode ? 14 : 24;
+  const availW = Math.max(320, vp.clientWidth - padX);
+  const availH = Math.max(180, vp.clientHeight - padY);
+  const scale = Math.min(availW / 1920, availH / 1080);
+  scaler.style.width = `${Math.round(1920 * scale)}px`;
+  scaler.style.height = `${Math.round(1080 * scale)}px`;
+  stage.style.transformOrigin = 'top left';
+  stage.style.transform = `scale(${scale.toFixed(5)})`;
+}
+
+const player = {
+  playing: false,
+  currentTime: 0,
+  rate: 1.0,
+  captionsOn: true,
+  useAudioClock: false,
+  lastRafMs: 0,
+  audio: document.getElementById('master-audio'),
+};
+
+function buildPlayerChrome() {
+  const tl = window.__TIMELINE;
+  if (!tl) return;
+  const strip = document.getElementById('chapter-strip');
+  const rail = document.getElementById('scrub-rail');
+  strip.innerHTML = '';
+  rail.querySelectorAll('.scrub-tick').forEach(n => n.remove());
+
+  if (!isEmbedMode) {
+    const back = document.createElement('a');
+    back.id = 'back-nav-link';
+    back.className = 'nav-back-pill';
+    back.href = 'index.html?open=pqc';
+    back.textContent = '← PQC Guide';
+    strip.appendChild(back);
+  }
+
+  const shortNames = [
+    '1. Headline', '2. Reality Check', '3. Deadlines',
+    '4. Inventory', '5. Resilience', '6. Agility', '7. Take Action',
+  ];
+
+  tl.scenes.forEach((sc, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'chap-btn';
+    btn.dataset.idx = String(idx);
+    btn.textContent = shortNames[idx] || `${idx + 1}. ${sc.title}`;
+    btn.addEventListener('click', () => seekTo(sc.start + 0.02, true));
+    strip.appendChild(btn);
+
+    if (idx > 0) {
+      const tick = document.createElement('div');
+      tick.className = 'scrub-tick';
+      tick.style.left = `${(sc.start / tl.total_duration * 100).toFixed(2)}%`;
+      rail.appendChild(tick);
+    }
+  });
+
+  const metaEl = document.getElementById('start-duration-meta');
+  if (metaEl) {
+    metaEl.textContent = `Cisco Security Blog · ${fmtTime(tl.total_duration)} · Narrated Interactive Explainer`;
+  }
+  updateDockUI(player.currentTime);
+}
+
+function updateDockUI(t) {
+  const tl = window.__TIMELINE;
+  if (!tl) return;
+  const pct = clamp01(t / tl.total_duration) * 100;
+  document.getElementById('scrub-fill').style.width = `${pct.toFixed(3)}%`;
+  document.getElementById('scrub-thumb').style.left = `${pct.toFixed(3)}%`;
+  document.getElementById('time-readout').textContent = `${fmtTime(t)} / ${fmtTime(tl.total_duration)}`;
+  document.getElementById('btn-play').textContent = player.playing ? '❚❚' : '▶';
+
+  let activeIdx = tl.scenes.length - 1;
+  for (let i = 0; i < tl.scenes.length; i++) {
+    if (t < tl.scenes[i].end) { activeIdx = i; break; }
+  }
+  document.querySelectorAll('#chapter-strip .chap-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === activeIdx);
+  });
+}
+
+function seekTo(sec, autoPlay = false) {
+  const tl = window.__TIMELINE;
+  const clamped = Math.max(0, Math.min(tl.total_duration, sec));
+  player.currentTime = clamped;
+  if (player.audio && player.audio.readyState >= 1) {
+    try { player.audio.currentTime = Math.min(clamped, Math.max(0, (player.audio.duration || clamped) - 0.05)); } catch (_) {}
+  }
+  window.renderAtTime(player.currentTime);
+  updateDockUI(player.currentTime);
+  if (autoPlay && !player.playing) startPlayback();
+}
+
+function startPlayback() {
+  const tl = window.__TIMELINE;
+  document.getElementById('start-overlay').classList.add('hidden');
+  if (player.currentTime >= tl.total_duration - 0.1) player.currentTime = 0;
+  player.playing = true;
+  player.lastRafMs = performance.now();
+
+  if (player.audio) {
+    player.audio.playbackRate = player.rate;
+    try { player.audio.currentTime = player.currentTime; } catch (_) {}
+    const p = player.audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => { player.useAudioClock = true; }).catch(() => { player.useAudioClock = false; });
+    }
+  }
+  updateDockUI(player.currentTime);
+}
+
+function pausePlayback() {
+  player.playing = false;
+  if (player.audio) { try { player.audio.pause(); } catch (_) {} }
+  updateDockUI(player.currentTime);
+}
+
+function togglePlayback() {
+  if (player.playing) pausePlayback();
+  else startPlayback();
+}
+
+function jumpChapter(delta) {
+  const tl = window.__TIMELINE;
+  let activeIdx = tl.scenes.length - 1;
+  for (let i = 0; i < tl.scenes.length; i++) {
+    if (player.currentTime < tl.scenes[i].end) { activeIdx = i; break; }
+  }
+  const target = Math.max(0, Math.min(tl.scenes.length - 1, activeIdx + delta));
+  seekTo(tl.scenes[target].start + 0.02, player.playing);
+}
+
+function tick(now) {
+  const tl = window.__TIMELINE;
+  if (player.playing && tl) {
+    if (player.useAudioClock && player.audio && !player.audio.paused && !player.audio.ended) {
+      player.currentTime = Math.min(tl.total_duration, player.audio.currentTime);
+    } else {
+      const dt = Math.min(0.1, (now - player.lastRafMs) / 1000) * player.rate;
+      player.currentTime += dt;
+    }
+    player.lastRafMs = now;
+    if (player.currentTime >= tl.total_duration) {
+      player.currentTime = tl.total_duration;
+      pausePlayback();
+    }
+    window.renderAtTime(player.currentTime);
+    updateDockUI(player.currentTime);
+  }
+  requestAnimationFrame(tick);
+}
+
+if (!isRenderMode) {
+  buildPlayerChrome();
+  fitStageToViewport();
+  window.addEventListener('resize', fitStageToViewport);
+
+  player.currentTime = 0;
+  window.renderAtTime(2.8);
+  updateDockUI(0);
+
+  const startOverlay = document.getElementById('start-overlay');
+  startOverlay.addEventListener('click', () => { player.currentTime = 0; startPlayback(); });
+  startOverlay.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); player.currentTime = 0; startPlayback(); }
+  });
+
+  document.getElementById('btn-play').addEventListener('click', togglePlayback);
+  document.getElementById('btn-prev').addEventListener('click', () => jumpChapter(-1));
+  document.getElementById('btn-next').addEventListener('click', () => jumpChapter(1));
+
+  document.getElementById('btn-cc').addEventListener('click', () => {
+    player.captionsOn = !player.captionsOn;
+    document.getElementById('btn-cc').classList.toggle('toggled', player.captionsOn);
+    document.getElementById('caption-box').classList.toggle('off', !player.captionsOn);
+  });
+
+  const speeds = [1.0, 1.25, 0.85];
+  let speedIdx = 0;
+  document.getElementById('btn-speed').addEventListener('click', () => {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    player.rate = speeds[speedIdx];
+    if (player.audio) player.audio.playbackRate = player.rate;
+    document.getElementById('btn-speed').textContent = `${player.rate}x`;
+  });
+
+  const volSlider = document.getElementById('vol-slider');
+  const btnMute = document.getElementById('btn-mute');
+  function syncVolUI() {
+    btnMute.textContent = (player.audio.muted || player.audio.volume === 0) ? '🔇' : '🔊';
+  }
+  btnMute.addEventListener('click', () => { player.audio.muted = !player.audio.muted; syncVolUI(); });
+  volSlider.addEventListener('input', () => {
+    player.audio.volume = parseFloat(volSlider.value);
+    player.audio.muted = player.audio.volume === 0;
+    syncVolUI();
+  });
+
+  document.getElementById('btn-fs').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  const scrubTrack = document.getElementById('scrub-track');
+  const scrubTip = document.getElementById('scrub-tip');
+  let scrubbing = false;
+  function scrubFromClientX(clientX) {
+    const rect = scrubTrack.getBoundingClientRect();
+    return clamp01((clientX - rect.left) / rect.width) * window.__TIMELINE.total_duration;
+  }
+  scrubTrack.addEventListener('pointerdown', e => {
+    scrubbing = true;
+    scrubTrack.setPointerCapture(e.pointerId);
+    document.getElementById('start-overlay').classList.add('hidden');
+    seekTo(scrubFromClientX(e.clientX), false);
+  });
+  scrubTrack.addEventListener('pointermove', e => {
+    const rect = scrubTrack.getBoundingClientRect();
+    const frac = clamp01((e.clientX - rect.left) / rect.width);
+    const tl = window.__TIMELINE;
+    const tHover = frac * tl.total_duration;
+    let sc = tl.scenes[tl.scenes.length - 1];
+    for (const s of tl.scenes) { if (tHover < s.end) { sc = s; break; } }
+    scrubTip.style.left = `${(frac * 100).toFixed(2)}%`;
+    scrubTip.textContent = `${fmtTime(tHover)} · ${sc.title}`;
+    if (scrubbing) seekTo(tHover, false);
+  });
+  scrubTrack.addEventListener('pointerup', () => { scrubbing = false; });
+
+  window.addEventListener('keydown', e => {
+    if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'Escape' && isEmbedMode) {
+      e.preventDefault();
+      pausePlayback();
+      try { window.parent.postMessage({ type: 'cpn-pqc-explainer-close' }, '*'); } catch (_) {}
+      return;
+    }
+    if (e.code === 'Space') { e.preventDefault(); togglePlayback(); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); jumpChapter(-1); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); jumpChapter(1); }
+    else if (e.key.toLowerCase() === 'c') document.getElementById('btn-cc').click();
+    else if (e.key.toLowerCase() === 'm') document.getElementById('btn-mute').click();
+    else if (e.key.toLowerCase() === 'f') document.getElementById('btn-fs').click();
+  });
+
+  document.getElementById('stage').addEventListener('click', e => {
+    if (e.target.closest('#start-overlay')) return;
+    togglePlayback();
+  });
+
+  requestAnimationFrame(tick);
+} else {
+  window.renderAtTime(0);
+}
+</script>
+</body>
+</html>
