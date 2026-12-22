@@ -762,14 +762,14 @@ body.acq-open #first-path {
 
 .acq-year-tick {
   position: absolute;
-  top: calc(50% - 148px);
+  top: calc(50% - 196px);
   transform: translateX(-50%);
   font-size: 10px;
   font-weight: 700;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--muted);
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.58;
 }
 
 .acq-year-tick::after {
@@ -778,13 +778,34 @@ body.acq-open #first-path {
   left: 50%;
   top: 100%;
   width: 1px;
-  height: 142px;
+  height: 190px;
   margin-top: 4px;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, rgba(2, 200, 255, 0.16), transparent);
+  background: linear-gradient(180deg, rgba(2, 200, 255, 0.14), transparent);
 }
 
-/* ── Year skyline columns (overview) & compact markers (explore) ──── */
+/* Whisper-faint suspension cable linking skyline peaks */
+.acq-bridge-cables {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.acq-bridge-cables path {
+  fill: none;
+  stroke: rgba(2, 200, 255, 0.22);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+[data-theme="light"] .acq-bridge-cables path {
+  stroke: rgba(0, 110, 143, 0.24);
+}
+
+/* ── Year skyline pillars (overview) & compact markers (explore) ──── */
 
 .acq-year-marker,
 .acq-overflow-marker {
@@ -793,86 +814,127 @@ body.acq-open #first-path {
   font-family: inherit;
 }
 
-/* Skyline column: rises cleanly upward from the spine so height encodes deal
-   count and labels remain crisp at 9–10px without transform downscaling. */
+/* Cisco-bridge skyline pillar: linear deal-count height, sleek stadium pill
+   geometry, Cisco Blue/Cyan palette, and subtle mirrored reflection below spine. */
 .acq-year-marker.skyline {
-  width: var(--bar-w, 22px);
+  z-index: 2;
+  width: var(--bar-w, 20px);
   height: var(--bar-h, 48px);
-  padding: 4px 1px 3px;
-  border: 1px solid color-mix(in srgb, var(--acq-era-color, #02c8ff) 52%, rgba(255, 255, 255, 0.12));
-  border-bottom: 2px solid var(--acq-era-color, #02c8ff);
-  border-radius: 6px 6px 2px 2px;
+  padding: 4px 1px 4px;
+  border: 1px solid rgba(2, 200, 255, 0.52);
+  border-radius: 999px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   color: var(--text);
   background: linear-gradient(180deg,
-    color-mix(in srgb, var(--acq-era-color, #02c8ff) 32%, rgba(9, 22, 42, 0.92)) 0%,
-    rgba(7, 20, 38, 0.88) 100%);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-  transform: translate3d(calc(var(--tx, 0) - 50%), calc(var(--ty, 0) - 100% - 4px), 0);
+    rgba(2, 200, 255, 0.34) 0%,
+    rgba(4, 159, 217, 0.22) 52%,
+    rgba(10, 96, 255, 0.28) 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translate3d(calc(var(--tx, 0) - 50%), calc(var(--ty, 0) - 100% - 6px), 0);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+/* Subtle mirrored water/bridge reflection below the spine */
+.acq-year-marker.skyline::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: calc(100% + 10px);
+  height: var(--reflect-h, 16px);
+  border-radius: 999px;
+  background: linear-gradient(180deg,
+    rgba(2, 200, 255, 0.32) 0%,
+    rgba(4, 159, 217, 0.1) 58%,
+    transparent 100%);
+  pointer-events: none;
 }
 
 .acq-year-marker.skyline:hover,
 .acq-year-marker.skyline:focus-visible {
-  border-color: #02c8ff;
-  filter: brightness(1.18);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--acq-era-color, #02c8ff) 45%, transparent);
-  outline: 2px solid rgba(2, 200, 255, 0.35);
-  outline-offset: 1px;
+  border-color: #5ee2ff;
+  filter: brightness(1.22);
+  box-shadow: 0 0 20px rgba(2, 200, 255, 0.45);
+  outline: 2px solid rgba(2, 200, 255, 0.38);
+  outline-offset: 2px;
   z-index: 4;
 }
 
 .acq-year-marker.skyline.acq-year-marker--heavy {
-  border-top: 2px solid #ff9000;
-  border-color: rgba(255, 144, 0, 0.65);
-  background: linear-gradient(180deg,
-    rgba(255, 144, 0, 0.28) 0%,
-    color-mix(in srgb, var(--acq-era-color, #02c8ff) 22%, rgba(9, 22, 42, 0.92)) 100%);
+  border-color: rgba(2, 200, 255, 0.78);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.34),
+    0 -2px 12px rgba(255, 144, 0, 0.22),
+    inset 0 2px 0 rgba(255, 184, 77, 0.55);
 }
 
 .acq-year-marker.skyline .acq-year-marker-count {
   min-width: 15px;
-  height: 14px;
-  padding: 0 3px;
+  height: 15px;
+  padding: 0 2px;
   border-radius: 999px;
   display: grid;
   place-items: center;
   font-size: 8.5px;
   font-weight: 800;
-  color: #061425;
-  background: var(--acq-era-color, #02c8ff);
+  color: #041527;
+  background: #02c8ff;
   line-height: 1;
 }
 
 .acq-year-marker.skyline.acq-year-marker--heavy .acq-year-marker-count {
   background: #ff9000;
   color: #1f1100;
+  box-shadow: 0 0 8px rgba(255, 144, 0, 0.65);
 }
 
 .acq-year-marker.skyline .acq-year-marker-year {
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 700;
   line-height: 1;
-  color: var(--text);
+  color: rgba(235, 246, 255, 0.92);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 [data-theme="light"] .acq-year-marker.skyline {
   background: linear-gradient(180deg,
-    color-mix(in srgb, var(--acq-era-color, #02c8ff) 22%, #ffffff) 0%,
-    #f6f9fd 100%);
-  border-color: color-mix(in srgb, var(--acq-era-color, #02c8ff) 48%, rgba(7, 24, 45, 0.16));
-  box-shadow: 0 3px 10px rgba(7, 24, 45, 0.08);
-  color: #0f2744;
+    rgba(4, 159, 217, 0.26) 0%,
+    rgba(4, 159, 217, 0.14) 55%,
+    rgba(10, 96, 255, 0.16) 100%);
+  border-color: rgba(0, 110, 143, 0.52);
+  box-shadow: 0 3px 10px rgba(7, 24, 45, 0.1);
+  color: #06314a;
+}
+
+[data-theme="light"] .acq-year-marker.skyline::after {
+  background: linear-gradient(180deg,
+    rgba(4, 159, 217, 0.24) 0%,
+    rgba(4, 159, 217, 0.06) 60%,
+    transparent 100%);
+}
+
+[data-theme="light"] .acq-year-marker.skyline .acq-year-marker-year {
+  color: #06314a;
+}
+
+[data-theme="light"] .acq-year-marker.skyline .acq-year-marker-count {
+  background: #049fd9;
+  color: #ffffff;
 }
 
 [data-theme="light"] .acq-year-marker.skyline.acq-year-marker--heavy {
-  background: linear-gradient(180deg, rgba(255, 144, 0, 0.24) 0%, #fffaf2 100%);
-  border-color: rgba(217, 119, 6, 0.65);
+  border-color: rgba(0, 110, 143, 0.72);
+  box-shadow: 0 3px 10px rgba(7, 24, 45, 0.12), inset 0 2px 0 rgba(217, 119, 6, 0.55);
+}
+
+[data-theme="light"] .acq-year-marker.skyline.acq-year-marker--heavy .acq-year-marker-count {
+  background: #d97706;
+  color: #ffffff;
+  box-shadow: none;
 }
 
 /* Compact circular year marker used in explore mode */

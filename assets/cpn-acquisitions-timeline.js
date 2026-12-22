@@ -564,13 +564,66 @@
     }
   }
 
+  function renderBridgeCables(inner, points, mid) {
+    if (points.length < 3) return;
+    const peaks = [];
+    for (let i = 0; i < points.length; i += 1) {
+      const prev = points[i - 1];
+      const curr = points[i];
+      const next = points[i + 1];
+      const isEdge = i === 0 || i === points.length - 1;
+      const isLocalPeak = curr.count >= 10 &&
+        (!prev || curr.count >= prev.count) &&
+        (!next || curr.count >= next.count);
+      if (isEdge || isLocalPeak) peaks.push(curr);
+    }
+    if (peaks.length < 2) return;
+
+    // Deduplicate adjacent peaks that are within 2 years of each other, keeping the taller one
+    const towers = [];
+    peaks.forEach(p => {
+      const last = towers[towers.length - 1];
+      if (last && p.year - last.year <= 2 && p !== peaks[peaks.length - 1]) {
+        if (p.count > last.count) towers[towers.length - 1] = p;
+      } else {
+        towers.push(p);
+      }
+    });
+    if (towers.length < 2) return;
+
+    const maxX = Math.max(...points.map(p => p.x)) + 80;
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "acq-bridge-cables");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("width", String(Math.ceil(maxX)));
+    svg.setAttribute("height", String(Math.ceil(mid * 2)));
+    svg.setAttribute("viewBox", `0 0 ${Math.ceil(maxX)} ${Math.ceil(mid * 2)}`);
+
+    let d = `M ${towers[0].x.toFixed(1)} ${towers[0].tipY.toFixed(1)}`;
+    for (let i = 0; i < towers.length - 1; i += 1) {
+      const a = towers[i];
+      const b = towers[i + 1];
+      const cx = (a.x + b.x) / 2;
+      const span = b.x - a.x;
+      const sag = Math.min(mid - 14, Math.max(a.tipY, b.tipY) + Math.min(64, span * 0.24));
+      d += ` Q ${cx.toFixed(1)} ${sag.toFixed(1)} ${b.x.toFixed(1)} ${b.tipY.toFixed(1)}`;
+    }
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("d", d);
+    svg.appendChild(path);
+    inner.appendChild(svg);
+  }
+
   function renderYearMarkers(inner, list, mid, { explore = false, mergedYears = null } = {}) {
     const canvas = $("#acq-canvas");
     const placements = layoutOverviewByYear(list, { mid });
     const maxCount = Math.max(1, ...placements.map(p => p.representedCount));
     const spacing = ACQ.pxPerYear * ACQ.zoom;
-    const barW = Math.max(18, Math.min(36, Math.floor(spacing - 4)));
-    const maxBarH = Math.max(42, Math.min(136, Math.floor(mid - 38)));
+    const barW = Math.max(16, Math.min(24, Math.floor(spacing * 0.64)));
+    const maxBarH = Math.max(58, Math.min(176, Math.floor(mid - 38)));
+    const minBarH = 32;
+    const skylinePoints = [];
 
     placements.forEach(placement => {
       const merged = Boolean(mergedYears?.has(String(placement.year)));
@@ -591,10 +644,18 @@
       marker.style.setProperty("--acq-era-color", eraColorFor(eraId));
 
       if (!explore) {
-        const ratio = Math.sqrt(placement.representedCount / maxCount);
-        const barH = Math.max(30, Math.round(28 + ratio * (maxBarH - 28)));
+        const ratio = placement.representedCount / maxCount;
+        const barH = Math.round(minBarH + ratio * (maxBarH - minBarH));
+        const reflectH = Math.max(12, Math.round(barH * 0.28));
         marker.style.setProperty("--bar-w", `${barW}px`);
         marker.style.setProperty("--bar-h", `${barH}px`);
+        marker.style.setProperty("--reflect-h", `${reflectH}px`);
+        skylinePoints.push({
+          year: placement.year,
+          x: placement.x,
+          count: placement.representedCount,
+          tipY: mid - 6 - barH + 8,
+        });
       }
 
       const yearSpend = placement.items.reduce((sum, a) => sum + (a.valueUsd || 0), 0);
@@ -639,6 +700,10 @@
       });
       inner.appendChild(marker);
     });
+
+    if (!explore && skylinePoints.length >= 3) {
+      renderBridgeCables(inner, skylinePoints, mid);
+    }
   }
 
   // Always-readable staggered landmark callouts below the spine in overview mode
@@ -974,7 +1039,7 @@
             ? { type: "overflow", value: active.getAttribute("aria-label") }
             : null;
     inner.querySelectorAll(
-      ".acq-year-marker, .acq-landmark, .acq-card, .acq-overflow-marker, .acq-year-expansion"
+      ".acq-year-marker, .acq-landmark, .acq-card, .acq-overflow-marker, .acq-year-expansion, .acq-bridge-cables"
     ).forEach(e => e.remove());
     const list = filteredList();
     const canvas = $("#acq-canvas");
