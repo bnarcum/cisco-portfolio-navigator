@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.19";
+  window.__CPN_BUILD="3.8.20";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -1297,6 +1297,13 @@
     #cpn-share-link-btn:hover{border-color:var(--accent);color:var(--text);background:rgba(2,200,255,.12)}
     [data-theme="light"] #cpn-share-link-btn{background:#fff;border-color:#cbd5e1;color:#334155}
     [data-theme="light"] #cpn-share-link-btn:hover{background:#eff6ff;border-color:#0284c7;color:#0284c7}
+    #intro-video-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:999px;border:1px solid rgba(2,200,255,.52);background:linear-gradient(90deg, rgba(10,96,255,.22) 0%, rgba(2,200,255,.18) 100%);color:#E8F7FF;font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.02em;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:border-color .15s,color .15s,background .15s,box-shadow .15s}
+    #intro-video-btn svg{color:#02C8FF}
+    #intro-video-btn:hover{border-color:#02C8FF;color:#fff;background:linear-gradient(90deg, rgba(10,96,255,.38) 0%, rgba(2,200,255,.32) 100%);box-shadow:0 0 18px rgba(2,200,255,.28)}
+    [data-theme="light"] #intro-video-btn{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+    [data-theme="light"] #intro-video-btn svg{color:#0284c7}
+    [data-theme="light"] #intro-video-btn:hover{background:#0284c7;border-color:#0284c7;color:#fff}
+    [data-theme="light"] #intro-video-btn:hover svg{color:#fff}
     .ph-t{font-size:14px;font-weight:700}
     #planner-scroll{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;min-height:0;
       padding-bottom:4px}
@@ -1918,6 +1925,10 @@
     <input id="search" type="text" placeholder="Search products, models, use cases…" autocomplete="off" spellcheck="false"/>
     <div id="sr" class="mg-panel"></div>
   </div>
+  <button id="intro-video-btn" type="button" title="Watch the narrated Cisco Portfolio Navigator intro video (1:29)">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 2.8 13 8l-8.8 5.2V2.8z" fill="currentColor"/></svg>
+    <span>Watch Intro</span>
+  </button>
 </div>
 
 <div id="logo-intro" class="logo-intro" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Cisco Portfolio Navigator intro">
@@ -2054,6 +2065,12 @@
         </span>
         <span class="res-copy"><span class="res-t">Refresh Timeline</span><span class="res-s">Current, EOS &amp; EOL lifecycle view</span></span>
         <kbd class="res-kbd">T</kbd>
+      </button>
+      <button id="res-intro-video-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Watch the narrated Cisco Portfolio Navigator intro video (1:29)">
+        <span class="res-ico res-ico--cyan" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.35"/><path d="M6.6 5.5 11 8l-4.4 2.5V5.5z" fill="currentColor"/></svg>
+        </span>
+        <span class="res-copy"><span class="res-t">Watch Intro Video</span><span class="res-s">1:29 narrated overview of Navigator</span></span>
       </button>
       <button id="res-tour-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Start interactive Navigator tour (?)">
         <span class="res-ico res-ico--violet" aria-hidden="true">
@@ -2280,6 +2297,7 @@
     <button type="button" data-fp="plan">Guided Plan</button>
   </div>
   <div class="fp-links">
+    <button type="button" data-fp="intro" style="color:var(--accent);font-weight:600">▶ Watch Intro (1:29)</button>
     <button type="button" data-fp="tour">Take the full tour</button>
     <button type="button" data-fp="skip">Skip for now</button>
   </div>
@@ -11071,6 +11089,11 @@ function wireFirstPath(){
       else window.openGuidedWizard?.();
       return;
     }
+    if (act === "intro"){
+      dismissFirstPath();
+      window.__cpnIntroExplainer?.open?.();
+      return;
+    }
     if (act === "tour"){
       dismissFirstPath();
       window.startTour?.();
@@ -19808,6 +19831,14 @@ function wireResourcesMenu(){
   });
   document.getElementById("res-acq-btn")?.addEventListener("click", () => { window.__cpnSolutionsUI?.closeOverlay?.(); window.__cpnPqcStudio?.close?.(); window.closeGuidedWizard?.(false); window.CPN_AcquisitionTimeline?.open?.(); });
   document.getElementById("res-tl-btn")?.addEventListener("click", () => { window.__cpnSolutionsUI?.closeOverlay?.(); window.__cpnPqcStudio?.close?.(); window.closeGuidedWizard?.(false); window.CPN_RefreshTimeline?.open?.(); });
+  document.getElementById("intro-video-btn")?.addEventListener("click", () => {
+    window.__cpnIntroExplainer?.open?.();
+  });
+  document.getElementById("res-intro-video-btn")?.addEventListener("click", () => {
+    const rm = document.getElementById("resources-menu");
+    if (rm) rm.hidden = true;
+    window.__cpnIntroExplainer?.open?.();
+  });
   document.getElementById("res-tour-btn")?.addEventListener("click", () => window.startTour?.());
   document.getElementById("res-keys-btn")?.addEventListener("click", () => openShortcuts?.());
   document.addEventListener("click", (e) => {
@@ -19866,6 +19897,59 @@ function wireDesignStudioLazyLoad(){
   });
 }
 
+  window.__cpnIntroExplainer = (() => {
+    let modal = null;
+    function ensureModal() {
+      if (modal) return modal;
+      modal = document.createElement("div");
+      modal.id = "cpn-intro-explainer-modal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "Cisco Portfolio Navigator Intro Video");
+      modal.style.cssText = "position:fixed;inset:0;z-index:9600;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,10,20,0.82);backdrop-filter:blur(8px);";
+      modal.innerHTML = `
+        <div style="width:min(1260px,96vw);height:min(820px,92vh);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#040E1C;border:1px solid rgba(2,200,255,0.32);box-shadow:0 32px 96px rgba(0,0,0,0.72);">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(7,24,45,0.94);border-bottom:1px solid rgba(180,220,255,0.14);">
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#FFFFFF;letter-spacing:0.03em;">
+              <span style="width:8px;height:8px;border-radius:50%;background:#02C8FF;box-shadow:0 0 10px #02C8FF;"></span>
+              Cisco Portfolio Navigator · Interactive Intro (1:29)
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <a href="intro-explainer.html" target="_blank" rel="noopener noreferrer" style="padding:5px 11px;border-radius:8px;border:1px solid rgba(2,200,255,0.36);background:rgba(2,200,255,0.10);color:#02C8FF;font-size:12px;font-weight:600;text-decoration:none;">Open in New Tab ↗</a>
+              <button type="button" id="cpn-intro-explainer-close" aria-label="Close intro video" style="width:30px;height:30px;border-radius:8px;border:1px solid rgba(214,214,214,0.20);background:rgba(14,38,68,0.8);color:#FFFFFF;font-size:17px;line-height:1;cursor:pointer;">×</button>
+            </div>
+          </div>
+          <iframe id="cpn-intro-explainer-frame" title="Cisco Portfolio Navigator Intro Video" allow="autoplay; fullscreen" style="flex:1 1 auto;width:100%;border:0;background:#040E1C;"></iframe>
+        </div>`;
+      document.body.appendChild(modal);
+      modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+      modal.querySelector("#cpn-intro-explainer-close")?.addEventListener("click", close);
+      window.addEventListener("message", (e) => {
+        if (e.data && (e.data.type === "explainer:close" || e.data.type === "cpn-intro-explainer-close")) close();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal?.classList.contains("open")) close();
+      });
+      return modal;
+    }
+    function open() {
+      const m = ensureModal();
+      const f = m.querySelector("#cpn-intro-explainer-frame");
+      const v = encodeURIComponent(window.__CPN_BUILD || "1");
+      if (f) f.src = `intro-explainer.html?embed=1&v=${v}`;
+      m.style.display = "flex";
+      m.classList.add("open");
+    }
+    function close() {
+      if (!modal || !modal.classList.contains("open")) return;
+      modal.classList.remove("open");
+      modal.style.display = "none";
+      const f = modal.querySelector("#cpn-intro-explainer-frame");
+      if (f) f.src = "about:blank";
+    }
+    return { open, close };
+  })();
+
 const CPN_DEEPLINK_SECTIONS = {
   "overview":      { label: "Overview",              aliases: ["home", "pillars"] },
   "families":      { label: "Product Families",      aliases: ["graph", "portfolio"] },
@@ -19876,6 +19960,7 @@ const CPN_DEEPLINK_SECTIONS = {
   "solutions":     { label: "Business Outcomes",     aliases: ["outcomes", "business-outcomes"] },
   "pqc":           { label: "Post-Quantum Studio",   aliases: ["post-quantum", "quantum", "pqc-studio"] },
   "pqc-explainer": { label: "Post-Quantum Explainer",aliases: ["explainer", "pqc-video"] },
+  "intro-explainer": { label: "Intro Video",         aliases: ["intro", "intro-video"] },
   "guided":        { label: "Guided Plan",           aliases: ["guided-plan", "wizard"] },
   "planner":       { label: "This Account",          aliases: ["account", "this-account"] },
   "learn":         { label: "Learn Mode",            aliases: ["learn-mode", "beginner"] },
@@ -19982,6 +20067,7 @@ function buildSectionDeepLinkUrl(key, params = {}){
 }
 
 function closeAllSectionOverlays(){
+  window.__cpnIntroExplainer?.close?.();
   window.__cpnPqcStudio?.close?.();
   window.__cpnSolutionsUI?.closeOverlay?.();
   window.__cpnWorlds3D?.close?.();
@@ -20058,6 +20144,9 @@ async function openSectionDeepLink(sectionKey, params = {}){
     case "pqc-explainer":
       window.__cpnPqcStudio?.openExplainer?.();
       return true;
+    case "intro-explainer":
+      window.__cpnIntroExplainer?.open?.();
+      return true;
     case "guided":
       if (typeof openGuidedWizard === "function") openGuidedWizard();
       else window.openGuidedWizard?.();
@@ -20125,6 +20214,9 @@ let deepLinkSyncReady = false;
 let deepLinkSyncQueued = false;
 
 function computeActiveDeepLink(){
+  if (document.getElementById("cpn-intro-explainer-modal")?.classList.contains("open")){
+    return { key: "intro-explainer", params: {} };
+  }
   if (document.getElementById("pqcs-explainer-modal")?.classList.contains("open")){
     return { key: "pqc-explainer", params: {} };
   }

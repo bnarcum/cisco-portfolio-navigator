@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cisco Portfolio Navigator — Interactive Intro</title>
+<style>
+  :root {
+    --bg: #07182D;
+    --bg-deep: #040E1C;
+    --bg-card: rgba(12, 34, 62, 0.80);
+    --bg-card-strong: rgba(14, 41, 74, 0.94);
+    --border-subtle: rgba(180, 220, 255, 0.15);
+    --border-cyan: rgba(2, 200, 255, 0.45);
+    --text-primary: #FFFFFF;
+    --text-secondary: #B4B9C0;
+    --text-tertiary: #6C7F96;
+    --cyan: #02C8FF;
+    --blue: #0A60FF;
+    --green: #2DCE5C;
+    --magenta: #FF007F;
+    --orange: #FF9000;
+    --light-gray: #D6D6D6;
+    --brand-gradient: linear-gradient(90deg, #3070E5 0%, #1ABBE9 35%, #1ABBE9 43%, #FD017F 60%, #FCA601 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'CiscoSansTT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    user-select: none;
+  }
+
+  #player-shell {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(1280px 760px at 50% 26%, #0B213E 0%, #030A14 100%);
+  }
+
+  #stage-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 14px 20px 6px;
+  }
+
+  body.embed-mode #stage-wrap { padding: 8px 12px 4px; }
+  body.embed-mode #control-dock { padding: 6px 14px 10px; gap: 7px; }
+  body.embed-mode .kbd-hint,
+  body.embed-mode #back-nav-link { display: none; }
+
+  #stage-scaler {
+    position: relative;
+    flex: 0 0 auto;
+    width: 1920px;
+    height: 1080px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(2, 200, 255, 0.18);
+  }
+
+  /* Render mode overrides (?render=1) */
+  body.render-mode,
+  body.render-mode #player-shell,
+  body.render-mode #stage-wrap {
+    width: 1920px;
+    height: 1080px;
+    padding: 0;
+    display: block;
+    background: var(--bg);
+  }
+  body.render-mode #stage-scaler {
+    width: 1920px !important;
+    height: 1080px !important;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body.render-mode #stage { transform: none !important; }
+  body.render-mode #control-dock,
+  body.render-mode #start-overlay,
+  body.render-mode #caption-box { display: none !important; }
+
+  /* 1920x1080 Fixed Stage */
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: top left;
+    overflow: hidden;
+    background: radial-gradient(1250px 800px at 78% 18%, #0E2B52 0%, #07182D 52%, #040E1C 100%);
+  }
+
+  /* Top Brand Accent Line */
+  #brand-top-rule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--brand-gradient);
+    z-index: 70;
+    opacity: 0.92;
+  }
+
+  /* Dynamic Atmospheric Orbs & Subtle Technical Grid */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform, opacity;
+  }
+  #orb1 { width: 820px; height: 820px; background: rgba(2, 200, 255, 0.16); left: -160px; top: -220px; }
+  #orb2 { width: 760px; height: 760px; background: rgba(10, 96, 255, 0.18); right: -140px; top: 180px; }
+  #orb3 { width: 640px; height: 640px; background: rgba(255, 0, 127, 0.11); left: 48%; bottom: -260px; }
+
+  #bg-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(2, 200, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(2, 200, 255, 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 84% 78% at 50% 48%, rgba(0,0,0,0.85) 0%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 48%, rgba(0,0,0,0.85) 0%, transparent 100%);
+  }
+
+  /* Persistent Top Bar */
+  #top-bar {
+    position: absolute;
+    top: 34px;
+    left: 92px;
+    right: 92px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  #chapter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    background: rgba(7, 24, 45, 0.72);
+    border: 1px solid rgba(2, 200, 255, 0.34);
+    backdrop-filter: blur(10px);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  #chapter-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+  }
+  #top-right-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  #top-product-tag {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(180, 185, 192, 0.85);
+  }
+  #top-logo {
+    width: 78px;
+    height: 42px;
+    color: #FFFFFF;
+    opacity: 0.94;
+  }
+
+  /* Stage Footer Watermark (subtle, clears caption pill) */
+  #stage-footer {
+    position: absolute;
+    left: 92px;
+    right: 92px;
+    bottom: 20px;
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: rgba(180, 185, 192, 0.45);
+    pointer-events: none;
+  }
+
+  /* Scene Containers */
+  .scene {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    padding: 108px 92px 152px 92px;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+  }
+
+  .card {
+    border-radius: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+  }
+
+  .scene-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 24px;
+  }
+  .sh-kicker {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+  .sh-title {
+    font-size: 50px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+    color: #FFFFFF;
+  }
+  .sh-title .accent {
+    background: linear-gradient(90deg, #02C8FF 0%, #5CA6FF 55%, #FFFFFF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sh-sub {
+    max-width: 560px;
+    font-size: 20px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    text-align: right;
+  }
+
+  /* =========================================================
+     SCENE 0 — THE PORTFOLIO, ALIVE
+  ========================================================= */
+  .s0-grid {
+    display: grid;
+    grid-template-columns: 740px 1fr;
+    gap: 44px;
+    height: 100%;
+    align-items: center;
+  }
+  .s0-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(2, 200, 255, 0.12);
+    border: 1px solid rgba(2, 200, 255, 0.36);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .s0-h1 {
+    font-size: 84px;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    margin-bottom: 26px;
+  }
+  .s0-h1 .grad {
+    background: var(--brand-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .s0-lead {
+    font-size: 24px;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    max-width: 660px;
+    margin-bottom: 34px;
+  }
+  .s0-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 28px;
+    max-width: 560px;
+  }
+  .s0-stat {
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: rgba(12, 34, 62, 0.76);
+    border: 1px solid rgba(2, 200, 255, 0.24);
+  }
+  .s0-stat-val {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--cyan);
+    letter-spacing: -0.02em;
+  }
+  .s0-stat-lbl {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-top: 8px;
+  }
+  .s0-domains {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .s0-dom-chip {
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(7, 24, 45, 0.84);
+    border: 1px solid rgba(214, 214, 214, 0.18);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .s0-dom-chip.lit {
+    border-color: var(--cyan);
+    background: rgba(2, 200, 255, 0.14);
+    color: #FFFFFF;
+    box-shadow: 0 0 18px rgba(2, 200, 255, 0.22);
+  }
+  .s0-stage-card {
+    position: relative;
+    height: 750px;
+    border-radius: 26px;
+    background: radial-gradient(560px 440px at 50% 50%, rgba(12, 42, 78, 0.88) 0%, rgba(6, 20, 40, 0.90) 100%);
+    border: 1px solid rgba(2, 200, 255, 0.26);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.50), inset 0 0 80px rgba(2, 200, 255, 0.06);
+    overflow: hidden;
+  }
+  .s0-stage-badge {
+    position: absolute;
+    left: 24px;
+    bottom: 22px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(4, 14, 28, 0.82);
+    border: 1px solid rgba(2, 200, 255, 0.30);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* =========================================================
+     SCENE 1 — ONE CISCO, THREE PILLARS
+  ========================================================= */
+  .s1-canvas {
+    position: relative;
+    height: 678px;
+    border-radius: 24px;
+    background: radial-gradient(760px 420px at 42% 46%, rgba(14, 42, 78, 0.82) 0%, rgba(6, 20, 38, 0.86) 100%);
+    border: 1px solid rgba(2, 200, 255, 0.22);
+    overflow: hidden;
+  }
+  .s1-drawer {
+    position: absolute;
+    top: 26px;
+    right: 26px;
+    bottom: 26px;
+    width: 448px;
+    border-radius: 20px;
+    background: rgba(6, 21, 41, 0.94);
+    border: 1px solid rgba(2, 200, 255, 0.42);
+    box-shadow: -14px 0 46px rgba(0, 0, 0, 0.55);
+    padding: 28px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s1-dr-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+  .s1-dr-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 8px;
+  }
+  .s1-dr-sub {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .s1-dr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .s1-dr-row {
+    padding: 15px 18px;
+    border-radius: 14px;
+    background: rgba(14, 40, 74, 0.78);
+    border: 1px solid rgba(180, 220, 255, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .s1-dr-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+  }
+  .s1-dr-rt { font-size: 17px; font-weight: 700; color: #FFFFFF; }
+  .s1-dr-rs { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+  .s1-dr-foot {
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: rgba(2, 200, 255, 0.10);
+    border: 1px solid rgba(2, 200, 255, 0.30);
+    font-size: 14px;
+    font-weight: 600;
+    color: #E8F6FF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* =========================================================
+     SCENE 2 — SOLUTIONS: OUTCOMES, NOT SKUS
+  ========================================================= */
+  .s2-grid {
+    display: grid;
+    grid-template-columns: 640px 1fr;
+    gap: 30px;
+    height: 678px;
+  }
+  .s2-left {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    justify-content: space-between;
+  }
+  .s2-count-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: rgba(2, 200, 255, 0.10);
+    border: 1px solid rgba(2, 200, 255, 0.32);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .s2-prob {
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: rgba(12, 34, 62, 0.78);
+    border: 1.5px solid rgba(180, 220, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  }
+  .s2-prob.selected {
+    border-color: var(--cyan);
+    background: linear-gradient(135deg, rgba(2, 200, 255, 0.16) 0%, rgba(10, 96, 255, 0.20) 100%);
+    box-shadow: 0 14px 36px rgba(2, 200, 255, 0.22);
+  }
+  .s2-prob-tag {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .s2-prob-title {
+    font-size: 23px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+  .s2-prob-sub {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+  }
+  .s2-prob-pill {
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(7, 24, 45, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+  .s2-right {
+    position: relative;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .s2-right-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s2-stack-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+  .s2-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .s2-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .s2-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .s2-brief-bar {
+    padding: 18px 24px;
+    border-radius: 16px;
+    background: rgba(7, 24, 45, 0.88);
+    border: 1px solid rgba(2, 200, 255, 0.36);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .s2-play-mini {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--cyan);
+    color: #041225;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    flex: 0 0 auto;
+    box-shadow: 0 0 22px rgba(2, 200, 255, 0.48);
+  }
+  .s2-wave {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+  }
+  .s2-wave span {
+    width: 5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #02C8FF 0%, #0A60FF 100%);
+  }
+
+  /* =========================================================
+     SCENE 3 — DESIGN STUDIO: 2D TO 3D WALK & BOM
+  ========================================================= */
+  .s3-grid {
+    display: grid;
+    grid-template-columns: 450px 1fr 420px;
+    gap: 24px;
+    height: 678px;
+  }
+  .s3-col {
+    padding: 26px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .s3-col.hero {
+    border-color: rgba(2, 200, 255, 0.45);
+    background: linear-gradient(165deg, rgba(14, 44, 80, 0.90) 0%, rgba(7, 23, 46, 0.94) 100%);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(2, 200, 255, 0.16);
+  }
+  .s3-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+  .s3-ctitle {
+    font-size: 28px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-top: 10px;
+  }
+  .s3-csub {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    margin-top: 5px;
+  }
+  .s3-bom-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 14px 0;
+  }
+  .s3-bom-row {
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: rgba(7, 24, 45, 0.84);
+    border: 1px solid rgba(180, 220, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .s3-bom-name { font-size: 15px; font-weight: 700; color: #FFFFFF; }
+  .s3-bom-sku { font-size: 12px; color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
+  .s3-bom-qty {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(2, 200, 255, 0.14);
+    border: 1px solid rgba(2, 200, 255, 0.34);
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--cyan);
+  }
+  .s3-ccw-box {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(45, 206, 92, 0.12);
+    border: 1.5px solid rgba(45, 206, 92, 0.50);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s3-ccw-box strong { font-size: 18px; color: #FFFFFF; }
+  .s3-ccw-box span { font-size: 13px; color: #9FEAB7; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* =========================================================
+     SCENE 4 — SIMULATE, TIME-TRAVEL, PROVE IT (2x2)
+  ========================================================= */
+  .s4-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 22px;
+    height: 678px;
+  }
+  .s4-card {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .s4-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .s4-card.q1::before { background: linear-gradient(90deg, var(--magenta), var(--cyan)); }
+  .s4-card.q2::before { background: linear-gradient(90deg, var(--blue), var(--orange)); }
+  .s4-card.q3::before { background: linear-gradient(90deg, var(--green), var(--orange)); }
+  .s4-card.q4::before { background: linear-gradient(90deg, var(--cyan), var(--magenta)); }
+
+  .s4-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .s4-title { font-size: 25px; font-weight: 800; color: #FFFFFF; }
+  .s4-tag {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--cyan);
+  }
+  .s4-vis {
+    height: 184px;
+    border-radius: 14px;
+    background: rgba(5, 18, 35, 0.78);
+    border: 1px solid rgba(180, 220, 255, 0.11);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s4-foot {
+    font-size: 16px;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .s4-foot strong { color: #FFFFFF; }
+
+  /* =========================================================
+     SCENE 5 — CINEMATIC KEYNOTE FINALE
+  ========================================================= */
+  .s5-center {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+    padding-top: 10px;
+  }
+  .s5-ring-wrap {
+    position: relative;
+    width: 248px;
+    height: 248px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s5-title {
+    font-size: 78px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    color: #FFFFFF;
+  }
+  .s5-bar {
+    width: 340px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--brand-gradient);
+    box-shadow: 0 0 26px rgba(2, 200, 255, 0.40);
+  }
+  .s5-sub {
+    font-size: 27px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    max-width: 1140px;
+    line-height: 1.38;
+  }
+  .s5-sub strong { color: #FFFFFF; font-weight: 600; }
+  .s5-pills {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 6px;
+  }
+  .s5-pill {
+    padding: 11px 22px;
+    border-radius: 999px;
+    background: rgba(12, 34, 62, 0.85);
+    border: 1px solid rgba(2, 200, 255, 0.32);
+    font-size: 17px;
+    font-weight: 600;
+    color: #E8F5FF;
+  }
+  .s5-cta {
+    margin-top: 8px;
+    padding: 18px 46px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(10, 96, 255, 0.90) 0%, rgba(2, 200, 255, 0.92) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #041225;
+    cursor: pointer;
+    box-shadow: 0 14px 44px rgba(2, 200, 255, 0.38);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .s5-cta:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 18px 54px rgba(2, 200, 255, 0.52);
+  }
+
+  /* =========================================================
+     START POSTER OVERLAY & CAPTIONS & CONTROL DOCK
+  ========================================================= */
+  #start-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: radial-gradient(circle at 50% 48%, rgba(7, 24, 45, 0.64) 0%, rgba(4, 14, 28, 0.88) 100%);
+    cursor: pointer;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  #start-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .poster-eyebrow {
+    padding: 7px 18px;
+    border-radius: 999px;
+    background: rgba(2, 200, 255, 0.14);
+    border: 1px solid rgba(2, 200, 255, 0.44);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  .play-orb-btn {
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    border: 2px solid rgba(2, 200, 255, 0.82);
+    background: rgba(7, 24, 45, 0.90);
+    box-shadow: 0 0 0 14px rgba(2, 200, 255, 0.14), 0 22px 60px rgba(0, 0, 0, 0.60);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .play-orb-btn:hover {
+    transform: scale(1.07);
+    border-color: #FFFFFF;
+    box-shadow: 0 0 0 20px rgba(2, 200, 255, 0.22), 0 24px 66px rgba(2, 200, 255, 0.30);
+  }
+  .play-orb-btn svg { width: 44px; height: 44px; margin-left: 6px; fill: #FFFFFF; }
+  .start-meta {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .start-meta .sm-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+  }
+  .start-meta .sm-sub {
+    font-size: 18px;
+    color: var(--text-secondary);
+    letter-spacing: 0.03em;
+  }
+
+  /* Live Caption Pill */
+  #caption-box {
+    position: absolute;
+    left: 160px;
+    right: 160px;
+    bottom: 54px;
+    z-index: 65;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  #caption-box.off { opacity: 0; }
+  #caption-text {
+    max-width: 1420px;
+    padding: 13px 28px;
+    border-radius: 12px;
+    background: rgba(4, 14, 28, 0.86);
+    border: 1px solid rgba(2, 200, 255, 0.26);
+    backdrop-filter: blur(10px);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.36;
+    text-align: center;
+    color: #FFFFFF;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+    opacity: 0;
+  }
+
+  /* Bottom Control Dock */
+  #control-dock {
+    width: 100%;
+    max-width: 1380px;
+    padding: 10px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    z-index: 90;
+  }
+  .chapter-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: center;
+    align-items: center;
+  }
+  .chapter-strip::-webkit-scrollbar { display: none; }
+  .chap-btn,
+  .nav-back-pill {
+    padding: 5px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(214, 214, 214, 0.16);
+    background: rgba(14, 38, 68, 0.62);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .nav-back-pill {
+    border-color: rgba(2, 200, 255, 0.36);
+    color: var(--cyan);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .chap-btn:hover,
+  .nav-back-pill:hover {
+    border-color: rgba(2, 200, 255, 0.58);
+    color: #FFFFFF;
+    background: rgba(14, 38, 68, 0.94);
+  }
+  .chap-btn.active {
+    border-color: var(--cyan);
+    background: rgba(2, 200, 255, 0.18);
+    color: #FFFFFF;
+    box-shadow: 0 0 14px rgba(2, 200, 255, 0.24);
+  }
+
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(214, 214, 214, 0.16);
+    background: rgba(14, 38, 68, 0.70);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover {
+    border-color: var(--cyan);
+    background: rgba(2, 200, 255, 0.16);
+  }
+  .icon-btn.primary {
+    width: 42px;
+    background: rgba(2, 200, 255, 0.20);
+    border-color: rgba(2, 200, 255, 0.55);
+  }
+  .icon-btn.toggled {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(2, 200, 255, 0.14);
+  }
+  #time-readout {
+    min-width: 92px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+  #scrub-track {
+    position: relative;
+    flex: 1 1 auto;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  #scrub-rail {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: visible;
+  }
+  #scrub-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--brand-gradient);
+  }
+  #scrub-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 12px rgba(2, 200, 255, 0.72);
+    transform: translate(-50%, -50%);
+  }
+  .scrub-tick {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.36);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+  #scrub-tip {
+    position: absolute;
+    bottom: 28px;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: rgba(4, 14, 28, 0.94);
+    border: 1px solid rgba(2, 200, 255, 0.36);
+    font-size: 11px;
+    font-weight: 600;
+    color: #FFFFFF;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  #scrub-track:hover #scrub-tip { opacity: 1; }
+  #vol-slider {
+    width: 68px;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  .kbd-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+<div id="player-shell">
+  <div id="stage-wrap">
+    <div id="stage-scaler">
+      <div id="stage">
+        <div id="brand-top-rule"></div>
+        <div id="orb1" class="orb"></div>
+        <div id="orb2" class="orb"></div>
+        <div id="orb3" class="orb"></div>
+        <div id="bg-grid"></div>
+
+        <!-- Official Cisco Vector Symbol -->
+        <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cisco-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3070E5"/>
+              <stop offset="38%" stop-color="#1ABBE9"/>
+              <stop offset="65%" stop-color="#FD017F"/>
+              <stop offset="100%" stop-color="#FCA601"/>
+            </linearGradient>
+            <linearGradient id="spine-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0A60FF" stop-opacity="0.2"/>
+              <stop offset="25%" stop-color="#02C8FF" stop-opacity="1"/>
+              <stop offset="75%" stop-color="#02C8FF" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#0A60FF" stop-opacity="0.2"/>
+            </linearGradient>
+            <filter id="glow-cyan" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="6" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <symbol id="cisco-logo" viewBox="532.5 24 44.5 24">
+            <g fill="currentColor" fill-rule="evenodd">
+              <path d="M545.34,39.70H547.22V47.12H545.34Z"/>
+              <path d="M562.33,41.83 C561.85,41.56 561.30,41.43 560.75,41.43 C559.54,41.43 558.70,42.27 558.70,43.41 C558.70,44.51 559.51,45.39 560.75,45.39 C561.30,45.39 561.85,45.25 562.33,44.99 L562.33,46.99 C561.78,47.16 561.20,47.25 560.62,47.25 C558.51,47.25 556.66,45.80 556.66,43.41 C556.66,41.20 558.34,39.57 560.62,39.57 C561.20,39.57 561.78,39.66 562.33,39.84 L562.33,41.83 Z"/>
+              <path d="M542.76,41.83 C542.28,41.56 541.74,41.43 541.19,41.43 C539.97,41.43 539.13,42.27 539.13,43.41 C539.13,44.51 539.94,45.39 541.19,45.39 C541.74,45.39 542.28,45.25 542.76,44.99 L542.76,46.99 C542.21,47.16 541.63,47.24 541.05,47.25 C538.95,47.25 537.10,45.80 537.10,43.41 C537.10,41.19 538.77,39.57 541.05,39.57 C541.63,39.57 542.21,39.66 542.76,39.83 L542.76,41.83 Z"/>
+              <path d="M572.15,43.41 C572.15,45.53 570.52,47.25 568.23,47.25 C565.94,47.25 564.30,45.53 564.30,43.41 C564.30,41.29 565.94,39.57 568.23,39.57 C570.52,39.57 572.15,41.29 572.15,43.41 M568.23,41.46 C567.15,41.45 566.27,42.31 566.26,43.39 C566.25,44.47 567.12,45.35 568.20,45.36 C569.27,45.37 570.16,44.50 570.17,43.42 C570.17,43.42 570.17,43.42 570.17,43.41 C570.18,42.35 569.34,41.48 568.28,41.46 C568.26,41.46 568.25,41.46 568.23,41.46 Z"/>
+              <path d="M554.32,41.39 C553.85,41.25 553.35,41.18 552.86,41.16 C552.11,41.16 551.70,41.41 551.70,41.77 C551.70,42.22 552.24,42.38 552.56,42.47 L553.08,42.64 C554.29,43.02 554.85,43.86 554.85,44.76 C554.85,46.62 553.21,47.25 551.76,47.25 C551.08,47.24 550.41,47.17 549.74,47.04 L549.74,45.34 C550.31,45.51 550.91,45.60 551.51,45.62 C552.44,45.62 552.87,45.34 552.87,44.92 C552.87,44.55 552.50,44.33 552.03,44.18 L551.63,44.05 C550.59,43.72 549.72,43.11 549.72,41.88 C549.72,40.49 550.76,39.56 552.49,39.56 C553.10,39.57 553.72,39.65 554.32,39.80 L554.32,41.39 Z"/>
+              <path d="M535.11,31.73 C535.11,31.22 534.70,30.80 534.18,30.80 C533.67,30.80 533.25,31.22 533.25,31.73 L533.25,33.68 C533.25,34.19 533.67,34.61 534.18,34.61 C534.70,34.61 535.11,34.19 535.11,33.68 L535.11,31.73 Z"/>
+              <path d="M540.22,29.17 C540.22,28.66 539.81,28.25 539.29,28.25 C538.78,28.25 538.36,28.66 538.36,29.17 L538.36,33.68 C538.36,34.19 538.78,34.61 539.29,34.61 C539.81,34.61 540.22,34.19 540.22,33.68 L540.22,29.17 Z"/>
+              <path d="M545.34,25.68 C545.34,25.17 544.92,24.75 544.40,24.75 C543.89,24.75 543.47,25.17 543.47,25.68 L543.47,35.53 C543.47,36.04 543.89,36.46 544.40,36.46 C544.92,36.46 545.34,36.04 545.34,35.53 L545.34,25.68 Z"/>
+              <path d="M550.45,29.17 C550.45,28.66 550.03,28.25 549.52,28.25 C549.00,28.25 548.59,28.66 548.59,29.17 L548.59,33.68 C548.59,34.19 549.00,34.61 549.52,34.61 C550.03,34.61 550.45,34.19 550.45,33.68 L550.45,29.17 Z"/>
+              <path d="M555.55,31.73 C555.53,31.22 555.10,30.82 554.58,30.84 C554.10,30.86 553.72,31.25 553.70,31.73 L553.70,33.68 C553.67,34.19 554.07,34.62 554.58,34.64 C555.10,34.67 555.53,34.27 555.55,33.76 C555.55,33.73 555.55,33.70 555.55,33.68 L555.55,31.73 Z"/>
+              <path d="M560.67,29.17 C560.67,28.66 560.25,28.25 559.74,28.25 C559.23,28.25 558.81,28.66 558.81,29.17 L558.81,33.68 C558.81,34.19 559.23,34.60 559.74,34.60 C560.25,34.60 560.67,34.19 560.67,33.68 L560.67,29.17 Z"/>
+              <path d="M565.78,25.68 C565.78,25.17 565.37,24.75 564.85,24.75 C564.34,24.75 563.93,25.17 563.93,25.68 L563.93,35.53 C563.93,36.04 564.34,36.45 564.85,36.45 C565.37,36.45 565.78,36.04 565.78,35.53 L565.78,25.68 Z"/>
+              <path d="M570.90,29.17 C570.87,28.66 570.44,28.26 569.92,28.28 C569.44,28.31 569.05,28.69 569.03,29.17 L569.03,33.68 C569.05,34.19 569.49,34.59 570.00,34.57 C570.49,34.55 570.88,34.16 570.90,33.68 L570.90,29.17 Z"/>
+              <path d="M576.00,31.73 C575.98,31.22 575.54,30.82 575.03,30.84 C574.55,30.86 574.16,31.25 574.14,31.73 L574.14,33.68 C574.12,34.19 574.52,34.62 575.03,34.64 C575.54,34.67 575.98,34.27 576.00,33.76 C576.00,33.73 576.00,33.70 576.00,33.68 L576.00,31.73 Z"/>
+            </g>
+          </symbol>
+        </svg>
+
+        <!-- Persistent Top Bar -->
+        <div id="top-bar">
+          <div id="chapter-pill"><span class="dot"></span><span id="chapter-text">THE PORTFOLIO, ALIVE</span></div>
+          <div id="top-right-brand">
+            <span id="top-product-tag">Portfolio Navigator</span>
+            <svg id="top-logo"><use href="#cisco-logo"/></svg>
+          </div>
+        </div>
+
+        <!-- =======================================================
+             SCENE 0: 01_hook — THE PORTFOLIO, ALIVE
+        ======================================================= -->
+        <section class="scene" data-scene="01_hook" id="scene-01_hook">
+          <div class="s0-grid">
+            <div>
+              <div id="s0-kicker" class="s0-kicker">
+                <span style="width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);"></span>
+                Cisco Portfolio Navigator
+              </div>
+              <h1 id="s0-h1" class="s0-h1">See how<br/>every piece<br/><span class="grad">connects.</span></h1>
+              <p id="s0-lead" class="s0-lead">One living, interactive map of Cisco's entire portfolio—built to explore live, not buried in slide decks.</p>
+              <div id="s0-stats" class="s0-stats">
+                <div class="s0-stat">
+                  <div class="s0-stat-val" id="s0-cnt-fam">58</div>
+                  <div class="s0-stat-lbl">Product Families</div>
+                </div>
+                <div class="s0-stat">
+                  <div class="s0-stat-val" id="s0-cnt-prod">370+</div>
+                  <div class="s0-stat-lbl">Cisco Products</div>
+                </div>
+              </div>
+              <div id="s0-domains" class="s0-domains">
+                <span class="s0-dom-chip" data-dom="0">Networking</span>
+                <span class="s0-dom-chip" data-dom="1">Security</span>
+                <span class="s0-dom-chip" data-dom="2">Observability</span>
+                <span class="s0-dom-chip" data-dom="3">Collaboration</span>
+                <span class="s0-dom-chip" data-dom="4">AI Infrastructure</span>
+              </div>
+            </div>
+
+            <div id="s0-stage-card" class="s0-stage-card">
+              <svg id="s0-svg" viewBox="0 0 952 750" width="952" height="750" xmlns="http://www.w3.org/2000/svg">
+                <!-- Orbital guides -->
+                <g id="s0-rings" opacity="0">
+                  <circle cx="476" cy="368" r="118" fill="none" stroke="rgba(2,200,255,0.22)" stroke-width="1.5" stroke-dasharray="6 8"/>
+                  <circle cx="476" cy="368" r="226" fill="none" stroke="rgba(2,200,255,0.14)" stroke-width="1.5"/>
+                  <circle cx="476" cy="368" r="320" fill="none" stroke="rgba(10,96,255,0.14)" stroke-width="1.2" stroke-dasharray="4 10"/>
+                </g>
+                <!-- Glowing connectivity spine -->
+                <path id="s0-spine" d="M 60 368 C 240 310, 712 426, 892 368" fill="none" stroke="url(#spine-grad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="900" stroke-dashoffset="900" filter="url(#glow-cyan)"/>
+                <!-- Integration filaments (populated by JS) -->
+                <g id="s0-links"></g>
+                <!-- Traveling light packets -->
+                <g id="s0-packets"></g>
+                <!-- Center Hub -->
+                <g id="s0-hub" transform="translate(476,368)">
+                  <circle id="s0-hub-pulse" r="46" fill="none" stroke="#02C8FF" stroke-width="2" opacity="0.5"/>
+                  <circle r="54" fill="rgba(7,24,45,0.94)" stroke="url(#cisco-grad)" stroke-width="4"/>
+                  <use href="#cisco-logo" x="-30" y="-17" width="60" height="34" style="color:#FFFFFF;"/>
+                </g>
+                <!-- Dynamic portfolio nodes (populated by JS) -->
+                <g id="s0-nodes"></g>
+              </svg>
+              <div id="s0-stage-badge" class="s0-stage-badge">
+                <span style="width:8px;height:8px;border-radius:50%;background:#2DCE5C;box-shadow:0 0 10px #2DCE5C;"></span>
+                LIVE TOPOLOGY · CLICK, ZOOM &amp; TRACE INTEGRATIONS
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             SCENE 1: 02_pillars — ONE CISCO, THREE PILLARS
+        ======================================================= -->
+        <section class="scene" data-scene="02_pillars" id="scene-02_pillars">
+          <div id="s1-head" class="scene-head">
+            <div>
+              <div class="sh-kicker">One Cisco Strategy</div>
+              <h2 class="sh-title">Three Pillars. <span class="accent">One Connected Spine.</span></h2>
+            </div>
+            <div class="sh-sub">Every family maps to an executive outcome—and opens to reveal integrations, operations, and quantum readiness.</div>
+          </div>
+
+          <div id="s1-canvas" class="s1-canvas">
+            <svg id="s1-svg" viewBox="0 0 1736 678" width="1736" height="678" xmlns="http://www.w3.org/2000/svg">
+              <!-- Connectivity Spine -->
+              <rect x="64" y="540" width="1136" height="68" rx="34" fill="rgba(2,200,255,0.08)" stroke="rgba(2,200,255,0.36)" stroke-width="1.5"/>
+              <line id="s1-spine-line" x1="104" y1="594" x2="1160" y2="594" stroke="url(#spine-grad)" stroke-width="3.5" stroke-dasharray="1060" stroke-dashoffset="1060" filter="url(#glow-cyan)"/>
+              <text x="632" y="564" text-anchor="middle" fill="#02C8FF" font-size="13" font-weight="800" letter-spacing="2.8">SECURE GLOBAL CONNECTIVITY</text>
+              <text x="632" y="582" text-anchor="middle" fill="#B4B9C0" font-size="13" font-weight="500">The architectural spine linking every Cisco domain</text>
+              <circle id="s1-spine-p1" cx="120" cy="594" r="5" fill="#02C8FF" filter="url(#glow-cyan)"/>
+              <circle id="s1-spine-p2" cx="1140" cy="594" r="5" fill="#FFFFFF" filter="url(#glow-cyan)"/>
+
+              <!-- Cross-pillar integration curves -->
+              <g id="s1-filaments">
+                <path id="s1-f1" d="M 248 258 C 400 148, 500 148, 632 240" fill="none" stroke="#02C8FF" stroke-width="2.5" stroke-dasharray="480" stroke-dashoffset="480"/>
+                <path id="s1-f2" d="M 632 240 C 764 148, 864 148, 1016 258" fill="none" stroke="#02C8FF" stroke-width="2.5" stroke-dasharray="480" stroke-dashoffset="480"/>
+                <path id="s1-f3" d="M 248 330 C 480 420, 784 420, 1016 330" fill="none" stroke="rgba(180,220,255,0.48)" stroke-width="2" stroke-dasharray="8 8" opacity="0"/>
+                <!-- Drop lines to spine -->
+                <line id="s1-d1" x1="248" y1="418" x2="248" y2="544" stroke="#0A60FF" stroke-width="2.5" stroke-dasharray="140" stroke-dashoffset="140"/>
+                <line id="s1-d2" x1="632" y1="402" x2="632" y2="544" stroke="#2DCE5C" stroke-width="2.5" stroke-dasharray="150" stroke-dashoffset="150"/>
+                <line id="s1-d3" x1="1016" y1="418" x2="1016" y2="544" stroke="#FF9000" stroke-width="2.5" stroke-dasharray="140" stroke-dashoffset="140"/>
+              </g>
+
+              <!-- Pillar 1: AI-Ready Data Centers -->
+              <g id="s1-p1" opacity="0">
+                <rect x="86" y="136" width="324" height="282" rx="22" fill="rgba(10,32,64,0.88)" stroke="rgba(10,96,255,0.62)" stroke-width="2"/>
+                <rect x="86" y="136" width="324" height="6" rx="3" fill="#0A60FF"/>
+                <text x="114" y="180" fill="#5CA6FF" font-size="13" font-weight="700" letter-spacing="2">PILLAR 01</text>
+                <text x="114" y="216" fill="#FFFFFF" font-size="26" font-weight="800">AI-Ready</text>
+                <text x="114" y="246" fill="#FFFFFF" font-size="26" font-weight="800">Data Centers</text>
+                <text x="114" y="280" fill="#B4B9C0" font-size="15">Power every workload securely</text>
+                <g transform="translate(114,306)">
+                  <rect width="128" height="32" rx="16" fill="rgba(10,96,255,0.22)" stroke="rgba(92,166,255,0.5)"/><text x="64" y="21" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Nexus &amp; ACI</text>
+                  <rect x="138" width="126" height="32" rx="16" fill="rgba(10,96,255,0.22)" stroke="rgba(92,166,255,0.5)"/><text x="201" y="21" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">UCS &amp; Intersight</text>
+                  <rect y="42" width="144" height="32" rx="16" fill="rgba(10,96,255,0.22)" stroke="rgba(92,166,255,0.5)"/><text x="72" y="63" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Hypershield</text>
+                  <rect x="154" y="42" width="110" height="32" rx="16" fill="rgba(10,96,255,0.22)" stroke="rgba(92,166,255,0.5)"/><text x="209" y="63" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">AI Defense</text>
+                </g>
+              </g>
+
+              <!-- Pillar 2: Future-Proofed Workplaces -->
+              <g id="s1-p2" opacity="0">
+                <rect x="470" y="114" width="324" height="288" rx="22" fill="rgba(10,36,64,0.90)" stroke="rgba(45,206,92,0.62)" stroke-width="2"/>
+                <rect x="470" y="114" width="324" height="6" rx="3" fill="#2DCE5C"/>
+                <text x="498" y="158" fill="#6BE690" font-size="13" font-weight="700" letter-spacing="2">PILLAR 02</text>
+                <text x="498" y="194" fill="#FFFFFF" font-size="26" font-weight="800">Future-Proofed</text>
+                <text x="498" y="224" fill="#FFFFFF" font-size="26" font-weight="800">Workplaces</text>
+                <text x="498" y="258" fill="#B4B9C0" font-size="15">Empower every worker, anywhere</text>
+                <g transform="translate(498,284)">
+                  <rect width="128" height="32" rx="16" fill="rgba(45,206,92,0.18)" stroke="rgba(107,230,144,0.5)"/><text x="64" y="21" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Catalyst &amp; Meraki</text>
+                  <rect x="138" width="126" height="32" rx="16" fill="rgba(45,206,92,0.18)" stroke="rgba(107,230,144,0.5)"/><text x="201" y="21" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Webex Suite</text>
+                  <rect y="42" width="144" height="32" rx="16" fill="rgba(45,206,92,0.18)" stroke="rgba(107,230,144,0.5)"/><text x="72" y="63" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Cisco Devices</text>
+                  <rect x="154" y="42" width="110" height="32" rx="16" fill="rgba(45,206,92,0.18)" stroke="rgba(107,230,144,0.5)"/><text x="209" y="63" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Secure Access</text>
+                </g>
+              </g>
+
+              <!-- Pillar 3: Digital Resilience -->
+              <g id="s1-p3" opacity="0">
+                <rect x="854" y="136" width="324" height="282" rx="22" fill="rgba(14,32,62,0.88)" stroke="rgba(255,144,0,0.64)" stroke-width="2"/>
+                <rect x="854" y="136" width="324" height="6" rx="3" fill="#FF9000"/>
+                <text x="882" y="180" fill="#FFB84D" font-size="13" font-weight="700" letter-spacing="2">PILLAR 03</text>
+                <text x="882" y="216" fill="#FFFFFF" font-size="26" font-weight="800">Digital</text>
+                <text x="882" y="246" fill="#FFFFFF" font-size="26" font-weight="800">Resilience</text>
+                <text x="882" y="280" fill="#B4B9C0" font-size="15">Stay up &amp; secure through disruption</text>
+                <g transform="translate(882,306)">
+                  <rect width="128" height="32" rx="16" fill="rgba(255,144,0,0.18)" stroke="rgba(255,184,77,0.5)"/><text x="64" y="21" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Splunk &amp; XDR</text>
+                  <rect x="138" width="126" height="32" rx="16" fill="rgba(255,144,0,0.18)" stroke="rgba(255,184,77,0.5)"/><text x="201" y="21" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">ThousandEyes</text>
+                  <rect y="42" width="136" height="32" rx="16" fill="rgba(255,144,0,0.18)" stroke="rgba(255,184,77,0.5)"/><text x="68" y="63" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Firewall &amp; Duo</text>
+                  <rect x="146" y="42" width="118" height="32" rx="16" fill="rgba(255,144,0,0.18)" stroke="rgba(255,184,77,0.5)"/><text x="205" y="63" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Cisco ISE</text>
+                </g>
+              </g>
+
+              <!-- Legend top-left -->
+              <g id="s1-legend" transform="translate(86,52)" opacity="0">
+                <line x1="0" y1="8" x2="32" y2="8" stroke="#02C8FF" stroke-width="2.5"/>
+                <text x="42" y="13" fill="#E8F5FF" font-size="14" font-weight="600">Direct integration</text>
+                <line x1="196" y1="8" x2="228" y2="8" stroke="rgba(180,220,255,0.65)" stroke-width="2" stroke-dasharray="6 6"/>
+                <text x="238" y="13" fill="#B4B9C0" font-size="14" font-weight="500">Adjacent relationship</text>
+              </g>
+            </svg>
+
+            <!-- Slide-in Live Inspector Drawer -->
+            <div id="s1-drawer" class="s1-drawer">
+              <div>
+                <div class="s1-dr-kicker">Interactive Family Drawer</div>
+                <div class="s1-dr-title">Click Any Node to Inspect</div>
+                <div class="s1-dr-sub">Instant architectural context without leaving the graph.</div>
+              </div>
+              <div class="s1-dr-list">
+                <div id="s1-dr1" class="s1-dr-row">
+                  <span class="s1-dr-dot" style="background:var(--cyan);box-shadow:0 0 12px var(--cyan);"></span>
+                  <div>
+                    <div class="s1-dr-rt">Live Integrations</div>
+                    <div class="s1-dr-rs">Why families connect across pillars</div>
+                  </div>
+                </div>
+                <div id="s1-dr2" class="s1-dr-row">
+                  <span class="s1-dr-dot" style="background:var(--blue);box-shadow:0 0 12px var(--blue);"></span>
+                  <div>
+                    <div class="s1-dr-rt">Cisco Cloud Control</div>
+                    <div class="s1-dr-rs">AgenticOps, AI Canvas &amp; unified console</div>
+                  </div>
+                </div>
+                <div id="s1-dr3" class="s1-dr-row">
+                  <span class="s1-dr-dot" style="background:var(--magenta);box-shadow:0 0 12px var(--magenta);"></span>
+                  <div>
+                    <div class="s1-dr-rt">Post-Quantum Readiness</div>
+                    <div class="s1-dr-rs">Built-in PQC roadmap &amp; 2027 milestones</div>
+                  </div>
+                </div>
+              </div>
+              <div class="s1-dr-foot">
+                <span>Double-click to drill into products</span>
+                <span style="color:var(--cyan);">→</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             SCENE 2: 03_solutions — OUTCOMES, NOT SKUS
+        ======================================================= -->
+        <section class="scene" data-scene="03_solutions" id="scene-03_solutions">
+          <div id="s2-head" class="scene-head">
+            <div>
+              <div class="sh-kicker">Solutions Catalog</div>
+              <h2 class="sh-title">Outcomes, <span class="accent">Not SKUs.</span></h2>
+            </div>
+            <div class="sh-sub">Pick a customer challenge to light up the validated Cisco stack across the live map.</div>
+          </div>
+
+          <div class="s2-grid">
+            <div class="s2-left">
+              <div id="s2-count" class="s2-count-bar">
+                <span>31 Real-World Business Outcomes</span>
+                <span style="color:#FFFFFF;">4 Pillars</span>
+              </div>
+              <div id="s2-p1" class="s2-prob">
+                <div>
+                  <div class="s2-prob-tag" style="color:#5CA6FF;">AI-Ready Data Centers</div>
+                  <div class="s2-prob-title">AI Fabric Bottleneck</div>
+                  <div class="s2-prob-sub">Eliminate GPU stall &amp; congestion across Ethernet AI fabrics</div>
+                </div>
+                <span class="s2-prob-pill">5 families</span>
+              </div>
+              <div id="s2-p2" class="s2-prob">
+                <div>
+                  <div class="s2-prob-tag" style="color:#FFB84D;">Digital Resilience</div>
+                  <div class="s2-prob-title">Flat Network Lateral Breach</div>
+                  <div class="s2-prob-sub">Contain ransomware with zero-trust microsegmentation</div>
+                </div>
+                <span class="s2-prob-pill" style="border-color:var(--cyan);color:var(--cyan);">Active Stack</span>
+              </div>
+              <div id="s2-p3" class="s2-prob">
+                <div>
+                  <div class="s2-prob-tag" style="color:#6BE690;">Future-Proofed Workplaces</div>
+                  <div class="s2-prob-title">Hybrid Meeting Equity</div>
+                  <div class="s2-prob-sub">AI framing, acoustics &amp; assured Wi-Fi across every room</div>
+                </div>
+                <span class="s2-prob-pill">4 families</span>
+              </div>
+              <div id="s2-p4" class="s2-prob">
+                <div>
+                  <div class="s2-prob-tag" style="color:#FF66B2;">Quantum Readiness</div>
+                  <div class="s2-prob-title">Post-Quantum Cryptography</div>
+                  <div class="s2-prob-sub">Inventory crypto assets &amp; accelerate quantum-safe links</div>
+                </div>
+                <span class="s2-prob-pill">6 families</span>
+              </div>
+            </div>
+
+            <div id="s2-right" class="card s2-right">
+              <div class="s2-right-top">
+                <div>
+                  <div style="font-size:12px;font-weight:700;letter-spacing:0.14em;color:var(--cyan);text-transform:uppercase;margin-bottom:4px;">Illuminated Stack Blueprint</div>
+                  <div class="s2-stack-title">Zero-Trust Containment Architecture</div>
+                </div>
+                <div class="s2-legend">
+                  <span><i style="background:#02C8FF;"></i>Core</span>
+                  <span><i style="background:#0A60FF;"></i>Adjacent</span>
+                  <span><i style="background:#FF9000;"></i>Verify</span>
+                </div>
+              </div>
+
+              <svg id="s2-svg" viewBox="0 0 990 430" width="990" height="430" xmlns="http://www.w3.org/2000/svg">
+                <!-- Background dimmed portfolio dots -->
+                <g opacity="0.22" fill="#8FA8C8">
+                  <circle cx="80" cy="70" r="8"/><circle cx="150" cy="360" r="9"/><circle cx="910" cy="84" r="7"/>
+                  <circle cx="880" cy="370" r="10"/><circle cx="495" cy="40" r="7"/><circle cx="320" cy="390" r="8"/>
+                  <circle cx="690" cy="388" r="8"/><circle cx="94" cy="220" r="7"/><circle cx="920" cy="224" r="8"/>
+                </g>
+
+                <!-- Illuminated stack edges -->
+                <g id="s2-edges">
+                  <path id="s2-e1" d="M 235 215 L 495 215" stroke="#02C8FF" stroke-width="3.5" stroke-dasharray="270" stroke-dashoffset="270" filter="url(#glow-cyan)"/>
+                  <path id="s2-e2" d="M 495 215 L 760 120" stroke="#02C8FF" stroke-width="3" stroke-dasharray="300" stroke-dashoffset="300"/>
+                  <path id="s2-e3" d="M 495 215 L 760 310" stroke="#FF9000" stroke-width="3" stroke-dasharray="300" stroke-dashoffset="300"/>
+                  <path id="s2-e4" d="M 235 215 C 320 96, 420 96, 495 215" fill="none" stroke="#0A60FF" stroke-width="2.5" stroke-dasharray="320" stroke-dashoffset="320"/>
+                  <path id="s2-e5" d="M 495 215 C 580 340, 680 340, 760 310" fill="none" stroke="rgba(2,200,255,0.55)" stroke-width="2" stroke-dasharray="7 7"/>
+                </g>
+
+                <!-- Traveling signals -->
+                <circle id="s2-sig1" cx="235" cy="215" r="5" fill="#FFFFFF" filter="url(#glow-cyan)"/>
+                <circle id="s2-sig2" cx="495" cy="215" r="5" fill="#02C8FF" filter="url(#glow-cyan)"/>
+
+                <!-- Node 1: Identity (ISE + Duo) -->
+                <g id="s2-n1" transform="translate(235,215)" opacity="0">
+                  <circle r="66" fill="rgba(10,36,70,0.94)" stroke="#0A60FF" stroke-width="3"/>
+                  <text y="-10" text-anchor="middle" fill="#5CA6FF" font-size="12" font-weight="700" letter-spacing="1.4">ADJACENT</text>
+                  <text y="12" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800">ISE + Duo</text>
+                  <text y="33" text-anchor="middle" fill="#B4B9C0" font-size="13">Identity Policy</text>
+                </g>
+
+                <!-- Center Hub: Hypershield + Firewall -->
+                <g id="s2-n2" transform="translate(495,215)" opacity="0">
+                  <circle id="s2-hub-ring" r="88" fill="none" stroke="rgba(2,200,255,0.34)" stroke-width="2" stroke-dasharray="8 8"/>
+                  <circle r="76" fill="rgba(6,28,58,0.96)" stroke="#02C8FF" stroke-width="3.5" filter="url(#glow-cyan)"/>
+                  <text y="-14" text-anchor="middle" fill="#02C8FF" font-size="12" font-weight="800" letter-spacing="1.8">CORE HUB</text>
+                  <text y="10" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">Hypershield</text>
+                  <text y="32" text-anchor="middle" fill="#B4B9C0" font-size="13">+ Secure Firewall</text>
+                </g>
+
+                <!-- Node 3: Catalyst / SD-Access -->
+                <g id="s2-n3" transform="translate(760,120)" opacity="0">
+                  <rect x="-112" y="-44" width="224" height="88" rx="18" fill="rgba(10,36,70,0.94)" stroke="#02C8FF" stroke-width="2.5"/>
+                  <text y="-12" text-anchor="middle" fill="#02C8FF" font-size="12" font-weight="700" letter-spacing="1.4">CORE FABRIC</text>
+                  <text y="12" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="800">Catalyst SD-Access</text>
+                  <text y="31" text-anchor="middle" fill="#B4B9C0" font-size="13">Macro &amp; micro segmentation</text>
+                </g>
+
+                <!-- Node 4: Splunk + XDR -->
+                <g id="s2-n4" transform="translate(760,310)" opacity="0">
+                  <rect x="-112" y="-44" width="224" height="88" rx="18" fill="rgba(14,34,64,0.94)" stroke="#FF9000" stroke-width="2.5"/>
+                  <text y="-12" text-anchor="middle" fill="#FFB84D" font-size="12" font-weight="700" letter-spacing="1.4">VERIFY &amp; RESPOND</text>
+                  <text y="12" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="800">Splunk + Cisco XDR</text>
+                  <text y="31" text-anchor="middle" fill="#B4B9C0" font-size="13">Instant attack containment</text>
+                </g>
+              </svg>
+
+              <div id="s2-brief" class="s2-brief-bar">
+                <div style="display:flex;align-items:center;gap:16px;">
+                  <div class="s2-play-mini">▶</div>
+                  <div>
+                    <div style="font-size:18px;font-weight:800;color:#FFFFFF;">Narrated Executive Brief Built In</div>
+                    <div style="font-size:14px;color:var(--text-secondary);">Every pillar &amp; outcome includes a studio-voiced explainer video</div>
+                  </div>
+                </div>
+                <div id="s2-wave" class="s2-wave">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             SCENE 3: 04_studio — DESIGN IN 2D. WALK IT IN 3D.
+        ======================================================= -->
+        <section class="scene" data-scene="04_studio" id="scene-04_studio">
+          <div id="s3-head" class="scene-head">
+            <div>
+              <div class="sh-kicker">Design Studio</div>
+              <h2 class="sh-title">Design in 2D. <span class="accent">Walk It in 3D.</span></h2>
+            </div>
+            <div class="sh-sub">Move straight from customer discovery to validated topologies, real room layouts, and CCW-ready BOMs.</div>
+          </div>
+
+          <div class="s3-grid">
+            <!-- Left: 2D Validated Topology -->
+            <div id="s3-c1" class="card s3-col">
+              <div>
+                <span class="s3-badge" style="background:rgba(10,96,255,0.18);border:1px solid rgba(92,166,255,0.45);color:#7BB8FF;">Step 1 · Topology</span>
+                <div class="s3-ctitle">2D Validated Design</div>
+                <div class="s3-csub">Auto-checked links, PoE budgets, and architecture tiers.</div>
+              </div>
+              <svg viewBox="0 0 398 370" width="398" height="370" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="8" width="382" height="354" rx="16" fill="rgba(5,18,35,0.82)" stroke="rgba(180,220,255,0.12)"/>
+                <!-- Edges -->
+                <path id="s3-t1" d="M 199 88 L 199 156" stroke="#02C8FF" stroke-width="2.5" stroke-dasharray="80" stroke-dashoffset="80"/>
+                <path id="s3-t2" d="M 199 208 L 106 276" stroke="#02C8FF" stroke-width="2.5" stroke-dasharray="130" stroke-dashoffset="130"/>
+                <path id="s3-t3" d="M 199 208 L 292 276" stroke="#2DCE5C" stroke-width="2.5" stroke-dasharray="130" stroke-dashoffset="130"/>
+                <!-- WAN / Firewall -->
+                <g transform="translate(109,34)">
+                  <rect width="180" height="54" rx="12" fill="rgba(14,42,78,0.94)" stroke="#FF9000" stroke-width="2"/>
+                  <text x="90" y="24" text-anchor="middle" fill="#FFB84D" font-size="11" font-weight="700" letter-spacing="1.2">WAN EDGE + SECURITY</text>
+                  <text x="90" y="43" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">Secure Firewall 3100</text>
+                </g>
+                <!-- Core Switch -->
+                <g transform="translate(99,154)">
+                  <rect width="200" height="54" rx="12" fill="rgba(10,44,86,0.95)" stroke="#02C8FF" stroke-width="2.5"/>
+                  <text x="100" y="24" text-anchor="middle" fill="#02C8FF" font-size="11" font-weight="700" letter-spacing="1.2">CAMPUS CORE · 90W POE</text>
+                  <text x="100" y="43" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">Catalyst 9300X Stack</text>
+                </g>
+                <!-- Wi-Fi 7 -->
+                <g transform="translate(28,274)">
+                  <rect width="156" height="56" rx="12" fill="rgba(14,40,74,0.92)" stroke="#0A60FF" stroke-width="2"/>
+                  <text x="78" y="25" text-anchor="middle" fill="#7BB8FF" font-size="11" font-weight="700">WIRELESS</text>
+                  <text x="78" y="44" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">CW9176 Wi-Fi 7</text>
+                </g>
+                <!-- Room Device -->
+                <g transform="translate(214,274)">
+                  <rect width="156" height="56" rx="12" fill="rgba(12,42,72,0.92)" stroke="#2DCE5C" stroke-width="2"/>
+                  <text x="78" y="25" text-anchor="middle" fill="#6BE690" font-size="11" font-weight="700">BOARDROOM</text>
+                  <text x="78" y="44" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">Room Bar Pro</text>
+                </g>
+              </svg>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--text-secondary);">
+                <span>Validation Checks</span>
+                <span style="color:#6BE690;font-weight:700;">✓ All Rules Passed</span>
+              </div>
+            </div>
+
+            <!-- Center Hero: Interactive 3D Room Walk -->
+            <div id="s3-c2" class="card s3-col hero">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <span class="s3-badge" style="background:rgba(2,200,255,0.18);border:1px solid rgba(2,200,255,0.52);color:var(--cyan);">Step 2 · Interactive 3D Walk</span>
+                  <div class="s3-ctitle">Step Inside the Room</div>
+                  <div class="s3-csub">Verify camera sightlines, mic coverage, and real Cisco hardware scale before buying.</div>
+                </div>
+                <div style="padding:8px 14px;border-radius:10px;background:rgba(4,14,28,0.82);border:1px solid rgba(2,200,255,0.34);font-size:13px;font-weight:700;color:var(--cyan);white-space:nowrap;flex-shrink:0;">1ST-PERSON 3D</div>
+              </div>
+
+              <!-- Bespoke Isometric 3D Executive Room SVG -->
+              <svg id="s3-3d-svg" viewBox="0 0 760 410" width="760" height="410" xmlns="http://www.w3.org/2000/svg">
+                <!-- Isometric floor diamond -->
+                <polygon points="380,68 708,214 380,362 52,214" fill="rgba(8,28,56,0.92)" stroke="rgba(2,200,255,0.44)" stroke-width="2"/>
+                <!-- Subtle isometric floor grid -->
+                <g stroke="rgba(2,200,255,0.12)" stroke-width="1">
+                  <line x1="134" y1="177" x2="462" y2="325"/>
+                  <line x1="216" y1="141" x2="544" y2="288"/>
+                  <line x1="298" y1="104" x2="626" y2="251"/>
+                  <line x1="134" y1="251" x2="462" y2="104"/>
+                  <line x1="216" y1="288" x2="544" y2="141"/>
+                  <line x1="298" y1="325" x2="626" y2="177"/>
+                </g>
+
+                <!-- Left Glass Architectural Wall -->
+                <polygon points="52,214 380,68 380,10 52,156" fill="rgba(14,48,88,0.42)" stroke="rgba(180,220,255,0.28)" stroke-width="1.5"/>
+                <!-- Right Front Display Wall -->
+                <polygon points="380,68 708,214 708,156 380,10" fill="rgba(10,36,72,0.72)" stroke="rgba(2,200,255,0.42)" stroke-width="1.5"/>
+
+                <!-- Dual 75" Displays on Front Right Wall -->
+                <polygon points="462,72 562,116 562,164 462,120" fill="#06162A" stroke="#02C8FF" stroke-width="2"/>
+                <polygon points="572,121 664,162 664,209 572,168" fill="#06162A" stroke="#02C8FF" stroke-width="2"/>
+                <!-- Cisco Room Bar Pro glowing bar below screens -->
+                <line x1="484" y1="142" x2="642" y2="212" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" filter="url(#glow-cyan)"/>
+
+                <!-- Animated Camera Sightline Cone -->
+                <polygon id="s3-cone" points="562,176 230,188 380,324" fill="rgba(2,200,255,0.16)" stroke="rgba(2,200,255,0.58)" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+                <!-- Animated Spatial Acoustic Rings -->
+                <ellipse id="s3-mic1" cx="378" cy="230" rx="86" ry="38" fill="none" stroke="#2DCE5C" stroke-width="2" opacity="0.7"/>
+                <ellipse id="s3-mic2" cx="378" cy="230" rx="146" ry="64" fill="none" stroke="#2DCE5C" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.45"/>
+
+                <!-- Isometric Conference Table -->
+                <polygon points="248,224 388,162 508,216 368,278" fill="rgba(20,58,104,0.94)" stroke="rgba(180,220,255,0.55)" stroke-width="2"/>
+                <polygon points="248,224 368,278 368,292 248,238" fill="rgba(10,32,62,0.95)"/>
+                <polygon points="508,216 368,278 368,292 508,230" fill="rgba(7,22,44,0.95)"/>
+                <!-- Cisco Table Navigator Touch Panel -->
+                <polygon points="366,214 396,201 414,209 384,222" fill="#02C8FF" opacity="0.9"/>
+
+                <!-- Ceiling Wi-Fi 7 AP & coverage halo -->
+                <g transform="translate(274,118)">
+                  <ellipse cx="0" cy="0" rx="22" ry="10" fill="#FFFFFF" stroke="#0A60FF" stroke-width="2"/>
+                  <ellipse id="s3-wifi-ring" cx="0" cy="0" rx="46" ry="20" fill="none" stroke="#02C8FF" stroke-width="1.5" opacity="0.6"/>
+                </g>
+
+                <!-- HUD Callout Pills -->
+                <g transform="translate(64,344)">
+                  <rect width="198" height="36" rx="18" fill="rgba(4,14,28,0.88)" stroke="rgba(2,200,255,0.45)"/>
+                  <text x="99" y="23" text-anchor="middle" fill="#02C8FF" font-size="13" font-weight="700">CAM FOV · 120° LOCKED</text>
+                </g>
+                <g transform="translate(278,344)">
+                  <rect width="206" height="36" rx="18" fill="rgba(4,14,28,0.88)" stroke="rgba(45,206,92,0.48)"/>
+                  <text x="103" y="23" text-anchor="middle" fill="#6BE690" font-size="13" font-weight="700">MIC ZONE · 100% COVERED</text>
+                </g>
+                <g transform="translate(500,344)">
+                  <rect width="196" height="36" rx="18" fill="rgba(4,14,28,0.88)" stroke="rgba(255,144,0,0.45)"/>
+                  <text x="98" y="23" text-anchor="middle" fill="#FFB84D" font-size="13" font-weight="700">POE+ · 240W VERIFIED</text>
+                </g>
+              </svg>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--text-secondary);">
+                <span>Orbit, walk, or switch room templates live</span>
+                <span style="color:var(--cyan);font-weight:700;">Boardroom · Branch · Campus</span>
+              </div>
+            </div>
+
+            <!-- Right: Live BOM & CCW Prep -->
+            <div id="s3-c3" class="card s3-col">
+              <div>
+                <span class="s3-badge" style="background:rgba(45,206,92,0.16);border:1px solid rgba(45,206,92,0.46);color:#6BE690;">Step 3 · BOM &amp; CCW</span>
+                <div class="s3-ctitle">Instant Bill of Materials</div>
+                <div class="s3-csub">Every placed device automatically updates your quote-ready list.</div>
+              </div>
+              <div class="s3-bom-list">
+                <div id="s3-b1" class="s3-bom-row">
+                  <div>
+                    <div class="s3-bom-name">Catalyst 9300X-48HX</div>
+                    <div class="s3-bom-sku">C9300X-48HX-A · 90W UPOE+</div>
+                  </div>
+                  <span class="s3-bom-qty">×2</span>
+                </div>
+                <div id="s3-b2" class="s3-bom-row">
+                  <div>
+                    <div class="s3-bom-name">Secure Firewall 3110</div>
+                    <div class="s3-bom-sku">FPR3110-NGFW-K9 · HA Pair</div>
+                  </div>
+                  <span class="s3-bom-qty">×2</span>
+                </div>
+                <div id="s3-b3" class="s3-bom-row">
+                  <div>
+                    <div class="s3-bom-name">Cisco Room Bar Pro</div>
+                    <div class="s3-bom-sku">CS-BARPRO-K9 · Dual Screen</div>
+                  </div>
+                  <span class="s3-bom-qty">×1</span>
+                </div>
+                <div id="s3-b4" class="s3-bom-row">
+                  <div>
+                    <div class="s3-bom-name">Cisco Wireless CW9176I</div>
+                    <div class="s3-bom-sku">CW9176I-B · Wi-Fi 7 Tri-Band</div>
+                  </div>
+                  <span class="s3-bom-qty">×4</span>
+                </div>
+              </div>
+              <div id="s3-ccw" class="s3-ccw-box">
+                <div>
+                  <strong>CCW-Ready Export</strong>
+                  <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">CSV · Diagram · Executive Brief</div>
+                </div>
+                <span>READY ✓</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             SCENE 4: 05_explore_deeper — SIMULATE, TIME-TRAVEL, PROVE IT
+        ======================================================= -->
+        <section class="scene" data-scene="05_explore_deeper" id="scene-05_explore_deeper">
+          <div id="s4-head" class="scene-head">
+            <div>
+              <div class="sh-kicker">Beyond the Map</div>
+              <h2 class="sh-title">Simulate. Time-Travel. <span class="accent">Prove It.</span></h2>
+            </div>
+            <div class="sh-sub">Four built-in tools designed to turn customer curiosity into conviction.</div>
+          </div>
+
+          <div class="s4-grid">
+            <!-- Q1: Live Scenario Simulator -->
+            <div id="s4-q1" class="card s4-card q1">
+              <div class="s4-top">
+                <div class="s4-title">Live Scenario Simulator</div>
+                <span class="s4-tag" style="color:#FF66B2;">With vs. Without Cisco</span>
+              </div>
+              <div class="s4-vis">
+                <svg viewBox="0 0 780 184" width="780" height="184" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Split Divider -->
+                  <line x1="390" y1="16" x2="390" y2="168" stroke="rgba(255,255,255,0.14)" stroke-dasharray="5 5"/>
+                  <!-- Left: Without Cisco (Red blast spreading) -->
+                  <text x="195" y="30" text-anchor="middle" fill="#FF6699" font-size="13" font-weight="700" letter-spacing="1.4">WITHOUT CISCO · LATERAL SPREAD</text>
+                  <circle id="s4-blast" cx="195" cy="108" r="24" fill="rgba(255,0,127,0.18)" stroke="#FF007F" stroke-width="2"/>
+                  <circle cx="115" cy="108" r="11" fill="#FF007F" opacity="0.85"/>
+                  <circle cx="195" cy="108" r="14" fill="#FF007F"/>
+                  <circle cx="275" cy="108" r="11" fill="#FF007F" opacity="0.85"/>
+                  <line x1="126" y1="108" x2="264" y2="108" stroke="#FF007F" stroke-width="2"/>
+
+                  <!-- Right: With Cisco (Contained in cyan shield) -->
+                  <text x="585" y="30" text-anchor="middle" fill="#02C8FF" font-size="13" font-weight="700" letter-spacing="1.4">WITH CISCO · CONTAINED IN MS</text>
+                  <circle id="s4-shield" cx="585" cy="108" r="44" fill="rgba(2,200,255,0.12)" stroke="#02C8FF" stroke-width="2.5" stroke-dasharray="280" stroke-dashoffset="0" filter="url(#glow-cyan)"/>
+                  <circle cx="585" cy="108" r="12" fill="#FF9000"/>
+                  <circle cx="492" cy="108" r="11" fill="#2DCE5C"/>
+                  <circle cx="678" cy="108" r="11" fill="#2DCE5C"/>
+                  <text x="492" y="142" text-anchor="middle" fill="#6BE690" font-size="12" font-weight="700">SAFE</text>
+                  <text x="678" y="142" text-anchor="middle" fill="#6BE690" font-size="12" font-weight="700">SAFE</text>
+                </svg>
+              </div>
+              <div class="s4-foot">
+                <span>Ransomware · Brownout · AI Burst · PQC</span>
+                <strong>Live Packet Flows</strong>
+              </div>
+            </div>
+
+            <!-- Q2: 33-Year Time Machine & 258 Acquisitions -->
+            <div id="s4-q2" class="card s4-card q2">
+              <div class="s4-top">
+                <div class="s4-title">33-Year Time Machine</div>
+                <span class="s4-tag" style="color:#FFB84D;">258 Acquisitions</span>
+              </div>
+              <div class="s4-vis">
+                <svg viewBox="0 0 780 184" width="780" height="184" xmlns="http://www.w3.org/2000/svg">
+                  <path id="s4-tm-arc" d="M 62 140 Q 390 14 718 140" fill="none" stroke="url(#cisco-grad)" stroke-width="4" stroke-dasharray="740" stroke-dashoffset="740"/>
+                  <g fill="#FFFFFF" font-size="13" font-weight="700">
+                    <circle cx="96" cy="126" r="7" fill="#0A60FF"/><text x="96" y="158" text-anchor="middle" fill="#B4B9C0">1993</text>
+                    <circle cx="228" cy="89" r="8" fill="#02C8FF"/><text x="228" y="69" text-anchor="middle">Webex</text>
+                    <circle cx="364" cy="70" r="8" fill="#2DCE5C"/><text x="364" y="50" text-anchor="middle">Meraki</text>
+                    <circle cx="516" cy="82" r="8" fill="#FF9000"/><text x="516" y="62" text-anchor="middle">Duo · ThousandEyes</text>
+                    <circle cx="668" cy="119" r="10" fill="#FF007F" filter="url(#glow-cyan)"/><text x="668" y="99" text-anchor="middle" fill="#FF66B2">Splunk</text>
+                  </g>
+                  <text id="s4-year-num" x="390" y="152" text-anchor="middle" fill="#02C8FF" font-size="40" font-weight="900">2026</text>
+                </svg>
+              </div>
+              <div class="s4-foot">
+                <span>Watch the portfolio bloom from 1993 to today</span>
+                <strong>Interactive Logo History</strong>
+              </div>
+            </div>
+
+            <!-- Q3: Refresh Lifecycle Timeline -->
+            <div id="s4-q3" class="card s4-card q3">
+              <div class="s4-top">
+                <div class="s4-title">Refresh Timeline</div>
+                <span class="s4-tag" style="color:#6BE690;">Lifecycle Horizon</span>
+              </div>
+              <div class="s4-vis">
+                <svg viewBox="0 0 780 184" width="780" height="184" xmlns="http://www.w3.org/2000/svg">
+                  <g font-size="13" font-weight="700" fill="#E8F5FF">
+                    <text x="28" y="48">Current Gen</text>
+                    <rect x="164" y="34" width="560" height="20" rx="10" fill="rgba(255,255,255,0.08)"/>
+                    <rect id="s4-r1" x="164" y="34" width="0" height="20" rx="10" fill="#2DCE5C"/>
+
+                    <text x="28" y="96">End of Sale</text>
+                    <rect x="164" y="82" width="560" height="20" rx="10" fill="rgba(255,255,255,0.08)"/>
+                    <rect id="s4-r2" x="164" y="82" width="0" height="20" rx="10" fill="#FF9000"/>
+
+                    <text x="28" y="144">End of Life</text>
+                    <rect x="164" y="130" width="560" height="20" rx="10" fill="rgba(255,255,255,0.08)"/>
+                    <rect id="s4-r3" x="164" y="130" width="0" height="20" rx="10" fill="#FF007F"/>
+                  </g>
+                  <!-- Today Marker -->
+                  <line x1="484" y1="18" x2="484" y2="168" stroke="#02C8FF" stroke-width="2" stroke-dasharray="4 4"/>
+                  <text x="494" y="28" fill="#02C8FF" font-size="11" font-weight="700">TODAY</text>
+                </svg>
+              </div>
+              <div class="s4-foot">
+                <span>Spot upgrade windows &amp; migration paths at a glance</span>
+                <strong>Current · EOS · EOL</strong>
+              </div>
+            </div>
+
+            <!-- Q4: AI Account Plan & dCloud Labs -->
+            <div id="s4-q4" class="card s4-card q4">
+              <div class="s4-top">
+                <div class="s4-title">Account Plans &amp; dCloud Labs</div>
+                <span class="s4-tag" style="color:var(--cyan);">AI-Assisted Export</span>
+              </div>
+              <div class="s4-vis" style="padding:18px 26px;flex-direction:column;justify-content:center;gap:16px;">
+                <div style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+                  <div style="padding:16px 14px;border-radius:12px;background:rgba(14,42,78,0.88);border:1px solid rgba(2,200,255,0.34);text-align:center;">
+                    <div style="font-size:22px;font-weight:800;color:#02C8FF;">PPTX</div>
+                    <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Executive Deck</div>
+                  </div>
+                  <div style="padding:16px 14px;border-radius:12px;background:rgba(14,42,78,0.88);border:1px solid rgba(10,96,255,0.44);text-align:center;">
+                    <div style="font-size:22px;font-weight:800;color:#7BB8FF;">Ask AI</div>
+                    <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Stack Justification</div>
+                  </div>
+                  <div style="padding:16px 14px;border-radius:12px;background:rgba(14,42,78,0.88);border:1px solid rgba(45,206,92,0.42);text-align:center;">
+                    <div style="font-size:22px;font-weight:800;color:#6BE690;">dCloud</div>
+                    <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Hands-On Lab Agenda</div>
+                  </div>
+                </div>
+                <div style="width:100%;display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;">One Cisco Coverage</span>
+                  <div style="flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,0.10);overflow:hidden;">
+                    <div id="s4-cov-bar" style="height:100%;width:0%;border-radius:999px;background:var(--brand-gradient);"></div>
+                  </div>
+                  <span style="font-size:13px;font-weight:800;color:var(--cyan);">100%</span>
+                </div>
+              </div>
+              <div class="s4-foot">
+                <span>Leave every briefing with ready-to-share deliverables</span>
+                <strong>Guided Plan + Learn Mode</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             SCENE 5: 06_cta — YOUR TURN TO EXPLORE
+        ======================================================= -->
+        <section class="scene" data-scene="06_cta" id="scene-06_cta">
+          <div class="s5-center">
+            <div class="s5-ring-wrap">
+              <svg viewBox="0 0 248 248" width="248" height="248" xmlns="http://www.w3.org/2000/svg">
+                <g id="s5-ring-rot">
+                  <circle cx="124" cy="124" r="108" fill="rgba(7,24,45,0.88)" stroke="rgba(2,200,255,0.14)" stroke-width="14"/>
+                  <circle id="s5-ring" cx="124" cy="124" r="108" fill="none" stroke="url(#cisco-grad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="679" stroke-dashoffset="679"/>
+                </g>
+              </svg>
+              <svg style="position:absolute;width:112px;height:60px;color:#FFFFFF;"><use href="#cisco-logo"/></svg>
+            </div>
+
+            <h2 id="s5-title" class="s5-title">Cisco Portfolio Navigator</h2>
+            <div id="s5-bar" class="s5-bar"></div>
+            <p id="s5-sub" class="s5-sub">No static decks. No guesswork. <strong>Interactive, connected, and ready to explore.</strong></p>
+
+            <div id="s5-pills" class="s5-pills">
+              <span class="s5-pill">✦ Explore the Live Map</span>
+              <span class="s5-pill">✦ Flip to Solutions</span>
+              <span class="s5-pill">✦ Walk in 3D</span>
+              <span class="s5-pill">✦ Run a Scenario</span>
+            </div>
+
+            <button id="s5-cta" class="s5-cta" type="button">Start Exploring →</button>
+          </div>
+        </section>
+
+        <!-- Live Captions Pill -->
+        <div id="caption-box">
+          <div id="caption-text"></div>
+        </div>
+
+        <!-- Subtle Brand Footer -->
+        <div id="stage-footer">
+          <span>© 2026 Cisco and/or its affiliates. All rights reserved.</span>
+          <span>Cisco Portfolio Navigator · Interactive Intro</span>
+        </div>
+
+        <!-- Click-to-Start Poster Overlay -->
+        <div id="start-overlay" role="button" tabindex="0" aria-label="Play Cisco Portfolio Navigator Intro Video">
+          <div class="poster-eyebrow">Interactive Studio Explainer</div>
+          <div class="play-orb-btn">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="start-meta">
+            <div class="sm-title">Cisco Portfolio Navigator</div>
+            <div id="start-duration-meta" class="sm-sub">1:29 · Narrated Interactive Intro · Click to Play</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Bottom Control Dock -->
+  <div id="control-dock">
+    <div id="chapter-strip" class="chapter-strip"></div>
+    <div class="ctrl-row">
+      <div class="ctrl-group">
+        <button id="btn-prev" class="icon-btn" title="Previous Chapter">⏮</button>
+        <button id="btn-play" class="icon-btn primary" title="Play / Pause (Space / K)">▶</button>
+        <button id="btn-next" class="icon-btn" title="Next Chapter">⏭</button>
+        <div id="time-readout">0:00 / 1:29</div>
+      </div>
+      <div id="scrub-track" aria-label="Timeline Scrubber">
+        <div id="scrub-rail">
+          <div id="scrub-fill"></div>
+          <div id="scrub-thumb"></div>
+        </div>
+        <div id="scrub-tip">0:00</div>
+      </div>
+      <div class="ctrl-group">
+        <button id="btn-cc" class="icon-btn toggled" title="Toggle Captions (C)">CC</button>
+        <button id="btn-speed" class="icon-btn" title="Playback Speed">1x</button>
+        <button id="btn-mute" class="icon-btn" title="Mute / Unmute (M)">🔊</button>
+        <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"/>
+        <button id="btn-fs" class="icon-btn" title="Fullscreen (F)">⛶</button>
+      </div>
+    </div>
+    <div class="kbd-hint">Space / K: Play/Pause · ←/→: ±5s · 1–6: Chapters · C: Captions · M: Mute · F: Fullscreen</div>
+  </div>
+</div>
+
+<audio id="master-audio" src="assets/intro-explainer/master_audio.m4a?v=3.8.20" preload="auto"></audio>
+<script src="assets/intro-explainer/timeline.js?v=3.8.20"></script>
+<script>
+/* =========================================================
+   MATH & DETERMINISTIC MOTION HELPERS
+========================================================= */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const easeOutCubic = x => 1 - Math.pow(1 - clamp01(x), 3);
+const easeOutQuart = x => 1 - Math.pow(1 - clamp01(x), 4);
+const easeInOutCubic = x => {
+  const c = clamp01(x);
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+};
+const prog = (t, start, dur) => clamp01((t - start) / Math.max(0.001, dur));
+const lerp = (a, b, p) => a + (b - a) * p;
+
+function setReveal(el, p, dy = 24, scaleFrom = 1) {
+  if (!el) return;
+  const e = easeOutCubic(p);
+  el.style.opacity = e.toFixed(4);
+  el.style.transform = `translate3d(0, ${lerp(dy, 0, e).toFixed(2)}px, 0) scale(${lerp(scaleFrom, 1, e).toFixed(4)})`;
+}
+
+function setSlideX(el, p, dx = 64) {
+  if (!el) return;
+  const e = easeOutQuart(p);
+  el.style.opacity = e.toFixed(4);
+  el.style.transform = `translate3d(${lerp(dx, 0, e).toFixed(2)}px, 0, 0)`;
+}
+
+/* =========================================================
+   QUERY FLAGS & TIMELINE SETUP
+========================================================= */
+const params = new URLSearchParams(window.location.search);
+const isRenderMode = params.get('render') === '1';
+const isEmbedMode = params.get('embed') === '1';
+if (isRenderMode) document.body.classList.add('render-mode');
+if (isEmbedMode) document.body.classList.add('embed-mode');
+
+const FALLBACK_TIMELINE = {
+  fps: 30,
+  total_duration: 88.837,
+  scenes: [
+    { index: 0, id: "01_hook", title: "The Portfolio, Alive", chapter: "THE PORTFOLIO, ALIVE", start: 0, end: 15.782, duration: 15.782, vo_start: 0.65, vo_end: 15.232, vo_duration: 14.582, narration: "Cisco spans 58 product families and over 370 products across networking, security, observability, collaboration, and AI. What if you could see—and explore—how every piece actually connects?", cues: [] },
+    { index: 1, id: "02_pillars", title: "One Cisco, Three Pillars", chapter: "ONE CISCO", start: 15.782, end: 33.227, duration: 17.445, vo_start: 16.202, vo_end: 32.677, vo_duration: 16.475, narration: "Welcome to Cisco Portfolio Navigator. Start from One Cisco: three strategic outcome pillars anchored by secure global connectivity. Zoom into any family to uncover live integrations, Cloud Control operations, and post-quantum readiness.", cues: [] },
+    { index: 2, id: "03_solutions", title: "Outcomes, Not SKUs", chapter: "SOLUTIONS", start: 33.227, end: 46.588, duration: 13.361, vo_start: 33.647, vo_end: 46.038, vo_duration: 12.391, narration: "Don't start with SKUs—start with the customer's challenge. Flip to Solutions to illuminate the exact architecture behind 31 real-world business outcomes, complete with narrated executive briefs.", cues: [] },
+    { index: 3, id: "04_studio", title: "Design in 2D. Walk It in 3D.", chapter: "DESIGN STUDIO", start: 46.588, end: 60.501, duration: 13.913, vo_start: 47.008, vo_end: 59.951, vo_duration: 12.943, narration: "Ready to move from story to blueprint? Open Design Studio to map validated topologies, configure real rooms, step inside the interactive 3D Walk, and export a CCW-ready bill of materials.", cues: [] },
+    { index: 4, id: "05_explore_deeper", title: "Simulate, Time-Travel, and Prove It", chapter: "SIMULATE & TRACK", start: 60.501, end: 78.549, duration: 18.048, vo_start: 60.921, vo_end: 77.999, vo_duration: 17.078, narration: "Go even deeper. Stress-test ransomware and AI bursts in the Live Scenario Simulator, watch 258 acquisitions bloom across the 33-Year Time Machine, track refresh lifecycles, and build AI-assisted account plans with dCloud labs.", cues: [] },
+    { index: 5, id: "06_cta", title: "Your Turn to Explore", chapter: "START NAVIGATING", start: 78.549, end: 88.837, duration: 10.288, vo_start: 78.999, vo_end: 87.187, vo_duration: 8.188, narration: "No static decks. No guesswork. Just the entire Cisco portfolio—interactive, connected, and ready to explore.", cues: [] }
+  ]
+};
+
+let timeline = window.__PRELOADED_TIMELINE || FALLBACK_TIMELINE;
+let expandedCuesByScene = {};
+
+function buildFineCues(tl) {
+  expandedCuesByScene = {};
+  (tl.scenes || []).forEach(sc => {
+    const src = (sc.cues && sc.cues.length)
+      ? sc.cues
+      : [{ start: sc.vo_start, end: sc.vo_end, text: sc.narration || "" }];
+    const out = [];
+    for (const c of src) {
+      const txt = (c.text || "").trim();
+      if (txt.length <= 112) {
+        out.push(c);
+        continue;
+      }
+      // Split long single sentence cleanly on comma/em-dash into 2 crisp broadcast lines
+      const parts = txt.split(/(?:,\s+|\s+—\s+)/).filter(Boolean);
+      const grouped = [];
+      let buf = "";
+      for (const p of parts) {
+        const cand = buf ? `${buf}, ${p}` : p;
+        if (buf && cand.length > 98) {
+          grouped.push(buf);
+          buf = p;
+        } else {
+          buf = cand;
+        }
+      }
+      if (buf) grouped.push(buf);
+      const totalChars = grouped.reduce((s, g) => s + g.length, 0) || 1;
+      let cur = c.start;
+      const span = Math.max(0.2, c.end - c.start);
+      grouped.forEach((g, idx) => {
+        const dur = span * (g.length / totalChars);
+        const end = idx === grouped.length - 1 ? c.end : cur + dur;
+        out.push({ start: cur, end, text: g });
+        cur = end;
+      });
+    }
+    expandedCuesByScene[sc.id] = out;
+  });
+}
+
+window.setTimeline = function(tl) {
+  if (!tl) return;
+  timeline = tl;
+  buildFineCues(timeline);
+  if (!isRenderMode) buildPlayerChrome();
+};
+
+buildFineCues(timeline);
+
+/* =========================================================
+   SCENE 0 CONSTELLATION DATA & SVG BUILDER
+========================================================= */
+const S0_NODES = [
+  { label: "Catalyst",     color: "#02C8FF", r: 16, angle: -150, dist: 162, sx: 112, sy: 108 },
+  { label: "Meraki",       color: "#02C8FF", r: 15, angle: -90,  dist: 164, sx: 280, sy: 62  },
+  { label: "Nexus",        color: "#0A60FF", r: 17, angle: -30,  dist: 166, sx: 810, sy: 94  },
+  { label: "Firewall",     color: "#FF9000", r: 16, angle: 30,   dist: 164, sx: 842, sy: 560 },
+  { label: "Splunk",       color: "#FF007F", r: 18, angle: 90,   dist: 166, sx: 640, sy: 672 },
+  { label: "Webex",        color: "#2DCE5C", r: 16, angle: 150,  dist: 164, sx: 142, sy: 632 },
+  { label: "Cloud Control",color: "#02C8FF", r: 15, angle: -165, dist: 282, sx: 156, sy: 172 },
+  { label: "ThousandEyes", color: "#02C8FF", r: 14, angle: -120, dist: 278, sx: 78,  sy: 290 },
+  { label: "UCS",          color: "#0A60FF", r: 14, angle: -75,  dist: 278, sx: 690, sy: 58  },
+  { label: "Hypershield",  color: "#FF007F", r: 15, angle: -30,  dist: 284, sx: 882, sy: 300 },
+  { label: "AI Defense",   color: "#FF007F", r: 14, angle: 15,   dist: 286, sx: 896, sy: 448 },
+  { label: "Cisco XDR",    color: "#FF9000", r: 14, angle: 60,   dist: 278, sx: 818, sy: 660 },
+  { label: "Duo & ISE",    color: "#FF9000", r: 14, angle: 105,  dist: 276, sx: 368, sy: 696 },
+  { label: "Room Devices", color: "#2DCE5C", r: 14, angle: 150,  dist: 280, sx: 68,  sy: 492 },
+];
+
+const S0_LINKS = [
+  [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0],
+  [0, 6], [0, 7], [1, 7], [1, 8], [2, 8], [2, 9],
+  [3, 9], [3, 10], [3, 11], [4, 11], [4, 12], [5, 13]
+];
+
+const svgNS = "http://www.w3.org/2000/svg";
+const s0LinksG = document.getElementById("s0-links");
+const s0NodesG = document.getElementById("s0-nodes");
+const s0PacketsG = document.getElementById("s0-packets");
+
+const s0LinkEls = S0_LINKS.map(([a, b]) => {
+  const line = document.createElementNS(svgNS, "line");
+  line.setAttribute("stroke", "rgba(2, 200, 255, 0.34)");
+  line.setAttribute("stroke-width", "1.6");
+  s0LinksG.appendChild(line);
+  return { el: line, a, b };
+});
+
+const s0PacketEls = [0, 2, 4, 7, 10, 14].map((linkIdx, idx) => {
+  const c = document.createElementNS(svgNS, "circle");
+  c.setAttribute("r", "4");
+  c.setAttribute("fill", idx % 2 === 0 ? "#02C8FF" : "#FFFFFF");
+  c.setAttribute("filter", "url(#glow-cyan)");
+  s0PacketsG.appendChild(c);
+  return { el: c, linkIdx, offset: idx * 0.17 };
+});
+
+const s0NodeEls = S0_NODES.map(n => {
+  const g = document.createElementNS(svgNS, "g");
+  const halo = document.createElementNS(svgNS, "circle");
+  halo.setAttribute("r", String(n.r + 7));
+  halo.setAttribute("fill", n.color);
+  halo.setAttribute("opacity", "0.18");
+  const dot = document.createElementNS(svgNS, "circle");
+  dot.setAttribute("r", String(n.r));
+  dot.setAttribute("fill", "rgba(7, 24, 45, 0.94)");
+  dot.setAttribute("stroke", n.color);
+  dot.setAttribute("stroke-width", "2.6");
+  const core = document.createElementNS(svgNS, "circle");
+  core.setAttribute("r", "4.5");
+  core.setAttribute("fill", n.color);
+  const txt = document.createElementNS(svgNS, "text");
+  txt.setAttribute("y", String(n.r + 18));
+  txt.setAttribute("text-anchor", "middle");
+  txt.setAttribute("fill", "#E8F5FF");
+  txt.setAttribute("font-size", "13");
+  txt.setAttribute("font-weight", "700");
+  txt.textContent = n.label;
+  g.appendChild(halo);
+  g.appendChild(dot);
+  g.appendChild(core);
+  g.appendChild(txt);
+  s0NodesG.appendChild(g);
+  return { g, txt, data: n };
+});
+
+/* =========================================================
+   SCENE RENDERERS (100% DETERMINISTIC FROM t / lt / voProg)
+========================================================= */
+function renderScene0(t, lt, d, voProg) {
+  // Start opening headers at lt = 0 so transitions never flash blank
+  setReveal(document.getElementById("s0-kicker"), prog(lt, 0.0, 0.45), 14);
+  setReveal(document.getElementById("s0-h1"), prog(lt, 0.04, 0.55), 26);
+  setReveal(document.getElementById("s0-lead"), prog(lt, 0.22, 0.55), 20);
+  setReveal(document.getElementById("s0-stats"), prog(lt, 0.45, 0.60), 22, 0.97);
+  setReveal(document.getElementById("s0-domains"), prog(lt, 0.72, 0.55), 16);
+  setReveal(document.getElementById("s0-stage-card"), prog(lt, 0.08, 0.65), 24, 0.97);
+  setReveal(document.getElementById("s0-stage-badge"), prog(voProg, 0.55, 0.16), 12);
+
+  // Smooth animated counters synced with first narration beat
+  const famCount = Math.round(lerp(1, 58, easeOutQuart(prog(voProg, 0.03, 0.20))));
+  const prodCount = Math.round(lerp(10, 370, easeOutQuart(prog(voProg, 0.09, 0.24))));
+  document.getElementById("s0-cnt-fam").textContent = String(famCount);
+  document.getElementById("s0-cnt-prod").textContent = `${prodCount}+`;
+
+  // Sequential domain chip illumination matching spoken list
+  const domChips = document.querySelectorAll("#s0-domains .s0-dom-chip");
+  domChips.forEach((chip, i) => {
+    const lit = voProg >= 0.22 + i * 0.085;
+    chip.classList.toggle("lit", lit);
+  });
+
+  // Constellation morph: scattered noise -> luminous orbital topology
+  const morph = easeInOutCubic(prog(voProg, 0.14, 0.44));
+  const rotDeg = lt * 4.5;
+  document.getElementById("s0-rings").setAttribute("opacity", (morph * 0.95).toFixed(3));
+  document.getElementById("s0-spine").setAttribute("stroke-dashoffset", (900 * (1 - easeOutCubic(prog(voProg, 0.24, 0.36)))).toFixed(1));
+
+  const hubScale = lerp(0.76, 1, easeOutCubic(prog(lt, 0.12, 0.65)));
+  document.getElementById("s0-hub").setAttribute("transform", `translate(476,368) scale(${hubScale.toFixed(3)})`);
+  const pulseT = (lt * 0.55) % 1;
+  const hubPulse = document.getElementById("s0-hub-pulse");
+  hubPulse.setAttribute("r", (54 + pulseT * 42).toFixed(1));
+  hubPulse.setAttribute("opacity", ((1 - pulseT) * 0.62 * morph).toFixed(3));
+
+  const pts = s0NodeEls.map(({ g, txt, data }) => {
+    const rad = ((data.angle + rotDeg) * Math.PI) / 180;
+    const tx = 476 + Math.cos(rad) * data.dist;
+    const ty = 368 + Math.sin(rad) * data.dist;
+    const x = lerp(data.sx, tx, morph);
+    const y = lerp(data.sy, ty, morph);
+    g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+    txt.setAttribute("opacity", clamp01((morph - 0.35) / 0.45).toFixed(3));
+    return { x, y };
+  });
+
+  const linkAlpha = easeOutCubic(prog(voProg, 0.36, 0.28));
+  s0LinkEls.forEach(({ el, a, b }) => {
+    el.setAttribute("x1", pts[a].x.toFixed(1));
+    el.setAttribute("y1", pts[a].y.toFixed(1));
+    el.setAttribute("x2", pts[b].x.toFixed(1));
+    el.setAttribute("y2", pts[b].y.toFixed(1));
+    el.setAttribute("opacity", (linkAlpha * 0.72).toFixed(3));
+  });
+
+  s0PacketEls.forEach(({ el, linkIdx, offset }) => {
+    const [a, b] = S0_LINKS[linkIdx];
+    const f = (lt * 0.42 + offset) % 1;
+    el.setAttribute("cx", lerp(pts[a].x, pts[b].x, f).toFixed(1));
+    el.setAttribute("cy", lerp(pts[a].y, pts[b].y, f).toFixed(1));
+    el.setAttribute("opacity", (linkAlpha * 0.95).toFixed(3));
+  });
+}
+
+function renderScene1(t, lt, d, voProg) {
+  setReveal(document.getElementById("s1-head"), prog(lt, 0.0, 0.48), 18);
+  setReveal(document.getElementById("s1-canvas"), prog(lt, 0.06, 0.55), 20, 0.98);
+
+  // Spine draws in early
+  const spP = easeOutQuart(prog(voProg, 0.06, 0.28));
+  document.getElementById("s1-spine-line").setAttribute("stroke-dashoffset", (1060 * (1 - spP)).toFixed(1));
+  const f1 = (lt * 0.28) % 1;
+  document.getElementById("s1-spine-p1").setAttribute("cx", lerp(104, 1160, f1).toFixed(1));
+  document.getElementById("s1-spine-p2").setAttribute("cx", lerp(1160, 104, (lt * 0.24 + 0.3) % 1).toFixed(1));
+
+  // Three pillars stagger in with narration
+  const p1 = easeOutCubic(prog(voProg, 0.14, 0.18));
+  const p2 = easeOutCubic(prog(voProg, 0.22, 0.18));
+  const p3 = easeOutCubic(prog(voProg, 0.30, 0.18));
+  document.getElementById("s1-p1").setAttribute("opacity", p1.toFixed(3));
+  document.getElementById("s1-p1").setAttribute("transform", `translate(0, ${lerp(24, 0, p1).toFixed(1)})`);
+  document.getElementById("s1-p2").setAttribute("opacity", p2.toFixed(3));
+  document.getElementById("s1-p2").setAttribute("transform", `translate(0, ${lerp(24, 0, p2).toFixed(1)})`);
+  document.getElementById("s1-p3").setAttribute("opacity", p3.toFixed(3));
+  document.getElementById("s1-p3").setAttribute("transform", `translate(0, ${lerp(24, 0, p3).toFixed(1)})`);
+
+  // Drop lines & cross-pillar filaments
+  document.getElementById("s1-d1").setAttribute("stroke-dashoffset", (140 * (1 - p1)).toFixed(1));
+  document.getElementById("s1-d2").setAttribute("stroke-dashoffset", (150 * (1 - p2)).toFixed(1));
+  document.getElementById("s1-d3").setAttribute("stroke-dashoffset", (140 * (1 - p3)).toFixed(1));
+
+  const filP = easeOutCubic(prog(voProg, 0.38, 0.24));
+  document.getElementById("s1-f1").setAttribute("stroke-dashoffset", (480 * (1 - filP)).toFixed(1));
+  document.getElementById("s1-f2").setAttribute("stroke-dashoffset", (480 * (1 - filP)).toFixed(1));
+  document.getElementById("s1-f3").setAttribute("opacity", (filP * 0.85).toFixed(3));
+  document.getElementById("s1-legend").setAttribute("opacity", filP.toFixed(3));
+
+  // Right Family Inspector Drawer slides in for the final third
+  setSlideX(document.getElementById("s1-drawer"), prog(voProg, 0.44, 0.18), 90);
+  setReveal(document.getElementById("s1-dr1"), prog(voProg, 0.50, 0.12), 14);
+  setReveal(document.getElementById("s1-dr2"), prog(voProg, 0.58, 0.12), 14);
+  setReveal(document.getElementById("s1-dr3"), prog(voProg, 0.66, 0.12), 14);
+}
+
+function renderScene2(t, lt, d, voProg) {
+  setReveal(document.getElementById("s2-head"), prog(lt, 0.0, 0.48), 18);
+  setReveal(document.getElementById("s2-count"), prog(lt, 0.06, 0.45), 14);
+  setReveal(document.getElementById("s2-p1"), prog(lt, 0.14, 0.48), 18);
+  setReveal(document.getElementById("s2-p2"), prog(lt, 0.24, 0.48), 18);
+  setReveal(document.getElementById("s2-p3"), prog(lt, 0.34, 0.48), 18);
+  setReveal(document.getElementById("s2-p4"), prog(lt, 0.44, 0.48), 18);
+  setReveal(document.getElementById("s2-right"), prog(lt, 0.16, 0.55), 22, 0.98);
+
+  // Highlight active outcome card
+  document.getElementById("s2-p2").classList.toggle("selected", voProg >= 0.24);
+
+  // Illuminate stack nodes & edges
+  const n2 = easeOutCubic(prog(voProg, 0.26, 0.18));
+  const n1 = easeOutCubic(prog(voProg, 0.36, 0.18));
+  const n3 = easeOutCubic(prog(voProg, 0.44, 0.18));
+  const n4 = easeOutCubic(prog(voProg, 0.52, 0.18));
+  document.getElementById("s2-n2").setAttribute("opacity", n2.toFixed(3));
+  document.getElementById("s2-n1").setAttribute("opacity", n1.toFixed(3));
+  document.getElementById("s2-n3").setAttribute("opacity", n3.toFixed(3));
+  document.getElementById("s2-n4").setAttribute("opacity", n4.toFixed(3));
+  document.getElementById("s2-hub-ring").setAttribute("transform", `rotate(${(lt * 18).toFixed(1)})`);
+
+  document.getElementById("s2-e1").setAttribute("stroke-dashoffset", (270 * (1 - n1)).toFixed(1));
+  document.getElementById("s2-e2").setAttribute("stroke-dashoffset", (300 * (1 - n3)).toFixed(1));
+  document.getElementById("s2-e3").setAttribute("stroke-dashoffset", (300 * (1 - n4)).toFixed(1));
+  document.getElementById("s2-e4").setAttribute("stroke-dashoffset", (320 * (1 - n1)).toFixed(1));
+
+  const sig1 = (lt * 0.65) % 1;
+  document.getElementById("s2-sig1").setAttribute("cx", lerp(235, 495, sig1).toFixed(1));
+  document.getElementById("s2-sig1").setAttribute("opacity", n1.toFixed(3));
+  const sig2 = (lt * 0.55 + 0.3) % 1;
+  document.getElementById("s2-sig2").setAttribute("cx", lerp(495, 760, sig2).toFixed(1));
+  document.getElementById("s2-sig2").setAttribute("cy", lerp(215, 120, sig2).toFixed(1));
+  document.getElementById("s2-sig2").setAttribute("opacity", n3.toFixed(3));
+
+  // Narrated brief bar + deterministic animated equalizer bars
+  setReveal(document.getElementById("s2-brief"), prog(voProg, 0.64, 0.18), 16);
+  const bars = document.querySelectorAll("#s2-wave span");
+  bars.forEach((b, i) => {
+    const h = 10 + Math.abs(Math.sin(lt * 5.2 + i * 0.72)) * 26;
+    b.style.height = `${h.toFixed(1)}px`;
+  });
+}
+
+function renderScene3(t, lt, d, voProg) {
+  setReveal(document.getElementById("s3-head"), prog(lt, 0.0, 0.48), 18);
+  setReveal(document.getElementById("s3-c1"), prog(lt, 0.10, 0.55), 24, 0.97);
+  setReveal(document.getElementById("s3-c2"), prog(voProg, 0.18, 0.20), 28, 0.96);
+  setReveal(document.getElementById("s3-c3"), prog(voProg, 0.40, 0.20), 24, 0.97);
+
+  // 2D topology trace lines
+  const tp = easeOutCubic(prog(voProg, 0.12, 0.26));
+  document.getElementById("s3-t1").setAttribute("stroke-dashoffset", (80 * (1 - tp)).toFixed(1));
+  document.getElementById("s3-t2").setAttribute("stroke-dashoffset", (130 * (1 - tp)).toFixed(1));
+  document.getElementById("s3-t3").setAttribute("stroke-dashoffset", (130 * (1 - tp)).toFixed(1));
+
+  // 3D room camera cone sweep + acoustic ripples + Wi-Fi halo
+  const sweep = Math.sin(lt * 1.35) * 26;
+  document.getElementById("s3-cone").setAttribute(
+    "points",
+    `562,176 ${(230 + sweep).toFixed(1)},${(188 - sweep * 0.35).toFixed(1)} ${(380 + sweep * 0.6).toFixed(1)},324`
+  );
+  const micPulse = (lt * 0.65) % 1;
+  document.getElementById("s3-mic1").setAttribute("rx", (64 + micPulse * 78).toFixed(1));
+  document.getElementById("s3-mic1").setAttribute("ry", (28 + micPulse * 35).toFixed(1));
+  document.getElementById("s3-mic1").setAttribute("opacity", ((1 - micPulse) * 0.80).toFixed(3));
+  const wifiPulse = (lt * 0.55 + 0.4) % 1;
+  document.getElementById("s3-wifi-ring").setAttribute("rx", (24 + wifiPulse * 48).toFixed(1));
+  document.getElementById("s3-wifi-ring").setAttribute("ry", (11 + wifiPulse * 22).toFixed(1));
+  document.getElementById("s3-wifi-ring").setAttribute("opacity", ((1 - wifiPulse) * 0.72).toFixed(3));
+
+  // BOM rows stack in + CCW badge
+  setReveal(document.getElementById("s3-b1"), prog(voProg, 0.44, 0.10), 14);
+  setReveal(document.getElementById("s3-b2"), prog(voProg, 0.50, 0.10), 14);
+  setReveal(document.getElementById("s3-b3"), prog(voProg, 0.56, 0.10), 14);
+  setReveal(document.getElementById("s3-b4"), prog(voProg, 0.62, 0.10), 14);
+  setReveal(document.getElementById("s3-ccw"), prog(voProg, 0.68, 0.11), 14, 0.96);
+}
+
+function renderScene4(t, lt, d, voProg) {
+  setReveal(document.getElementById("s4-head"), prog(lt, 0.0, 0.48), 18);
+  setReveal(document.getElementById("s4-q1"), prog(voProg, 0.06, 0.16), 24, 0.97);
+  setReveal(document.getElementById("s4-q2"), prog(voProg, 0.28, 0.16), 24, 0.97);
+  setReveal(document.getElementById("s4-q3"), prog(voProg, 0.52, 0.16), 24, 0.97);
+  setReveal(document.getElementById("s4-q4"), prog(voProg, 0.70, 0.16), 24, 0.97);
+
+  // Q1: Blast wave vs cyan containment shield
+  const bp = (lt * 0.75) % 1;
+  document.getElementById("s4-blast").setAttribute("r", (22 + bp * 72).toFixed(1));
+  document.getElementById("s4-blast").setAttribute("opacity", ((1 - bp) * 0.85).toFixed(3));
+  const shieldRot = (lt * 22).toFixed(1);
+  document.getElementById("s4-shield").setAttribute("transform", `rotate(${shieldRot} 585 108)`);
+
+  // Q2: 33-Year Time Machine arc & live year counter (1993 -> 2026)
+  const tmP = easeOutQuart(prog(voProg, 0.30, 0.30));
+  document.getElementById("s4-tm-arc").setAttribute("stroke-dashoffset", (740 * (1 - tmP)).toFixed(1));
+  document.getElementById("s4-year-num").textContent = String(Math.round(lerp(1993, 2026, tmP)));
+
+  // Q3: Refresh lifecycle horizon bars
+  const rp = easeOutQuart(prog(voProg, 0.54, 0.24));
+  document.getElementById("s4-r1").setAttribute("width", (510 * rp).toFixed(1));
+  document.getElementById("s4-r2").setAttribute("width", (355 * rp).toFixed(1));
+  document.getElementById("s4-r3").setAttribute("width", (225 * rp).toFixed(1));
+
+  // Q4: Account plan One Cisco coverage bar
+  const cp = easeOutQuart(prog(voProg, 0.74, 0.22));
+  document.getElementById("s4-cov-bar").style.width = `${(100 * cp).toFixed(1)}%`;
+}
+
+function renderScene5(t, lt, d, voProg) {
+  const ringP = easeOutQuart(prog(lt, 0.0, 1.05));
+  document.getElementById("s5-ring").setAttribute("stroke-dashoffset", (679 * (1 - ringP)).toFixed(1));
+  document.getElementById("s5-ring-rot").setAttribute("transform", `rotate(${(lt * 16).toFixed(2)} 124 124)`);
+  setReveal(document.getElementById("s5-title"), prog(lt, 0.12, 0.60), 22);
+  setReveal(document.getElementById("s5-bar"), prog(lt, 0.30, 0.55), 10, 0.5);
+  setReveal(document.getElementById("s5-sub"), prog(voProg, 0.18, 0.26), 18);
+  setReveal(document.getElementById("s5-pills"), prog(voProg, 0.42, 0.26), 18);
+  setReveal(document.getElementById("s5-cta"), prog(voProg, 0.60, 0.26), 18, 0.94);
+}
+
+/* =========================================================
+   MASTER RENDERER — ZERO-FLASH CROSSFADE & CUE SYNC
+========================================================= */
+const sceneEls = Array.from(document.querySelectorAll(".scene"));
+const chapterTextEl = document.getElementById("chapter-text");
+const captionTextEl = document.getElementById("caption-text");
+const orb1 = document.getElementById("orb1");
+const orb2 = document.getElementById("orb2");
+const orb3 = document.getElementById("orb3");
+
+window.renderAtTime = function(t) {
+  const scenes = timeline.scenes || [];
+  if (!scenes.length) return;
+  const clampedT = Math.max(0, Math.min(timeline.total_duration, t));
+
+  let sc = scenes[scenes.length - 1];
+  for (const s of scenes) {
+    if (clampedT >= s.start && clampedT < s.end) { sc = s; break; }
+  }
+
+  const lt = Math.max(0, clampedT - sc.start);
+  const d = Math.max(0.1, sc.duration);
+  const isLast = sc.index === scenes.length - 1;
+
+  // Deterministic ambient orb drift
+  orb1.style.transform = `translate3d(${(Math.sin(clampedT * 0.14) * 58).toFixed(1)}px, ${(Math.cos(clampedT * 0.11) * 42).toFixed(1)}px, 0)`;
+  orb2.style.transform = `translate3d(${(Math.cos(clampedT * 0.12) * 52).toFixed(1)}px, ${(Math.sin(clampedT * 0.15) * 48).toFixed(1)}px, 0)`;
+  orb3.style.transform = `translate3d(${(Math.sin(clampedT * 0.10 + 1.2) * 70).toFixed(1)}px, 0, 0)`;
+
+  // Smooth crossfade (0.42s fadeIn, 0.38s fadeOut skipped on final scene)
+  const fadeIn = easeOutCubic(lt / 0.42);
+  const fadeOut = isLast ? 1 : (1 - easeInOutCubic((lt - (d - 0.38)) / 0.38));
+  const sceneAlpha = Math.max(0, Math.min(1, fadeIn * fadeOut));
+
+  // Explicitly hide ALL inactive scenes (prevents stale overlap on fast scrubs)
+  for (const el of sceneEls) {
+    const active = el.dataset.scene === sc.id;
+    el.style.opacity = active ? sceneAlpha.toFixed(4) : "0";
+    el.style.pointerEvents = active ? "auto" : "none";
+  }
+
+  chapterTextEl.textContent = sc.chapter || sc.title;
+
+  const voProg = clamp01((clampedT - sc.vo_start) / Math.max(0.2, sc.vo_duration));
+  if (sc.id === "01_hook") renderScene0(clampedT, lt, d, voProg);
+  else if (sc.id === "02_pillars") renderScene1(clampedT, lt, d, voProg);
+  else if (sc.id === "03_solutions") renderScene2(clampedT, lt, d, voProg);
+  else if (sc.id === "04_studio") renderScene3(clampedT, lt, d, voProg);
+  else if (sc.id === "05_explore_deeper") renderScene4(clampedT, lt, d, voProg);
+  else if (sc.id === "06_cta") renderScene5(clampedT, lt, d, voProg);
+
+  // Phrase-synced caption pill
+  const cues = expandedCuesByScene[sc.id] || [];
+  const activeCue = cues.find(c => clampedT >= c.start - 0.08 && clampedT <= c.end + 0.12);
+  if (activeCue && activeCue.text) {
+    captionTextEl.textContent = activeCue.text;
+    captionTextEl.style.opacity = (sceneAlpha * 0.98).toFixed(3);
+  } else {
+    captionTextEl.textContent = "";
+    captionTextEl.style.opacity = "0";
+  }
+};
+
+/* =========================================================
+   INTERACTIVE PLAYER ENGINE (STRICT AUDIO-CLOCK LOCK)
+========================================================= */
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
+}
+
+function fitStageToViewport() {
+  if (isRenderMode) return;
+  const wrap = document.getElementById("stage-wrap");
+  const scaler = document.getElementById("stage-scaler");
+  const stage = document.getElementById("stage");
+  const padX = isEmbedMode ? 24 : 40;
+  const padY = isEmbedMode ? 12 : 20;
+  const availW = Math.max(320, wrap.clientWidth - padX);
+  const availH = Math.max(180, wrap.clientHeight - padY);
+  const scale = Math.min(availW / 1920, availH / 1080);
+  scaler.style.width = `${Math.round(1920 * scale)}px`;
+  scaler.style.height = `${Math.round(1080 * scale)}px`;
+  stage.style.transformOrigin = "top left";
+  stage.style.transform = `scale(${scale.toFixed(5)})`;
+}
+
+const audioEl = document.getElementById("master-audio");
+let playing = false;
+let currentTime = 0;
+let rate = 1.0;
+let captionsOn = true;
+
+function buildPlayerChrome() {
+  const strip = document.getElementById("chapter-strip");
+  const rail = document.getElementById("scrub-rail");
+  strip.innerHTML = "";
+  rail.querySelectorAll(".scrub-tick").forEach(n => n.remove());
+
+  if (!isEmbedMode) {
+    const back = document.createElement("a");
+    back.id = "back-nav-link";
+    back.className = "nav-back-pill";
+    back.href = "index.html";
+    back.textContent = "← Open Navigator";
+    strip.appendChild(back);
+  }
+
+  const shortNames = [
+    "1. Portfolio Alive",
+    "2. One Cisco",
+    "3. Solutions",
+    "4. Design Studio",
+    "5. Simulate & Track",
+    "6. Start Exploring"
+  ];
+
+  timeline.scenes.forEach((sc, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "chap-btn";
+    btn.textContent = shortNames[idx] || `${idx + 1}. ${sc.title}`;
+    btn.addEventListener("click", () => seekTo(sc.start + 0.02, true));
+    strip.appendChild(btn);
+
+    if (idx > 0) {
+      const tick = document.createElement("div");
+      tick.className = "scrub-tick";
+      tick.style.left = `${((sc.start / timeline.total_duration) * 100).toFixed(2)}%`;
+      rail.appendChild(tick);
+    }
+  });
+
+  const metaEl = document.getElementById("start-duration-meta");
+  if (metaEl) {
+    metaEl.textContent = `${fmtTime(timeline.total_duration)} · Narrated Interactive Intro · Click to Play`;
+  }
+  updateControls();
+}
+
+function updateControls() {
+  const pct = clamp01(currentTime / timeline.total_duration) * 100;
+  document.getElementById("scrub-fill").style.width = `${pct.toFixed(3)}%`;
+  document.getElementById("scrub-thumb").style.left = `${pct.toFixed(3)}%`;
+  document.getElementById("time-readout").textContent = `${fmtTime(currentTime)} / ${fmtTime(timeline.total_duration)}`;
+  document.getElementById("btn-play").textContent = playing ? "❚❚" : "▶";
+
+  let activeIdx = timeline.scenes.length - 1;
+  for (let i = 0; i < timeline.scenes.length; i++) {
+    if (currentTime < timeline.scenes[i].end) { activeIdx = i; break; }
+  }
+  document.querySelectorAll("#chapter-strip .chap-btn").forEach((b, i) => {
+    b.classList.toggle("active", i === activeIdx);
+  });
+}
+
+function seekTo(sec, autoPlay = false) {
+  const clamped = Math.max(0, Math.min(timeline.total_duration, sec));
+  currentTime = clamped;
+  if (audioEl && audioEl.readyState >= 1) {
+    try {
+      audioEl.currentTime = Math.min(clamped, Math.max(0, (audioEl.duration || clamped) - 0.05));
+    } catch (_) {}
+  }
+  window.renderAtTime(currentTime);
+  updateControls();
+  if (autoPlay && !playing) play();
+}
+
+function play() {
+  document.getElementById("start-overlay").classList.add("hidden");
+  if (currentTime >= timeline.total_duration - 0.12) currentTime = 0;
+  playing = true;
+  if (audioEl) {
+    audioEl.playbackRate = rate;
+    try { audioEl.currentTime = currentTime; } catch (_) {}
+    const p = audioEl.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => { playing = false; updateControls(); });
+    }
+  }
+  updateControls();
+}
+
+function pause() {
+  playing = false;
+  if (audioEl) { try { audioEl.pause(); } catch (_) {} }
+  updateControls();
+}
+
+function togglePlay() {
+  if (playing) pause();
+  else play();
+}
+
+function jumpChapter(delta) {
+  let activeIdx = timeline.scenes.length - 1;
+  for (let i = 0; i < timeline.scenes.length; i++) {
+    if (currentTime < timeline.scenes[i].end) { activeIdx = i; break; }
+  }
+  const target = Math.max(0, Math.min(timeline.scenes.length - 1, activeIdx + delta));
+  seekTo(timeline.scenes[target].start + 0.02, playing);
+}
+
+function closeOrLaunchApp() {
+  pause();
+  if (isEmbedMode) {
+    try { window.parent.postMessage({ type: "explainer:close" }, "*"); } catch (_) {}
+    try { window.parent.postMessage({ type: "cpn-intro-explainer-close" }, "*"); } catch (_) {}
+  } else {
+    window.location.href = "index.html";
+  }
+}
+
+function tick() {
+  if (playing) {
+    // Strict audio-clock lock: only advance when audio is actively playing & ready
+    if (audioEl && !audioEl.paused && audioEl.readyState >= 2) {
+      currentTime = Math.min(timeline.total_duration, audioEl.currentTime);
+    }
+    if (currentTime >= timeline.total_duration || (audioEl && audioEl.ended)) {
+      currentTime = timeline.total_duration;
+      pause();
+    }
+    window.renderAtTime(currentTime);
+    updateControls();
+  }
+  requestAnimationFrame(tick);
+}
+
+if (!isRenderMode) {
+  buildPlayerChrome();
+  fitStageToViewport();
+  window.addEventListener("resize", fitStageToViewport);
+
+  // Render an inviting shimmering constellation frame behind the Click-to-Start poster
+  currentTime = 0;
+  window.renderAtTime(8.4);
+  captionTextEl.textContent = "";
+  captionTextEl.style.opacity = "0";
+  updateControls();
+
+  const startOverlay = document.getElementById("start-overlay");
+  startOverlay.addEventListener("click", () => { currentTime = 0; play(); });
+  startOverlay.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); currentTime = 0; play(); }
+  });
+
+  document.getElementById("s5-cta").addEventListener("click", e => {
+    e.stopPropagation();
+    closeOrLaunchApp();
+  });
+
+  document.getElementById("btn-play").addEventListener("click", togglePlay);
+  document.getElementById("btn-prev").addEventListener("click", () => jumpChapter(-1));
+  document.getElementById("btn-next").addEventListener("click", () => jumpChapter(1));
+
+  document.getElementById("btn-cc").addEventListener("click", () => {
+    captionsOn = !captionsOn;
+    document.getElementById("btn-cc").classList.toggle("toggled", captionsOn);
+    document.getElementById("caption-box").classList.toggle("off", !captionsOn);
+  });
+
+  const speeds = [1.0, 1.25, 0.85];
+  let speedIdx = 0;
+  document.getElementById("btn-speed").addEventListener("click", () => {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    rate = speeds[speedIdx];
+    if (audioEl) audioEl.playbackRate = rate;
+    document.getElementById("btn-speed").textContent = `${rate}x`;
+  });
+
+  const volSlider = document.getElementById("vol-slider");
+  const btnMute = document.getElementById("btn-mute");
+  function syncVolUI() {
+    btnMute.textContent = (audioEl.muted || audioEl.volume === 0) ? "🔇" : "🔊";
+  }
+  btnMute.addEventListener("click", () => { audioEl.muted = !audioEl.muted; syncVolUI(); });
+  volSlider.addEventListener("input", () => {
+    audioEl.volume = parseFloat(volSlider.value);
+    audioEl.muted = audioEl.volume === 0;
+    syncVolUI();
+  });
+
+  document.getElementById("btn-fs").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  const scrubTrack = document.getElementById("scrub-track");
+  const scrubTip = document.getElementById("scrub-tip");
+  let scrubbing = false;
+  function scrubFromClientX(clientX) {
+    const rect = scrubTrack.getBoundingClientRect();
+    return clamp01((clientX - rect.left) / rect.width) * timeline.total_duration;
+  }
+  scrubTrack.addEventListener("pointerdown", e => {
+    scrubbing = true;
+    scrubTrack.setPointerCapture(e.pointerId);
+    document.getElementById("start-overlay").classList.add("hidden");
+    seekTo(scrubFromClientX(e.clientX), false);
+  });
+  scrubTrack.addEventListener("pointermove", e => {
+    const rect = scrubTrack.getBoundingClientRect();
+    const frac = clamp01((e.clientX - rect.left) / rect.width);
+    const tHover = frac * timeline.total_duration;
+    let sc = timeline.scenes[timeline.scenes.length - 1];
+    for (const s of timeline.scenes) { if (tHover < s.end) { sc = s; break; } }
+    scrubTip.style.left = `${(frac * 100).toFixed(2)}%`;
+    scrubTip.textContent = `${fmtTime(tHover)} · ${sc.title}`;
+    if (scrubbing) seekTo(tHover, false);
+  });
+  scrubTrack.addEventListener("pointerup", () => { scrubbing = false; });
+
+  window.addEventListener("keydown", e => {
+    if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+    if (e.key === "Escape" && isEmbedMode) {
+      e.preventDefault();
+      closeOrLaunchApp();
+      return;
+    }
+    if (e.code === "Space" || e.key.toLowerCase() === "k") { e.preventDefault(); togglePlay(); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); seekTo(currentTime - 5, playing); }
+    else if (e.code === "ArrowRight") { e.preventDefault(); seekTo(currentTime + 5, playing); }
+    else if (e.key.toLowerCase() === "c") document.getElementById("btn-cc").click();
+    else if (e.key.toLowerCase() === "m") document.getElementById("btn-mute").click();
+    else if (e.key.toLowerCase() === "f") document.getElementById("btn-fs").click();
+    else if (/^[1-9]$/.test(e.key)) {
+      const idx = parseInt(e.key, 10) - 1;
+      if (idx < timeline.scenes.length) {
+        e.preventDefault();
+        document.getElementById("start-overlay").classList.add("hidden");
+        seekTo(timeline.scenes[idx].start + 0.02, true);
+      }
+    }
+  });
+
+  document.getElementById("stage").addEventListener("click", e => {
+    if (e.target.closest("#start-overlay") || e.target.closest("#s5-cta")) return;
+    togglePlay();
+  });
+
+  requestAnimationFrame(tick);
+} else {
+  window.renderAtTime(0);
+}
+</script>
+</body>
+</html>
