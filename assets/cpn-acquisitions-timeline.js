@@ -33,6 +33,7 @@
     tourTimer: null,
     tourIndex: -1,
     tourStops: [],
+    introTimers: [],
     minimapDirty: true,
     minimapFilterKey: "",
     lastMinimapScroll: -1,
@@ -647,9 +648,12 @@
         const ratio = placement.representedCount / maxCount;
         const barH = Math.round(minBarH + ratio * (maxBarH - minBarH));
         const reflectH = Math.max(12, Math.round(barH * 0.28));
+        const midYear = (ACQ.yearMin + ACQ.yearMax) / 2;
+        const distFromMid = Math.abs(placement.year - midYear) / Math.max(1, (ACQ.yearMax - ACQ.yearMin) / 2);
         marker.style.setProperty("--bar-w", `${barW}px`);
         marker.style.setProperty("--bar-h", `${barH}px`);
         marker.style.setProperty("--reflect-h", `${reflectH}px`);
+        marker.style.setProperty("--intro-delay", `${Math.round(distFromMid * 180)}ms`);
         skylinePoints.push({
           year: placement.year,
           x: placement.x,
@@ -1248,7 +1252,46 @@
     return params;
   }
 
+  function finishBridgeIntro() {
+    ACQ.introTimers.forEach(t => clearTimeout(t));
+    ACQ.introTimers = [];
+    const intro = $("#acq-bridge-intro");
+    const canvas = $("#acq-canvas");
+    if (intro) {
+      intro.classList.remove("show", "morph");
+      intro.hidden = true;
+    }
+    canvas?.classList.remove("acq-intro-hold", "acq-intro-reveal");
+  }
+
+  function playBridgeIntro() {
+    finishBridgeIntro();
+    if (prefersReducedMotion() || ACQ.view !== "timeline" || getSemanticLevel() !== "overview") return;
+    const intro = $("#acq-bridge-intro");
+    const canvas = $("#acq-canvas");
+    if (!intro || !canvas) return;
+    const count = filteredList().length;
+    const cap = intro.querySelector(".acq-bi-caption");
+    if (cap) cap.textContent = `${ACQ.yearMin} – ${Math.min(ACQ.yearMax, 2026)} · ${count} ACQUISITIONS`;
+
+    canvas.classList.add("acq-intro-hold");
+    intro.hidden = false;
+    void intro.offsetWidth;
+    intro.classList.add("show");
+
+    ACQ.introTimers.push(setTimeout(() => {
+      intro.classList.add("morph");
+      canvas.classList.remove("acq-intro-hold");
+      canvas.classList.add("acq-intro-reveal");
+    }, 760));
+
+    ACQ.introTimers.push(setTimeout(() => {
+      finishBridgeIntro();
+    }, 1480));
+  }
+
   function focusAcquisition(id) {
+    finishBridgeIntro();
     const activeCard = document.activeElement?.closest?.(".acq-card, .acq-pillar-card, .acq-deal-row");
     ACQ.focusReturnId = activeCard?.dataset.id || id;
     ACQ.focusedId = id;
@@ -1480,6 +1523,7 @@
   }
 
   function startTour() {
+    finishBridgeIntro();
     stopTour();
     if (ACQ.view !== "timeline") setView("timeline");
     const list = filteredList();
@@ -1538,6 +1582,7 @@
   }
 
   function setAcqZoom(z, anchorClientX = null) {
+    finishBridgeIntro();
     const canvas = $("#acq-canvas");
     const prev = ACQ.zoom;
     const next = Math.max(ACQ.minZoom, Math.min(ACQ.maxZoom, z));
@@ -1955,6 +2000,7 @@
   }
 
   function setView(view, { sync = true } = {}) {
+    finishBridgeIntro();
     if (!["timeline", "pillars", "deals"].includes(view)) view = "timeline";
     if (view !== "timeline") stopTour();
     ACQ.view = view;
@@ -2097,6 +2143,7 @@
   }
 
   function setFilter(filter, label, { render = true, restoreFocus = true, sync = true } = {}) {
+    finishBridgeIntro();
     stopTour();
     ACQ.filter = filter;
     ACQ.minimapDirty = true;
@@ -2337,6 +2384,22 @@
             <div id="acq-spine-wrap" class="acq-layer" data-depth="0.04"><div id="acq-spine"></div></div>
           </div>
         </div>
+        <div id="acq-bridge-intro" aria-hidden="true" hidden>
+          <div class="acq-bi-stage">
+            <div class="acq-bi-bars">
+              <span class="acq-bi-bar" style="--bh:28px;--bd:0ms"></span>
+              <span class="acq-bi-bar" style="--bh:56px;--bd:35ms"></span>
+              <span class="acq-bi-bar acq-bi-tower" style="--bh:112px;--bd:70ms"></span>
+              <span class="acq-bi-bar" style="--bh:56px;--bd:105ms"></span>
+              <span class="acq-bi-bar" style="--bh:28px;--bd:140ms"></span>
+              <span class="acq-bi-bar" style="--bh:56px;--bd:105ms"></span>
+              <span class="acq-bi-bar acq-bi-tower" style="--bh:112px;--bd:70ms"></span>
+              <span class="acq-bi-bar" style="--bh:56px;--bd:35ms"></span>
+              <span class="acq-bi-bar" style="--bh:28px;--bd:0ms"></span>
+            </div>
+            <div class="acq-bi-caption">1993 – 2026 · 258 ACQUISITIONS</div>
+          </div>
+        </div>
         <div id="acq-alt-view" tabindex="-1" role="region" aria-label="Acquisitions explorer" hidden></div>
         <div id="acq-minimap">
           <div id="acq-minimap-track" role="slider" tabindex="0"
@@ -2492,6 +2555,8 @@
     });
 
     canvas?.addEventListener("scroll", onScroll, { passive: true });
+    canvas?.addEventListener("pointerdown", finishBridgeIntro, { passive: true });
+    $("#acq-search")?.addEventListener("input", finishBridgeIntro);
     bindCanvasNavigation(canvas);
 
     const minimapTrack = $("#acq-minimap-track");
@@ -2618,6 +2683,11 @@
       }
     }
 
+    const shouldPlayIntro = targetView === "timeline" && !opts?.deal && !opts?.year;
+    if (shouldPlayIntro) {
+      playBridgeIntro();
+    }
+
     syncDeepLink();
     if (!opts?.deal) {
       $("#acq-search")?.focus({ preventScroll: true });
@@ -2626,6 +2696,7 @@
 
   function closeAcquisitionTimeline() {
     const opener = ACQ.opener;
+    finishBridgeIntro();
     stopTour();
     $("#acq-wrap")?.classList.remove("show");
     stopParallax();

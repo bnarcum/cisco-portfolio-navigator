@@ -1914,6 +1914,137 @@ body.acq-open #first-path {
   opacity: 0.35;
 }
 
+/* ── Cisco Bridge Intro Morph (opening reveal) ────────────────────── */
+
+#acq-bridge-intro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 50px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+#acq-bridge-intro[hidden] {
+  display: none;
+}
+
+#acq-bridge-intro.show {
+  opacity: 1;
+}
+
+.acq-bi-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.94);
+  transition:
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.56s ease,
+    filter 0.56s ease;
+}
+
+#acq-bridge-intro.show .acq-bi-stage {
+  transform: scale(1);
+}
+
+#acq-bridge-intro.morph .acq-bi-stage {
+  transform: scaleX(2.5) scaleY(0.82);
+  opacity: 0;
+  filter: blur(4px);
+}
+
+.acq-bi-bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 124px;
+}
+
+.acq-bi-bar {
+  width: 11px;
+  height: var(--bh, 48px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5ee2ff 0%, #02c8ff 42%, #049fd9 78%, #0a60ff 100%);
+  box-shadow: 0 0 18px rgba(2, 200, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transform: scaleY(0.15);
+  opacity: 0;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--bd, 0ms),
+    opacity 0.24s ease var(--bd, 0ms);
+}
+
+.acq-bi-bar.acq-bi-tower {
+  box-shadow: 0 0 26px rgba(2, 200, 255, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+#acq-bridge-intro.show .acq-bi-bar {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+[data-theme="light"] .acq-bi-bar {
+  background: linear-gradient(180deg, #049fd9 0%, #0070a8 75%, #004e7c 100%);
+  box-shadow: 0 4px 14px rgba(0, 110, 143, 0.28);
+}
+
+.acq-bi-caption {
+  position: absolute;
+  top: calc(100% + 16px);
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease 0.14s, transform 0.3s ease 0.14s;
+}
+
+#acq-bridge-intro.show .acq-bi-caption {
+  opacity: 0.9;
+  transform: translateY(0);
+}
+
+#acq-bridge-intro.morph .acq-bi-caption {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+/* Veil skyline during the 9-bar hold without shifting layout coordinates */
+#acq-canvas.acq-intro-hold .acq-year-marker.skyline,
+#acq-canvas.acq-intro-hold .acq-landmark,
+#acq-canvas.acq-intro-hold .acq-bridge-cables {
+  opacity: 0;
+  transition: none;
+}
+
+/* Center-out wave reveal into the true data skyline */
+#acq-canvas.acq-intro-reveal .acq-year-marker.skyline {
+  opacity: 1;
+  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--intro-delay, 0ms);
+}
+
+#acq-canvas.acq-intro-reveal .acq-bridge-cables {
+  opacity: 1;
+  transition: opacity 0.58s ease 0.12s;
+}
+
+#acq-canvas.acq-intro-reveal .acq-landmark {
+  opacity: 1;
+  transition: opacity 0.44s ease 0.18s;
+}
+
 /* ── Keyframes ─────────────────────────────────────────────────────── */
 
 @keyframes acqLock {
