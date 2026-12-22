@@ -376,7 +376,7 @@
           <div class="pqcs-explainer-head">
             <div class="pqcs-explainer-title" id="pqcs-explainer-title">
               <span class="dot" aria-hidden="true"></span>
-              <span>AI Just Stress-Tested Post-Quantum Cryptography — Interactive Explainer (3:13)</span>
+              <span>NSA Advisory &amp; Post-Quantum Cryptography — Interactive Explainer (3:28)</span>
             </div>
             <div class="pqcs-explainer-head-actions">
               <button type="button" class="pqcs-util-btn" id="pqcs-explainer-share" title="Copy direct link to the PQC Explainer">Copy Link</button>

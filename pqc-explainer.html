@@ -724,29 +724,29 @@
 
         <!-- Persistent Top Bar -->
         <div id="top-bar">
-          <div id="chapter-pill"><span class="dot"></span><span id="chapter-text">THE HEADLINE</span></div>
+          <div id="chapter-pill"><span class="dot"></span><span id="chapter-text">WHY NOW</span></div>
           <svg id="top-logo"><use href="#cisco-logo"/></svg>
         </div>
 
-        <!-- SCENE 0: HOOK -->
+        <!-- SCENE 0: WHY NOW -->
         <section id="scene-0" class="scene">
           <div class="s0-grid">
             <div class="s0-left">
               <div id="s0-pill" class="s0-pill">
                 <span style="width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);"></span>
-                CISCO SECURITY BLOG &nbsp;·&nbsp; DEC 3, 2026
+                NSA ADVISORY · DEC 2, 2026 &nbsp;·&nbsp; CISCO SECURITY
               </div>
-              <div class="s0-title-mask"><div id="s0-t1" class="s0-title-line">AI Just Stress-Tested</div></div>
+              <div class="s0-title-mask"><div id="s0-t1" class="s0-title-line">NSA Urges Immediate</div></div>
               <div class="s0-title-mask"><div id="s0-t2" class="s0-title-line accent">Post-Quantum</div></div>
-              <div class="s0-title-mask"><div id="s0-t3" class="s0-title-line">Cryptography.</div></div>
+              <div class="s0-title-mask"><div id="s0-t3" class="s0-title-line">Acceleration.</div></div>
               <div id="s0-bar" class="gradient-bar s0-bar"></div>
               <div id="s0-sub" class="s0-sub">
-                Nov 30, 2026: Anthropic published four papers from an unreleased Claude model describing a theoretical quantum shortcut targeting NIST PQC math.
+                Dec 2, 2026: NSA advised an immediate transition to PQC — followed by OpenAI and Anthropic disclosing weaknesses in 256-bit elliptic curve algorithms and stress-testing NIST PQC math.
               </div>
               <div class="s0-tags">
-                <div id="s0-tag1" class="s0-tag"><span class="dot" style="background:var(--magenta)"></span>4 Research Papers</div>
-                <div id="s0-tag2" class="s0-tag"><span class="dot" style="background:var(--cyan)"></span>ML-KEM · NIST FIPS 203</div>
-                <div id="s0-tag3" class="s0-tag"><span class="dot" style="background:var(--blue)"></span>ML-DSA · NIST FIPS 204</div>
+                <div id="s0-tag1" class="s0-tag"><span class="dot" style="background:var(--cyan)"></span>NSA Dec 2 Advisory</div>
+                <div id="s0-tag2" class="s0-tag"><span class="dot" style="background:var(--magenta)"></span>OpenAI &amp; Anthropic · ECC-256</div>
+                <div id="s0-tag3" class="s0-tag"><span class="dot" style="background:var(--blue)"></span>ML-KEM &amp; ML-DSA · NIST</div>
               </div>
             </div>
 
@@ -1171,8 +1171,8 @@
   </div>
 </div>
 
-<audio id="master-audio" src="assets/pqc-explainer/master_audio.m4a" preload="auto"></audio>
-<script src="assets/pqc-explainer/timeline.js"></script>
+<audio id="master-audio" src="assets/pqc-explainer/master_audio.m4a?v=3.8.12" preload="auto"></audio>
+<script src="assets/pqc-explainer/timeline.js?v=3.8.12"></script>
 <script>
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const easeOutCubic = x => 1 - Math.pow(1 - clamp01(x), 3);
@@ -1199,7 +1199,7 @@ function cubicBezierPt(p0, p1, p2, p3, t) {
 const FALLBACK_TIMELINE = {
   fps: 30, width: 1920, height: 1080, total_duration: 105.0, total_frames: 3150,
   scenes: [
-    { index: 0, id: "01_hook", title: "AI Just Stress-Tested PQC", chapter: "THE HEADLINE", start: 0, end: 15, duration: 15, vo_start: 1.05, vo_end: 14.15, vo_duration: 13.1, narration: "Late on November 30, 2026, Anthropic published four research papers from an unreleased Claude model, describing a theoretical quantum shortcut aimed at ML-KEM and ML-DSA." },
+    { index: 0, id: "01_hook", title: "Why Post-Quantum Can't Wait", chapter: "WHY NOW", start: 0, end: 18, duration: 18, vo_start: 1.05, vo_end: 17.15, vo_duration: 16.1, narration: "On December 2, 2026, the NSA issued an urgent advisory urging organizations to immediately accelerate their transition to post-quantum cryptography. OpenAI and Anthropic followed up with discovered weaknesses in 256-bit elliptic curve algorithms — alongside Anthropic research stress-testing the math behind ML-KEM and ML-DSA." },
     { index: 1, id: "02_reality_check", title: "No Imminent Threat — Don't Pause", chapter: "REALITY CHECK", start: 15, end: 31, duration: 16, vo_start: 15.55, vo_end: 30.15, vo_duration: 14.6, narration: "The short answer is no — definitely not. Running this shortcut would require more than two to the power of one thousand quantum operations. Don't pause. Accelerate." },
     { index: 2, id: "03_velocity_deadline", title: "Velocity & Deadlines", chapter: "THE WARNING SIGNAL", start: 31, end: 47, duration: 16, vo_start: 31.55, vo_end: 46.15, vo_duration: 14.6, narration: "AI and quantum computing are accelerating scrutiny velocity. Starting March 15, 2027, Chrome intends to stop trusting ECDSA P-256 CA certificate chains." },
     { index: 3, id: "04_inventory_assess", title: "Step 1: Inventory & Assess", chapter: "STEP 1 · VISIBILITY", start: 47, end: 63, duration: 16, vo_start: 47.55, vo_end: 62.15, vo_duration: 14.6, narration: "Build a cryptographic inventory. Cisco IQ surfaces assets via CBOM, and the Quantum Readiness Assessment delivers a validated 90-day execution plan." },
