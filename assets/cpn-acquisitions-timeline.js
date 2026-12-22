@@ -1283,11 +1283,11 @@
       intro.classList.add("morph");
       canvas.classList.remove("acq-intro-hold");
       canvas.classList.add("acq-intro-reveal");
-    }, 760));
+    }, 1500));
 
     ACQ.introTimers.push(setTimeout(() => {
       finishBridgeIntro();
-    }, 1480));
+    }, 2300));
   }
 
   function focusAcquisition(id) {
@@ -2387,15 +2387,15 @@
         <div id="acq-bridge-intro" aria-hidden="true" hidden>
           <div class="acq-bi-stage">
             <div class="acq-bi-bars">
-              <span class="acq-bi-bar" style="--bh:28px;--bd:0ms"></span>
-              <span class="acq-bi-bar" style="--bh:56px;--bd:35ms"></span>
-              <span class="acq-bi-bar acq-bi-tower" style="--bh:112px;--bd:70ms"></span>
-              <span class="acq-bi-bar" style="--bh:56px;--bd:105ms"></span>
-              <span class="acq-bi-bar" style="--bh:28px;--bd:140ms"></span>
-              <span class="acq-bi-bar" style="--bh:56px;--bd:105ms"></span>
-              <span class="acq-bi-bar acq-bi-tower" style="--bh:112px;--bd:70ms"></span>
-              <span class="acq-bi-bar" style="--bh:56px;--bd:35ms"></span>
-              <span class="acq-bi-bar" style="--bh:28px;--bd:0ms"></span>
+              <span class="acq-bi-bar" style="--bh:34px;--bo:16px;--bd:0ms"></span>
+              <span class="acq-bi-bar" style="--bh:56px;--bo:16px;--bd:40ms"></span>
+              <span class="acq-bi-bar acq-bi-tower" style="--bh:104px;--bo:0px;--bd:80ms"></span>
+              <span class="acq-bi-bar" style="--bh:56px;--bo:16px;--bd:120ms"></span>
+              <span class="acq-bi-bar" style="--bh:34px;--bo:16px;--bd:160ms"></span>
+              <span class="acq-bi-bar" style="--bh:56px;--bo:16px;--bd:120ms"></span>
+              <span class="acq-bi-bar acq-bi-tower" style="--bh:104px;--bo:0px;--bd:80ms"></span>
+              <span class="acq-bi-bar" style="--bh:56px;--bo:16px;--bd:40ms"></span>
+              <span class="acq-bi-bar" style="--bh:34px;--bo:16px;--bd:0ms"></span>
             </div>
             <div class="acq-bi-caption">1993 – 2026 · 258 ACQUISITIONS</div>
           </div>

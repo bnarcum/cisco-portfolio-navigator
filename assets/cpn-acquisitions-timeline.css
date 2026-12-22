@@ -1944,46 +1944,52 @@ body.acq-open #first-path {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transform: scale(0.94);
+  transform: translateY(-36px) scale(0.95);
   transition:
-    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.56s ease,
-    filter 0.56s ease;
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.62s ease,
+    filter 0.62s ease;
 }
 
 #acq-bridge-intro.show .acq-bi-stage {
-  transform: scale(1);
+  transform: translateY(-36px) scale(1);
 }
 
 #acq-bridge-intro.morph .acq-bi-stage {
-  transform: scaleX(2.5) scaleY(0.82);
+  transform: translateY(-36px) scaleX(2.4) scaleY(0.86);
   opacity: 0;
   filter: blur(4px);
 }
 
+/* Official Cisco bridge geometry: 7 baseline-aligned bars resting on the deck
+   spine + 2 Golden Gate towers extending both above the medium bars and below
+   the deck baseline (w:gap = 16:29, short:med:tower = 34:56:104). */
 .acq-bi-bars {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 14px;
-  height: 124px;
+  gap: 29px;
+  height: 104px;
 }
 
 .acq-bi-bar {
-  width: 11px;
-  height: var(--bh, 48px);
+  width: 16px;
+  height: var(--bh, 56px);
+  margin-bottom: var(--bo, 16px);
   border-radius: 999px;
-  background: linear-gradient(180deg, #5ee2ff 0%, #02c8ff 42%, #049fd9 78%, #0a60ff 100%);
+  background: linear-gradient(180deg, #5ee2ff 0%, #02c8ff 36%, #049fd9 78%, #0a60ff 100%);
   box-shadow: 0 0 18px rgba(2, 200, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transform-origin: center bottom;
   transform: scaleY(0.15);
   opacity: 0;
   transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--bd, 0ms),
-    opacity 0.24s ease var(--bd, 0ms);
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--bd, 0ms),
+    opacity 0.28s ease var(--bd, 0ms);
 }
 
 .acq-bi-bar.acq-bi-tower {
-  box-shadow: 0 0 26px rgba(2, 200, 255, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transform-origin: center 84%;
+  box-shadow: 0 0 26px rgba(2, 200, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 #acq-bridge-intro.show .acq-bi-bar {
@@ -1998,7 +2004,7 @@ body.acq-open #first-path {
 
 .acq-bi-caption {
   position: absolute;
-  top: calc(100% + 16px);
+  top: calc(100% + 18px);
   white-space: nowrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
@@ -2008,7 +2014,7 @@ body.acq-open #first-path {
   color: var(--accent);
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity 0.3s ease 0.14s, transform 0.3s ease 0.14s;
+  transition: opacity 0.32s ease 0.16s, transform 0.32s ease 0.16s;
 }
 
 #acq-bridge-intro.show .acq-bi-caption {
