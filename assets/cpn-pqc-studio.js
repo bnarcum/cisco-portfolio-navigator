@@ -111,6 +111,7 @@
                 AI-assisted research (Nov 30, 2026) stress-tested lattice math with a theoretical shortcut requiring over 2<sup>1000</sup> quantum operations — no practical threat to standardized ML-KEM or ML-DSA. Both Cisco and the Dec 2, 2026 NSA, CISA, and ONCD joint statement urge teams to accelerate PQC migration and build <strong>crypto agility</strong> now.
                 <div class="pqcs-note-actions">
                   <button type="button" class="pqcs-explainer-cta" data-pqcs-open-explainer>▶ Watch 3-min Interactive Explainer</button>
+                  <a class="pqcs-explainer-link" href="https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate" target="_blank" rel="noopener noreferrer">Read Cisco Blog ↗</a>
                   <a class="pqcs-explainer-link" href="pqc-explainer.html" target="_blank" rel="noopener noreferrer">Open standalone ↗</a>
                 </div>
               </div>
@@ -379,6 +380,7 @@
               <span>NSA Advisory &amp; Post-Quantum Cryptography — Interactive Explainer (3:29)</span>
             </div>
             <div class="pqcs-explainer-head-actions">
+              <a class="pqcs-util-btn" href="https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Read Cisco Blog ↗</a>
               <button type="button" class="pqcs-util-btn" id="pqcs-explainer-share" title="Copy direct link to the PQC Explainer">Copy Link</button>
               <a class="pqcs-util-btn" href="pqc-explainer.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open in New Tab ↗</a>
               <button type="button" class="pqcs-close-btn" id="pqcs-explainer-close" title="Close Explainer (Esc)">✕ Close</button>
