@@ -3,8 +3,8 @@ window.__PRELOADED_TIMELINE = {
   "voice": "en-US-AndrewMultilingualNeural",
   "rate": "+2%",
   "fps": 30,
-  "total_duration": 88.837,
-  "total_frames": 2666,
+  "total_duration": 86.316,
+  "total_frames": 2590,
   "audio_file": "master_audio.m4a",
   "scenes": [
     {
@@ -143,27 +143,17 @@ window.__PRELOADED_TIMELINE = {
       "title": "Your Turn to Explore",
       "chapter": "START NAVIGATING",
       "start": 78.549,
-      "end": 88.837,
-      "duration": 10.288,
+      "end": 86.316,
+      "duration": 7.767,
       "vo_start": 78.999,
-      "vo_end": 87.187,
-      "vo_duration": 8.188,
-      "narration": "No static decks. No guesswork. Just the entire Cisco portfolio\u2014interactive, connected, and ready to explore.",
+      "vo_end": 84.666,
+      "vo_duration": 5.667,
+      "narration": "The entire Cisco portfolio\u2014interactive, connected, and ready to explore.",
       "cues": [
         {
           "start": 78.999,
-          "end": 80.235,
-          "text": "No static decks."
-        },
-        {
-          "start": 80.235,
-          "end": 81.239,
-          "text": "No guesswork."
-        },
-        {
-          "start": 81.239,
-          "end": 87.187,
-          "text": "Just the entire Cisco portfolio\u2014interactive, connected, and ready to explore."
+          "end": 84.666,
+          "text": "The entire Cisco portfolio\u2014interactive, connected, and ready to explore."
         }
       ]
     }

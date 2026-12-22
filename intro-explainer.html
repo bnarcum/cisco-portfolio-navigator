@@ -603,89 +603,121 @@
   }
 
   /* =========================================================
-     SCENE 3 — DESIGN STUDIO: 2D TO 3D WALK & BOM
+     SCENE 3 — DESIGN STUDIO: REAL UI SHOWCASE (2D -> 3D WALK)
   ========================================================= */
-  .s3-grid {
+  .s3-showcase {
     display: grid;
-    grid-template-columns: 450px 1fr 420px;
-    gap: 24px;
-    height: 678px;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    height: 598px;
   }
-  .s3-col {
-    padding: 26px 26px;
+  .s3-win {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    position: relative;
+    border-radius: 20px;
+    background: rgba(8, 24, 46, 0.92);
+    border: 1.5px solid rgba(180, 220, 255, 0.22);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52);
     overflow: hidden;
   }
-  .s3-col.hero {
-    border-color: rgba(2, 200, 255, 0.45);
-    background: linear-gradient(165deg, rgba(14, 44, 80, 0.90) 0%, rgba(7, 23, 46, 0.94) 100%);
-    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(2, 200, 255, 0.16);
+  .s3-win.hero {
+    border-color: rgba(2, 200, 255, 0.54);
+    box-shadow: 0 28px 74px rgba(0, 0, 0, 0.58), 0 0 38px rgba(2, 200, 255, 0.16);
   }
-  .s3-badge {
+  .s3-win-bar {
+    height: 46px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(5, 16, 32, 0.96);
+    border-bottom: 1px solid rgba(180, 220, 255, 0.14);
+    flex: 0 0 auto;
+  }
+  .s3-win-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #E8F5FF;
+  }
+  .s3-win-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .s3-wtab {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .s3-wtab.active {
+    color: #FFFFFF;
+    background: rgba(2, 200, 255, 0.20);
+    border-color: var(--cyan);
+  }
+  .s3-win-stage {
+    position: relative;
+    flex: 1 1 auto;
+    overflow: hidden;
+    background: #040E1C;
+  }
+  .s3-shot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    will-change: opacity, transform;
+  }
+  .s3-shot-tag {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(4, 14, 28, 0.88);
+    border: 1px solid rgba(2, 200, 255, 0.44);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #FFFFFF;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    align-self: flex-start;
-    padding: 6px 14px;
-    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  }
+  .s3-strip {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .s3-pill-card {
+    padding: 15px 22px;
+    border-radius: 14px;
+    background: rgba(12, 34, 62, 0.78);
+    border: 1px solid rgba(180, 220, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .s3-pill-card span {
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .s3-ctitle {
-    font-size: 28px;
-    font-weight: 800;
-    color: #FFFFFF;
-    margin-top: 10px;
-  }
-  .s3-csub {
-    font-size: 16px;
-    color: var(--text-secondary);
-    line-height: 1.4;
-    margin-top: 5px;
-  }
-  .s3-bom-list {
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    margin: 14px 0;
-  }
-  .s3-bom-row {
-    padding: 13px 15px;
-    border-radius: 12px;
-    background: rgba(7, 24, 45, 0.84);
-    border: 1px solid rgba(180, 220, 255, 0.14);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .s3-bom-name { font-size: 15px; font-weight: 700; color: #FFFFFF; }
-  .s3-bom-sku { font-size: 12px; color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
-  .s3-bom-qty {
-    padding: 4px 10px;
-    border-radius: 8px;
-    background: rgba(2, 200, 255, 0.14);
-    border: 1px solid rgba(2, 200, 255, 0.34);
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--cyan);
-  }
-  .s3-ccw-box {
-    padding: 16px 18px;
-    border-radius: 14px;
-    background: rgba(45, 206, 92, 0.12);
-    border: 1.5px solid rgba(45, 206, 92, 0.50);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .s3-ccw-box strong { font-size: 18px; color: #FFFFFF; }
-  .s3-ccw-box span { font-size: 13px; color: #9FEAB7; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 
   /* =========================================================
      SCENE 4 — SIMULATE, TIME-TRAVEL, PROVE IT (2x2)
@@ -932,12 +964,13 @@
   /* Bottom Control Dock */
   #control-dock {
     width: 100%;
-    max-width: 1380px;
+    max-width: min(1380px, 100vw);
     padding: 10px 20px 14px;
     display: flex;
     flex-direction: column;
     gap: 9px;
     z-index: 90;
+    overflow: hidden;
   }
   .chapter-strip {
     display: flex;
@@ -946,11 +979,12 @@
     scrollbar-width: none;
     justify-content: center;
     align-items: center;
+    max-width: 100%;
   }
   .chapter-strip::-webkit-scrollbar { display: none; }
   .chap-btn,
   .nav-back-pill {
-    padding: 5px 13px;
+    padding: 5px 12px;
     border-radius: 999px;
     border: 1px solid rgba(214, 214, 214, 0.16);
     background: rgba(14, 38, 68, 0.62);
@@ -961,6 +995,7 @@
     letter-spacing: 0.03em;
     cursor: pointer;
     white-space: nowrap;
+    flex: 0 0 auto;
     text-decoration: none;
     transition: all 0.16s ease;
   }
@@ -984,19 +1019,22 @@
   }
 
   .ctrl-row {
+    width: 100%;
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
   .ctrl-group {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex: 0 0 auto;
   }
   .icon-btn {
     height: 34px;
     min-width: 34px;
-    padding: 0 10px;
+    padding: 0 9px;
     border-radius: 9px;
     border: 1px solid rgba(214, 214, 214, 0.16);
     background: rgba(14, 38, 68, 0.70);
@@ -1015,7 +1053,7 @@
     background: rgba(2, 200, 255, 0.16);
   }
   .icon-btn.primary {
-    width: 42px;
+    width: 40px;
     background: rgba(2, 200, 255, 0.20);
     border-color: rgba(2, 200, 255, 0.55);
   }
@@ -1025,7 +1063,7 @@
     background: rgba(2, 200, 255, 0.14);
   }
   #time-readout {
-    min-width: 92px;
+    min-width: 82px;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--text-secondary);
@@ -1034,10 +1072,15 @@
   #scrub-track {
     position: relative;
     flex: 1 1 auto;
+    min-width: 90px;
     height: 28px;
     display: flex;
     align-items: center;
     cursor: pointer;
+  }
+  @media (max-width: 900px) {
+    #vol-slider { display: none; }
+    .chapter-strip { justify-content: flex-start; }
   }
   #scrub-rail {
     position: relative;
@@ -1500,175 +1543,67 @@
               <div class="sh-kicker">Design Studio</div>
               <h2 class="sh-title">Design in 2D. <span class="accent">Walk It in 3D.</span></h2>
             </div>
-            <div class="sh-sub">Move straight from customer discovery to validated topologies, real room layouts, and CCW-ready BOMs.</div>
+            <div class="sh-sub">Move straight from customer discovery to validated topologies, real rooms, 3D Walk, and CCW-ready BOMs.</div>
           </div>
 
-          <div class="s3-grid">
-            <!-- Left: 2D Validated Topology -->
-            <div id="s3-c1" class="card s3-col">
-              <div>
-                <span class="s3-badge" style="background:rgba(10,96,255,0.18);border:1px solid rgba(92,166,255,0.45);color:#7BB8FF;">Step 1 · Topology</span>
-                <div class="s3-ctitle">2D Validated Design</div>
-                <div class="s3-csub">Auto-checked links, PoE budgets, and architecture tiers.</div>
+          <div class="s3-showcase">
+            <!-- Left Real App Window: Network + Quote BOM -> Room Diagram -->
+            <div id="s3-win-left" class="s3-win">
+              <div class="s3-win-bar">
+                <div class="s3-win-dots">
+                  <span style="width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);"></span>
+                  Design Studio · 2D Canvas &amp; Quote BOM
+                </div>
+                <div class="s3-win-tabs">
+                  <span id="s3-ltab-net" class="s3-wtab active">Network &amp; BOM</span>
+                  <span id="s3-ltab-room" class="s3-wtab">Room 1 of 18</span>
+                </div>
               </div>
-              <svg viewBox="0 0 398 370" width="398" height="370" xmlns="http://www.w3.org/2000/svg">
-                <rect x="8" y="8" width="382" height="354" rx="16" fill="rgba(5,18,35,0.82)" stroke="rgba(180,220,255,0.12)"/>
-                <!-- Edges -->
-                <path id="s3-t1" d="M 199 88 L 199 156" stroke="#02C8FF" stroke-width="2.5" stroke-dasharray="80" stroke-dashoffset="80"/>
-                <path id="s3-t2" d="M 199 208 L 106 276" stroke="#02C8FF" stroke-width="2.5" stroke-dasharray="130" stroke-dashoffset="130"/>
-                <path id="s3-t3" d="M 199 208 L 292 276" stroke="#2DCE5C" stroke-width="2.5" stroke-dasharray="130" stroke-dashoffset="130"/>
-                <!-- WAN / Firewall -->
-                <g transform="translate(109,34)">
-                  <rect width="180" height="54" rx="12" fill="rgba(14,42,78,0.94)" stroke="#FF9000" stroke-width="2"/>
-                  <text x="90" y="24" text-anchor="middle" fill="#FFB84D" font-size="11" font-weight="700" letter-spacing="1.2">WAN EDGE + SECURITY</text>
-                  <text x="90" y="43" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">Secure Firewall 3100</text>
-                </g>
-                <!-- Core Switch -->
-                <g transform="translate(99,154)">
-                  <rect width="200" height="54" rx="12" fill="rgba(10,44,86,0.95)" stroke="#02C8FF" stroke-width="2.5"/>
-                  <text x="100" y="24" text-anchor="middle" fill="#02C8FF" font-size="11" font-weight="700" letter-spacing="1.2">CAMPUS CORE · 90W POE</text>
-                  <text x="100" y="43" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">Catalyst 9300X Stack</text>
-                </g>
-                <!-- Wi-Fi 7 -->
-                <g transform="translate(28,274)">
-                  <rect width="156" height="56" rx="12" fill="rgba(14,40,74,0.92)" stroke="#0A60FF" stroke-width="2"/>
-                  <text x="78" y="25" text-anchor="middle" fill="#7BB8FF" font-size="11" font-weight="700">WIRELESS</text>
-                  <text x="78" y="44" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">CW9176 Wi-Fi 7</text>
-                </g>
-                <!-- Room Device -->
-                <g transform="translate(214,274)">
-                  <rect width="156" height="56" rx="12" fill="rgba(12,42,72,0.92)" stroke="#2DCE5C" stroke-width="2"/>
-                  <text x="78" y="25" text-anchor="middle" fill="#6BE690" font-size="11" font-weight="700">BOARDROOM</text>
-                  <text x="78" y="44" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">Room Bar Pro</text>
-                </g>
-              </svg>
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--text-secondary);">
-                <span>Validation Checks</span>
-                <span style="color:#6BE690;font-weight:700;">✓ All Rules Passed</span>
+              <div class="s3-win-stage">
+                <img id="s3-img-net" class="s3-shot" src="assets/intro-explainer/ds-network-bom.jpg?v=3.8.21" alt="Design Studio Network topology and live CCW BOM"/>
+                <img id="s3-img-room" class="s3-shot" src="assets/intro-explainer/ds-room.jpg?v=3.8.21" alt="Design Studio Room diagram and Cisco stencils" style="opacity:0;"/>
+                <div id="s3-ltag" class="s3-shot-tag">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#FF9000;"></span>
+                  <span id="s3-ltag-txt">6-Layer Validated Network + Live Export to CCW</span>
+                </div>
               </div>
             </div>
 
-            <!-- Center Hero: Interactive 3D Room Walk -->
-            <div id="s3-c2" class="card s3-col hero">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-                <div>
-                  <span class="s3-badge" style="background:rgba(2,200,255,0.18);border:1px solid rgba(2,200,255,0.52);color:var(--cyan);">Step 2 · Interactive 3D Walk</span>
-                  <div class="s3-ctitle">Step Inside the Room</div>
-                  <div class="s3-csub">Verify camera sightlines, mic coverage, and real Cisco hardware scale before buying.</div>
+            <!-- Right Real App Window: Cutaway 3D -> Interactive Solution Walk -->
+            <div id="s3-win-right" class="s3-win hero">
+              <div class="s3-win-bar">
+                <div class="s3-win-dots">
+                  <span style="width:9px;height:9px;border-radius:50%;background:#2DCE5C;box-shadow:0 0 10px #2DCE5C;"></span>
+                  Interactive 3D Walk &amp; Cutaway
                 </div>
-                <div style="padding:8px 14px;border-radius:10px;background:rgba(4,14,28,0.82);border:1px solid rgba(2,200,255,0.34);font-size:13px;font-weight:700;color:var(--cyan);white-space:nowrap;flex-shrink:0;">1ST-PERSON 3D</div>
+                <div class="s3-win-tabs">
+                  <span id="s3-rtab-cut" class="s3-wtab active">Cutaway 3D</span>
+                  <span id="s3-rtab-walk" class="s3-wtab">3D Solution Walk</span>
+                </div>
               </div>
-
-              <!-- Bespoke Isometric 3D Executive Room SVG -->
-              <svg id="s3-3d-svg" viewBox="0 0 760 410" width="760" height="410" xmlns="http://www.w3.org/2000/svg">
-                <!-- Isometric floor diamond -->
-                <polygon points="380,68 708,214 380,362 52,214" fill="rgba(8,28,56,0.92)" stroke="rgba(2,200,255,0.44)" stroke-width="2"/>
-                <!-- Subtle isometric floor grid -->
-                <g stroke="rgba(2,200,255,0.12)" stroke-width="1">
-                  <line x1="134" y1="177" x2="462" y2="325"/>
-                  <line x1="216" y1="141" x2="544" y2="288"/>
-                  <line x1="298" y1="104" x2="626" y2="251"/>
-                  <line x1="134" y1="251" x2="462" y2="104"/>
-                  <line x1="216" y1="288" x2="544" y2="141"/>
-                  <line x1="298" y1="325" x2="626" y2="177"/>
-                </g>
-
-                <!-- Left Glass Architectural Wall -->
-                <polygon points="52,214 380,68 380,10 52,156" fill="rgba(14,48,88,0.42)" stroke="rgba(180,220,255,0.28)" stroke-width="1.5"/>
-                <!-- Right Front Display Wall -->
-                <polygon points="380,68 708,214 708,156 380,10" fill="rgba(10,36,72,0.72)" stroke="rgba(2,200,255,0.42)" stroke-width="1.5"/>
-
-                <!-- Dual 75" Displays on Front Right Wall -->
-                <polygon points="462,72 562,116 562,164 462,120" fill="#06162A" stroke="#02C8FF" stroke-width="2"/>
-                <polygon points="572,121 664,162 664,209 572,168" fill="#06162A" stroke="#02C8FF" stroke-width="2"/>
-                <!-- Cisco Room Bar Pro glowing bar below screens -->
-                <line x1="484" y1="142" x2="642" y2="212" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" filter="url(#glow-cyan)"/>
-
-                <!-- Animated Camera Sightline Cone -->
-                <polygon id="s3-cone" points="562,176 230,188 380,324" fill="rgba(2,200,255,0.16)" stroke="rgba(2,200,255,0.58)" stroke-width="1.5" stroke-dasharray="6 5"/>
-
-                <!-- Animated Spatial Acoustic Rings -->
-                <ellipse id="s3-mic1" cx="378" cy="230" rx="86" ry="38" fill="none" stroke="#2DCE5C" stroke-width="2" opacity="0.7"/>
-                <ellipse id="s3-mic2" cx="378" cy="230" rx="146" ry="64" fill="none" stroke="#2DCE5C" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.45"/>
-
-                <!-- Isometric Conference Table -->
-                <polygon points="248,224 388,162 508,216 368,278" fill="rgba(20,58,104,0.94)" stroke="rgba(180,220,255,0.55)" stroke-width="2"/>
-                <polygon points="248,224 368,278 368,292 248,238" fill="rgba(10,32,62,0.95)"/>
-                <polygon points="508,216 368,278 368,292 508,230" fill="rgba(7,22,44,0.95)"/>
-                <!-- Cisco Table Navigator Touch Panel -->
-                <polygon points="366,214 396,201 414,209 384,222" fill="#02C8FF" opacity="0.9"/>
-
-                <!-- Ceiling Wi-Fi 7 AP & coverage halo -->
-                <g transform="translate(274,118)">
-                  <ellipse cx="0" cy="0" rx="22" ry="10" fill="#FFFFFF" stroke="#0A60FF" stroke-width="2"/>
-                  <ellipse id="s3-wifi-ring" cx="0" cy="0" rx="46" ry="20" fill="none" stroke="#02C8FF" stroke-width="1.5" opacity="0.6"/>
-                </g>
-
-                <!-- HUD Callout Pills -->
-                <g transform="translate(64,344)">
-                  <rect width="198" height="36" rx="18" fill="rgba(4,14,28,0.88)" stroke="rgba(2,200,255,0.45)"/>
-                  <text x="99" y="23" text-anchor="middle" fill="#02C8FF" font-size="13" font-weight="700">CAM FOV · 120° LOCKED</text>
-                </g>
-                <g transform="translate(278,344)">
-                  <rect width="206" height="36" rx="18" fill="rgba(4,14,28,0.88)" stroke="rgba(45,206,92,0.48)"/>
-                  <text x="103" y="23" text-anchor="middle" fill="#6BE690" font-size="13" font-weight="700">MIC ZONE · 100% COVERED</text>
-                </g>
-                <g transform="translate(500,344)">
-                  <rect width="196" height="36" rx="18" fill="rgba(4,14,28,0.88)" stroke="rgba(255,144,0,0.45)"/>
-                  <text x="98" y="23" text-anchor="middle" fill="#FFB84D" font-size="13" font-weight="700">POE+ · 240W VERIFIED</text>
-                </g>
-              </svg>
-
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--text-secondary);">
-                <span>Orbit, walk, or switch room templates live</span>
-                <span style="color:var(--cyan);font-weight:700;">Boardroom · Branch · Campus</span>
+              <div class="s3-win-stage">
+                <img id="s3-img-cut" class="s3-shot" src="assets/intro-explainer/ds-cutaway-3d.jpg?v=3.8.21" alt="Three-floor Cutaway 3D workplace view"/>
+                <img id="s3-img-walk" class="s3-shot" src="assets/intro-explainer/ds-walk-explore.jpg?v=3.8.21" alt="Interactive 3D Solution Walk with live packet flow" style="opacity:0;"/>
+                <div id="s3-rtag" class="s3-shot-tag" style="border-color:rgba(45,206,92,0.55);">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#2DCE5C;"></span>
+                  <span id="s3-rtag-txt">3-Floor Architectural Cutaway · Live Fiber Telemetry</span>
+                </div>
               </div>
             </div>
+          </div>
 
-            <!-- Right: Live BOM & CCW Prep -->
-            <div id="s3-c3" class="card s3-col">
-              <div>
-                <span class="s3-badge" style="background:rgba(45,206,92,0.16);border:1px solid rgba(45,206,92,0.46);color:#6BE690;">Step 3 · BOM &amp; CCW</span>
-                <div class="s3-ctitle">Instant Bill of Materials</div>
-                <div class="s3-csub">Every placed device automatically updates your quote-ready list.</div>
-              </div>
-              <div class="s3-bom-list">
-                <div id="s3-b1" class="s3-bom-row">
-                  <div>
-                    <div class="s3-bom-name">Catalyst 9300X-48HX</div>
-                    <div class="s3-bom-sku">C9300X-48HX-A · 90W UPOE+</div>
-                  </div>
-                  <span class="s3-bom-qty">×2</span>
-                </div>
-                <div id="s3-b2" class="s3-bom-row">
-                  <div>
-                    <div class="s3-bom-name">Secure Firewall 3110</div>
-                    <div class="s3-bom-sku">FPR3110-NGFW-K9 · HA Pair</div>
-                  </div>
-                  <span class="s3-bom-qty">×2</span>
-                </div>
-                <div id="s3-b3" class="s3-bom-row">
-                  <div>
-                    <div class="s3-bom-name">Cisco Room Bar Pro</div>
-                    <div class="s3-bom-sku">CS-BARPRO-K9 · Dual Screen</div>
-                  </div>
-                  <span class="s3-bom-qty">×1</span>
-                </div>
-                <div id="s3-b4" class="s3-bom-row">
-                  <div>
-                    <div class="s3-bom-name">Cisco Wireless CW9176I</div>
-                    <div class="s3-bom-sku">CW9176I-B · Wi-Fi 7 Tri-Band</div>
-                  </div>
-                  <span class="s3-bom-qty">×4</span>
-                </div>
-              </div>
-              <div id="s3-ccw" class="s3-ccw-box">
-                <div>
-                  <strong>CCW-Ready Export</strong>
-                  <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">CSV · Diagram · Executive Brief</div>
-                </div>
-                <span>READY ✓</span>
-              </div>
+          <div id="s3-strip" class="s3-strip">
+            <div class="s3-pill-card">
+              <div>Validated Topologies &amp; Rooms</div>
+              <span style="color:#02C8FF;">CVD-BACKED</span>
+            </div>
+            <div class="s3-pill-card">
+              <div>Cutaway 3D &amp; Interactive Walk</div>
+              <span style="color:#6BE690;">LIVE PACKETS</span>
+            </div>
+            <div class="s3-pill-card">
+              <div>One-Click Export to CCW</div>
+              <span style="color:#FFB84D;">BOM READY ✓</span>
             </div>
           </div>
         </section>
@@ -1831,7 +1766,7 @@
 
             <h2 id="s5-title" class="s5-title">Cisco Portfolio Navigator</h2>
             <div id="s5-bar" class="s5-bar"></div>
-            <p id="s5-sub" class="s5-sub">No static decks. No guesswork. <strong>Interactive, connected, and ready to explore.</strong></p>
+            <p id="s5-sub" class="s5-sub">The entire Cisco portfolio—<strong>interactive, connected, and ready to explore.</strong></p>
 
             <div id="s5-pills" class="s5-pills">
               <span class="s5-pill">✦ Explore the Live Map</span>
@@ -1863,7 +1798,7 @@
           </div>
           <div class="start-meta">
             <div class="sm-title">Cisco Portfolio Navigator</div>
-            <div id="start-duration-meta" class="sm-sub">1:29 · Narrated Interactive Intro · Click to Play</div>
+            <div id="start-duration-meta" class="sm-sub">1:26 · Narrated Interactive Intro · Click to Play</div>
           </div>
         </div>
       </div>
@@ -1878,7 +1813,7 @@
         <button id="btn-prev" class="icon-btn" title="Previous Chapter">⏮</button>
         <button id="btn-play" class="icon-btn primary" title="Play / Pause (Space / K)">▶</button>
         <button id="btn-next" class="icon-btn" title="Next Chapter">⏭</button>
-        <div id="time-readout">0:00 / 1:29</div>
+        <div id="time-readout">0:00 / 1:26</div>
       </div>
       <div id="scrub-track" aria-label="Timeline Scrubber">
         <div id="scrub-rail">
@@ -1899,8 +1834,8 @@
   </div>
 </div>
 
-<audio id="master-audio" src="assets/intro-explainer/master_audio.m4a?v=3.8.20" preload="auto"></audio>
-<script src="assets/intro-explainer/timeline.js?v=3.8.20"></script>
+<audio id="master-audio" src="assets/intro-explainer/master_audio.m4a?v=3.8.21" preload="auto"></audio>
+<script src="assets/intro-explainer/timeline.js?v=3.8.21"></script>
 <script>
 /* =========================================================
    MATH & DETERMINISTIC MOTION HELPERS
@@ -1940,14 +1875,14 @@ if (isEmbedMode) document.body.classList.add('embed-mode');
 
 const FALLBACK_TIMELINE = {
   fps: 30,
-  total_duration: 88.837,
+  total_duration: 86.32,
   scenes: [
     { index: 0, id: "01_hook", title: "The Portfolio, Alive", chapter: "THE PORTFOLIO, ALIVE", start: 0, end: 15.782, duration: 15.782, vo_start: 0.65, vo_end: 15.232, vo_duration: 14.582, narration: "Cisco spans 58 product families and over 370 products across networking, security, observability, collaboration, and AI. What if you could see—and explore—how every piece actually connects?", cues: [] },
     { index: 1, id: "02_pillars", title: "One Cisco, Three Pillars", chapter: "ONE CISCO", start: 15.782, end: 33.227, duration: 17.445, vo_start: 16.202, vo_end: 32.677, vo_duration: 16.475, narration: "Welcome to Cisco Portfolio Navigator. Start from One Cisco: three strategic outcome pillars anchored by secure global connectivity. Zoom into any family to uncover live integrations, Cloud Control operations, and post-quantum readiness.", cues: [] },
     { index: 2, id: "03_solutions", title: "Outcomes, Not SKUs", chapter: "SOLUTIONS", start: 33.227, end: 46.588, duration: 13.361, vo_start: 33.647, vo_end: 46.038, vo_duration: 12.391, narration: "Don't start with SKUs—start with the customer's challenge. Flip to Solutions to illuminate the exact architecture behind 31 real-world business outcomes, complete with narrated executive briefs.", cues: [] },
     { index: 3, id: "04_studio", title: "Design in 2D. Walk It in 3D.", chapter: "DESIGN STUDIO", start: 46.588, end: 60.501, duration: 13.913, vo_start: 47.008, vo_end: 59.951, vo_duration: 12.943, narration: "Ready to move from story to blueprint? Open Design Studio to map validated topologies, configure real rooms, step inside the interactive 3D Walk, and export a CCW-ready bill of materials.", cues: [] },
     { index: 4, id: "05_explore_deeper", title: "Simulate, Time-Travel, and Prove It", chapter: "SIMULATE & TRACK", start: 60.501, end: 78.549, duration: 18.048, vo_start: 60.921, vo_end: 77.999, vo_duration: 17.078, narration: "Go even deeper. Stress-test ransomware and AI bursts in the Live Scenario Simulator, watch 258 acquisitions bloom across the 33-Year Time Machine, track refresh lifecycles, and build AI-assisted account plans with dCloud labs.", cues: [] },
-    { index: 5, id: "06_cta", title: "Your Turn to Explore", chapter: "START NAVIGATING", start: 78.549, end: 88.837, duration: 10.288, vo_start: 78.999, vo_end: 87.187, vo_duration: 8.188, narration: "No static decks. No guesswork. Just the entire Cisco portfolio—interactive, connected, and ready to explore.", cues: [] }
+    { index: 5, id: "06_cta", title: "Your Turn to Explore", chapter: "START NAVIGATING", start: 78.549, end: 86.32, duration: 7.771, vo_start: 78.999, vo_end: 84.67, vo_duration: 5.671, narration: "The entire Cisco portfolio—interactive, connected, and ready to explore.", cues: [] }
   ]
 };
 
@@ -2236,37 +2171,46 @@ function renderScene2(t, lt, d, voProg) {
 
 function renderScene3(t, lt, d, voProg) {
   setReveal(document.getElementById("s3-head"), prog(lt, 0.0, 0.48), 18);
-  setReveal(document.getElementById("s3-c1"), prog(lt, 0.10, 0.55), 24, 0.97);
-  setReveal(document.getElementById("s3-c2"), prog(voProg, 0.18, 0.20), 28, 0.96);
-  setReveal(document.getElementById("s3-c3"), prog(voProg, 0.40, 0.20), 24, 0.97);
+  setReveal(document.getElementById("s3-win-left"), prog(lt, 0.08, 0.55), 24, 0.97);
+  setReveal(document.getElementById("s3-win-right"), prog(voProg, 0.24, 0.22), 26, 0.97);
+  setReveal(document.getElementById("s3-strip"), prog(voProg, 0.56, 0.20), 16);
 
-  // 2D topology trace lines
-  const tp = easeOutCubic(prog(voProg, 0.12, 0.26));
-  document.getElementById("s3-t1").setAttribute("stroke-dashoffset", (80 * (1 - tp)).toFixed(1));
-  document.getElementById("s3-t2").setAttribute("stroke-dashoffset", (130 * (1 - tp)).toFixed(1));
-  document.getElementById("s3-t3").setAttribute("stroke-dashoffset", (130 * (1 - tp)).toFixed(1));
+  // Left real-app window: Network + CCW BOM -> crossfades to Room 1 of 18, then back to BOM at end
+  const toRoom = easeInOutCubic(prog(voProg, 0.34, 0.12));
+  const backToBom = easeInOutCubic(prog(voProg, 0.78, 0.12));
+  const roomAlpha = Math.max(0, toRoom * (1 - backToBom));
+  const netScale = lerp(1.0, 1.035, clamp01(voProg));
+  const roomScale = lerp(1.02, 1.0, roomAlpha);
 
-  // 3D room camera cone sweep + acoustic ripples + Wi-Fi halo
-  const sweep = Math.sin(lt * 1.35) * 26;
-  document.getElementById("s3-cone").setAttribute(
-    "points",
-    `562,176 ${(230 + sweep).toFixed(1)},${(188 - sweep * 0.35).toFixed(1)} ${(380 + sweep * 0.6).toFixed(1)},324`
-  );
-  const micPulse = (lt * 0.65) % 1;
-  document.getElementById("s3-mic1").setAttribute("rx", (64 + micPulse * 78).toFixed(1));
-  document.getElementById("s3-mic1").setAttribute("ry", (28 + micPulse * 35).toFixed(1));
-  document.getElementById("s3-mic1").setAttribute("opacity", ((1 - micPulse) * 0.80).toFixed(3));
-  const wifiPulse = (lt * 0.55 + 0.4) % 1;
-  document.getElementById("s3-wifi-ring").setAttribute("rx", (24 + wifiPulse * 48).toFixed(1));
-  document.getElementById("s3-wifi-ring").setAttribute("ry", (11 + wifiPulse * 22).toFixed(1));
-  document.getElementById("s3-wifi-ring").setAttribute("opacity", ((1 - wifiPulse) * 0.72).toFixed(3));
+  const imgNet = document.getElementById("s3-img-net");
+  const imgRoom = document.getElementById("s3-img-room");
+  imgNet.style.opacity = (1 - roomAlpha).toFixed(3);
+  imgNet.style.transform = `scale(${netScale.toFixed(4)})`;
+  imgRoom.style.opacity = roomAlpha.toFixed(3);
+  imgRoom.style.transform = `scale(${roomScale.toFixed(4)})`;
 
-  // BOM rows stack in + CCW badge
-  setReveal(document.getElementById("s3-b1"), prog(voProg, 0.44, 0.10), 14);
-  setReveal(document.getElementById("s3-b2"), prog(voProg, 0.50, 0.10), 14);
-  setReveal(document.getElementById("s3-b3"), prog(voProg, 0.56, 0.10), 14);
-  setReveal(document.getElementById("s3-b4"), prog(voProg, 0.62, 0.10), 14);
-  setReveal(document.getElementById("s3-ccw"), prog(voProg, 0.68, 0.11), 14, 0.96);
+  const showRoom = roomAlpha > 0.5;
+  document.getElementById("s3-ltab-net").classList.toggle("active", !showRoom);
+  document.getElementById("s3-ltab-room").classList.toggle("active", showRoom);
+  document.getElementById("s3-ltag-txt").textContent = showRoom
+    ? "Room 1 of 18 · Cisco Tested Boardroom & Stencils"
+    : "6-Layer Validated Network + Live Export to CCW";
+
+  // Right real-app window: Cutaway 3D -> crossfades to Solution Explore 3D Walk
+  const toWalk = easeInOutCubic(prog(voProg, 0.58, 0.14));
+  const imgCut = document.getElementById("s3-img-cut");
+  const imgWalk = document.getElementById("s3-img-walk");
+  imgCut.style.opacity = (1 - toWalk).toFixed(3);
+  imgCut.style.transform = `scale(${lerp(1.0, 1.04, clamp01(voProg)).toFixed(4)})`;
+  imgWalk.style.opacity = toWalk.toFixed(3);
+  imgWalk.style.transform = `scale(${lerp(1.03, 1.0, toWalk).toFixed(4)})`;
+
+  const showWalk = toWalk > 0.5;
+  document.getElementById("s3-rtab-cut").classList.toggle("active", !showWalk);
+  document.getElementById("s3-rtab-walk").classList.toggle("active", showWalk);
+  document.getElementById("s3-rtag-txt").textContent = showWalk
+    ? "Interactive 3D Solution Walk · Live Packet Streams & BOM"
+    : "3-Floor Architectural Cutaway · Live Fiber Telemetry";
 }
 
 function renderScene4(t, lt, d, voProg) {
