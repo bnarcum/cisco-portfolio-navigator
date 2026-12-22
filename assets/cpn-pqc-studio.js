@@ -379,6 +379,7 @@
               <span>AI Just Stress-Tested Post-Quantum Cryptography — Interactive Explainer (3:13)</span>
             </div>
             <div class="pqcs-explainer-head-actions">
+              <button type="button" class="pqcs-util-btn" id="pqcs-explainer-share" title="Copy direct link to the PQC Explainer">Copy Link</button>
               <a class="pqcs-util-btn" href="pqc-explainer.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open in New Tab ↗</a>
               <button type="button" class="pqcs-close-btn" id="pqcs-explainer-close" title="Close Explainer (Esc)">✕ Close</button>
             </div>
@@ -506,15 +507,43 @@
     });
 
     el("pqcs-share-btn")?.addEventListener("click", async () => {
-      const u = new URL(location.href);
-      u.searchParams.set("open", "pqc");
+      const shareUrl = window.__cpnDeepLink?.urlFor
+        ? window.__cpnDeepLink.urlFor("pqc", state.step > 0 ? { step: state.step } : undefined)
+        : (() => {
+            const u = new URL(location.href);
+            u.hash = "";
+            u.searchParams.set("open", "pqc");
+            if (state.step > 0) u.searchParams.set("step", String(state.step));
+            else u.searchParams.delete("step");
+            return u.toString();
+          })();
       try {
-        await navigator.clipboard.writeText(u.toString());
+        await navigator.clipboard.writeText(shareUrl);
         if (typeof window.showToast === "function") window.showToast("Copied Post-Quantum link");
         const b = el("pqcs-share-btn");
         if (b) { b.textContent = "Copied ✓"; setTimeout(() => { b.textContent = "Copy Link"; }, 1600); }
       } catch (_) {
-        if (typeof window.showToast === "function") window.showToast("Share URL: ?open=pqc");
+        if (typeof window.showToast === "function") window.showToast("Share URL: ?open=pqc" + (state.step > 0 ? `&step=${state.step}` : ""));
+      }
+    });
+
+    el("pqcs-explainer-share")?.addEventListener("click", async () => {
+      const shareUrl = window.__cpnDeepLink?.urlFor
+        ? window.__cpnDeepLink.urlFor("pqc-explainer")
+        : (() => {
+            const u = new URL(location.href);
+            u.hash = "";
+            u.search = "";
+            u.searchParams.set("open", "pqc-explainer");
+            return u.toString();
+          })();
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        if (typeof window.showToast === "function") window.showToast("Copied PQC Explainer link");
+        const b = el("pqcs-explainer-share");
+        if (b) { b.textContent = "Copied ✓"; setTimeout(() => { b.textContent = "Copy Link"; }, 1600); }
+      } catch (_) {
+        if (typeof window.showToast === "function") window.showToast("Share URL: ?open=pqc-explainer");
       }
     });
 

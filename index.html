@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.9";
+  window.__CPN_BUILD="3.8.10";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -19823,32 +19823,252 @@ function wireDesignStudioLazyLoad(){
   });
 }
 
-async function applyDirectToolLink(){
-  const requested = (new URLSearchParams(location.search).get("open") || "").trim().toLowerCase();
-  if (requested === "pqc" || requested === "post-quantum"){
-    window.__cpnPqcStudio?.open?.();
-    return true;
-  }
-  if (requested === "refresh"){
-    window.CPN_RefreshTimeline?.open?.();
-    return true;
-  }
-  if (requested === "acquisitions"){
-    window.CPN_AcquisitionTimeline?.open?.();
-    return true;
-  }
-  if (requested === "design-studio" && !window.__CPN_ROOM_MODE){
-    try {
-      await window.__cpnLazy?.loadDesignStudio?.();
-      window.DesignStudio?.open?.();
-      return true;
-    } catch (err) {
-      console.error(err);
-      if (typeof showToast === "function") showToast("Could not load Design Studio");
-    }
-  }
-  return false;
+const CPN_DEEPLINK_SECTIONS = {
+  "overview":      { label: "Overview",              aliases: ["home", "pillars"] },
+  "families":      { label: "Product Families",      aliases: ["graph", "portfolio"] },
+  "all-products":  { label: "All Products",          aliases: ["everything", "products", "catalog"] },
+  "spatial":       { label: "3D Map",                aliases: ["3d", "3d-map"] },
+  "worlds":        { label: "3D Worlds",             aliases: ["3d-worlds", "globe", "hex", "walk", "cutaway"] },
+  "design-studio": { label: "Design Studio",         aliases: ["studio", "design"] },
+  "solutions":     { label: "Business Outcomes",     aliases: ["outcomes", "business-outcomes"] },
+  "pqc":           { label: "Post-Quantum Studio",   aliases: ["post-quantum", "quantum", "pqc-studio"] },
+  "pqc-explainer": { label: "Post-Quantum Explainer",aliases: ["explainer", "pqc-video"] },
+  "guided":        { label: "Guided Plan",           aliases: ["guided-plan", "wizard"] },
+  "planner":       { label: "This Account",          aliases: ["account", "this-account"] },
+  "learn":         { label: "Learn Mode",            aliases: ["learn-mode", "beginner"] },
+  "present":       { label: "Present Mode",          aliases: ["present-mode"] },
+  "dcloud":        { label: "dCloud Labs",           aliases: ["labs", "dcloud-labs"] },
+  "ai":            { label: "Ask AI",                aliases: ["ask-ai", "assistant"] },
+  "glossary":      { label: "IT Glossary",           aliases: ["it-glossary"] },
+  "simulator":     { label: "Scenario Simulator",    aliases: ["sim", "scenario-simulator"] },
+  "time-machine":  { label: "Time Machine",          aliases: ["timemachine", "tm"] },
+  "acquisitions":  { label: "Acquisitions Timeline", aliases: ["acq", "ma"] },
+  "refresh":       { label: "Refresh Timeline",      aliases: ["refresh-timeline", "timeline", "lifecycle"] },
+  "tour":          { label: "Interactive Tour",      aliases: ["interactive-tour"] },
+  "shortcuts":     { label: "Keyboard Shortcuts",    aliases: ["keys", "keyboard-shortcuts"] }
+};
+
+const CPN_DEEPLINK_ALIAS_MAP = (() => {
+  const map = Object.create(null);
+  Object.entries(CPN_DEEPLINK_SECTIONS).forEach(([canonical, meta]) => {
+    map[canonical] = canonical;
+    (meta.aliases || []).forEach((alias) => { map[alias] = canonical; });
+  });
+  return map;
+})();
+
+function normalizeDeepLinkKey(raw){
+  if (!raw) return null;
+  const cleaned = String(raw).trim().toLowerCase().replace(/^#/, "").replace(/^\/+/, "");
+  return CPN_DEEPLINK_ALIAS_MAP[cleaned] || null;
 }
+
+function parseSectionDeepLink(opts = {}){
+  const source = opts.source || "all";
+  const searchParams = new URLSearchParams(location.search);
+  const hashRaw = (location.hash || "").replace(/^#/, "").trim();
+  const hashParams = new URLSearchParams();
+  let hashKeyRaw = "";
+
+  if (hashRaw && !/^(?:s|product|family)=/i.test(hashRaw)){
+    const parts = hashRaw.split("&");
+    parts.forEach((part, idx) => {
+      const eq = part.indexOf("=");
+      if (eq === -1){
+        if (idx === 0) hashKeyRaw = decodeURIComponent(part);
+      } else {
+        const k = decodeURIComponent(part.slice(0, eq)).trim().toLowerCase();
+        const v = decodeURIComponent(part.slice(eq + 1)).trim();
+        hashParams.set(k, v);
+      }
+    });
+  }
+
+  let rawKey = "";
+  let rawOriginal = "";
+  if (source !== "hash"){
+    const qOpen = (searchParams.get("open") || searchParams.get("section") || "").trim();
+    if (qOpen){ rawKey = qOpen; rawOriginal = qOpen.toLowerCase(); }
+  }
+  if (!rawKey && source !== "query"){
+    const hOpen = (hashParams.get("open") || hashParams.get("section") || hashKeyRaw || "").trim();
+    if (hOpen){ rawKey = hOpen; rawOriginal = hOpen.toLowerCase(); }
+  }
+
+  const key = normalizeDeepLinkKey(rawKey);
+  if (!key) return null;
+
+  const getParam = (name) => {
+    const fromHash = source === "hash" ? hashParams.get(name) : null;
+    const fromSearch = source === "query" ? searchParams.get(name) : (searchParams.get(name) ?? hashParams.get(name));
+    const val = (fromHash ?? fromSearch ?? "").trim();
+    return val || null;
+  };
+
+  return {
+    key,
+    raw: rawOriginal,
+    params: {
+      step: getParam("step"),
+      pillar: getParam("pillar"),
+      solution: getParam("solution") || getParam("id"),
+      world: getParam("world") || (["globe", "hex", "walk", "cutaway"].includes(rawOriginal) ? rawOriginal : null),
+      scenario: getParam("scenario"),
+      mode: getParam("mode"),
+      q: getParam("q") || getParam("query"),
+      term: getParam("term")
+    }
+  };
+}
+
+function buildSectionDeepLinkUrl(key, params = {}){
+  const canonical = normalizeDeepLinkKey(key) || String(key || "").trim().toLowerCase();
+  const u = new URL(location.href);
+  u.hash = "";
+  u.search = "";
+  if (canonical) u.searchParams.set("open", canonical);
+  Object.entries(params || {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") u.searchParams.set(k, String(v));
+  });
+  return u.toString();
+}
+
+function closeAllSectionOverlays(){
+  window.__cpnPqcStudio?.close?.();
+  window.__cpnSolutionsUI?.closeOverlay?.();
+  window.__cpnWorlds3D?.close?.();
+  window.__cpnSimulator?.close?.();
+  window.__cpnTimeMachine?.close?.();
+  window.CPN_RefreshTimeline?.close?.();
+  window.CPN_AcquisitionTimeline?.close?.();
+  window.DesignStudio?.close?.();
+  window.closeGuidedWizard?.(false);
+  if (typeof closeDcloudBrowser === "function") closeDcloudBrowser();
+  window.__cpnLearn?.closeGlossary?.();
+  if (typeof closeShortcuts === "function") closeShortcuts();
+  if (typeof closePlanner === "function") closePlanner();
+  window.toggleAiPanel?.(false);
+}
+
+async function openSectionDeepLink(sectionKey, params = {}){
+  const canonical = normalizeDeepLinkKey(sectionKey);
+  if (!canonical) return false;
+
+  if (canonical !== "overview" && typeof dismissFirstPath === "function"){
+    dismissFirstPath();
+  }
+  closeAllSectionOverlays();
+
+  switch (canonical){
+    case "overview":
+      if (typeof applyViewLevel === "function") applyViewLevel("overview", { skipViewTransition: true });
+      return true;
+    case "families": {
+      const validPillars = ["ai-dc", "workplaces", "resilience"];
+      const pillar = params.pillar && validPillars.includes(params.pillar) ? params.pillar : undefined;
+      if (typeof applyViewLevel === "function"){
+        applyViewLevel("families", { skipViewTransition: true, focusPillar: pillar });
+      }
+      return true;
+    }
+    case "all-products":
+      if (typeof applyViewLevel === "function") applyViewLevel("all-products", { skipViewTransition: true });
+      return true;
+    case "spatial":
+      if (typeof applyViewLevel === "function") applyViewLevel("spatial", { skipViewTransition: true });
+      return true;
+    case "worlds": {
+      const normalizedWorld = params.world === "cutaway" ? "walk" : params.world;
+      const world = ["globe", "hex", "walk"].includes(normalizedWorld) ? normalizedWorld : "globe";
+      window.__cpnWorlds3D?.open?.(world);
+      return true;
+    }
+    case "design-studio":
+      if (window.__CPN_ROOM_MODE) return false;
+      try {
+        await window.__cpnLazy?.loadDesignStudio?.();
+        window.DesignStudio?.open?.();
+        return true;
+      } catch (err) {
+        console.error(err);
+        if (typeof showToast === "function") showToast("Could not load Design Studio");
+        return false;
+      }
+    case "solutions":
+      window.__cpnSolutionsUI?.openOverlay?.(params.solution || undefined);
+      return true;
+    case "pqc": {
+      const stepNum = params.step !== null && params.step !== undefined && params.step !== "" ? Number(params.step) : NaN;
+      const opts = Number.isFinite(stepNum) ? { step: stepNum } : {};
+      window.__cpnPqcStudio?.open?.(opts);
+      return true;
+    }
+    case "pqc-explainer":
+      window.__cpnPqcStudio?.openExplainer?.();
+      return true;
+    case "guided":
+      if (typeof openGuidedWizard === "function") openGuidedWizard();
+      else window.openGuidedWizard?.();
+      return true;
+    case "planner":
+      if (typeof openPlanner === "function") openPlanner();
+      return true;
+    case "learn":
+      window.__cpnLearn?.setLearnMode?.(true);
+      return true;
+    case "present":
+      if (typeof applyPresentMode === "function") applyPresentMode(true);
+      else window.applyPresentMode?.(true);
+      return true;
+    case "dcloud":
+      if (typeof openDcloudBrowser === "function") openDcloudBrowser(params.q ? { query: params.q } : {});
+      else window.openDcloudBrowser?.(params.q ? { query: params.q } : {});
+      return true;
+    case "ai":
+      window.toggleAiPanel?.(true);
+      return true;
+    case "glossary":
+      window.__cpnLearn?.openGlossary?.(params.term || undefined);
+      return true;
+    case "simulator": {
+      const simOpts = {};
+      if (params.scenario) simOpts.scenario = params.scenario;
+      if (params.mode === "with" || params.mode === "without") simOpts.mode = params.mode;
+      window.__cpnSimulator?.open?.(simOpts);
+      return true;
+    }
+    case "time-machine":
+      window.__cpnTimeMachine?.open?.();
+      return true;
+    case "acquisitions":
+      window.CPN_AcquisitionTimeline?.open?.();
+      return true;
+    case "refresh":
+      window.CPN_RefreshTimeline?.open?.();
+      return true;
+    case "tour":
+      window.startTour?.();
+      return true;
+    case "shortcuts":
+      if (typeof openShortcuts === "function") openShortcuts();
+      return true;
+    default:
+      return false;
+  }
+}
+
+async function applyDirectToolLink(opts = {}){
+  const parsed = parseSectionDeepLink(opts);
+  if (!parsed) return false;
+  return openSectionDeepLink(parsed.key, parsed.params);
+}
+
+window.__cpnDeepLink = {
+  sections: CPN_DEEPLINK_SECTIONS,
+  resolve: (key) => normalizeDeepLinkKey(key),
+  open: (key, params) => openSectionDeepLink(key, params),
+  urlFor: (key, params) => buildSectionDeepLinkUrl(key, params)
+};
 
 function boot(){
   initAmbientBackground();
@@ -19934,7 +20154,11 @@ function boot(){
     if (!/[#&]s=/.test(location.hash || "")) applyCatalogDeepLink();
   };
   setTimeout(runCatalogDeepLink, 900);
-  window.addEventListener("hashchange", runCatalogDeepLink);
+  window.addEventListener("hashchange", () => {
+    const sectionHash = parseSectionDeepLink({ source: "hash" });
+    if (sectionHash) openSectionDeepLink(sectionHash.key, sectionHash.params);
+    else runCatalogDeepLink();
+  });
   repairCanvasView();
   window.addEventListener("pageshow", () => repairCanvasView());
   document.addEventListener("visibilitychange", () => {
