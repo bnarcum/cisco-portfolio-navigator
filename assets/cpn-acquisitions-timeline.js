@@ -1535,6 +1535,7 @@
               aria-haspopup="true" aria-expanded="false">Filters: All</button>
             <div id="acq-filter-menu" role="menu" hidden></div>
           </div>
+          <button type="button" class="rc-btn" id="acq-share" title="Copy direct link to Acquisitions Timeline">Copy Link</button>
           <button type="button" class="rc-btn" id="acq-close">Close</button>
         </div>
       </div>
@@ -1584,6 +1585,7 @@
 
     const canvas = $("#acq-canvas");
 
+    $("#acq-share")?.addEventListener("click", (e) => window.__cpnDeepLink?.copy?.("acquisitions", {}, e.currentTarget));
     $("#acq-close")?.addEventListener("click", closeAcquisitionTimeline);
     $("#acq-focus-clear")?.addEventListener("click", () => clearAcquisitionFocus());
     $("#acq-zoom-in")?.addEventListener("click", () => {

@@ -908,6 +908,7 @@
       btn.addEventListener("click", () => {
         state.scenarioId = btn.dataset.scen;
         restartPlayback();
+        window.__cpnDeepLink?.syncUrl?.();
       });
     });
   }
@@ -1113,6 +1114,7 @@
       </div>
       <button type="button" class="sim-ctrl-btn" id="sim-globe-btn" title="Open this scenario in the 3D Mission Globe">3D Globe</button>
       <button type="button" class="sim-ctrl-btn" id="sim-pause-btn">❚❚ Pause</button>
+      <button type="button" class="sim-ctrl-btn" id="sim-share-btn" title="Copy direct link to this scenario">Copy Link</button>
       <button type="button" class="sim-ctrl-btn" id="sim-close-btn" aria-label="Close simulator">✕</button>`;
     document.body.appendChild(top);
 
@@ -1127,6 +1129,7 @@
       btn.addEventListener("click", () => {
         state.mode = btn.dataset.simMode;
         restartPlayback();
+        window.__cpnDeepLink?.syncUrl?.();
       });
     });
     document.getElementById("sim-pause-btn")?.addEventListener("click", () => {
@@ -1145,6 +1148,9 @@
       const md = state.mode;
       close();
       window.__cpnWorlds3D?.open?.("globe", { scenario: sc, mode: md });
+    });
+    document.getElementById("sim-share-btn")?.addEventListener("click", (e) => {
+      window.__cpnDeepLink?.copy?.("simulator", { scenario: state.scenarioId, mode: state.mode }, e.currentTarget);
     });
     document.getElementById("sim-close-btn")?.addEventListener("click", close);
 
@@ -1168,7 +1174,7 @@
     setTimeout(refreshDomainHalos, 1200);
   }
 
-  window.__cpnSimulator = { open, openForSolution, close, refreshDomainHalos, refreshHud: renderHud, isActive: () => state.active };
+  window.__cpnSimulator = { open, openForSolution, close, refreshDomainHalos, refreshHud: renderHud, isActive: () => state.active, getState: () => ({ scenario: state.scenarioId, mode: state.mode }) };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountHud);

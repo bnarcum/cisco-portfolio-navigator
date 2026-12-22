@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.10";
+  window.__CPN_BUILD="3.8.11";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -1287,7 +1287,16 @@
     #planner::before{content:"";position:absolute;top:0;bottom:0;left:0;width:2px;
       background:linear-gradient(180deg, var(--accent), rgba(10,96,255,.35));opacity:.65;pointer-events:none}
     #planner.open{transform:translateX(0)}
-    #ph{padding:12px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+    #ph{padding:12px 18px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .cpn-share-pill{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:11px;font-weight:600;padding:4px 9px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+    .cpn-share-pill:hover{border-color:var(--accent);color:var(--text);background:rgba(2,200,255,.12)}
+    [data-theme="light"] .cpn-share-pill{background:#fff;border-color:#cbd5e1;color:#334155}
+    [data-theme="light"] .cpn-share-pill:hover{background:#eff6ff;border-color:#0284c7;color:#0284c7}
+    .dcloud-overlay-bar-actions,.sc-head-actions,.gm-head-actions{display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+    #cpn-share-link-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.035);color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+    #cpn-share-link-btn:hover{border-color:var(--accent);color:var(--text);background:rgba(2,200,255,.12)}
+    [data-theme="light"] #cpn-share-link-btn{background:#fff;border-color:#cbd5e1;color:#334155}
+    [data-theme="light"] #cpn-share-link-btn:hover{background:#eff6ff;border-color:#0284c7;color:#0284c7}
     .ph-t{font-size:14px;font-weight:700}
     #planner-scroll{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;min-height:0;
       padding-bottom:4px}
@@ -1942,6 +1951,10 @@
     <button type="button" data-vm="all-products" title="Everything — every family and product (dense view)">Everything</button>
     <button type="button" data-vm="spatial" title="3D map — immersive view of product families">3D map</button>
   </div>
+  <button id="cpn-share-link-btn" type="button" title="Copy direct link to current section">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.24 0l1.7-1.7a3 3 0 1 0-4.24-4.24l-.97.97" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M9.2 6.8a3 3 0 0 0-4.24 0l-1.7 1.7a3 3 0 1 0 4.24 4.24l.96-.96" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <span>Copy Link</span>
+  </button>
   <div class="actionbar-sep" aria-hidden="true"></div>
   <div class="actionbar-end">
   <button id="design-studio-btn" type="button" title="Design Studio — topology, rooms, BOM, CCW prep">
@@ -2141,9 +2154,12 @@
         <button type="button" class="sol-fchip" data-filter="resilience">Resilience</button>
       </div>
     </div>
-    <button type="button" class="sol-close" id="sol-close-btn" aria-label="Back to canvas">
-      <span aria-hidden="true">←</span> Back to map
-    </button>
+    <div class="sol-hud-actions">
+      <button type="button" class="sol-close sol-share-btn" id="sol-share-btn" title="Copy direct link to this Business Outcome">Copy Link</button>
+      <button type="button" class="sol-close" id="sol-close-btn" aria-label="Back to canvas">
+        <span aria-hidden="true">←</span> Back to map
+      </button>
+    </div>
   </header>
   <div class="sol-workspace">
     <aside class="sol-rail" aria-label="Business outcomes">
@@ -2169,7 +2185,10 @@
 </div>
 
 <div id="planner" class="mg-panel">
-  <div id="ph"><div class="ph-t">This account</div></div>
+  <div id="ph">
+    <div class="ph-t">This account</div>
+    <button type="button" id="planner-share-btn" class="cpn-share-pill" title="Copy direct link to This Account">Copy Link</button>
+  </div>
   <div id="planner-scroll">
     <div id="planner-guided">
       <span class="pln-banner-t">New account?</span>
@@ -10907,6 +10926,7 @@ function applyViewLevel(mode, opts){
   updateCanvasFocusState();
   if (opts.focusPillar) setAmbientPillarTint(opts.focusPillar);
   else if (mode === "overview" || mode === "all-products" || mode === "composition") setAmbientPillarTint(null);
+  window.__cpnDeepLink?.syncUrl?.();
   };
 
   if (opts.initial || opts.skipViewTransition || prev === mode) applySwitch();
@@ -12245,6 +12265,7 @@ function openPlanner(){
   plannerBtn.innerHTML=`<span style="font-size:14px">&#xd7;</span> Close`;
   closePanel(); highlightStack();
   updatePlannerUI();
+  window.__cpnDeepLink?.syncUrl?.();
 }
 function closePlanner(){
   plannerOpen=false; plannerEl.classList.remove("open");
@@ -12252,6 +12273,7 @@ function closePlanner(){
   plannerBtn.innerHTML=`<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor"/></svg> This account`;
   selected=null; resetHL();
   if (viewMode !== "spatial") refitGraphForChrome(true);
+  window.__cpnDeepLink?.syncUrl?.();
 }
 document.getElementById("pln-edit-stack")?.addEventListener("click", () => {
   plannerSetupExpanded = true;
@@ -16631,6 +16653,7 @@ function buildGuidedWizard() {
         <p class="gw-hud-sub">Tune industry, scale, priorities, and outgoing tech — your One Cisco blueprint updates in real time.</p>
       </div>
       <div class="gw-hud-right">
+        <button type="button" class="gw-hud-btn" id="gw-share" title="Copy direct link to Guided Plan">Copy Link</button>
         <button type="button" class="gw-hud-btn" id="gw-reset">Reset</button>
         <button type="button" class="gw-hud-btn" id="gw-close"><span aria-hidden="true">←</span> Back to map</button>
       </div>
@@ -16646,6 +16669,7 @@ function buildGuidedWizard() {
     if (wizardOpen) closeGuidedWizard(false);
     else openGuidedWizard();
   });
+  $("#gw-share")?.addEventListener("click", (e) => window.__cpnDeepLink?.copy?.("guided", {}, e.currentTarget));
   $("#pln-guided-link")?.addEventListener("click", openGuidedWizard);
   window.openGuidedWizard = openGuidedWizard;
   window.closeGuidedWizard = closeGuidedWizard;
@@ -16996,6 +17020,7 @@ function openDcloudBrowser(opts = {}){
   ov.classList.add("show");
   document.body.classList.add("dcloud-overlay-open");
   $("#dcloud-btn")?.classList.add("active");
+  window.__cpnDeepLink?.syncUrl?.();
   setTimeout(() => inp?.focus(), 80);
 }
 
@@ -17003,6 +17028,7 @@ function closeDcloudBrowser(){
   $("#dcloud-overlay")?.classList.remove("show");
   document.body.classList.remove("dcloud-overlay-open");
   $("#dcloud-btn")?.classList.remove("active");
+  window.__cpnDeepLink?.syncUrl?.();
 }
 
 function buildDcloudBrowser(){
@@ -17016,7 +17042,10 @@ function buildDcloudBrowser(){
     <div class="dcloud-overlay-shell">
       <header class="dcloud-overlay-bar">
         <div id="dcloud-overlay-title">${dcloudHeaderHtml(true)}</div>
-        <button type="button" class="dcloud-overlay-close" id="dcloud-overlay-close" aria-label="Close dCloud labs">×</button>
+        <div class="dcloud-overlay-bar-actions">
+          <button type="button" class="cpn-share-pill" id="dcloud-share-btn" title="Copy direct link to dCloud Labs">Copy Link</button>
+          <button type="button" class="dcloud-overlay-close" id="dcloud-overlay-close" aria-label="Close dCloud labs">×</button>
+        </div>
       </header>
       <div class="dcloud-overlay-toolbar">
         <div class="dcloud-search-row">
@@ -17038,6 +17067,10 @@ function buildDcloudBrowser(){
   document.body.appendChild(ov);
   ov.addEventListener("click", e => { if (e.target === ov) closeDcloudBrowser(); });
   $("#dcloud-overlay-close")?.addEventListener("click", closeDcloudBrowser);
+  $("#dcloud-share-btn")?.addEventListener("click", (e) => {
+    const q = ($("#dcloud-browser-search")?.value || "").trim();
+    window.__cpnDeepLink?.copy?.("dcloud", q ? { q } : {}, e.currentTarget);
+  });
   $("#dcloud-browser-search")?.addEventListener("input", () => renderDcloudBrowserList());
   ov.querySelectorAll(".dcloud-fchip").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -18958,6 +18991,7 @@ function buildAiAssistant(){
     <div class="ai-h">
       <div class="t">Ask AI <span style="font-weight:400;color:var(--muted);font-size:10px;margin-left:6px">BYOK</span></div>
       <div class="acts">
+        <button id="ai-share" title="Copy direct link to Ask AI">Copy Link</button>
         <button id="ai-cfg">Configure</button>
         <button id="ai-clr">Clear</button>
         <button id="ai-x" title="Close">×</button>
@@ -19108,10 +19142,12 @@ function buildAiAssistant(){
     p.classList.toggle("show", show);
     syncAiBtnState(show);
     if (show && !$("#ai-msgs").children.length) renderAiWelcome();
+    window.__cpnDeepLink?.syncUrl?.();
   }
   window.toggleAiPanel = toggleAiPanel;
 
   $("#ai-btn")?.addEventListener("click", () => toggleAiPanel());
+  $("#ai-share")?.addEventListener("click", (e) => window.__cpnDeepLink?.copy?.("ai", {}, e.currentTarget));
   $("#ai-x").addEventListener("click", () => toggleAiPanel(false));
   $("#ai-clr").addEventListener("click", () => { $("#ai-msgs").innerHTML = ""; renderAiWelcome(); });
   $("#ai-cfg").addEventListener("click", () => openAiCfg());
@@ -19522,6 +19558,7 @@ function closeShortcuts(){
   if (!m) return;
   m.classList.remove("show");
   document.removeEventListener("keydown", shortcutsKeyHandler, true);
+  window.__cpnDeepLink?.syncUrl?.();
   const opener = window.__shortcutsOpener;
   if (opener && document.contains(opener)) { try { opener.focus(); } catch (_) {} }
 }
@@ -19538,7 +19575,10 @@ function openShortcuts(){
       <div class="sc-card" role="dialog" aria-modal="true" aria-labelledby="sc-title">
         <div class="sc-head">
           <strong id="sc-title">Keyboard shortcuts</strong>
-          <button type="button" class="sc-close" id="sc-close" aria-label="Close keyboard shortcuts">×</button>
+          <div class="sc-head-actions">
+            <button type="button" class="cpn-share-pill" id="sc-share-btn" title="Copy direct link to Keyboard Shortcuts">Copy Link</button>
+            <button type="button" class="sc-close" id="sc-close" aria-label="Close keyboard shortcuts">×</button>
+          </div>
         </div>
         <div class="sc-body">
           ${SHORTCUT_GROUPS.map(g => `
@@ -19557,9 +19597,11 @@ function openShortcuts(){
     document.body.appendChild(m);
     m.addEventListener("click", e => { if (e.target === m) closeShortcuts(); });
     $("#sc-close").addEventListener("click", () => closeShortcuts());
+    $("#sc-share-btn")?.addEventListener("click", (e) => window.__cpnDeepLink?.copy?.("shortcuts", {}, e.currentTarget));
   }
   m.classList.add("show");
   document.addEventListener("keydown", shortcutsKeyHandler, true);
+  window.__cpnDeepLink?.syncUrl?.();
   requestAnimationFrame(() => $("#sc-close")?.focus());
 }
 
@@ -20063,11 +20105,172 @@ async function applyDirectToolLink(opts = {}){
   return openSectionDeepLink(parsed.key, parsed.params);
 }
 
+let deepLinkSyncReady = false;
+let deepLinkSyncQueued = false;
+
+function computeActiveDeepLink(){
+  if (document.getElementById("pqcs-explainer-modal")?.classList.contains("open")){
+    return { key: "pqc-explainer", params: {} };
+  }
+  if (document.body.classList.contains("pqc-open") || document.getElementById("pqc-ov")?.classList.contains("open")){
+    const step = typeof window.__cpnPqcStudio?.getStep === "function" ? window.__cpnPqcStudio.getStep() : 0;
+    return { key: "pqc", params: step > 0 ? { step } : {} };
+  }
+  if (document.body.classList.contains("design-studio-open") || document.getElementById("design-studio")?.classList.contains("open")){
+    return { key: "design-studio", params: {} };
+  }
+  if (document.body.classList.contains("worlds-3d-open") || document.getElementById("cpn-worlds-overlay")?.classList.contains("open")){
+    const w = typeof window.__cpnWorlds3D?.getCurrentWorld === "function" ? window.__cpnWorlds3D.getCurrentWorld() : "globe";
+    return { key: "worlds", params: w && w !== "globe" ? { world: w } : {} };
+  }
+  if (document.body.classList.contains("solutions-open") || document.getElementById("solutions-ov")?.classList.contains("open")){
+    const solId = typeof window.__cpnSolutionsUI?.getActiveProblemId === "function" ? window.__cpnSolutionsUI.getActiveProblemId() : null;
+    return { key: "solutions", params: solId ? { solution: solId } : {} };
+  }
+  if (document.body.classList.contains("guided-open") || document.getElementById("gw-overlay")?.classList.contains("show")){
+    return { key: "guided", params: {} };
+  }
+  if (document.body.classList.contains("acq-open") || document.getElementById("acq-wrap")?.classList.contains("show")){
+    return { key: "acquisitions", params: {} };
+  }
+  if (document.body.classList.contains("tl-open") || document.getElementById("tl-wrap")?.classList.contains("show")){
+    return { key: "refresh", params: {} };
+  }
+  if (document.body.classList.contains("sim-active") || document.getElementById("sim-hud-top")?.classList.contains("show")){
+    const st = typeof window.__cpnSimulator?.getState === "function" ? window.__cpnSimulator.getState() : {};
+    const params = {};
+    if (st.scenario) params.scenario = st.scenario;
+    if (st.mode === "with" || st.mode === "without") params.mode = st.mode;
+    return { key: "simulator", params };
+  }
+  if (document.body.classList.contains("tm-active") || document.getElementById("tm-bar")?.classList.contains("show")){
+    return { key: "time-machine", params: {} };
+  }
+  if (document.getElementById("dcloud-overlay")?.classList.contains("show")){
+    const q = (document.getElementById("dcloud-browser-search")?.value || "").trim();
+    return { key: "dcloud", params: q ? { q } : {} };
+  }
+  if (document.getElementById("cpn-glossary-modal")?.classList.contains("show")){
+    const term = (document.querySelector("#cpn-glossary-modal .gm-search")?.value || "").trim();
+    return { key: "glossary", params: term ? { term } : {} };
+  }
+  if (document.getElementById("shortcuts-modal")?.classList.contains("show")){
+    return { key: "shortcuts", params: {} };
+  }
+  if (document.getElementById("ai-panel")?.classList.contains("show")){
+    return { key: "ai", params: {} };
+  }
+  if (document.getElementById("tour-popover")?.classList.contains("show")){
+    return { key: "tour", params: {} };
+  }
+  if (document.body.classList.contains("planner-open") || document.getElementById("planner")?.classList.contains("open")){
+    return { key: "planner", params: {} };
+  }
+  const vm = typeof viewMode !== "undefined" ? viewMode : "overview";
+  if (vm === "families"){
+    const pillar = (typeof singlePillarFocused === "function" && singlePillarFocused() && typeof focusedPillarId === "function")
+      ? focusedPillarId()
+      : null;
+    return { key: "families", params: pillar ? { pillar } : {} };
+  }
+  if (vm === "all-products") return { key: "all-products", params: {} };
+  if (vm === "spatial") return { key: "spatial", params: {} };
+  if (document.documentElement.classList.contains("cpn-learn-mode")) return { key: "learn", params: {} };
+  if (document.documentElement.classList.contains("cpn-present-mode")) return { key: "present", params: {} };
+  return null;
+}
+
+function syncDeepLinkUrlNow(){
+  if (!deepLinkSyncReady) return;
+  try {
+    const active = computeActiveDeepLink();
+    const u = new URL(location.href);
+    const managedKeys = ["open", "section", "step", "solution", "world", "scenario", "q", "term"];
+    managedKeys.forEach((k) => u.searchParams.delete(k));
+    if (!window.__CPN_KIOSK_MODE) u.searchParams.delete("pillar");
+    const curMode = u.searchParams.get("mode");
+    if (curMode === "with" || curMode === "without") u.searchParams.delete("mode");
+
+    // Preserve catalog/plan hashes (#s=, #family=, #product=); strip stale section hashes (#pqc, #solutions, etc.)
+    const h = (u.hash || "").replace(/^#/, "").trim();
+    if (h && !/^(?:s|product|family)=/i.test(h)){
+      if (parseSectionDeepLink({ source: "hash" })) u.hash = "";
+    }
+
+    if (active && active.key){
+      u.searchParams.set("open", active.key);
+      Object.entries(active.params || {}).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "") u.searchParams.set(k, String(v));
+      });
+    }
+
+    const nextUrl = u.pathname + (u.search || "") + (u.hash || "");
+    const currUrl = location.pathname + (location.search || "") + (location.hash || "");
+    if (nextUrl !== currUrl){
+      history.replaceState(null, "", nextUrl);
+    }
+  } catch (_) {}
+}
+
+function syncDeepLinkUrl(){
+  if (!deepLinkSyncReady || deepLinkSyncQueued) return;
+  deepLinkSyncQueued = true;
+  queueMicrotask(() => {
+    deepLinkSyncQueued = false;
+    syncDeepLinkUrlNow();
+  });
+}
+
+async function copySectionDeepLink(key, params, triggerBtn){
+  const active = key ? { key, params: params || {} } : computeActiveDeepLink();
+  const url = active
+    ? buildSectionDeepLinkUrl(active.key, active.params)
+    : (() => {
+        const u = new URL(location.href);
+        u.hash = "";
+        u.search = "";
+        return u.toString();
+      })();
+  const label = (active && CPN_DEEPLINK_SECTIONS[active.key]?.label) || "Portfolio Navigator";
+  try {
+    await navigator.clipboard.writeText(url);
+    if (typeof showToast === "function") showToast(`Copied ${label} link`);
+    if (triggerBtn){
+      const orig = triggerBtn.dataset.origHtml || triggerBtn.innerHTML;
+      triggerBtn.dataset.origHtml = orig;
+      triggerBtn.textContent = "Copied ✓";
+      clearTimeout(triggerBtn._cpnCopyT);
+      triggerBtn._cpnCopyT = setTimeout(() => { triggerBtn.innerHTML = orig; }, 1600);
+    }
+    return url;
+  } catch (_) {
+    if (typeof showToast === "function") showToast(`Share URL: ${url}`);
+    return url;
+  }
+}
+
+function startDeepLinkUrlSync(){
+  deepLinkSyncReady = true;
+  syncDeepLinkUrlNow();
+  const mo = new MutationObserver(() => syncDeepLinkUrl());
+  mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  document.getElementById("cpn-share-link-btn")?.addEventListener("click", (e) => {
+    copySectionDeepLink(null, null, e.currentTarget);
+  });
+  document.getElementById("planner-share-btn")?.addEventListener("click", (e) => {
+    copySectionDeepLink("planner", {}, e.currentTarget);
+  });
+}
+
 window.__cpnDeepLink = {
   sections: CPN_DEEPLINK_SECTIONS,
   resolve: (key) => normalizeDeepLinkKey(key),
   open: (key, params) => openSectionDeepLink(key, params),
-  urlFor: (key, params) => buildSectionDeepLinkUrl(key, params)
+  urlFor: (key, params) => buildSectionDeepLinkUrl(key, params),
+  active: () => computeActiveDeepLink(),
+  syncUrl: () => syncDeepLinkUrl(),
+  copy: (key, params, btn) => copySectionDeepLink(key, params, btn)
 };
 
 function boot(){
@@ -20149,14 +20352,14 @@ function boot(){
 
   // Restore prior state (URL hash > current plan > autosave)
   bootRestore();
-  applyDirectToolLink();
+  Promise.resolve(applyDirectToolLink()).finally(() => startDeepLinkUrlSync());
   const runCatalogDeepLink = () => {
     if (!/[#&]s=/.test(location.hash || "")) applyCatalogDeepLink();
   };
   setTimeout(runCatalogDeepLink, 900);
   window.addEventListener("hashchange", () => {
     const sectionHash = parseSectionDeepLink({ source: "hash" });
-    if (sectionHash) openSectionDeepLink(sectionHash.key, sectionHash.params);
+    if (sectionHash) Promise.resolve(openSectionDeepLink(sectionHash.key, sectionHash.params)).finally(() => syncDeepLinkUrl());
     else runCatalogDeepLink();
   });
   repairCanvasView();

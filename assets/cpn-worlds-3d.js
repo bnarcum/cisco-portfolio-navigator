@@ -152,6 +152,7 @@
           <button type="button" class="w3d-tab" data-w3d="walk">Cutaway Walk</button>
         </nav>
         <div class="w3d-top-actions">
+          <button type="button" class="w3d-btn" id="w3d-share-btn" title="Copy direct link to this 3D World">Copy Link</button>
           <button type="button" class="w3d-btn" id="w3d-theme-btn" title="Switch dark or light theme">Light mode</button>
           <button type="button" class="w3d-btn" id="w3d-close-btn" aria-label="Close 3D Worlds">✕ Exit 3D</button>
         </div>
@@ -331,6 +332,9 @@
 
     ov.querySelectorAll(".w3d-tab").forEach(btn => {
       btn.addEventListener("click", () => selectWorld(btn.dataset.w3d));
+    });
+    document.getElementById("w3d-share-btn")?.addEventListener("click", (e) => {
+      window.__cpnDeepLink?.copy?.("worlds", currentWorld && currentWorld !== "globe" ? { world: currentWorld } : {}, e.currentTarget);
     });
     document.getElementById("w3d-close-btn")?.addEventListener("click", close);
     document.getElementById("w3d-theme-btn")?.addEventListener("click", () => {
@@ -1967,6 +1971,7 @@
     camCtrl.pos.copy(camCtrl.desiredPos).multiplyScalar(1.06);
     camCtrl.target.copy(camCtrl.desiredTarget);
     syncThemeUI();
+    window.__cpnDeepLink?.syncUrl?.();
   }
 
   let lastFrameMs = 0;
@@ -2075,6 +2080,7 @@
     open,
     close,
     selectWorld,
+    getCurrentWorld: () => currentWorld,
     isOpen: () => isOpen,
     syncTheme: syncThemeUI
   };

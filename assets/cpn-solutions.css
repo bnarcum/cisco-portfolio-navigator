@@ -199,6 +199,13 @@ body.solutions-open #fbadge {
   color: #9ef0ff;
 }
 
+.sol-hud-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .sol-close {
   display: inline-flex;
   align-items: center;

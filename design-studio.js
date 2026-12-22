@@ -648,6 +648,7 @@
           <button type="button" class="ds-btn ds-export-ccw" id="ds-export-ccw">Export to CCW</button>
           <button type="button" class="ds-btn" id="ds-ai-design">Ask AI</button>
           <button type="button" class="ds-btn" id="ds-theme-toggle" title="Toggle light / dark theme" aria-label="Toggle theme">☀ Light</button>
+          <button type="button" class="ds-btn" id="ds-share" title="Copy direct link to Design Studio">Copy Link</button>
           <button type="button" class="ds-btn primary" id="ds-close">Close</button>
         </header>
         <div id="ds-body">
@@ -837,6 +838,8 @@
     wireEvents() {
       const $ = id => document.getElementById(id);
       $("ds-close").onclick = () => this.close();
+      const dsShare = $("ds-share");
+      if (dsShare) dsShare.onclick = () => window.__cpnDeepLink?.copy?.("design-studio", {}, dsShare);
       const dsTheme = $("ds-theme-toggle");
       if (dsTheme && !dsTheme.dataset.wired) {
         dsTheme.dataset.wired = "1";

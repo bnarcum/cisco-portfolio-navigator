@@ -984,7 +984,10 @@
             <h2 class="gm-title" id="gm-title">Plain-English IT &amp; Cisco Glossary</h2>
             <p class="gm-sub">${GLOSSARY.length} everyday definitions &amp; analogies — hover any dotted acronym in the app for instant help.</p>
           </div>
-          <button type="button" class="gm-close" aria-label="Close glossary">×</button>
+          <div class="gm-head-actions">
+            <button type="button" class="cpn-share-pill" id="gm-share-btn" title="Copy direct link to IT Glossary">Copy Link</button>
+            <button type="button" class="gm-close" aria-label="Close glossary">×</button>
+          </div>
         </div>
         <div class="gm-controls">
           <input type="search" class="gm-search" placeholder="Search acronyms (e.g. ZTNA, SD-WAN, NAC, PoE)…" aria-label="Search IT glossary"/>
@@ -999,6 +1002,10 @@
     const searchInput = modalEl.querySelector(".gm-search");
     searchInput.addEventListener("input", () => renderGlossaryList(searchInput.value));
     modalEl.querySelector(".gm-close").addEventListener("click", closeGlossary);
+    modalEl.querySelector("#gm-share-btn")?.addEventListener("click", (e) => {
+      const term = (searchInput.value || "").trim();
+      window.__cpnDeepLink?.copy?.("glossary", term ? { term } : {}, e.currentTarget);
+    });
     modalEl.addEventListener("click", (e) => {
       if (e.target === modalEl) closeGlossary();
     });
@@ -1020,11 +1027,13 @@
     input.value = initialQuery || "";
     renderGlossaryList(input.value);
     m.classList.add("show");
+    window.__cpnDeepLink?.syncUrl?.();
     setTimeout(() => input.focus(), 30);
   }
 
   function closeGlossary() {
     if (modalEl) modalEl.classList.remove("show");
+    window.__cpnDeepLink?.syncUrl?.();
   }
 
   /* ── 5-Step Mental Model Strip (Learn Mode) ────────────────────── */

@@ -557,6 +557,7 @@
             </div>
           </div>
           <button type="button" class="rc-btn" id="tl-only-stack">Show only stack items</button>
+          <button type="button" class="rc-btn" id="tl-share" title="Copy direct link to Refresh Timeline">Copy Link</button>
           <button type="button" class="rc-btn" id="tl-close">Close</button>
         </div>
       </div>
@@ -623,6 +624,7 @@
       $("#tl-only-stack").textContent = TL.onlyStack ? "Show all" : "Show only stack items";
       renderTimeline();
     });
+    $("#tl-share")?.addEventListener("click", (e) => window.__cpnDeepLink?.copy?.("refresh", {}, e.currentTarget));
     $("#tl-close").addEventListener("click", closeTimelineView);
     $("#tl-zoom-in").addEventListener("click", () => setTimelineZoom(TL.zoom * 1.4));
     $("#tl-zoom-out").addEventListener("click", () => setTimelineZoom(TL.zoom / 1.4));

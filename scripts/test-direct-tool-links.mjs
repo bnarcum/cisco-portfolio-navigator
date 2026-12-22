@@ -239,6 +239,55 @@ try {
   }
   await hashPage.close();
 
+  // Live URL bar sync when browsing away from an initial deeplink + Copy Link buttons on every section
+  const navPage = await context.newPage();
+  await navPage.goto(`${appUrl}?open=pqc`, { waitUntil: "load", timeout: 60000 });
+  await navPage.waitForSelector("#pqc-ov.open", { timeout: 15000 });
+
+  // Browse from ?open=pqc -> Solutions: URL must update from ?open=pqc to ?open=solutions
+  await navPage.click("#solutions-btn");
+  await navPage.waitForSelector("#solutions-ov.open", { timeout: 10000 });
+  await navPage.waitForFunction(() => new URLSearchParams(location.search).get("open") === "solutions", { timeout: 5000 });
+  const solHasCopyBtn = await navPage.isVisible("#sol-share-btn");
+  if (!solHasCopyBtn) throw new Error("Solutions missing visible #sol-share-btn Copy Link button");
+
+  // Back to Overview: URL must clear ?open=
+  await navPage.click("#sol-close-btn");
+  await navPage.waitForFunction(() => !document.body.classList.contains("solutions-open"), { timeout: 5000 });
+  await navPage.waitForFunction(() => location.search === "", { timeout: 5000 });
+  const mainHasCopyBtn = await navPage.isVisible("#cpn-share-link-btn");
+  if (!mainHasCopyBtn) throw new Error("Main topbar missing visible #cpn-share-link-btn Copy Link button");
+
+  // Switch to Families -> URL updates to ?open=families, back to Overview -> URL clears
+  await navPage.click('#vm-seg button[data-vm="families"]');
+  await navPage.waitForFunction(() => new URLSearchParams(location.search).get("open") === "families", { timeout: 5000 });
+  await navPage.click('#vm-seg button[data-vm="overview"]');
+  await navPage.waitForFunction(() => location.search === "", { timeout: 5000 });
+
+  // Verify Copy Link buttons exist & are visible across other major overlays
+  const overlayShareChecks = [
+    ["acquisitions", "#acq-wrap.show", "#acq-share"],
+    ["refresh", "#tl-wrap.show", "#tl-share"],
+    ["design-studio", "#design-studio.open", "#ds-share"],
+    ["guided", "#gw-overlay.show", "#gw-share"],
+    ["simulator", "#sim-hud-top.show", "#sim-share-btn"],
+    ["time-machine", "#tm-bar.show", "#tm-share-btn"],
+    ["worlds", "#cpn-worlds-overlay.open", "#w3d-share-btn"],
+    ["dcloud", "#dcloud-overlay.show", "#dcloud-share-btn"],
+    ["glossary", "#cpn-glossary-modal.show", "#gm-share-btn"],
+    ["ai", "#ai-panel.show", "#ai-share"],
+    ["planner", "#planner.open", "#planner-share-btn"],
+    ["shortcuts", "#shortcuts-modal.show", "#sc-share-btn"],
+  ];
+  for (const [sec, ovSel, btnSel] of overlayShareChecks) {
+    await navPage.evaluate((k) => window.__cpnDeepLink.open(k), sec);
+    await navPage.waitForSelector(ovSel, { timeout: 15000 });
+    await navPage.waitForFunction((k) => new URLSearchParams(location.search).get("open") === k, sec, { timeout: 5000 });
+    const btnVis = await navPage.isVisible(btnSel);
+    if (!btnVis) throw new Error(`${sec}: Copy Link button ${btnSel} not visible`);
+  }
+  await navPage.close();
+
   // Cache-bust reload preserves ?open= query param
   const returningPage = await context.newPage();
   await returningPage.addInitScript(() => {

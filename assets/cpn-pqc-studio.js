@@ -474,6 +474,7 @@
       ov.scrollTo({ top: 0, behavior: "smooth" });
     }
     drawVisibleCanvases(0);
+    window.__cpnDeepLink?.syncUrl?.();
   }
 
   function bindEvents() {
@@ -506,45 +507,12 @@
       drawVisibleCanvases(0);
     });
 
-    el("pqcs-share-btn")?.addEventListener("click", async () => {
-      const shareUrl = window.__cpnDeepLink?.urlFor
-        ? window.__cpnDeepLink.urlFor("pqc", state.step > 0 ? { step: state.step } : undefined)
-        : (() => {
-            const u = new URL(location.href);
-            u.hash = "";
-            u.searchParams.set("open", "pqc");
-            if (state.step > 0) u.searchParams.set("step", String(state.step));
-            else u.searchParams.delete("step");
-            return u.toString();
-          })();
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        if (typeof window.showToast === "function") window.showToast("Copied Post-Quantum link");
-        const b = el("pqcs-share-btn");
-        if (b) { b.textContent = "Copied ✓"; setTimeout(() => { b.textContent = "Copy Link"; }, 1600); }
-      } catch (_) {
-        if (typeof window.showToast === "function") window.showToast("Share URL: ?open=pqc" + (state.step > 0 ? `&step=${state.step}` : ""));
-      }
+    el("pqcs-share-btn")?.addEventListener("click", (e) => {
+      window.__cpnDeepLink?.copy?.("pqc", state.step > 0 ? { step: state.step } : {}, e.currentTarget);
     });
 
-    el("pqcs-explainer-share")?.addEventListener("click", async () => {
-      const shareUrl = window.__cpnDeepLink?.urlFor
-        ? window.__cpnDeepLink.urlFor("pqc-explainer")
-        : (() => {
-            const u = new URL(location.href);
-            u.hash = "";
-            u.search = "";
-            u.searchParams.set("open", "pqc-explainer");
-            return u.toString();
-          })();
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        if (typeof window.showToast === "function") window.showToast("Copied PQC Explainer link");
-        const b = el("pqcs-explainer-share");
-        if (b) { b.textContent = "Copied ✓"; setTimeout(() => { b.textContent = "Copy Link"; }, 1600); }
-      } catch (_) {
-        if (typeof window.showToast === "function") window.showToast("Share URL: ?open=pqc-explainer");
-      }
+    el("pqcs-explainer-share")?.addEventListener("click", (e) => {
+      window.__cpnDeepLink?.copy?.("pqc-explainer", {}, e.currentTarget);
     });
 
     // Step 1 attacker toggle
@@ -1440,6 +1408,7 @@
     modal.setAttribute("aria-hidden", "false");
     state.explainerOpen = true;
     stopLoop();
+    window.__cpnDeepLink?.syncUrl?.();
   }
 
   function closeExplainer() {
@@ -1453,6 +1422,7 @@
     }
     if (frame) frame.src = "about:blank";
     if (state.open) startLoop();
+    window.__cpnDeepLink?.syncUrl?.();
   }
 
   function close() {
@@ -1493,6 +1463,7 @@
     goToStep,
     openExplainer,
     closeExplainer,
+    getStep: () => state.step,
     isOpen: () => state.open,
     isExplainerOpen: () => state.explainerOpen
   };

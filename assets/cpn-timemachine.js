@@ -324,6 +324,7 @@
         </div>
         <div class="tm-right-ctrls">
           <button type="button" class="tm-spd-btn" id="tm-spd-btn">1×</button>
+          <button type="button" class="tm-spd-btn" id="tm-share-btn" title="Copy direct link to Time Machine">Copy Link</button>
           <button type="button" class="tm-close-btn" id="tm-close-btn" aria-label="Close Time Machine">✕</button>
         </div>
       </div>
@@ -346,6 +347,7 @@
       e.currentTarget.textContent = `${state.speed}×`;
       if (state.playing) startTimer();
     });
+    document.getElementById("tm-share-btn")?.addEventListener("click", (e) => window.__cpnDeepLink?.copy?.("time-machine", {}, e.currentTarget));
     document.getElementById("tm-close-btn")?.addEventListener("click", close);
     document.getElementById("tm-range")?.addEventListener("input", e => {
       stopTimer();

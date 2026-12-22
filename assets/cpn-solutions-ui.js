@@ -105,6 +105,7 @@
     document.getElementById("solutions-btn")?.classList.add("active");
     if (initialProblemId) activeProblemId = initialProblemId;
     renderCatalog();
+    window.__cpnDeepLink?.syncUrl?.();
   }
 
   function closeOverlay() {
@@ -114,6 +115,7 @@
     el.setAttribute("aria-hidden", "true");
     document.body.classList.remove("solutions-open");
     document.getElementById("solutions-btn")?.classList.remove("active");
+    window.__cpnDeepLink?.syncUrl?.();
   }
 
   function selectOutcome(problemId, opts = {}) {
@@ -131,6 +133,7 @@
       ov()?.classList.add("mobile-detail");
     }
     renderDetail(problemId);
+    window.__cpnDeepLink?.syncUrl?.();
   }
 
   function updateFilterCounts() {
@@ -463,6 +466,9 @@
       else openOverlay();
     });
     document.getElementById("sol-close-btn")?.addEventListener("click", closeOverlay);
+    document.getElementById("sol-share-btn")?.addEventListener("click", (e) => {
+      window.__cpnDeepLink?.copy?.("solutions", activeProblemId ? { solution: activeProblemId } : {}, e.currentTarget);
+    });
     document.getElementById("sol-search")?.addEventListener("input", renderCatalog);
     document.querySelectorAll(".sol-fchip").forEach(chip => {
       chip.addEventListener("click", () => {
@@ -513,6 +519,7 @@
     closeOverlay,
     renderDetail,
     activateGraphLens,
+    getActiveProblemId: () => activeProblemId,
     refreshActive: () => { if (activeProblemId) renderDetail(activeProblemId); }
   };
   if (document.readyState === "loading") {
