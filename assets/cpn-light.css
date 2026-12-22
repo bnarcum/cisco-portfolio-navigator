@@ -255,13 +255,6 @@
 }
 
 /* ── Acquisition timeline (light theme) ───────────────────────── */
-[data-theme="light"] .acq-card-shell {
-  background: var(--acq-card-bg);
-  box-shadow: var(--acq-card-shadow);
-}
-[data-theme="light"] .acq-card-logo-wrap {
-  background: rgba(7, 24, 45, 0.04);
-}
 [data-theme="light"] #acq-focus {
   background: rgba(0, 110, 143, 0.06);
 }

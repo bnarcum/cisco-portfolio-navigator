@@ -1,5 +1,6 @@
 /**
- * Cisco Acquisition History — "network signal map" timeline.
+ * Cisco Acquisition History — skyline overview, priority-sorted signal timeline,
+ * Portfolio Pillar swimlanes, and sortable Deals table.
  * Requires window.CPN_ACQUISITIONS from assets/cpn-acquisitions-data.js
  */
 (function () {
@@ -10,7 +11,11 @@
     minZoom: 0.35,
     maxZoom: 5,
     filter: "all",
+    view: "timeline", // "timeline" | "pillars" | "deals"
+    dealsSort: "value-desc", // "value-desc" | "date-desc" | "date-asc" | "name-asc"
+    dealsMappedOnly: false,
     focusedId: null,
+    focusSummaryExpanded: false,
     yearMin: 1993,
     yearMax: 2026,
     pxPerYear: 72,
@@ -27,13 +32,74 @@
     opener: null,
     tourTimer: null,
     tourIndex: -1,
+    tourStops: [],
+    minimapDirty: true,
+    minimapFilterKey: "",
+    lastMinimapScroll: -1,
+    lastMinimapZoom: -1,
+    lastPeriodKey: "",
   };
 
   const LANDMARK_IDS = [
-    "stratacom", "cerent", "webex", "scientific-atlanta", "tandberg", "meraki",
-    "sourcefire", "opendns", "duo-security", "appdynamics", "thousandeyes", "splunk",
+    "stratacom",
+    "cerent",
+    "scientific-atlanta",
+    "webex",
+    "tandberg",
+    "meraki",
+    "sourcefire",
+    "opendns",
+    "appdynamics",
+    "duo-security",
+    "thousandeyes",
+    "splunk",
     "galileo",
+    "astrix-security",
+    "widefield-security",
   ];
+
+  const PILLARS = [
+    { id: "security",      label: "Security",               short: "Security",      color: "#ef4444" },
+    { id: "networking",    label: "Networking",             short: "Networking",    color: "#0A60FF" },
+    { id: "observability", label: "Observability & Splunk", short: "Observability", color: "#02C8FF" },
+    { id: "collaboration", label: "Collaboration",          short: "Collaboration", color: "#2dce5c" },
+    { id: "ai-cloud",      label: "AI, Cloud & Compute",    short: "AI & Cloud",    color: "#a855f7" },
+    { id: "adjacent",      label: "SP, Video & Adjacent",   short: "SP & Video",    color: "#f59e0b" },
+  ];
+
+  const PILLAR_BY_ID = new Map(PILLARS.map(p => [p.id, p]));
+
+  const FAMILY_CATEGORY_FALLBACK = {
+    "meraki-mx": "networking", "meraki-switches": "networking", "meraki-wireless": "networking",
+    "sdwan": "networking", "nexus": "networking", "silicon-one": "networking",
+    "wan-routers": "networking", "catalyst-wireless": "networking", "industrial-eth": "networking",
+    "sf-enterprise": "security", "sf-branch": "security", "hypershield": "security",
+    "ai-defense": "security", "secure-access": "security", "duo": "security",
+    "umbrella": "security", "secure-email": "security", "secure-web": "security",
+    "secure-endpoint": "security", "ise": "security", "talos": "security",
+    "xdr": "security", "cyber-vision": "security", "secure-workload": "security",
+    "stealthwatch": "security", "multicloud-defense": "security", "vuln-mgmt": "security",
+    "identity-intel": "security",
+    "webex-app": "collaboration", "webex-meetings": "collaboration", "webex-calling": "collaboration",
+    "webex-cc": "collaboration", "room-systems": "collaboration", "webex-connect": "collaboration",
+    "ucs": "computing", "hyperflex": "computing", "intersight": "computing",
+    "cloud-control": "observability", "thousandeyes": "observability", "appdynamics": "observability",
+    "splunk": "observability", "fso": "observability", "cisco-iq": "observability",
+    "video": "adjacent", "mobile-core": "adjacent", "nso": "networking", "iot-control-center": "ai-cloud",
+  };
+
+  const LEGACY_FAMILY_LABELS = {
+    "video": "SP Video / Media",
+    "mobile-core": "Mobility & Packet Core",
+    "nso": "Cisco Crosswork / NSO",
+    "iot-control-center": "Cisco IoT Control Center",
+  };
+
+  function familyDisplayName(famId) {
+    return window.nodeById?.[famId]?.name || LEGACY_FAMILY_LABELS[famId] || famId;
+  }
+
+  const pillarCache = new Map();
 
   const $ = (s, r = document) => r.querySelector(s);
 
@@ -54,17 +120,81 @@
     return band?.label || eraId;
   }
 
-  function summaryHeadline(acq) {
-    const text = (acq.summary || acq.business || "").trim();
-    if (!text) return acq.business || "Cisco acquisition.";
-    const sentence = text.split(/(?<=[.!?])\s+/)[0];
-    return sentence.length > 180 ? `${sentence.slice(0, 177)}…` : sentence;
+  function classifyPillar(acq) {
+    if (!acq) return "adjacent";
+    if (pillarCache.has(acq.id)) return pillarCache.get(acq.id);
+
+    let result = null;
+    if (Array.isArray(acq.families) && acq.families.length) {
+      if (acq.families.includes("cisco-iq") && !acq.families.includes("splunk")) {
+        result = "ai-cloud";
+      } else {
+        for (const famId of acq.families) {
+          const cat = window.nodeById?.[famId]?.category || FAMILY_CATEGORY_FALLBACK[famId];
+          if (cat === "security") { result = "security"; break; }
+          if (cat === "observability") { result = "observability"; break; }
+          if (cat === "collaboration") { result = "collaboration"; break; }
+          if (cat === "networking") { result = "networking"; break; }
+          if (cat === "computing" || cat === "ai-cloud") { result = "ai-cloud"; break; }
+          if (cat === "adjacent") { result = "adjacent"; break; }
+        }
+      }
+    }
+
+    if (!result) {
+      const text = `${acq.company || ""} ${acq.business || ""} ${acq.summary || ""}`.toLowerCase();
+      if (/\b(security|firewall|threat|malware|identity|authentication|mfa|vpn|vulnerability|cyber|zero trust|intrusion|encryption|siem|soc|ddos|antivirus|caasm|antispam|email security|access control|nhi)\b/.test(text)) {
+        result = "security";
+      } else if (/\b(observability|monitoring|telemetry|apm|application performance|service assurance|splunk|tracing|log analytics|agent evaluation|user analytics|visibility)\b/.test(text)) {
+        result = "observability";
+      } else if (/\b(conferencing|collaboration|voip|telephony|call center|contact center|messaging|meeting|webex|sip|unified communications|pbx|telepresence|transcription|event technology|noise reduction|voice search)\b/.test(text)) {
+        result = "collaboration";
+      } else if (/\b(artificial intelligence|\bai\b|machine learning|cloud|kubernetes|container|server|compute|storage|hyper-converged|virtualization|saas|devops|internet of things|\biot\b|orchestration|automation|solid state memory)\b/.test(text)) {
+        result = "ai-cloud";
+      } else if (/\b(switch|router|routing|ethernet|lan|wan|sd-wan|wireless|wi-fi|wifi|wlan|optical|fiber|silicon|asic|semiconductor|networking|network|packet|atm|bgp|mesh|access point|broadband|dsl|cable modem|interconnect)\b/.test(text)) {
+        result = "networking";
+      } else {
+        result = "adjacent";
+      }
+    }
+
+    pillarCache.set(acq.id, result);
+    return result;
   }
 
-  function cumulativeSpendThroughYear(year) {
-    return (window.CPN_ACQUISITIONS?.acquisitions || [])
-      .filter(a => +a.announced.slice(0, 4) <= year)
-      .reduce((sum, a) => sum + (a.valueUsd || 0), 0);
+  function pillarMeta(pillarId) {
+    return PILLAR_BY_ID.get(pillarId) || PILLARS[PILLARS.length - 1];
+  }
+
+  function splitSummaryParts(acq) {
+    const text = (acq.summary || "").trim();
+    if (!text) {
+      return {
+        headline: acq.business || "Cisco acquisition.",
+        rest: "",
+      };
+    }
+    const parts = text.split(/(?<=[.!?])\s+/);
+    const first = parts[0] || "";
+    const headline = first.length > 190 ? `${first.slice(0, 187)}…` : first;
+    const rest = parts.slice(1).join(" ").trim();
+    return { headline, rest };
+  }
+
+  function spendStatsThroughYear(year, list = filteredList()) {
+    let total = 0;
+    let disclosed = 0;
+    let undisclosed = 0;
+    for (const a of list) {
+      if (+a.announced.slice(0, 4) > year) continue;
+      if (a.valueUsd && a.valueUsd > 0) {
+        total += a.valueUsd;
+        disclosed += 1;
+      } else {
+        undisclosed += 1;
+      }
+    }
+    return { total, disclosed, undisclosed, count: disclosed + undisclosed };
   }
 
   function getCenterYear() {
@@ -220,18 +350,30 @@
     const data = window.CPN_ACQUISITIONS;
     if (!data?.acquisitions) return [];
     let list = data.acquisitions;
-    if (ACQ.filter === "featured") list = list.filter(a => a.featured);
-    else if (ACQ.filter !== "all") list = list.filter(a => a.era === ACQ.filter);
+    if (ACQ.filter === "featured") {
+      list = list.filter(a => a.featured);
+    } else if (ACQ.filter === "mapped") {
+      list = list.filter(a => Array.isArray(a.families) && a.families.length > 0);
+    } else if (ACQ.filter.startsWith("pillar:")) {
+      const pillarId = ACQ.filter.slice(7);
+      list = list.filter(a => classifyPillar(a) === pillarId);
+    } else if (ACQ.filter !== "all") {
+      list = list.filter(a => a.era === ACQ.filter);
+    }
     return list;
   }
 
   function searchAcquisitions(query) {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return (window.CPN_ACQUISITIONS?.acquisitions || []).filter(acq =>
-      [acq.company, acq.business, acq.summary, acq.announced.slice(0, 4)]
-        .some(value => String(value || "").toLowerCase().includes(q))
-    );
+    return (window.CPN_ACQUISITIONS?.acquisitions || []).filter(acq => {
+      const familyNames = (acq.families || [])
+        .map(id => window.nodeById?.[id]?.name || id)
+        .join(" ");
+      const pillarLabel = pillarMeta(classifyPillar(acq)).label;
+      return [acq.company, acq.business, acq.summary, acq.announced.slice(0, 4), familyNames, pillarLabel]
+        .some(value => String(value || "").toLowerCase().includes(q));
+    });
   }
 
   function chronologicalList() {
@@ -240,6 +382,7 @@
   }
 
   function focusRelative(delta) {
+    stopTour();
     const list = chronologicalList();
     if (!list.length) return;
     const current = list.findIndex(acq => acq.id === ACQ.focusedId);
@@ -262,7 +405,10 @@
   function restoreCardFocus(id, attempts = 90) {
     const tryFocus = remaining => {
       if (!$("#acq-wrap")?.classList.contains("show") || ACQ.focusedId !== id) return;
-      const card = $(`#acq-inner .acq-card[data-id="${CSS.escape(id)}"]`);
+      const selector = ACQ.view === "timeline"
+        ? `#acq-inner .acq-card[data-id="${CSS.escape(id)}"]`
+        : `#acq-alt-view [data-id="${CSS.escape(id)}"]`;
+      const card = $(selector);
       if (focusVisible(card) || remaining <= 0) return;
       requestAnimationFrame(() => tryFocus(remaining - 1));
     };
@@ -274,10 +420,12 @@
     return zoom < 0.78 ? "overview" : "explore";
   }
 
+  // Keep cards readable while capping width growth at high zoom so zooming in
+  // actually spreads dense years apart instead of re-filling the track.
   function exploreCardWidth(zoom = ACQ.zoom) {
     const exploreStart = 0.78;
     if (zoom <= exploreStart) return ACQ.cardW;
-    return Math.min(240, Math.round(ACQ.cardW * (1 + (zoom - exploreStart) * 0.45)));
+    return Math.min(168, Math.round(ACQ.cardW * (1 + (zoom - exploreStart) * 0.28)));
   }
 
   function nameDisplayTier(zoom = ACQ.zoom) {
@@ -298,7 +446,7 @@
   function estimateExploreCardHeight() {
     const tier = nameDisplayTier();
     const nameH = tier === "full" ? 43 : tier === "3" ? 39 : tier === "2" ? 26 : 13;
-    return 13 + nameH + 4 + 11;
+    return 13 + nameH + 4 + 13;
   }
 
   function prefersReducedMotion() {
@@ -325,18 +473,34 @@
     }));
   }
 
+  // Priority-first lane packing: place megadeals & highest-value deals first so
+  // iconic acquisitions claim prime inner lanes instead of overflowing behind
+  // earlier tuck-in deals. Uses interval overlap per lane so out-of-order
+  // placement remains 100% collision-free.
   function layoutExploreCards(list, { mid, cardW = 88, gap = 12, laneH = 128, lanes = [-1, 1, -2, 2, -3, 3] }) {
-    const laneRight = new Map(lanes.map(lane => [lane, -Infinity]));
-    return list.map(acq => {
+    const laneIntervals = new Map(lanes.map(lane => [lane, []]));
+    const prioritized = list.slice().sort((a, b) =>
+      (b.featured ? 1 : 0) - (a.featured ? 1 : 0) ||
+      (b.valueUsd || 0) - (a.valueUsd || 0) ||
+      ((b.families?.length ? 1 : 0) - (a.families?.length ? 1 : 0)) ||
+      a.announced.localeCompare(b.announced) ||
+      a.id.localeCompare(b.id)
+    );
+    const placements = prioritized.map(acq => {
       const x = dateX(acq.announced);
-      const lane = lanes.find(candidate => x >= laneRight.get(candidate) + cardW + gap);
+      const lane = lanes.find(candidate => {
+        const spans = laneIntervals.get(candidate);
+        return !spans.some(span => x < span.end + gap && x + cardW + gap > span.start);
+      });
       if (lane == null) return { acq, overflow: true, x, year: acq.announced.slice(0, 4) };
-      laneRight.set(lane, x);
-      return { acq, overflow: false, x, y: mid + lane * laneH / 2 };
+      laneIntervals.get(lane).push({ start: x, end: x + cardW });
+      return { acq, overflow: false, x, y: mid + lane * laneH / 2, lane };
     });
+    return placements.sort((a, b) =>
+      a.acq.announced.localeCompare(b.acq.announced) || a.acq.id.localeCompare(b.acq.id));
   }
 
-  function buildParticles(container, n = 28) {
+  function buildParticles(container, n = 20) {
     container.innerHTML = "";
     for (let i = 0; i < n; i++) {
       const p = document.createElement("div");
@@ -354,7 +518,7 @@
       || "https://en.wikipedia.org/wiki/List_of_acquisitions_by_Cisco";
     const cisco = sources.find(url => /cisco\.com/i.test(url))
       || "https://www.cisco.com/site/us/en/about/corporate-development/acquisitions/acquisitions-list-years/index.html";
-    return `${count} companies · scroll to zoom · drag to pan · click a node to explore · sources: ` +
+    return `${count} companies · scroll to zoom · drag to pan · click a year or deal · sources: ` +
       `<a href="${escapeHtml(wiki)}" target="_blank" rel="noopener noreferrer">Wikipedia</a> &amp; ` +
       `<a href="${escapeHtml(cisco)}" target="_blank" rel="noopener noreferrer">Cisco</a>`;
   }
@@ -403,39 +567,63 @@
   function renderYearMarkers(inner, list, mid, { explore = false, mergedYears = null } = {}) {
     const canvas = $("#acq-canvas");
     const placements = layoutOverviewByYear(list, { mid });
+    const maxCount = Math.max(1, ...placements.map(p => p.representedCount));
+    const spacing = ACQ.pxPerYear * ACQ.zoom;
+    const barW = Math.max(18, Math.min(36, Math.floor(spacing - 4)));
+    const maxBarH = Math.max(42, Math.min(136, Math.floor(mid - 38)));
 
     placements.forEach(placement => {
       const merged = Boolean(mergedYears?.has(String(placement.year)));
+      const weight = yearDealWeight(placement.items);
+      const eraId = placement.items[0]?.era;
       const marker = document.createElement("button");
       marker.type = "button";
       marker.className = "acq-year-marker" +
-        (explore ? " compact" : "") +
+        (explore ? " compact" : " skyline") +
         (explore && ACQ.anchorYear === placement.year ? " active" : "") +
         (merged ? " has-overflow" : "") +
-        (yearDealWeight(placement.items) >= 2 ? " acq-year-marker--heavy" : "");
+        (weight >= 2 ? " acq-year-marker--heavy" : "");
       marker.dataset.year = String(placement.year);
       marker.setAttribute("role", "button");
       marker.tabIndex = 0;
       marker.style.setProperty("--tx", `${placement.x}px`);
       marker.style.setProperty("--ty", `${placement.y}px`);
-      marker.setAttribute("aria-label", merged
-        ? `Explore ${placement.year}: ${placement.representedCount} acquisitions, tap to expand list`
-        : `Explore ${placement.year}: ${placement.representedCount} acquisitions`);
+      marker.style.setProperty("--acq-era-color", eraColorFor(eraId));
 
-      const year = document.createElement("span");
-      year.className = "acq-year-marker-year";
-      year.textContent = String(placement.year);
-      marker.appendChild(year);
+      if (!explore) {
+        const ratio = Math.sqrt(placement.representedCount / maxCount);
+        const barH = Math.max(30, Math.round(28 + ratio * (maxBarH - 28)));
+        marker.style.setProperty("--bar-w", `${barW}px`);
+        marker.style.setProperty("--bar-h", `${barH}px`);
+      }
+
+      const yearSpend = placement.items.reduce((sum, a) => sum + (a.valueUsd || 0), 0);
+      const spendPart = yearSpend > 0 ? `, ${formatValue(yearSpend)} disclosed` : "";
+      marker.title = `${placement.year} · ${placement.representedCount} acquisition${placement.representedCount !== 1 ? "s" : ""}${spendPart}`;
+      marker.setAttribute("aria-label", merged
+        ? `Explore ${placement.year}: ${placement.representedCount} acquisitions${spendPart}, tap to expand list`
+        : `Explore ${placement.year}: ${placement.representedCount} acquisitions${spendPart}`);
+
       const count = document.createElement("span");
       count.className = "acq-year-marker-count";
       count.textContent = String(placement.representedCount);
-      marker.appendChild(count);
+      const year = document.createElement("span");
+      year.className = "acq-year-marker-year";
+      year.textContent = (!explore && barW < 30)
+        ? `'${String(placement.year).slice(-2)}`
+        : String(placement.year);
+
+      if (explore) {
+        marker.appendChild(year);
+        marker.appendChild(count);
+      } else {
+        marker.appendChild(count);
+        marker.appendChild(year);
+      }
 
       marker.addEventListener("click", () => {
+        stopTour();
         ACQ.anchorYear = placement.year;
-        // When the canvas is too short to float a separate overflow hub
-        // without colliding (see `cramped` in renderExplore), the marker
-        // itself becomes the drill-in affordance for that year's overflow.
         ACQ.expandedYear = merged ? placement.year : null;
         if (ACQ.zoom < 0.78) {
           ACQ.zoom = 1.05;
@@ -446,27 +634,56 @@
           canvas.scrollLeft = Math.max(0, yearX(placement.year, 6) - canvas.clientWidth / 2);
         }
         renderCards(inner);
-        updateParallax();
+        updateMinimapViewport();
+        updateCurrentPeriod();
       });
       inner.appendChild(marker);
     });
   }
 
-  function renderLandmarks(inner, list) {
-    if (getSemanticLevel() !== "overview" || ACQ.zoom < 0.45) return;
+  // Always-readable staggered landmark callouts below the spine in overview mode
+  // (collision-checked across horizontal rows so zero overlaps occur even at FIT zoom).
+  function renderLandmarks(inner, list, mid) {
+    if (getSemanticLevel() !== "overview") return;
+    const canvas = $("#acq-canvas");
+    const canvasH = canvas ? canvas.clientHeight : mid * 2;
     const byId = new Map(list.map(a => [a.id, a]));
+    const rowOffsets = [28, 62, 96, 130].filter(off => mid + off + 24 < canvasH - 8);
+    if (!rowOffsets.length) return;
+    const rowIntervals = rowOffsets.map(() => []);
+
     LANDMARK_IDS.forEach(id => {
       const acq = byId.get(id);
       if (!acq) return;
+      const x = dateX(acq.announced);
+      const valText = formatValue(acq.valueUsd);
+      const shortName = acq.company.replace(/,?\s+(?:Inc|Ltd)\.?$/i, "").trim();
+      const labelText = shortName.length > 18 ? `${shortName.slice(0, 16)}…` : shortName;
+      const estW = Math.min(148, Math.max(66, labelText.length * 6 + (valText ? valText.length * 5.8 + 12 : 0) + 26));
+      const left = x - estW / 2;
+      const right = x + estW / 2;
+      const pad = 10;
+
+      const rowIndex = rowIntervals.findIndex(spans =>
+        !spans.some(span => left < span.right + pad && right + pad > span.left)
+      );
+      if (rowIndex < 0) return;
+      rowIntervals[rowIndex].push({ left, right });
+
+      const yOffset = rowOffsets[rowIndex];
       const el = document.createElement("button");
       el.type = "button";
       el.className = "acq-landmark" + (acq.featured ? " featured" : "");
       el.dataset.id = acq.id;
-      el.style.setProperty("--tx", `${dateX(acq.announced)}px`);
+      el.style.setProperty("--tx", `${x}px`);
+      el.style.setProperty("--lm-top", `${mid + yOffset}px`);
+      el.style.setProperty("--lm-stem", `${yOffset - 2}px`);
       el.style.setProperty("--acq-era-color", eraColorFor(acq.era));
-      el.textContent = acq.company.length > 22 ? `${acq.company.slice(0, 20)}…` : acq.company;
-      el.setAttribute("aria-label", `${acq.company}, ${formatAnnouncedDate(acq.announced)}`);
+      el.innerHTML = `<span class="acq-landmark-name">${escapeHtml(labelText)}</span>` +
+        (valText ? `<span class="acq-landmark-val">${escapeHtml(valText)}</span>` : "");
+      el.setAttribute("aria-label", `${acq.company}, ${formatAnnouncedDate(acq.announced)}${valText ? `, ${valText}` : ""}`);
       el.addEventListener("click", () => {
+        stopTour();
         ACQ.anchorYear = Number(acq.announced.slice(0, 4));
         if (ACQ.zoom < 0.78) ACQ.zoom = 1.05;
         updateZoomUi();
@@ -479,22 +696,34 @@
 
   function renderOverview(inner, list, mid) {
     renderYearMarkers(inner, list, mid, { explore: false });
-    if (ACQ.zoom >= 0.45) renderLandmarks(inner, list);
+    renderLandmarks(inner, list, mid);
   }
 
-  function createAcquisitionCard(placement, index) {
-    const { acq: a, x, y } = placement;
+  function createAcquisitionCard(placement, { mid = 0, showStem = false } = {}) {
+    const { acq: a, x, y, lane } = placement;
     const card = document.createElement("button");
     card.type = "button";
+    const hasFamilies = Boolean(a.families?.length);
+    const pillar = pillarMeta(classifyPillar(a));
     card.className = "acq-card" +
       (a.featured ? " featured" : "") +
+      (hasFamilies ? " has-portfolio" : "") +
       (ACQ.focusedId && ACQ.focusedId !== a.id ? " dim" : "") +
-      (ACQ.focusedId === a.id ? " focused" : "");
+      (ACQ.focusedId === a.id ? " focused" : "") +
+      (showStem && lane ? (lane < 0 ? " above-spine" : " below-spine") : "");
     card.dataset.id = a.id;
     card.style.setProperty("--tx", `${x}px`);
     card.style.setProperty("--ty", `${y}px`);
     card.style.setProperty("--acq-card-w", `${exploreCardWidth()}px`);
     card.style.setProperty("--acq-era-color", eraColorFor(a.era));
+    card.style.setProperty("--acq-pillar-color", pillar.color);
+    if (showStem && lane && mid) {
+      const cardH = estimateExploreCardHeight();
+      const stemH = lane < 0
+        ? Math.max(8, Math.round(mid - (y + cardH)))
+        : Math.max(8, Math.round(y - mid));
+      card.style.setProperty("--stem-h", `${stemH}px`);
+    }
     card.setAttribute("role", "button");
     card.tabIndex = 0;
     card.setAttribute("aria-label", [
@@ -513,10 +742,14 @@
         <span class="acq-card-date">${escapeHtml(formatAnnouncedDate(a.announced))}</span>
         ${a.valueUsd ? `<span class="acq-card-value">${formatValue(a.valueUsd)}</span>` : ""}
       </span>`;
-    card.addEventListener("click", () => focusAcquisition(a.id));
+    card.addEventListener("click", () => {
+      stopTour();
+      focusAcquisition(a.id);
+    });
     card.addEventListener("keydown", event => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
+      stopTour();
       focusAcquisition(a.id);
     });
     return card;
@@ -549,10 +782,11 @@
     hub.appendChild(label);
 
     function expand() {
+      stopTour();
       ACQ.anchorYear = Number(year);
       ACQ.expandedYear = Number(year);
       renderCards(inner);
-      updateParallax();
+      updateMinimapViewport();
     }
     hub.addEventListener("click", expand);
     hub.addEventListener("keydown", event => {
@@ -569,8 +803,11 @@
       .filter(acq => acq.announced.startsWith(year))
       .slice()
       .sort((a, b) =>
+        (b.featured ? 1 : 0) - (a.featured ? 1 : 0) ||
         (b.valueUsd || 0) - (a.valueUsd || 0) ||
         a.company.localeCompare(b.company));
+
+    const yearSpend = items.reduce((sum, a) => sum + (a.valueUsd || 0), 0);
 
     const tray = document.createElement("section");
     tray.className = "acq-year-expansion";
@@ -581,7 +818,8 @@
     const head = document.createElement("div");
     head.className = "acq-year-expansion-head";
     const title = document.createElement("strong");
-    title.textContent = `${year} · ${items.length} acquisition${items.length !== 1 ? "s" : ""}`;
+    title.textContent = `${year} · ${items.length} acquisition${items.length !== 1 ? "s" : ""}` +
+      (yearSpend > 0 ? ` · ${formatValue(yearSpend)} disclosed` : "");
     head.appendChild(title);
     const close = document.createElement("button");
     close.type = "button";
@@ -590,15 +828,15 @@
     close.addEventListener("click", () => {
       ACQ.expandedYear = null;
       renderCards(inner);
-      updateParallax();
+      updateMinimapViewport();
     });
     head.appendChild(close);
     tray.appendChild(head);
 
     const grid = document.createElement("div");
     grid.className = "acq-year-expansion-grid";
-    items.forEach((acq, index) => {
-      grid.appendChild(createAcquisitionCard({ acq, x: 0, y: 0 }, index));
+    items.forEach(acq => {
+      grid.appendChild(createAcquisitionCard({ acq, x: 0, y: 0 }));
     });
     tray.appendChild(grid);
     inner.appendChild(tray);
@@ -608,21 +846,14 @@
     const canvas = $("#acq-canvas");
     const cardW = exploreCardWidth();
     const gap = 12;
-    const HUB_HALF = 20; // overflow cluster (hub + satellite dots) half-extent
+    const HUB_HALF = 20;
     const HUB_GAP = 8;
-    const MARKER_CLEARANCE = 25; // compact marker radius (17px) + margin
-    // Cards render with --ty as their *top* edge, so a lane above the mid
-    // line grows downward toward the year-marker row as its rendered height
-    // (tier-dependent) increases. Keep laneH big enough that even the
-    // tallest current tier can't reach the compact marker.
+    const MARKER_CLEARANCE = 25;
     const cardH = estimateExploreCardHeight();
-    const desiredLaneH = Math.round(128 * Math.min(1.45, cardW / ACQ.cardW));
+    const desiredLaneH = Math.round(128 * Math.min(1.4, cardW / ACQ.cardW));
     const laneH = Math.max(desiredLaneH, 2 * (cardH + MARKER_CLEARANCE));
     const placements = layoutExploreCards(list, { mid, cardW, gap, laneH });
 
-    // A promotion swap only reuses another card's lane slot (y); it never
-    // re-validates horizontal spacing at the new x. Guard against introducing
-    // an overlap with whatever else already occupies that lane row.
     const fitsLane = (y, x, excludeId) => !placements.some(placement =>
       !placement.overflow && placement.y === y && placement.acq.id !== excludeId &&
       Math.abs(placement.x - x) < cardW + gap);
@@ -638,6 +869,7 @@
       if (selected && replacement) {
         selected.overflow = false;
         selected.y = replacement.y;
+        selected.lane = replacement.lane;
         replacement.overflow = true;
         replacement.year = selected.year;
       }
@@ -655,6 +887,7 @@
       if (promoted && replaced) {
         promoted.overflow = false;
         promoted.y = replaced.y;
+        promoted.lane = replaced.lane;
         replaced.overflow = true;
         replaced.year = year;
       }
@@ -668,39 +901,14 @@
       overflows.set(placement.year, bucket);
     });
 
-    // When the canvas is too short for any y to clear both a card lane and
-    // the year-marker band (e.g. mobile with the focus panel docked below
-    // the canvas), a floating hub can never avoid colliding with something.
-    // In that squeeze, merge the "+N" affordance directly onto the year
-    // marker instead of rendering an independent node, which guarantees
-    // zero added collision risk since no new element is placed at all.
-    const cramped = mid < HUB_HALF + MARKER_CLEARANCE;
+    const cramped = mid < HUB_HALF * 2 + MARKER_CLEARANCE;
     const mergedYears = cramped ? new Set(overflows.keys()) : new Set();
-
-    renderYearMarkers(inner, list, mid, { explore: true, mergedYears });
-    renderLandmarks(inner, list);
-    if (ACQ.expandedYear != null) {
-      renderExpandedYear(inner, list, canvas);
-      return;
-    }
 
     const viewportWidth = canvas?.clientWidth || 1440;
     const scrollLeft = canvas?.scrollLeft || 0;
     const minX = scrollLeft - viewportWidth;
     const maxX = scrollLeft + viewportWidth * 2;
 
-    placements.forEach((placement, index) => {
-      if (placement.overflow) return;
-      if (placement.x + cardW < minX || placement.x > maxX) return;
-      inner.appendChild(createAcquisitionCard(placement, index));
-    });
-
-    // Prefer slotting each overflow cluster's hub into whichever real lane
-    // has room at its x (outermost lanes first, so precious inner lanes stay
-    // free for cards), using a full 2D box check (not just the lane's y)
-    // so the hub can't overlap a card's actual rendered height either. If
-    // no lane has room, fall back to scanning for any clear vertical slot
-    // on the canvas, clear of both cards and the year-marker row.
     const laneOrder = [-3, 3, -2, 2, -1, 1];
     const hubLaneY = laneOrder.map(lane => mid + lane * laneH / 2);
     const placedHubs = [];
@@ -719,21 +927,37 @@
       for (let y = HUB_HALF; y <= 2 * mid - HUB_HALF; y += 4) {
         if (fitsHub(y, x)) return y;
       }
-      // Last resort: allow encroaching on the year-marker clearance band (a
-      // rare, tight overlap with a marker is far less disruptive than a
-      // guaranteed collision with a card) but still respect card/hub bounds.
-      for (let y = HUB_HALF; y <= 2 * mid - HUB_HALF; y += 4) {
-        if (fitsHub(y, x, true)) return y;
-      }
-      return Math.max(HUB_HALF, Math.min(2 * mid - HUB_HALF, mid - laneH * 1.5 - HUB_HALF - HUB_GAP));
+      return null;
     };
 
-    overflows.forEach((items, year) => {
-      if (mergedYears.has(year)) return; // handled by the year marker itself
-      const x = yearX(Number(year), 6);
-      if (x < minX || x > maxX) return;
-      const y = findHubY(x);
-      placedHubs.push({ x, y });
+    const hubsToRender = [];
+    if (!cramped) {
+      overflows.forEach((items, year) => {
+        const x = yearX(Number(year), 6);
+        if (x < minX || x > maxX) return;
+        const y = findHubY(x);
+        if (y == null) {
+          mergedYears.add(year);
+          return;
+        }
+        placedHubs.push({ x, y });
+        hubsToRender.push({ year, items, y });
+      });
+    }
+
+    renderYearMarkers(inner, list, mid, { explore: true, mergedYears });
+    if (ACQ.expandedYear != null) {
+      renderExpandedYear(inner, list, canvas);
+      return;
+    }
+
+    placements.forEach(placement => {
+      if (placement.overflow) return;
+      if (placement.x + cardW < minX || placement.x > maxX) return;
+      inner.appendChild(createAcquisitionCard(placement, { mid, showStem: true }));
+    });
+
+    hubsToRender.forEach(({ year, items, y }) => {
       renderOverflowCluster(inner, year, items, y);
     });
   }
@@ -776,30 +1000,49 @@
     }
   }
 
-  function renderMinimap() {
+  // Separate static dot construction (only on filter/data change) from cheap
+  // viewport box repositioning (on scroll/zoom) — eliminates 60fps DOM thrash.
+  function renderMinimapDots(force = false) {
     const track = $("#acq-minimap-track");
     const dots = $("#acq-minimap-dots");
-    const vp = $("#acq-minimap-viewport");
     if (!track || !dots) return;
+    const key = `${ACQ.filter}:${ACQ.yearMin}:${ACQ.yearMax}`;
+    if (!force && !ACQ.minimapDirty && ACQ.minimapFilterKey === key) return;
+    ACQ.minimapDirty = false;
+    ACQ.minimapFilterKey = key;
+
     track.setAttribute("aria-valuemin", String(ACQ.yearMin));
     track.setAttribute("aria-valuemax", String(ACQ.yearMax));
 
-    dots.innerHTML = "";
-    const list = window.CPN_ACQUISITIONS?.acquisitions || [];
-    const w = track.clientWidth || 400;
+    const frag = document.createDocumentFragment();
+    const list = filteredList();
     const span = ACQ.yearMax - ACQ.yearMin || 1;
     list.forEach(a => {
       const y = +a.announced.slice(0, 4);
       const dot = document.createElement("div");
       dot.className = "acq-mini-dot" + (a.featured ? " featured" : "");
       dot.style.left = `${((y - ACQ.yearMin) / span) * 100}%`;
-      const scale = miniDotScale(a.valueUsd);
-      dot.style.setProperty("--acq-dot-scale", String(scale));
-      dots.appendChild(dot);
+      dot.style.setProperty("--acq-dot-scale", String(miniDotScale(a.valueUsd)));
+      frag.appendChild(dot);
     });
+    dots.innerHTML = "";
+    dots.appendChild(frag);
+  }
 
+  function updateMinimapViewport(force = false) {
+    const track = $("#acq-minimap-track");
+    const vp = $("#acq-minimap-viewport");
     const canvas = $("#acq-canvas");
-    if (!canvas || !vp) return;
+    if (!track || !vp || !canvas) return;
+    renderMinimapDots(force);
+
+    if (!force && ACQ.lastMinimapScroll === canvas.scrollLeft && ACQ.lastMinimapZoom === ACQ.zoom) {
+      return;
+    }
+    ACQ.lastMinimapScroll = canvas.scrollLeft;
+    ACQ.lastMinimapZoom = ACQ.zoom;
+
+    const w = track.clientWidth || 400;
     const innerW = innerWidth();
     const ratio = w / innerW;
     vp.style.width = `${Math.max(24, canvas.clientWidth * ratio)}px`;
@@ -885,6 +1128,12 @@
     }
   }
 
+  function jumpToPortfolioFamily(famId) {
+    if (!famId || typeof window.jumpTo !== "function") return;
+    closeAcquisitionTimeline();
+    window.jumpTo(famId);
+  }
+
   function renderFocusLives(a) {
     const lives = $("#acq-focus-lives");
     const path = $("#acq-focus-path");
@@ -904,20 +1153,41 @@
     label.className = "acq-focus-lives-label";
     label.textContent = "Now offered as";
     lives.appendChild(label);
-    a.families.slice(0, 4).forEach(famId => {
+    a.families.slice(0, 5).forEach(famId => {
       const fam = window.nodeById?.[famId];
-      const chip = document.createElement("span");
-      chip.className = "acq-focus-live-chip";
-      chip.textContent = fam?.name || famId;
+      const canJump = Boolean(fam && typeof window.jumpTo === "function");
+      const chip = document.createElement(canJump ? "button" : "span");
+      if (canJump) {
+        chip.type = "button";
+        chip.title = `Jump to ${fam.name} in portfolio`;
+        chip.addEventListener("click", () => jumpToPortfolioFamily(famId));
+      }
+      chip.className = "acq-focus-live-chip" + (canJump ? " clickable" : "");
+      chip.textContent = canJump ? `${fam.name} ↗` : familyDisplayName(famId);
       lives.appendChild(chip);
     });
     if (path) requestAnimationFrame(() => path.classList.add("animate"));
   }
 
+  function syncDeepLink() {
+    if (typeof window.__cpnDeepLink?.sync === "function") {
+      window.__cpnDeepLink.sync();
+    }
+  }
+
+  function getDeepLinkParams() {
+    const params = {};
+    if (ACQ.view && ACQ.view !== "timeline") params.view = ACQ.view;
+    if (ACQ.filter && ACQ.filter !== "all") params.filter = ACQ.filter;
+    if (ACQ.focusedId) params.deal = ACQ.focusedId;
+    return params;
+  }
+
   function focusAcquisition(id) {
-    const activeCard = document.activeElement?.closest?.(".acq-card");
+    const activeCard = document.activeElement?.closest?.(".acq-card, .acq-pillar-card, .acq-deal-row");
     ACQ.focusReturnId = activeCard?.dataset.id || id;
     ACQ.focusedId = id;
+    ACQ.focusSummaryExpanded = false;
     const a = window.CPN_ACQUISITIONS?.acquisitions?.find(x => x.id === id);
     const panel = $("#acq-focus");
     if (!a || !panel) return;
@@ -930,17 +1200,36 @@
     panel.style.setProperty("--acq-era-color", eraColorFor(a.era));
     updateFocusIdentity(a);
     $("#acq-focus-title").textContent = a.company;
-    const headline = $("#acq-focus-headline");
-    if (headline) headline.textContent = summaryHeadline(a);
+
+    const { headline, rest } = splitSummaryParts(a);
+    const headlineEl = $("#acq-focus-headline");
+    if (headlineEl) headlineEl.textContent = headline;
+
+    const pillar = pillarMeta(classifyPillar(a));
     $("#acq-focus-meta").textContent = [
       a.completed
         ? `Announced ${formatAnnouncedDate(a.announced)} · Closed ${formatAnnouncedDate(a.completed)}`
         : formatAnnouncedDate(a.announced),
       a.valueUsd ? formatValue(a.valueUsd) : null,
+      pillar.label,
       a.business || null,
       a.country || null,
     ].filter(Boolean).join(" · ");
-    $("#acq-focus-summary").textContent = a.summary || a.business || "Cisco acquisition.";
+
+    const summaryEl = $("#acq-focus-summary");
+    const moreBtn = $("#acq-focus-more");
+    if (summaryEl) {
+      summaryEl.textContent = rest;
+      summaryEl.hidden = !rest;
+      summaryEl.classList.remove("expanded");
+    }
+    if (moreBtn) {
+      const needsToggle = rest.length > 170;
+      moreBtn.hidden = !needsToggle;
+      moreBtn.textContent = "Read more";
+      moreBtn.setAttribute("aria-expanded", "false");
+    }
+
     renderFocusLives(a);
     const source = $("#acq-focus-source");
     if (source) {
@@ -956,23 +1245,25 @@
     }
     const jumpBtn = $("#acq-focus-jump");
     if (jumpBtn) {
-      jumpBtn.hidden = !(a.families && a.families.length);
-      jumpBtn.onclick = () => {
-        if (a.families?.[0] && typeof window.jumpTo === "function") {
-          closeAcquisitionTimeline();
-          window.jumpTo(a.families[0]);
-        }
-      };
+      const firstJumpable = (a.families || []).find(fid => window.nodeById?.[fid]);
+      jumpBtn.hidden = !firstJumpable;
+      jumpBtn.onclick = () => jumpToPortfolioFamily(firstJumpable);
     }
-    renderCards($("#acq-inner"));
-    const canvas = $("#acq-canvas");
-    if (canvas) {
-      const x = dateX(a.announced) - canvas.clientWidth / 2;
-      canvas.scrollTo({
-        left: Math.max(0, x),
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
+
+    if (ACQ.view === "timeline") {
+      renderCards($("#acq-inner"));
+      const canvas = $("#acq-canvas");
+      if (canvas) {
+        const x = dateX(a.announced) - canvas.clientWidth / 2;
+        canvas.scrollTo({
+          left: Math.max(0, x),
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+        });
+      }
+    } else {
+      highlightAltFocused(id);
     }
+    syncDeepLink();
     restoreCardFocus(id);
   }
 
@@ -982,72 +1273,90 @@
   }
 
   function startParallax() {
-    updateParallax();
+    updateParallaxLayers();
     if (ACQ.parallaxRaf || prefersReducedMotion()) return;
     const loop = () => {
       if (!$("#acq-wrap")?.classList.contains("show")) {
         ACQ.parallaxRaf = 0;
         return;
       }
-      updateParallax();
+      if (ACQ.view === "timeline") {
+        animateParticles();
+      }
       ACQ.parallaxRaf = requestAnimationFrame(loop);
     };
     ACQ.parallaxRaf = requestAnimationFrame(loop);
   }
 
-  function updateParallax() {
+  function animateParticles() {
+    const container = $("#acq-particles");
+    if (!container) return;
+    const t = performance.now();
+    container.querySelectorAll(".acq-particle").forEach(p => {
+      const ph = +p.dataset.phase || 0;
+      const dx = Math.sin(t / 3000 + ph) * 12;
+      const dy = Math.cos(t / 4000 + ph) * 8;
+      p.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    });
+  }
+
+  function updateParallaxLayers() {
     const canvas = $("#acq-canvas");
     const inner = $("#acq-inner");
     if (!canvas || !inner) return;
-    const x = canvas.scrollLeft;
     if (prefersReducedMotion()) {
       inner.querySelectorAll(".acq-layer[data-depth], .acq-particle").forEach(node => {
         node.style.transform = "";
       });
-      renderMinimap();
-      updateCurrentPeriod();
       return;
     }
+    const x = canvas.scrollLeft;
     inner.querySelectorAll(".acq-layer[data-depth]").forEach(layer => {
       const d = +layer.dataset.depth || 0.3;
       layer.style.transform = `translate3d(${-x * d * 0.12}px, 0, 0)`;
     });
-
-    $("#acq-particles")?.querySelectorAll(".acq-particle").forEach(p => {
-      const t = performance.now();
-      const ph = +p.dataset.phase || 0;
-      const dx = Math.sin(t / 3000 + ph) * 12;
-      const dy = Math.cos(t / 4000 + ph) * 8;
-      p.style.transform = `translate(${dx}px, ${dy}px)`;
-    });
-
-    renderMinimap();
-    updateCurrentPeriod();
   }
 
-  function updateSpendTicker() {
+  function updateSpendTicker(year = getCenterYear()) {
     const el = $("#acq-spend-ticker");
     if (!el) return;
-    const year = getCenterYear();
-    const spend = cumulativeSpendThroughYear(year);
-    el.textContent = spend > 0
-      ? `${formatValue(spend)} disclosed through ${year}`
+    const list = filteredList();
+    const isAltView = ACQ.view !== "timeline";
+    const stats = spendStatsThroughYear(isAltView ? ACQ.yearMax : year, list);
+    if (isAltView) {
+      el.textContent = stats.total > 0
+        ? `${formatValue(stats.total)} across ${stats.disclosed} disclosed · ${stats.undisclosed} undisclosed`
+        : `${stats.count} deals`;
+      return;
+    }
+    el.textContent = stats.total > 0
+      ? `${formatValue(stats.total)} across ${stats.disclosed} disclosed through ${year}` +
+        (stats.undisclosed ? ` (+${stats.undisclosed} undisclosed)` : "")
       : `Exploring ${year}`;
   }
 
-  function updateCurrentPeriod() {
+  function updateCurrentPeriod(force = false) {
     const canvas = $("#acq-canvas");
     const label = $("#acq-current-period");
     if (!canvas || !label) return;
     const year = getCenterYear();
-    if (getSemanticLevel() === "overview") {
+    const level = getSemanticLevel();
+    const key = `${ACQ.view}:${ACQ.filter}:${level}:${year}`;
+    if (!force && ACQ.lastPeriodKey === key) return;
+    ACQ.lastPeriodKey = key;
+
+    if (ACQ.view === "pillars") {
+      label.textContent = `By Pillar · ${filteredList().length} deals`;
+    } else if (ACQ.view === "deals") {
+      label.textContent = `Deals Table · ${filteredList().length} deals`;
+    } else if (level === "overview") {
       const era = (window.CPN_ACQUISITIONS?.eraBands || [])
         .find(band => year >= band.from && year <= band.to);
       label.textContent = era?.label || String(year);
     } else {
       label.textContent = String(year);
     }
-    updateSpendTicker();
+    updateSpendTicker(year);
   }
 
   function applySearchSpotlight() {
@@ -1060,6 +1369,7 @@
       $("#acq-inner")?.querySelectorAll(".acq-card, .acq-landmark").forEach(node => {
         node.classList.remove("locked", "spotlight-dim");
       });
+      if (ACQ.view !== "timeline") renderAltView();
       return;
     }
     const ids = new Set(searchAcquisitions(q).map(a => a.id));
@@ -1075,13 +1385,30 @@
       node.classList.toggle("locked", match);
       node.classList.toggle("spotlight-dim", !match);
     });
+    if (ACQ.view !== "timeline") renderAltView();
+  }
+
+  function updateTourButton() {
+    const btn = $("#acq-tour");
+    if (!btn) return;
+    if (ACQ.tourTimer && ACQ.tourStops.length) {
+      const step = ACQ.tourIndex === 0 ? ACQ.tourStops.length : ACQ.tourIndex;
+      btn.classList.add("active");
+      btn.textContent = `Stop ${step}/${ACQ.tourStops.length}`;
+      btn.setAttribute("aria-label", `Stop landmark tour (${step} of ${ACQ.tourStops.length})`);
+    } else {
+      btn.classList.remove("active");
+      btn.textContent = "Tour";
+      btn.setAttribute("aria-label", "Play landmark tour");
+    }
   }
 
   function stopTour() {
     if (ACQ.tourTimer) clearInterval(ACQ.tourTimer);
     ACQ.tourTimer = null;
     ACQ.tourIndex = -1;
-    $("#acq-tour")?.classList.remove("active");
+    ACQ.tourStops = [];
+    updateTourButton();
     $("#acq-inner")?.querySelectorAll(".acq-landmark.tour-active").forEach(el => {
       el.classList.remove("tour-active");
     });
@@ -1089,14 +1416,19 @@
 
   function startTour() {
     stopTour();
-    const stops = LANDMARK_IDS
-      .map(id => window.CPN_ACQUISITIONS?.acquisitions?.find(a => a.id === id))
-      .filter(Boolean);
+    if (ACQ.view !== "timeline") setView("timeline");
+    const list = filteredList();
+    const byId = new Map(list.map(a => [a.id, a]));
+    let stops = LANDMARK_IDS.map(id => byId.get(id)).filter(Boolean);
+    if (!stops.length) {
+      stops = list.slice().sort((a, b) => (b.valueUsd || 0) - (a.valueUsd || 0)).slice(0, 12);
+    }
     if (!stops.length) return;
-    $("#acq-tour")?.classList.add("active");
+    ACQ.tourStops = stops;
     ACQ.tourIndex = 0;
     const advance = () => {
-      const acq = stops[ACQ.tourIndex];
+      const acq = ACQ.tourStops[ACQ.tourIndex];
+      if (!acq) return;
       if (ACQ.zoom < 0.85) ACQ.zoom = 1.05;
       updateZoomUi();
       focusAcquisition(acq.id);
@@ -1104,14 +1436,16 @@
         el.classList.remove("tour-active");
       });
       $(`#acq-inner .acq-landmark[data-id="${CSS.escape(acq.id)}"]`)?.classList.add("tour-active");
-      ACQ.tourIndex = (ACQ.tourIndex + 1) % stops.length;
+      ACQ.tourIndex = (ACQ.tourIndex + 1) % ACQ.tourStops.length;
+      updateTourButton();
     };
-    advance();
     ACQ.tourTimer = setInterval(advance, prefersReducedMotion() ? 8000 : 4500);
+    advance();
   }
 
   function onScroll() {
     updateCurrentPeriod();
+    updateMinimapViewport();
     cancelAnimationFrame(ACQ.raf);
     ACQ.raf = requestAnimationFrame(() => {
       const canvas = $("#acq-canvas");
@@ -1124,7 +1458,8 @@
       }
       const inner = $("#acq-inner");
       if (inner && getSemanticLevel() !== "overview") renderCards(inner);
-      updateParallax();
+      updateParallaxLayers();
+      updateMinimapViewport();
     });
   }
 
@@ -1135,22 +1470,6 @@
     const inn = $("#acq-zoom-in");
     if (out) out.disabled = ACQ.zoom <= ACQ.minZoom + 0.01;
     if (inn) inn.disabled = ACQ.zoom >= ACQ.maxZoom - 0.01;
-    updateOverviewMarkerScale();
-  }
-
-  function updateOverviewMarkerScale() {
-    const canvas = $("#acq-canvas");
-    if (!canvas) return;
-    if (getSemanticLevel() !== "overview") {
-      canvas.style.removeProperty("--acq-year-marker-scale");
-      return;
-    }
-    const spacing = ACQ.pxPerYear * ACQ.zoom;
-    const footprint = 66;
-    canvas.style.setProperty(
-      "--acq-year-marker-scale",
-      String(Math.min(1, spacing / footprint))
-    );
   }
 
   function setAcqZoom(z, anchorClientX = null) {
@@ -1161,7 +1480,6 @@
       ACQ.zoom = next;
       updateZoomUi();
       renderAcquisitionTimeline();
-      updateParallax();
       return;
     }
 
@@ -1180,7 +1498,9 @@
     const maxScroll = Math.max(0, canvas.scrollWidth - canvas.clientWidth);
     canvas.scrollLeft = Math.max(0, Math.min(maxScroll, newContentX - viewportX));
     updateCanvasNameTier();
-    updateParallax();
+    updateParallaxLayers();
+    updateMinimapViewport(true);
+    updateCurrentPeriod(true);
   }
 
   function bindCanvasNavigation(canvas) {
@@ -1189,6 +1509,8 @@
 
     const PAN_THRESHOLD = 5;
     let pan = null;
+    const activePointers = new Map();
+    let pinch = null;
 
     function maxScrollLeft() {
       return Math.max(0, canvas.scrollWidth - canvas.clientWidth);
@@ -1200,34 +1522,61 @@
     }
 
     canvas.addEventListener("wheel", ev => {
-      if (!$("#acq-wrap")?.classList.contains("show")) return;
+      if (!$("#acq-wrap")?.classList.contains("show") || ACQ.view !== "timeline") return;
       if (Math.abs(ev.deltaY) >= Math.abs(ev.deltaX)) {
         ev.preventDefault();
+        stopTour();
         setAcqZoom(ACQ.zoom * (ev.deltaY > 0 ? 0.92 : 1.08), ev.clientX);
         return;
       }
       if (ev.deltaX !== 0) {
         ev.preventDefault();
+        stopTour();
         canvas.scrollLeft = Math.max(0, Math.min(maxScrollLeft(), canvas.scrollLeft + ev.deltaX));
         onScroll();
       }
     }, { passive: false });
 
     canvas.addEventListener("pointerdown", ev => {
-      if (ev.button !== 0 || !isPanTarget(ev.target)) return;
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      if (!isPanTarget(ev.target)) return;
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+      if (activePointers.size === 2) {
+        pan = null;
+        canvas.classList.remove("is-panning");
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        pinch = { startDist: Math.max(10, dist), startZoom: ACQ.zoom };
+        stopTour();
+        return;
+      }
+
       pan = {
         pointerId: ev.pointerId,
         startX: ev.clientX,
         startScroll: canvas.scrollLeft,
         moved: false,
       };
-      canvas.setPointerCapture(ev.pointerId);
+      try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* ignore */ }
     });
 
     canvas.addEventListener("pointermove", ev => {
+      if (activePointers.has(ev.pointerId)) {
+        activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      }
+      if (pinch && activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const scale = dist / pinch.startDist;
+        setAcqZoom(pinch.startZoom * scale, midX);
+        return;
+      }
       if (!pan || ev.pointerId !== pan.pointerId) return;
       const dx = ev.clientX - pan.startX;
       if (!pan.moved && Math.abs(dx) <= PAN_THRESHOLD) return;
+      if (!pan.moved) stopTour();
       pan.moved = true;
       canvas.classList.add("is-panning");
       canvas.scrollLeft = Math.max(0, Math.min(maxScrollLeft(), pan.startScroll - dx));
@@ -1235,8 +1584,12 @@
     });
 
     function endPan(ev) {
+      activePointers.delete(ev.pointerId);
+      if (activePointers.size < 2) pinch = null;
       if (!pan || ev.pointerId !== pan.pointerId) return;
-      if (canvas.hasPointerCapture(ev.pointerId)) canvas.releasePointerCapture(ev.pointerId);
+      try {
+        if (canvas.hasPointerCapture(ev.pointerId)) canvas.releasePointerCapture(ev.pointerId);
+      } catch (_) { /* ignore */ }
       canvas.classList.remove("is-panning");
       pan = null;
     }
@@ -1252,26 +1605,31 @@
     clearAcquisitionFocus({ restoreFocus: false });
     ACQ.anchorYear = null;
     ACQ.expandedYear = null;
-    ACQ.zoom = ACQ.minZoom;
+    const spanYears = Math.max(1, ACQ.yearMax - ACQ.yearMin + 1);
+    const idealZoom = (Math.max(320, canvas.clientWidth) - 220) / (spanYears * ACQ.pxPerYear);
+    ACQ.zoom = Math.max(ACQ.minZoom, Math.min(0.68, idealZoom));
     ACQ.level = "overview";
     updateZoomUi();
     renderAcquisitionTimeline();
     canvas.scrollTo({ left: 0, behavior: "auto" });
     canvas.scrollLeft = 0;
     renderCards($("#acq-inner"));
-    updateParallax();
+    updateParallaxLayers();
+    updateMinimapViewport(true);
+    updateCurrentPeriod(true);
     updateCanvasNameTier();
-    // The inner track shrinks when zooming to fit; Chrome's scroll-anchoring
-    // heuristic can nudge scrollLeft off 0 on the next frame to compensate.
-    // Re-assert after layout settles.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (canvas.scrollLeft !== 0) canvas.scrollLeft = 0;
+      if (canvas.scrollLeft !== 0) {
+        canvas.scrollLeft = 0;
+        updateMinimapViewport(true);
+      }
     }));
   }
 
   function clearAcquisitionFocus({ restoreFocus = true } = {}) {
     const returnId = ACQ.focusReturnId || ACQ.focusedId;
     ACQ.focusedId = null;
+    ACQ.focusSummaryExpanded = false;
     const panel = $("#acq-focus");
     if (panel) {
       panel.classList.remove("show");
@@ -1279,12 +1637,285 @@
       panel.inert = true;
       panel.setAttribute("aria-hidden", "true");
     }
-    renderAcquisitionTimeline();
+    if (ACQ.view === "timeline") {
+      renderAcquisitionTimeline();
+    } else {
+      highlightAltFocused(null);
+    }
+    syncDeepLink();
     if (!restoreFocus) return;
-    const card = returnId
-      ? $(`#acq-inner .acq-card[data-id="${CSS.escape(returnId)}"]`)
-      : null;
-    if (!focusVisible(card)) focusVisible($("#acq-canvas"));
+    const selector = ACQ.view === "timeline"
+      ? `#acq-inner .acq-card[data-id="${CSS.escape(returnId || "")}"]`
+      : `#acq-alt-view [data-id="${CSS.escape(returnId || "")}"]`;
+    const card = returnId ? $(selector) : null;
+    if (!focusVisible(card)) focusVisible(ACQ.view === "timeline" ? $("#acq-canvas") : $("#acq-alt-view"));
+  }
+
+  function highlightAltFocused(id) {
+    $("#acq-alt-view")?.querySelectorAll("[data-id]").forEach(el => {
+      el.classList.toggle("focused", Boolean(id && el.dataset.id === id));
+    });
+  }
+
+  function renderPillarsView(container) {
+    let list = filteredList();
+    if (ACQ.searchHighlightIds) {
+      list = list.filter(a => ACQ.searchHighlightIds.has(a.id));
+    }
+
+    const groups = new Map(PILLARS.map(p => [p.id, []]));
+    list.forEach(a => {
+      const pid = classifyPillar(a);
+      if (!groups.has(pid)) groups.set(pid, []);
+      groups.get(pid).push(a);
+    });
+
+    const wrap = document.createElement("div");
+    wrap.className = "acq-pillars-wrap";
+
+    let renderedLanes = 0;
+    PILLARS.forEach(pillar => {
+      const items = (groups.get(pillar.id) || []).slice().sort((a, b) =>
+        b.announced.localeCompare(a.announced) || (b.valueUsd || 0) - (a.valueUsd || 0));
+      if (!items.length) return;
+      renderedLanes += 1;
+
+      const spend = items.reduce((s, a) => s + (a.valueUsd || 0), 0);
+      const mapped = items.filter(a => a.families?.length).length;
+
+      const row = document.createElement("section");
+      row.className = "acq-pillar-row";
+      row.style.setProperty("--acq-pillar-color", pillar.color);
+      row.setAttribute("aria-label", `${pillar.label} acquisitions`);
+
+      const header = document.createElement("div");
+      header.className = "acq-pillar-head";
+      header.innerHTML = `
+        <div class="acq-pillar-name">${escapeHtml(pillar.label)}</div>
+        <div class="acq-pillar-stats">
+          <span>${items.length} deal${items.length !== 1 ? "s" : ""}</span>
+          ${spend > 0 ? `<span>${formatValue(spend)} disclosed</span>` : ""}
+          ${mapped > 0 ? `<span>${mapped} in portfolio</span>` : ""}
+        </div>`;
+      row.appendChild(header);
+
+      const rail = document.createElement("div");
+      rail.className = "acq-pillar-rail";
+      items.forEach(a => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "acq-pillar-card" +
+          (a.featured ? " featured" : "") +
+          (a.families?.length ? " has-portfolio" : "") +
+          (ACQ.focusedId === a.id ? " focused" : "");
+        card.dataset.id = a.id;
+        card.style.setProperty("--acq-era-color", eraColorFor(a.era));
+        const famChip = a.families?.[0] ? familyDisplayName(a.families[0]) : "";
+        card.innerHTML = `
+          <span class="acq-pillar-card-top">
+            <span class="acq-pillar-card-year">${escapeHtml(a.announced.slice(0, 4))}</span>
+            ${a.valueUsd ? `<span class="acq-pillar-card-val">${formatValue(a.valueUsd)}</span>` : ""}
+          </span>
+          <span class="acq-pillar-card-title">${escapeHtml(a.company)}</span>
+          ${a.business ? `<span class="acq-pillar-card-biz">${escapeHtml(a.business)}</span>` : ""}
+          ${famChip ? `<span class="acq-pillar-card-fam">→ ${escapeHtml(famChip)}</span>` : ""}`;
+        card.addEventListener("click", () => focusAcquisition(a.id));
+        rail.appendChild(card);
+      });
+      row.appendChild(rail);
+      wrap.appendChild(row);
+    });
+
+    if (!renderedLanes) {
+      wrap.innerHTML = `<div class="acq-empty">No acquisitions match the current filter or search.</div>`;
+    }
+    container.appendChild(wrap);
+  }
+
+  function renderDealsTableView(container) {
+    let list = filteredList();
+    if (ACQ.searchHighlightIds) {
+      list = list.filter(a => ACQ.searchHighlightIds.has(a.id));
+    }
+    if (ACQ.dealsMappedOnly) {
+      list = list.filter(a => Array.isArray(a.families) && a.families.length > 0);
+    }
+
+    const sorted = list.slice().sort((a, b) => {
+      if (ACQ.dealsSort === "value-desc") {
+        return (b.valueUsd || -1) - (a.valueUsd || -1) || b.announced.localeCompare(a.announced);
+      }
+      if (ACQ.dealsSort === "date-desc") {
+        return b.announced.localeCompare(a.announced) || a.company.localeCompare(b.company);
+      }
+      if (ACQ.dealsSort === "date-asc") {
+        return a.announced.localeCompare(b.announced) || a.company.localeCompare(b.company);
+      }
+      return a.company.localeCompare(b.company);
+    });
+
+    const wrap = document.createElement("div");
+    wrap.className = "acq-deals-wrap";
+
+    const bar = document.createElement("div");
+    bar.className = "acq-deals-bar";
+    const sortButtons = [
+      { id: "value-desc", label: "Largest ($)" },
+      { id: "date-desc",  label: "Newest" },
+      { id: "date-asc",   label: "Oldest" },
+      { id: "name-asc",   label: "A–Z" },
+    ];
+    const sortGroup = document.createElement("div");
+    sortGroup.className = "acq-deals-sorts";
+    sortGroup.setAttribute("role", "group");
+    sortGroup.setAttribute("aria-label", "Sort deals");
+    sortButtons.forEach(s => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "acq-pill-btn" + (ACQ.dealsSort === s.id ? " active" : "");
+      btn.textContent = s.label;
+      btn.addEventListener("click", () => {
+        ACQ.dealsSort = s.id;
+        renderAltView();
+      });
+      sortGroup.appendChild(btn);
+    });
+    bar.appendChild(sortGroup);
+
+    const mappedBtn = document.createElement("button");
+    mappedBtn.type = "button";
+    mappedBtn.className = "acq-pill-btn" + (ACQ.dealsMappedOnly ? " active" : "");
+    mappedBtn.setAttribute("aria-pressed", String(ACQ.dealsMappedOnly));
+    mappedBtn.textContent = "Portfolio-linked only";
+    mappedBtn.addEventListener("click", () => {
+      ACQ.dealsMappedOnly = !ACQ.dealsMappedOnly;
+      renderAltView();
+    });
+    bar.appendChild(mappedBtn);
+
+    const countEl = document.createElement("span");
+    countEl.className = "acq-deals-count";
+    const totalSpend = sorted.reduce((s, a) => s + (a.valueUsd || 0), 0);
+    countEl.textContent = `${sorted.length} deal${sorted.length !== 1 ? "s" : ""}` +
+      (totalSpend > 0 ? ` · ${formatValue(totalSpend)} disclosed` : "");
+    bar.appendChild(countEl);
+    wrap.appendChild(bar);
+
+    if (!sorted.length) {
+      const empty = document.createElement("div");
+      empty.className = "acq-empty";
+      empty.textContent = "No acquisitions match the current filter or search.";
+      wrap.appendChild(empty);
+      container.appendChild(wrap);
+      return;
+    }
+
+    const table = document.createElement("div");
+    table.className = "acq-deals-list";
+    table.setAttribute("role", "list");
+
+    const frag = document.createDocumentFragment();
+    sorted.forEach(a => {
+      const pillar = pillarMeta(classifyPillar(a));
+      const row = document.createElement("div");
+      row.className = "acq-deal-row" +
+        (a.featured ? " featured" : "") +
+        (ACQ.focusedId === a.id ? " focused" : "");
+      row.dataset.id = a.id;
+      row.tabIndex = 0;
+      row.setAttribute("role", "listitem");
+      row.style.setProperty("--acq-era-color", eraColorFor(a.era));
+      row.style.setProperty("--acq-pillar-color", pillar.color);
+
+      const main = document.createElement("div");
+      main.className = "acq-deal-main";
+      main.innerHTML = `
+        <div class="acq-deal-title-line">
+          <span class="acq-deal-company">${escapeHtml(a.company)}</span>
+          ${a.featured ? `<span class="acq-deal-badge">Megadeal</span>` : ""}
+          <span class="acq-deal-pillar">${escapeHtml(pillar.short)}</span>
+        </div>
+        ${a.business ? `<div class="acq-deal-biz">${escapeHtml(a.business)}</div>` : ""}`;
+
+      if (a.families?.length) {
+        const famRow = document.createElement("div");
+        famRow.className = "acq-deal-fams";
+        a.families.slice(0, 4).forEach(famId => {
+          const fam = window.nodeById?.[famId];
+          const canJump = Boolean(fam && typeof window.jumpTo === "function");
+          const chip = document.createElement(canJump ? "button" : "span");
+          chip.className = "acq-focus-live-chip" + (canJump ? " clickable" : "");
+          chip.textContent = canJump ? `${fam.name} ↗` : familyDisplayName(famId);
+          if (canJump) {
+            chip.type = "button";
+            chip.addEventListener("click", ev => {
+              ev.stopPropagation();
+              jumpToPortfolioFamily(famId);
+            });
+          }
+          famRow.appendChild(chip);
+        });
+        main.appendChild(famRow);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "acq-deal-meta";
+      meta.innerHTML = `
+        <span class="acq-deal-val">${a.valueUsd ? formatValue(a.valueUsd) : "Undisclosed"}</span>
+        <span class="acq-deal-date">${escapeHtml(formatAnnouncedDate(a.announced))}</span>
+        <span class="acq-deal-era">${escapeHtml(eraLabelFor(a.era))}</span>`;
+
+      row.appendChild(main);
+      row.appendChild(meta);
+      row.addEventListener("click", () => focusAcquisition(a.id));
+      row.addEventListener("keydown", ev => {
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        focusAcquisition(a.id);
+      });
+      frag.appendChild(row);
+    });
+    table.appendChild(frag);
+    wrap.appendChild(table);
+    container.appendChild(wrap);
+  }
+
+  function renderAltView() {
+    const alt = $("#acq-alt-view");
+    if (!alt) return;
+    alt.innerHTML = "";
+    if (ACQ.view === "pillars") renderPillarsView(alt);
+    else if (ACQ.view === "deals") renderDealsTableView(alt);
+    updateCurrentPeriod(true);
+  }
+
+  function setView(view, { sync = true } = {}) {
+    if (!["timeline", "pillars", "deals"].includes(view)) view = "timeline";
+    if (view !== "timeline") stopTour();
+    ACQ.view = view;
+    const isTimeline = view === "timeline";
+    const canvas = $("#acq-canvas");
+    const minimap = $("#acq-minimap");
+    const alt = $("#acq-alt-view");
+    const zoomGroup = $(".acq-zoom");
+
+    if (canvas) canvas.hidden = !isTimeline;
+    if (minimap) minimap.hidden = !isTimeline;
+    if (alt) alt.hidden = isTimeline;
+    if (zoomGroup) zoomGroup.classList.toggle("acq-zoom-dim", !isTimeline);
+
+    document.querySelectorAll("#acq-view-tabs [data-acq-view]").forEach(btn => {
+      const active = btn.dataset.acqView === view;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    if (isTimeline) {
+      renderAcquisitionTimeline();
+    } else {
+      renderAltView();
+    }
+    if (sync) syncDeepLink();
   }
 
   function renderAcquisitionTimeline() {
@@ -1296,18 +1927,25 @@
     ACQ.yearMin = 1993;
     ACQ.yearMax = Math.max(2026, ...data.acquisitions.map(a => +a.announced.slice(0, 4))) + 1;
 
+    if (ACQ.view !== "timeline") {
+      renderAltView();
+      return;
+    }
+
     const list = filteredList();
     syncEraBandsToTrack(timelineTrackWidth(list));
     renderYearTicks(inner);
     renderCards(inner);
     syncEraBandsToTrack();
-    updateParallax();
+    updateParallaxLayers();
+    updateMinimapViewport(true);
+    updateCurrentPeriod(true);
     updateCanvasNameTier();
   }
 
   function revealSearchResult(acq) {
     const canvas = $("#acq-canvas");
-    if (!canvas || !acq) return;
+    if (!canvas || !acq || ACQ.view !== "timeline") return;
     ACQ.zoom = Math.max(1.05, ACQ.zoom);
     ACQ.anchorYear = Number(acq.announced.slice(0, 4));
     ACQ.expandedYear = null;
@@ -1316,7 +1954,8 @@
     canvas.scrollLeft = Math.max(0, dateX(acq.announced) - canvas.clientWidth / 2);
     renderCards($("#acq-inner"));
     applySearchSpotlight();
-    updateParallax();
+    updateParallaxLayers();
+    updateMinimapViewport(true);
   }
 
   function renderSearchResults() {
@@ -1337,7 +1976,8 @@
       option.setAttribute("aria-selected", "false");
       option.tabIndex = -1;
       option.dataset.id = acq.id;
-      option.textContent = `${acq.company} · ${formatAnnouncedDate(acq.announced)}`;
+      const val = formatValue(acq.valueUsd);
+      option.textContent = `${acq.company} · ${formatAnnouncedDate(acq.announced)}${val ? ` · ${val}` : ""}`;
       option.addEventListener("click", () => {
         selectSearchResult(acq);
       });
@@ -1381,8 +2021,20 @@
     return active;
   }
 
-  function setFilter(filter, label, { render = true, restoreFocus = true } = {}) {
+  function filterLabelFor(filterId) {
+    if (filterId === "all") return "All";
+    if (filterId === "featured") return "Megadeals";
+    if (filterId === "mapped") return "In Portfolio";
+    if (filterId.startsWith("pillar:")) {
+      return pillarMeta(filterId.slice(7)).short;
+    }
+    return eraLabelFor(filterId);
+  }
+
+  function setFilter(filter, label, { render = true, restoreFocus = true, sync = true } = {}) {
+    stopTour();
     ACQ.filter = filter;
+    ACQ.minimapDirty = true;
     ACQ.focusedId = null;
     ACQ.expandedYear = null;
     const focusPanel = $("#acq-focus");
@@ -1392,10 +2044,11 @@
       focusPanel.inert = true;
       focusPanel.setAttribute("aria-hidden", "true");
     }
+    const resolvedLabel = label || filterLabelFor(filter);
     const button = $("#acq-filter-btn");
     const menu = $("#acq-filter-menu");
     if (button) {
-      button.textContent = `Filters: ${label}`;
+      button.textContent = `Filters: ${resolvedLabel}`;
       button.setAttribute("aria-expanded", "false");
     }
     if (menu) menu.hidden = true;
@@ -1405,12 +2058,21 @@
       item.tabIndex = selected ? 0 : -1;
     });
     if (render) renderAcquisitionTimeline();
+    if (sync) syncDeepLink();
     if (restoreFocus) focusVisible(button);
   }
 
   function selectSearchResult(acq) {
-    setFilter("all", "All", { render: false, restoreFocus: false });
+    stopTour();
+    setFilter("all", "All", { render: false, restoreFocus: false, sync: false });
     clearSearchResults();
+    if (ACQ.view === "timeline") {
+      ACQ.zoom = Math.max(1.05, ACQ.zoom);
+      updateZoomUi();
+      renderAcquisitionTimeline();
+    } else {
+      renderAltView();
+    }
     focusAcquisition(acq.id);
   }
 
@@ -1432,25 +2094,54 @@
   function buildFilterMenu() {
     const menu = $("#acq-filter-menu");
     if (!menu) return;
-    const filters = [
-      { id: "all", label: "All" },
-      { id: "featured", label: "Megadeals" },
-      ...(window.CPN_ACQUISITIONS?.eraBands || []).map(band => ({
-        id: band.id,
-        label: band.label,
-      })),
-    ];
-    filters.forEach(filter => {
+    menu.innerHTML = "";
+
+    const addHeading = text => {
+      const h = document.createElement("div");
+      h.className = "acq-filter-group-lbl";
+      h.setAttribute("role", "presentation");
+      h.textContent = text;
+      menu.appendChild(h);
+    };
+
+    const addItem = filter => {
       const item = document.createElement("button");
       item.type = "button";
       item.setAttribute("role", "menuitemradio");
       item.setAttribute("aria-checked", String(filter.id === ACQ.filter));
       item.tabIndex = filter.id === ACQ.filter ? 0 : -1;
       item.dataset.acqFilter = filter.id;
-      item.textContent = filter.label;
-      item.addEventListener("click", () => setFilter(filter.id, filter.label));
+      if (filter.color) {
+        item.innerHTML = `<span class="acq-filter-dot" style="background:${filter.color}"></span>${escapeHtml(filter.label)}`;
+      } else {
+        item.textContent = filter.label;
+      }
+      item.addEventListener("click", () => setFilter(filter.id, filter.short || filter.label));
       menu.appendChild(item);
-    });
+    };
+
+    // Quick filters (keep "all" first, "featured" second for keyboard ergonomics)
+    addItem({ id: "all", label: "All acquisitions", short: "All" });
+    addItem({ id: "featured", label: "Megadeals ($1B+ / Strategic)", short: "Megadeals" });
+    addItem({ id: "mapped", label: "In current Cisco portfolio", short: "In Portfolio" });
+
+    // Portfolio pillars
+    addHeading("Portfolio Pillar");
+    PILLARS.forEach(p => addItem({
+      id: `pillar:${p.id}`,
+      label: p.label,
+      short: p.short,
+      color: p.color,
+    }));
+
+    // Strategic eras (kept last so End key reaches the latest era band)
+    addHeading("Strategic Era");
+    (window.CPN_ACQUISITIONS?.eraBands || []).forEach(band => addItem({
+      id: band.id,
+      label: `${band.label} (${band.from}–${Math.min(band.to, 2026)})`,
+      short: band.label,
+      color: band.color,
+    }));
   }
 
   function testState() {
@@ -1475,9 +2166,12 @@
     }
     return {
       level: getSemanticLevel(),
+      view: ACQ.view,
+      filter: ACQ.filter,
       totalCount: window.CPN_ACQUISITIONS.acquisitions.length,
       representedCount: Number(document.querySelector("#acq-inner")?.dataset.represented || 0),
       renderedCards: document.querySelectorAll(".acq-card").length,
+      renderedLandmarks: document.querySelectorAll(".acq-landmark").length,
       mountedIds,
       visibleIds,
       overflowMarkers: document.querySelectorAll(".acq-overflow-marker").length,
@@ -1508,15 +2202,24 @@
       </div>
       <div id="acq-head">
         <div class="acq-heading">
-          <div class="acq-title">Acquisitions Timeline</div>
+          <div class="acq-title-row">
+            <div class="acq-title">Acquisitions Timeline</div>
+            <div id="acq-view-tabs" class="acq-view-tabs" role="tablist" aria-label="Acquisitions view">
+              <button type="button" role="tab" aria-selected="true" class="acq-view-tab active" data-acq-view="timeline">Timeline</button>
+              <button type="button" role="tab" aria-selected="false" class="acq-view-tab" data-acq-view="pillars">By Pillar</button>
+              <button type="button" role="tab" aria-selected="false" class="acq-view-tab" data-acq-view="deals">Deals</button>
+            </div>
+          </div>
           <div class="acq-sub">${buildSourcesSub(window.CPN_ACQUISITIONS.acquisitions.length)}</div>
-          <div id="acq-current-period" aria-live="polite"></div>
-          <div id="acq-spend-ticker" aria-live="polite"></div>
+          <div class="acq-status-row">
+            <div id="acq-current-period" aria-live="polite"></div>
+            <div id="acq-spend-ticker" aria-live="polite"></div>
+          </div>
         </div>
         <div class="acq-head-controls">
           <div class="acq-search-wrap">
             <label class="acq-sr-only" for="acq-search">Search acquisitions</label>
-            <input id="acq-search" type="search" placeholder="Search acquisitions"
+            <input id="acq-search" type="search" placeholder="Search deals, pillars, tech"
               role="combobox" aria-autocomplete="list" aria-controls="acq-search-results"
               aria-expanded="false" autocomplete="off"/>
             <div id="acq-search-results" role="listbox" hidden></div>
@@ -1545,13 +2248,14 @@
             <img id="acq-focus-logo" alt="" width="72" height="72"/>
             <div id="acq-focus-wordmark" hidden></div>
           </div>
-          <div>
+          <div id="acq-focus-body">
             <h3 id="acq-focus-title"></h3>
             <div id="acq-focus-headline"></div>
             <div id="acq-focus-meta"></div>
             <div id="acq-focus-path" aria-hidden="true" hidden></div>
             <div id="acq-focus-lives" hidden></div>
             <div id="acq-focus-summary"></div>
+            <button type="button" id="acq-focus-more" hidden aria-expanded="false">Read more</button>
             <a id="acq-focus-source" target="_blank" rel="noopener noreferrer" hidden></a>
           </div>
           <div id="acq-focus-actions">
@@ -1568,6 +2272,7 @@
             <div id="acq-spine-wrap" class="acq-layer" data-depth="0.04"><div id="acq-spine"></div></div>
           </div>
         </div>
+        <div id="acq-alt-view" tabindex="-1" role="region" aria-label="Acquisitions explorer" hidden></div>
         <div id="acq-minimap">
           <div id="acq-minimap-track" role="slider" tabindex="0"
             aria-label="Timeline viewport year" aria-valuemin="${ACQ.yearMin}"
@@ -1585,20 +2290,44 @@
 
     const canvas = $("#acq-canvas");
 
-    $("#acq-share")?.addEventListener("click", (e) => window.__cpnDeepLink?.copy?.("acquisitions", {}, e.currentTarget));
+    $("#acq-view-tabs")?.addEventListener("click", ev => {
+      const btn = ev.target.closest("[data-acq-view]");
+      if (!btn) return;
+      setView(btn.dataset.acqView);
+    });
+
+    $("#acq-share")?.addEventListener("click", e =>
+      window.__cpnDeepLink?.copy?.("acquisitions", getDeepLinkParams(), e.currentTarget));
     $("#acq-close")?.addEventListener("click", closeAcquisitionTimeline);
     $("#acq-focus-clear")?.addEventListener("click", () => clearAcquisitionFocus());
+    $("#acq-focus-more")?.addEventListener("click", () => {
+      ACQ.focusSummaryExpanded = !ACQ.focusSummaryExpanded;
+      const summaryEl = $("#acq-focus-summary");
+      const moreBtn = $("#acq-focus-more");
+      summaryEl?.classList.toggle("expanded", ACQ.focusSummaryExpanded);
+      if (moreBtn) {
+        moreBtn.textContent = ACQ.focusSummaryExpanded ? "Show less" : "Read more";
+        moreBtn.setAttribute("aria-expanded", String(ACQ.focusSummaryExpanded));
+      }
+    });
     $("#acq-zoom-in")?.addEventListener("click", () => {
+      if (ACQ.view !== "timeline") setView("timeline");
+      stopTour();
       const rect = canvas?.getBoundingClientRect();
       setAcqZoom(ACQ.zoom * 1.25, rect ? rect.left + rect.width / 2 : null);
     });
     $("#acq-zoom-out")?.addEventListener("click", () => {
+      if (ACQ.view !== "timeline") setView("timeline");
+      stopTour();
       const rect = canvas?.getBoundingClientRect();
       setAcqZoom(ACQ.zoom / 1.25, rect ? rect.left + rect.width / 2 : null);
     });
-    $("#acq-zoom-fit")?.addEventListener("click", fitAcqZoom);
+    $("#acq-zoom-fit")?.addEventListener("click", () => {
+      if (ACQ.view !== "timeline") setView("timeline");
+      fitAcqZoom();
+    });
     $("#acq-tour")?.addEventListener("click", () => {
-      if ($("#acq-tour")?.classList.contains("active")) stopTour();
+      if (ACQ.tourTimer) stopTour();
       else startTour();
     });
     $("#acq-prev")?.addEventListener("click", () => focusRelative(-1));
@@ -1679,6 +2408,11 @@
           clearSearchResults();
         } else if (!$("#acq-filter-menu")?.hidden) {
           closeFilterMenu({ restoreFocus: true });
+        } else if (ACQ.expandedYear != null) {
+          ACQ.expandedYear = null;
+          renderCards($("#acq-inner"));
+        } else if (ACQ.focusedId) {
+          clearAcquisitionFocus();
         } else {
           closeAcquisitionTimeline();
         }
@@ -1696,20 +2430,43 @@
     bindCanvasNavigation(canvas);
 
     const minimapTrack = $("#acq-minimap-track");
-    minimapTrack?.addEventListener("click", ev => {
+    let minimapScrubbing = false;
+    function scrubMinimap(clientX, { flash = false } = {}) {
+      if (!minimapTrack || !canvas) return;
       const rect = minimapTrack.getBoundingClientRect();
-      const pct = (ev.clientX - rect.left) / rect.width;
-      const innerW = innerWidth();
-      canvas.scrollLeft = pct * innerW - canvas.clientWidth / 2;
-      flashMinimapScanAt(pct);
+      const pct = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      const maxScroll = Math.max(0, canvas.scrollWidth - canvas.clientWidth);
+      canvas.scrollLeft = Math.max(0, Math.min(maxScroll, pct * innerWidth() - canvas.clientWidth / 2));
+      if (flash) flashMinimapScanAt(pct);
+      else showMinimapScan(clientX);
       onScroll();
+    }
+    minimapTrack?.addEventListener("pointerdown", ev => {
+      stopTour();
+      minimapScrubbing = true;
+      try { minimapTrack.setPointerCapture(ev.pointerId); } catch (_) { /* ignore */ }
+      scrubMinimap(ev.clientX);
     });
-    minimapTrack?.addEventListener("pointerdown", ev => showMinimapScan(ev.clientX));
     minimapTrack?.addEventListener("pointermove", ev => {
-      if (ev.buttons) showMinimapScan(ev.clientX);
+      if (minimapScrubbing || ev.buttons) scrubMinimap(ev.clientX);
     });
-    minimapTrack?.addEventListener("pointerup", hideMinimapScan);
-    minimapTrack?.addEventListener("pointerleave", hideMinimapScan);
+    const endScrub = ev => {
+      if (minimapScrubbing) {
+        minimapScrubbing = false;
+        try {
+          if (minimapTrack?.hasPointerCapture(ev.pointerId)) minimapTrack.releasePointerCapture(ev.pointerId);
+        } catch (_) { /* ignore */ }
+      }
+      hideMinimapScan();
+    };
+    minimapTrack?.addEventListener("pointerup", endScrub);
+    minimapTrack?.addEventListener("pointercancel", endScrub);
+    minimapTrack?.addEventListener("pointerleave", ev => {
+      if (!minimapScrubbing) hideMinimapScan();
+    });
+    minimapTrack?.addEventListener("click", ev => {
+      scrubMinimap(ev.clientX, { flash: true });
+    });
     minimapTrack?.addEventListener("keydown", event => {
       const maxScroll = Math.max(0, canvas.scrollWidth - canvas.clientWidth);
       const yearStep = ACQ.pxPerYear * ACQ.zoom;
@@ -1737,7 +2494,7 @@
     tBtn.className = "tools-btn";
     tBtn.id = "tools-acquisitions";
     tBtn.innerHTML = `<span class="ti">◆</span><span>Acquisitions Timeline</span>`;
-    tBtn.title = "Acquisitions Timeline — interactive logo timeline (M)";
+    tBtn.title = "Acquisitions Timeline — interactive acquisition history (M)";
     tBtn.addEventListener("click", () => {
       if ($("#acq-wrap")?.classList.contains("show")) closeAcquisitionTimeline();
       else openAcquisitionTimeline();
@@ -1748,20 +2505,58 @@
 
     updateZoomUi();
     renderAcquisitionTimeline();
-
   }
 
-  function openAcquisitionTimeline() {
+  function openAcquisitionTimeline(opts = {}) {
     const active = document.activeElement;
     ACQ.opener = isVisible(active) ? active : null;
     $("#acq-wrap")?.classList.add("show");
     document.body.classList.add("acq-open");
     $("#tools-acquisitions")?.classList.add("active");
     window.__cpnV2?.phases?.closeTimelineView?.();
-    renderAcquisitionTimeline();
-    fitAcqZoom();
+
+    const targetFilter = opts?.filter || "all";
+    if (targetFilter !== ACQ.filter) {
+      setFilter(targetFilter, filterLabelFor(targetFilter), { render: false, restoreFocus: false, sync: false });
+    }
+    const targetView = ["timeline", "pillars", "deals"].includes(opts?.view) ? opts.view : "timeline";
+    setView(targetView, { sync: false });
+
+    if (targetView === "timeline") {
+      renderAcquisitionTimeline();
+      fitAcqZoom();
+    }
     startParallax();
-    $("#acq-search")?.focus({ preventScroll: true });
+
+    if (opts?.deal) {
+      const exists = window.CPN_ACQUISITIONS?.acquisitions?.some(a => a.id === opts.deal);
+      if (exists) {
+        if (targetView === "timeline" && ACQ.zoom < 1.05) {
+          ACQ.zoom = 1.05;
+          updateZoomUi();
+          renderAcquisitionTimeline();
+        }
+        focusAcquisition(opts.deal);
+      }
+    } else if (opts?.year && targetView === "timeline") {
+      const yr = Number(opts.year);
+      if (Number.isFinite(yr) && yr >= ACQ.yearMin && yr <= ACQ.yearMax) {
+        ACQ.anchorYear = yr;
+        ACQ.zoom = 1.05;
+        updateZoomUi();
+        renderAcquisitionTimeline();
+        const canvas = $("#acq-canvas");
+        if (canvas) {
+          canvas.scrollLeft = Math.max(0, yearX(yr, 6) - canvas.clientWidth / 2);
+          onScroll();
+        }
+      }
+    }
+
+    syncDeepLink();
+    if (!opts?.deal) {
+      $("#acq-search")?.focus({ preventScroll: true });
+    }
   }
 
   function closeAcquisitionTimeline() {
@@ -1782,13 +2577,8 @@
       focusPanel.setAttribute("aria-hidden", "true");
     }
     ACQ.opener = null;
+    syncDeepLink();
     focusVisible(opener);
-  }
-
-  function closeTimelineView() {
-    document.querySelector("#tl-wrap")?.classList.remove("show");
-    document.body.classList.remove("tl-open");
-    document.querySelector("#tools-timeline")?.classList.remove("active");
   }
 
   window.CPN_AcquisitionTimeline = {
@@ -1797,7 +2587,12 @@
     close: closeAcquisitionTimeline,
     render: renderAcquisitionTimeline,
     setZoom: setAcqZoom,
+    setView,
+    setFilter,
+    focusAcquisition,
+    getDeepLinkParams,
     getSemanticLevel,
+    classifyPillar,
     layoutOverviewByYear,
     layoutExploreCards,
     searchAcquisitions,

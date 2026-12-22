@@ -2255,7 +2255,9 @@
       "country": "United States",
       "valueUsd": 74000000,
       "summary": "Perfigo is a leading developer of access control solutions that provide endpoint policy analysis, compliance, and access enforcement capabilities. Perfigo's technology extends the offerings in Cisco's Network Admission Control (NAC) program, an industry-leading effort designed to enforce endpoint policy compliance and help customers implement self-defending networks. Perfigo enables organizations to intelligently provide trusted access to \"clean\" endpoints, thereby increasing the availability and integrity of customer networks and critical business applications.",
-      "families": [],
+      "families": [
+        "ise"
+      ],
       "era": "dotcom",
       "featured": false,
       "sources": [
@@ -2351,7 +2353,9 @@
       "country": "United States",
       "valueUsd": 450000000,
       "summary": "Airespace is a provider of wireless local area networking (\"WLAN\") systems, which provide a secure, flexible, and cost effective solution for enterprise and commercial customers. Airespace's product portfolio will expand Cisco's WLAN solution portfolio, accelerating delivery of key WLAN features and capabilities for Cisco's entire customer base. Airespace's product portfolio includes WLAN controllers, Access Points, WLAN Management and Location Software, and Security capabilities, including IDS. The acquisition will allow Cisco to address a broader set of market segments and integrate advanced capabilities into current Cisco products.",
-      "families": [],
+      "families": [
+        "catalyst-wireless"
+      ],
       "era": "dotcom",
       "featured": false,
       "sources": [
@@ -2875,7 +2879,8 @@
       "valueUsd": 830000000,
       "summary": "IronPort is a leading provider of messaging security appliances, focusing on enterprise spam and spyware protection. Securing email, messaging and other sorts of content is of primary concern to enterprises and other organizations. As email and messaging are leading applications for use over the Internet, the acquisition of IronPort's industry-leading messaging and Web security solutions is a natural extension to Cisco's security portfolio. The security products and technology from IronPort add a rich and complementary suite of messaging solutions to Cisco's industry-leading threat mitigation, confidential communications, policy control, and management solutions.",
       "families": [
-        "email-security"
+        "secure-email",
+        "secure-web"
       ],
       "era": "collab",
       "featured": false,
@@ -3162,7 +3167,10 @@
       "country": "United States",
       "valueUsd": 678000000,
       "summary": "",
-      "families": [],
+      "families": [
+        "nexus",
+        "ucs"
+      ],
       "era": "collab",
       "featured": false,
       "sources": [
@@ -3739,7 +3747,9 @@
       "country": "United Kingdom",
       "valueUsd": 5000000000,
       "summary": "NDS is a leading provider of video software and content security solutions that enable service providers and media companies to securely deliver and monetize new video entertainment experiences. NDS uses the combination of a software platform and services to create differentiated video offerings for service providers that enable subscribers to intuitively view, search and navigate digital content anytime, anywhere and on any device. The acquisition of NDS will complement and accelerate the delivery of Videoscape, Cisco's comprehensive platform that enables service providers and media companies to deliver next-generation entertainment experiences.",
-      "families": [],
+      "families": [
+        "video"
+      ],
       "era": "collab",
       "featured": true,
       "sources": [
@@ -4127,7 +4137,9 @@
       "summary": "Sourcefire is a leader in intelligent cybersecurity solutions. Cisco and Sourcefire will combine their world-class products, technologies and research teams to provide continuous and pervasive advanced threat protection across the entire attack continuum - before, during and after an attack - and from any device to any cloud.",
       "families": [
         "sf-enterprise",
-        "sf-branch"
+        "sf-branch",
+        "secure-endpoint",
+        "talos"
       ],
       "era": "cloud",
       "featured": true,
@@ -4223,7 +4235,9 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "",
-      "families": [],
+      "families": [
+        "secure-workload"
+      ],
       "era": "cloud",
       "featured": false,
       "sources": [
@@ -4246,7 +4260,10 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "ThreatGRID offers dynamic malware analysis and threat intelligence technology, both on-premise and in the cloud. This helps organizations and security teams defend proactively against and quickly respond to advanced cyber attacks and malware outbreaks. The acquisition of ThreatGRID and its team of security innovators strengthen Cisco's security strategy to deliver intelligent and comprehensive cybersecurity for the real world.",
-      "families": [],
+      "families": [
+        "talos",
+        "xdr"
+      ],
       "era": "cloud",
       "featured": false,
       "sources": [
@@ -4586,7 +4603,9 @@
       "country": "United States",
       "valueUsd": 452500000,
       "summary": "Lancope provides network behavior analytics, threat visibility and security intelligence to help protect companies against top cyber security threats. Cisco and Lancope will advance Cisco's Security Everywhere strategy of providing advanced threat protection across the full attack continuum-before, during and after an attack. With Lancope, Cisco's portfolio of security solutions adds an additional capability of network behavior analytics that extends protection further into the network.",
-      "families": [],
+      "families": [
+        "stealthwatch"
+      ],
       "era": "cloud",
       "featured": false,
       "sources": [
@@ -4756,7 +4775,7 @@
       "valueUsd": 293000000,
       "summary": "CloudLock specializes in cloud access security broker (CASB) technology that provides enterprises with visibility and analytics around user behavior and sensitive data in cloud services, including SaaS, IaaS and PaaS. The acquisition will further enhance Cisco’s security portfolio and build on Cisco’s Security Everywhere strategy, designed to provide protection from the cloud to the network to the endpoint.",
       "families": [
-        "cloudlock"
+        "secure-access"
       ],
       "era": "cloud",
       "featured": false,
@@ -4927,7 +4946,9 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "Observable Networks provides cloud-native network forensics security applications delivered as a service. Observable Networks’ technology is based on dynamic behavioral modeling of all devices on the network. Observable Networks’ solutions provide security analysts with the ability to gain real-time situational awareness of all users, devices and traffic on the network, whether in the data center or the cloud. Together, Cisco and Observable Networks will extend our Stealthwatch solution into the cloud with highly scalable behavior analytics and comprehensive visibility.",
-      "families": [],
+      "families": [
+        "stealthwatch"
+      ],
       "era": "cloud",
       "featured": false,
       "sources": [
@@ -4951,7 +4972,10 @@
       "country": "United States",
       "valueUsd": 320000000,
       "summary": "Springpath has developed a distributed file system purpose-built for hyperconvergence that enables server-based storage systems. The acquisition will allow Cisco to continue to deliver next-generation data center innovation to its customers.",
-      "families": [],
+      "families": [
+        "hyperflex",
+        "intersight"
+      ],
       "era": "cloud",
       "featured": false,
       "sources": [
@@ -5000,7 +5024,8 @@
       "valueUsd": 1900000000,
       "summary": "BroadSoft is a Leader in cloud calling and contact center solutions. More and more businesses expect fully featured voice and contact center solutions with the ability to deploy them on premises or in the cloud. By combining BroadSoft's open interface and standards-based cloud voice and contact center solutions delivered via Service Provider partners, with Cisco's leading meetings, hardware and services portfolio, the combined company will offer best-of-breed solutions for businesses of all sizes and deliver a full suite of collaboration capabilities to power the future of work.",
       "families": [
-        "webex-calling"
+        "webex-calling",
+        "webex-cc"
       ],
       "era": "cloud",
       "featured": true,
@@ -5219,7 +5244,9 @@
       "country": "France",
       "valueUsd": null,
       "summary": "Sentryo provides device visibility and security solutions for industrial control system (ICS) networks. Sentryo’s industrial IoT/OT technology solution helps companies like those in the energy, manufacturing, oil and gas and transportation sectors ensure the resilience of their industrial networks and protect against cyber security attacks. By combining Cisco’s intent-based network architecture with Sentryo’s capabilities, customers can capture IoT benefits, manage networks and devices at scale, enable collaboration across IT and OT departments, and better protect their assets and data.",
-      "families": [],
+      "families": [
+        "cyber-vision"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5244,7 +5271,8 @@
       "valueUsd": 2600000000,
       "summary": "Acacia Communications is a public fabless semiconductor company based in Maynard, Ma. Acacia develops, manufactures and sells high-speed coherent optical interconnect products that are designed to transform communications networks through improvements in performance, capacity and cost. Cisco is building an industry-leading portfolio of optical, silicon, and software technologies to advance our intent-based networking, and Acacia’s coherent optics technology will build on the strength of that portfolio.",
       "families": [
-        "nexus"
+        "nexus",
+        "wan-routers"
       ],
       "era": "security",
       "featured": true,
@@ -5269,7 +5297,9 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "Voicea is the creator of a market-leading real-time solution that provides meeting transcription, voice search, and meeting highlights/action items, with robust data privacy. It helps teams have more productive and actionable meetings by turning talk into action. With Voicea technology, Cisco will enhance its Webex portfolio of products with a powerful transcription service that blends AI and Automated Speech Recognition (ASR) to unlock the power of any collaboration, like meetings and calls.",
-      "families": [],
+      "families": [
+        "webex-meetings"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5293,7 +5323,9 @@
       "country": "",
       "valueUsd": null,
       "summary": "CloudCherry is a Customer Experience Management (CEM) company that provides customer journey mapping, out-of-the-box integrations, and predictive analytics. Predictive analytics help contact center agents make real-time journey modifications such as up and cross-selling, discounts, service modifications and more, to meet customer needs and improve loyalty. Together, Cisco and CloudCherry will help companies transform their contact center from delivering reactive care to providing predictive support and move from isolated customer interactions to cohesive, engaging experiences for improved business outcomes.",
-      "families": [],
+      "families": [
+        "webex-cc"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5339,7 +5371,9 @@
       "country": "Italy",
       "valueUsd": null,
       "summary": "Fluidmesh is a leader in wireless backhaul systems. Fluidmesh’s leading technology delivers reliable and resilient wireless solutions for mission critical applications, whether it’s high-speed rail and mass transit or large-scale distributed sites such as ports and urban settings where signal strength can be challenging. Fluidmesh’s solutions are quick to deploy and configure, offering customers a cost-efficient, low-maintenance solution. Fluidmesh will extend Cisco’s industrial wireless offerings to industries with on-the-move assets and applications in situations where reliable backhaul is mission critical.",
-      "families": [],
+      "families": [
+        "industrial-eth"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5389,7 +5423,10 @@
       "country": "Sweden",
       "valueUsd": null,
       "summary": "Modcam is a privately held, video analytics company. In acquiring Modcam, Cisco is investing in a team of highly talented engineers who bring a wealth of expertise in machine learning, computer vision and cloud-managed cameras. Modcam has developed a solution that enables cameras to become even smarter. Cisco Meraki MV smart camera capabilities include motion detection and machine learning-based object detection, all of which run at the edge, in-camera. Today, these analytics are constrained to a single camera’s view of the world. With Modcam’s technology, this micro-level information can be stitched together, enabling multiple cameras to provide a macro-level view of the real world.",
-      "families": [],
+      "families": [
+        "meraki-switches",
+        "meraki-wireless"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5413,7 +5450,10 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "BabbleLabs uses advanced AI (Artificial Intelligence) techniques to distinguish human speech from unwanted noise, enhancing the quality of communications and conferencing applications. With the addition of BabbleLabs, Cisco will bring native noise removal capability to its entire Collaboration portfolio. Initially, Cisco will focus on integrating BabbleLabs to deliver a best-in-class audio experience to Webex Meetings users - wherever they are and however they connect via the Webex application (whether via a conference room or mobile device).",
-      "families": [],
+      "families": [
+        "webex-app",
+        "webex-meetings"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5437,7 +5477,10 @@
       "country": "Israel",
       "valueUsd": null,
       "summary": "Portshift is focused on building application security solutions that span a large portion of the lifecycle of cloud-native applications, from development and policy enforcement to vulnerability management and run-time protection. Portshift’s team brings cloud-native application security capabilities and expertise for containers and service meshes for Kubernetes environments to Cisco, allowing us to move toward the delivery of security for all phases of the application development​ lifecycle.",
-      "families": [],
+      "families": [
+        "hypershield",
+        "multicloud-defense"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5536,7 +5579,10 @@
       "country": "",
       "valueUsd": null,
       "summary": "Dashbase will enable customers to support broader and more highly unique and uncommon data sources across cloud and traditional environments in a scalable, high-performance way, giving them greater insight into performance issues. With Dashbase’s logs and events analytics technology, AppDynamics will be able to further streamline case investigation and the resolution process with support for Metrics, Events, Logs and Traces.",
-      "families": [],
+      "families": [
+        "appdynamics",
+        "fso"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5585,7 +5631,9 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "Socio is a modern event technology platform designed to power the hybrid events of the future. With Socio’s end-to-end event management platform, Cisco will provide event organizers with everything they need to successfully host an in-person, virtual or hybrid event. Socio enables easy to use, highly customizable branded registration and ticketing capabilities, compelling and integrated web, mobile, and event hall experiences, and delivers real-time analytics and actionable insights about event attendees, sponsors, exhibitors and more.",
-      "families": [],
+      "families": [
+        "webex-meetings"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5609,7 +5657,9 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "Kenna Security’s risk-based vulnerability management technology enables organizations to work cross-functionally to rapidly identify, prioritize and remediate cyber risks. With this acquisition, Cisco will transform the way security and IT teams collaborate to reduce the attack surface and the time it takes to detect and respond. Cisco Security will be combining threat and risk-based vulnerability management as part of the SecureX platform, expanding the platform experience and enabling comprehensive scorecards for security controls and threat response performance.",
-      "families": [],
+      "families": [
+        "vuln-mgmt"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5656,7 +5706,10 @@
       "country": "",
       "valueUsd": null,
       "summary": "Epsagon is a modern observability vendor with leading expertise in distributed tracing solutions for modern application environments and technologies, including containers and serverless environments. Epsagon’s technology and talent align well with Cisco’s vision to enable enterprises to deliver unmatched application experiences through industry-leading solutions with deep business context. By contextualizing and correlating visibility and insights across the full stack, teams can improve collaboration to better understand their systems, solve issues quickly, optimize and secure application experiences and delight their customers.",
-      "families": [],
+      "families": [
+        "appdynamics",
+        "fso"
+      ],
       "era": "security",
       "featured": false,
       "sources": [
@@ -5750,6 +5803,7 @@
       "valueUsd": null,
       "summary": "Valtix is a privately held cloud network security company founded in 2018. Valtix is committed to simplify network security, protecting workloads no matter which cloud they are created or consumed in. With their cloud-native, easy-to-use control plane, they enable customers with common policy and enforcements of networking across all major public cloud environments. The Valtix team will join the Security Business Group, where they will work closely to integrate into our Security Cloud portfolio and accelerate our path to delivering a seamless experience in securing workloads across multicloud environments.",
       "families": [
+        "multicloud-defense",
         "hypershield"
       ],
       "era": "ai",
@@ -5775,7 +5829,10 @@
       "country": "Israel",
       "valueUsd": null,
       "summary": "Lightspin offers a holistic solution that provides end-to-end cloud security posture management (CSPM) across cloud-native resources. In today’s security climate, where the risk management needs of organizations can evolve overnight, it is vital that Cisco’s cloud security investments reflect the growing needs of its customers. Lightspin takes a unique approach to contextualized cloud-security coverage, using graph-based technology to deliver key context, prioritization, and remediation recommendations. Cisco and Lightspin are aligned with a common goal to help customers modernize their cloud environments with end-to-end security and observability from build to runtime.",
-      "families": [],
+      "families": [
+        "multicloud-defense",
+        "xdr"
+      ],
       "era": "ai",
       "featured": false,
       "sources": [
@@ -5799,7 +5856,10 @@
       "country": "Czech Republic",
       "valueUsd": null,
       "summary": "Smartlook takes an enhanced industry approach to Real User Monitoring (RUM) as a critical component of DEM. It utilizes session recordings with event-based analytics to analyze end-user digital behavior and provides insights into user interactions in the production application environments. This enables organizations to efficiently troubleshoot hard-to-replicate digital behavior anomalies and analyze user interaction trends across web and mobile application platforms, helping them to optimize user experiences and business outcomes.",
-      "families": [],
+      "families": [
+        "appdynamics",
+        "fso"
+      ],
       "era": "ai",
       "featured": false,
       "sources": [
@@ -5824,7 +5884,7 @@
       "valueUsd": null,
       "summary": "Armorblox has pioneered the use of Large Language Models (LLMs) and natural language understanding in cybersecurity. Leveraging Armorblox’s use of Predictive and Generative AI across our portfolio, we will change the way our customers understand and interact with their security control points. From enhanced attack prediction, to rapid threat detection, to efficient policy enforcement – there are near-limitless ways to improve today’s security experience.",
       "families": [
-        "email-security"
+        "secure-email"
       ],
       "era": "ai",
       "featured": false,
@@ -5849,7 +5909,10 @@
       "country": "Canada",
       "valueUsd": null,
       "summary": "Accedian is an industry leading network performance monitoring partner that enables seamless operation of service provider transport and 5G networks. Accedian greatly strengthens Cisco’s approach to assurance, helping to enable agility, efficiency, and the scale that service providers need to drive success. Accedian’s service assurance portfolio of microsecond level sensors and the powerful Skylight Analytics platform, coupled with Cisco’s robust portfolio, will enable Cisco to bring transformational solutions to our service provider customers.",
-      "families": [],
+      "families": [
+        "thousandeyes",
+        "fso"
+      ],
       "era": "ai",
       "featured": false,
       "sources": [
@@ -5873,7 +5936,9 @@
       "country": "",
       "valueUsd": null,
       "summary": "SamKnows is a privately held broadband network monitoring company headquartered in London, England. It will expand ThousandEyes’ industry-leading view of global internet health. Today, ThousandEyes has hundreds of thousands of vantage points across the Internet, in enterprise environments, and on user devices. With the addition of SamKnows’ millions of vantage points into the last mile, customers now have a single source of truth for how the Internet is performing across their entire infrastructure, including home and mobile device networks.",
-      "families": [],
+      "families": [
+        "thousandeyes"
+      ],
       "era": "ai",
       "featured": false,
       "sources": [
@@ -5896,7 +5961,10 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "Oort is a company pioneering Identity Threat Detection and Response (ITDR) technology. As a strategic investor in Oort since 2022, Cisco shares Oort’s commitment to securing identity as the new perimeter. With Oort’s API-driven, cloud-native, and agentless platform, they eliminate identity visibility gaps across disparate data sources, show misconfigurations, check for security vulnerabilities, and offer predictive identity analytics to proactively stop attacks.",
-      "families": [],
+      "families": [
+        "identity-intel",
+        "duo"
+      ],
       "era": "ai",
       "featured": false,
       "sources": [
@@ -5920,7 +5988,9 @@
       "country": "",
       "valueUsd": null,
       "summary": "Code BGP is a privately held BGP monitoring company based in Greece. The Code BGP team consists of renowned BGP experts who will enable Cisco ThousandEyes to expand its BGP monitoring capabilities and global, authoritative view of Internet health. BGP is an essential technology that enables the Internet to function. However, the complex nature of BGP makes detecting and troubleshooting incidents difficult—particularly at the scale at which they occur. Navigating these incidents requires quick detection and remediation to avoid downtime and protect users, making BGP visibility an essential capability for organizations that rely on the Internet to connect customers, employees, and business systems to applications and services.",
-      "families": [],
+      "families": [
+        "thousandeyes"
+      ],
       "era": "ai",
       "featured": false,
       "sources": [
@@ -6019,7 +6089,10 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "",
-      "families": [],
+      "families": [
+        "xdr",
+        "multicloud-defense"
+      ],
       "era": "ai",
       "featured": false,
       "sources": [
@@ -6042,7 +6115,9 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "Robust Intelligence is a trailblazing company at the forefront of AI security solutions and a valued member of our Cisco Investments portfolio. Robust Intelligence’s purpose-built platform offers robust protection for AI models throughout their lifecycle, from development to production. Through advanced automation and risk mitigation, Robust Intelligence empowers organizations to securely deploy AI applications while adhering to industry and regulatory standards.",
-      "families": [],
+      "families": [
+        "ai-defense"
+      ],
       "era": "ai",
       "featured": false,
       "sources": [
@@ -6089,7 +6164,10 @@
       "country": "United States",
       "valueUsd": null,
       "summary": "SnapAttack is a privately held company that offers a threat detection and engineering platform. At a time when organizations around the world need to build digital resilience more than ever, SnapAttack will provide critical threat detection and engineering (TD/E) technology, intellectual property, and expertise to help Cisco’s Splunk further accelerate its organic threat detection content and engineering roadmap.",
-      "families": [],
+      "families": [
+        "splunk",
+        "xdr"
+      ],
       "era": "ai",
       "featured": false,
       "sources": [

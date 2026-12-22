@@ -938,6 +938,64 @@ for (const zoom of [0.35, 0.55, 1, 1.5]) {
   }
 }
 
+// Verify upgraded features: overview landmarks, By Pillar view, Deals view,
+// Pillar filter, clickable portfolio chips, layered Escape, and deep-link options.
+await page.evaluate(() => window.CPN_AcquisitionTimeline.open());
+await page.waitForSelector("#acq-wrap.show");
+const upgradedOverview = await page.evaluate(() => window.CPN_AcquisitionTimeline.testState());
+if (upgradedOverview.renderedLandmarks < 8) {
+  errors.push(`overview landmarks on open: ${upgradedOverview.renderedLandmarks}`);
+}
+
+// Switch to By Pillar view
+await page.click('#acq-view-tabs [data-acq-view="pillars"]');
+const pillarsCheck = await page.evaluate(() => ({
+  view: window.CPN_AcquisitionTimeline.testState().view,
+  lanes: document.querySelectorAll("#acq-alt-view .acq-pillar-row").length,
+  cards: document.querySelectorAll("#acq-alt-view .acq-pillar-card").length,
+}));
+if (pillarsCheck.view !== "pillars" || pillarsCheck.lanes < 5 || pillarsCheck.cards !== 258) {
+  errors.push(`pillars view: ${JSON.stringify(pillarsCheck)}`);
+}
+
+// Switch to Deals view (default sort: Largest $ -> Splunk first)
+await page.click('#acq-view-tabs [data-acq-view="deals"]');
+const dealsCheck = await page.evaluate(() => ({
+  view: window.CPN_AcquisitionTimeline.testState().view,
+  firstId: document.querySelector("#acq-alt-view .acq-deal-row")?.dataset?.id,
+  rows: document.querySelectorAll("#acq-alt-view .acq-deal-row").length,
+}));
+if (dealsCheck.view !== "deals" || dealsCheck.firstId !== "splunk" || dealsCheck.rows !== 258) {
+  errors.push(`deals view: ${JSON.stringify(dealsCheck)}`);
+}
+
+// Clickable portfolio chips + layered Escape (clears focus before closing timeline)
+await page.locator('#acq-alt-view .acq-deal-row[data-id="splunk"]').click();
+await page.waitForSelector("#acq-focus.show");
+const chipsCount = await page.locator("#acq-focus-lives button.acq-focus-live-chip.clickable").count();
+if (chipsCount < 2) errors.push(`clickable focus portfolio chips for Splunk: ${chipsCount}`);
+await page.keyboard.press("Escape");
+const afterFirstEsc = await page.evaluate(() => ({
+  open: document.querySelector("#acq-wrap")?.classList.contains("show"),
+  focusedId: window.CPN_AcquisitionTimeline.testState().focusedId,
+}));
+if (!afterFirstEsc.open || afterFirstEsc.focusedId !== null) {
+  errors.push(`layered Escape should clear focus first: ${JSON.stringify(afterFirstEsc)}`);
+}
+
+// Switch back to timeline and test Pillar filter + deep-link open options
+await page.click('#acq-view-tabs [data-acq-view="timeline"]');
+await page.evaluate(() => window.CPN_AcquisitionTimeline.open({ view: "timeline", filter: "pillar:security", deal: "duo-security" }));
+await page.waitForSelector("#acq-focus.show");
+const deepOpen = await page.evaluate(() => ({
+  state: window.CPN_AcquisitionTimeline.testState(),
+  params: window.CPN_AcquisitionTimeline.getDeepLinkParams(),
+}));
+if (deepOpen.state.filter !== "pillar:security" || deepOpen.state.focusedId !== "duo-security" ||
+    deepOpen.params.deal !== "duo-security" || deepOpen.params.filter !== "pillar:security") {
+  errors.push(`acquisitions deep-link state: ${JSON.stringify(deepOpen)}`);
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`FAIL test-acquisitions-timeline\n${errors.join("\n")}`);
