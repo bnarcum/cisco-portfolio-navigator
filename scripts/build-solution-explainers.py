@@ -689,7 +689,8 @@ async def ensure_clip(out_mp3: Path, spoken_text: str, force: bool = False):
     raise RuntimeError(f"Failed to generate TTS for {out_mp3}")
 
 
-def decode_to_mono_float(mp3_path: Path) -> np.ndarray:
+def decode_raw_mono_float(mp3_path: Path) -> np.ndarray:
+    """Decode an mp3 to 48kHz mono float32 WITHOUT trimming silence (preserves exact SentenceBoundary timestamps)."""
     cmd = [
         FFMPEG, "-y",
         "-i", str(mp3_path),
@@ -700,7 +701,11 @@ def decode_to_mono_float(mp3_path: Path) -> np.ndarray:
         "pipe:1",
     ]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
-    arr = np.frombuffer(res.stdout, dtype=np.float32).copy()
+    return np.frombuffer(res.stdout, dtype=np.float32).copy()
+
+
+def decode_to_mono_float(mp3_path: Path) -> np.ndarray:
+    arr = decode_raw_mono_float(mp3_path)
     nz = np.where(np.abs(arr) > 0.004)[0]
     if len(nz) > 0:
         start = max(0, nz[0] - int(0.025 * SAMPLE_RATE))
@@ -786,6 +791,11 @@ def mix_and_encode(scenes: list, clip_dir: Path, aac_out: Path, pillar_key: str,
 
     for idx, s in enumerate(scenes):
         wav = decode_to_mono_float(clip_dir / f"{s['id']}.mp3")
+        fade_n = min(len(wav) // 4, int(0.025 * SAMPLE_RATE))
+        if fade_n > 1:
+            t_f = np.linspace(0.0, np.pi, fade_n, dtype=np.float32)
+            wav[:fade_n] *= 0.5 * (1.0 - np.cos(t_f))
+            wav[-fade_n:] *= 0.5 * (1.0 + np.cos(t_f))
         vo_dur = len(wav) / SAMPLE_RATE
         scene_dur = round(s["lead_in"] + vo_dur + s["tail_pad"], 3)
         start = round(cursor, 3)
@@ -904,11 +914,12 @@ async def ensure_outcome_bundle(oid: str, scenes: list, force: bool = False):
 
 
 def mix_and_encode_outcome_from_bundle(scenes: list, odir: Path, aac_out: Path, pillar_key: str, bitrate: str = "96k") -> tuple:
-    """Slice exact scenes from full.mp3 using Microsoft SentenceBoundary timestamps, then mix with ducked ambient bed."""
+    """Slice exact scenes from full.mp3 using untrimmed Microsoft SentenceBoundary timestamps (zero overlap/hiccup), then mix with ducked ambient bed."""
     if all((odir / f"{s['id']}.mp3").exists() and (odir / f"{s['id']}.mp3").stat().st_size > 4_000 for s in scenes):
         return mix_and_encode(scenes, odir, aac_out, pillar_key, bitrate=bitrate)
 
-    full_wav = decode_to_mono_float(odir / "full.mp3")
+    # CRITICAL: Decode WITHOUT trimming front silence so sample offsets match SentenceBoundary timestamps 1:1!
+    full_wav = decode_raw_mono_float(odir / "full.mp3")
     total_raw_sec = len(full_wav) / SAMPLE_RATE
     meta = json.loads((odir / "boundaries.json").read_text())
     events = meta["events"]
@@ -933,17 +944,33 @@ def mix_and_encode_outcome_from_bundle(scenes: list, odir: Path, aac_out: Path, 
     cursor = 0.0
 
     for idx, (s, g) in enumerate(zip(scenes, groups)):
-        raw_t0 = max(0.0, (g[0]["start"] - 0.04) if g else 0.0)
-        raw_t1 = min(total_raw_sec, (g[-1]["end"] + 0.08) if g else total_raw_sec)
+        # Strict non-overlapping bounds inside the inter-sentence silence window
+        raw_t0 = max(0.0, g[0]["start"] if g else 0.0)
+        raw_t1 = min(total_raw_sec, g[-1]["end"] if g else total_raw_sec)
+        # Never bleed past next scene's start
+        if idx + 1 < len(groups) and groups[idx + 1]:
+            raw_t1 = min(raw_t1, groups[idx + 1][0]["start"])
+
         i0 = int(raw_t0 * SAMPLE_RATE)
         i1 = min(len(full_wav), int(raw_t1 * SAMPLE_RATE))
         clip = full_wav[i0:i1].copy()
-        # Gentle 12ms micro-fade on clip edges for click-free splices
-        fade_n = min(len(clip) // 4, int(0.012 * SAMPLE_RATE))
-        if fade_n > 1:
-            clip[:fade_n] *= np.linspace(0.0, 1.0, fade_n)
-            clip[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)
 
+        # Trim dead leading/trailing silence cleanly inside this clip (preserving relative cue offset)
+        trim_lead = 0
+        nz = np.where(np.abs(clip) > 0.004)[0]
+        if len(nz) > 0:
+            trim_lead = max(0, int(nz[0]) - int(0.025 * SAMPLE_RATE))
+            trim_end = min(len(clip), int(nz[-1]) + int(0.055 * SAMPLE_RATE))
+            clip = clip[trim_lead:trim_end]
+
+        # Smooth 25ms raised-cosine edge fades so transitions are 100% click-free
+        fade_n = min(len(clip) // 4, int(0.025 * SAMPLE_RATE))
+        if fade_n > 1:
+            t_f = np.linspace(0.0, np.pi, fade_n, dtype=np.float32)
+            clip[:fade_n] *= 0.5 * (1.0 - np.cos(t_f))
+            clip[-fade_n:] *= 0.5 * (1.0 + np.cos(t_f))
+
+        lead_shift_sec = trim_lead / SAMPLE_RATE
         vo_dur = len(clip) / SAMPLE_RATE
         scene_dur = round(s["lead_in"] + vo_dur + s["tail_pad"], 3)
         start = round(cursor, 3)
@@ -951,14 +978,14 @@ def mix_and_encode_outcome_from_bundle(scenes: list, odir: Path, aac_out: Path, 
         vo_start = round(start + s["lead_in"], 3)
         vo_end = round(vo_start + vo_dur, 3)
 
-        # Build millisecond-exact cues using caption text matched to boundary timing
+        # Build millisecond-exact cues adjusted for trim_lead
         caption_sents = [x.strip() for x in re.split(r"(?<=[.!?])\s+", s["narration"].strip()) if x.strip()]
         if g and len(g) == len(caption_sents):
             cues = []
             for ev, ctext in zip(g, caption_sents):
                 cues.append({
-                    "start": round(vo_start + max(0.0, ev["start"] - raw_t0), 3),
-                    "end": round(vo_start + min(vo_dur, ev["end"] - raw_t0), 3),
+                    "start": round(vo_start + max(0.0, ev["start"] - raw_t0 - lead_shift_sec), 3),
+                    "end": round(vo_start + min(vo_dur, max(0.1, ev["end"] - raw_t0 - lead_shift_sec)), 3),
                     "text": ctext,
                 })
         else:

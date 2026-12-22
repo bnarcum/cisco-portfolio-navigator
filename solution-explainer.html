@@ -213,9 +213,9 @@
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    will-change: opacity;
+    will-change: opacity, transform;
   }
-  .scene.visible { opacity: 1; pointer-events: auto; }
+  .scene.visible { pointer-events: auto; }
 
   .eyebrow {
     font-size: 19px;
@@ -581,7 +581,6 @@
     display: flex;
     justify-content: center;
     pointer-events: none;
-    transition: opacity 0.2s;
   }
   #caption-box.off { opacity: 0; }
   #caption-text {
@@ -851,6 +850,7 @@
   }
   function clamp01(x) { return Math.max(0, Math.min(1, x)); }
   function easeOutCubic(x) { const t = clamp01(x); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(x) { const t = clamp01(x); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function fmtTime(sec) {
     const s = Math.max(0, Math.floor(sec));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -1230,14 +1230,23 @@
       if (t < scenes[i].end) { activeIdx = i; break; }
     }
     const sc = scenes[activeIdx];
+    const lt = Math.max(0, t - sc.start);
+    const d = Math.max(0.5, sc.duration);
     const voStart = typeof sc.vo_start === "number" ? sc.vo_start : sc.start;
-    const voDur = Math.max(0.5, typeof sc.vo_duration === "number" ? sc.vo_duration : sc.duration);
+    const voDur = Math.max(0.5, typeof sc.vo_duration === "number" ? sc.vo_duration : d);
     const voProg = (t - voStart) / voDur;
 
+    // Silky cinema scene crossfade (matches pqc-explainer.html — zero hard-cut snaps or blank flashes!)
+    const fadeIn = easeOutCubic(lt / (activeIdx === 0 ? 0.48 : 0.42));
+    const fadeOut = activeIdx === scenes.length - 1 ? 1.0 : (1.0 - easeInOutCubic((lt - (d - 0.38)) / 0.38));
+    const sceneAlpha = clamp01(fadeIn * fadeOut);
+    const exitGlide = activeIdx === scenes.length - 1 ? 0 : (1.0 - fadeOut) * -10;
+    const enterGlide = (1.0 - fadeIn) * 14;
+
     document.getElementById("hud-chapter-text").textContent = sc.chapter || sc.title;
-    document.querySelectorAll("#hud-steps .hud-step-dot").forEach((d, idx) => {
-      d.classList.toggle("active", idx === activeIdx);
-      d.classList.toggle("done", idx < activeIdx);
+    document.querySelectorAll("#hud-steps .hud-step-dot").forEach((dEl, idx) => {
+      dEl.classList.toggle("active", idx === activeIdx);
+      dEl.classList.toggle("done", idx < activeIdx);
     });
 
     // Subtle rotating background rings
@@ -1249,13 +1258,22 @@
     player.sceneEls.forEach((el, idx) => {
       const vis = idx === activeIdx;
       el.classList.toggle("visible", vis);
-      if (!vis) return;
+      if (!vis) {
+        el.style.opacity = "0";
+        el.style.transform = "translate3d(0, 0, 0)";
+        return;
+      }
+      el.style.opacity = sceneAlpha.toFixed(4);
+      el.style.transform = `translate3d(0, ${(enterGlide + exitGlide).toFixed(1)}px, 0)`;
 
       el.querySelectorAll(".beat-item").forEach(item => {
         const beat = parseFloat(item.dataset.beat || "0");
-        const p = easeOutCubic((voProg - beat + 0.04) / 0.14);
+        // Opening header/eyebrow (beat <= 0.05) enters immediately from sc.start so transitions never flash blank
+        const p = beat <= 0.05
+          ? easeOutCubic((lt - beat * 2.0) / 0.38)
+          : easeOutCubic((voProg - beat + 0.05) / 0.14);
         item.style.opacity = p.toFixed(3);
-        item.style.transform = `translateY(${((1 - p) * 24).toFixed(1)}px)`;
+        item.style.transform = `translate3d(0, ${((1 - p) * 20).toFixed(1)}px, 0)`;
       });
 
       // Highlight active architecture tiers as voiceover walks through them
@@ -1314,12 +1332,14 @@
       }
     }
 
-    // Phrase-synced captions
+    // Phrase-synced captions with smooth scene-boundary fade
+    const capBox = document.getElementById("caption-box");
     const capText = document.getElementById("caption-text");
     const capStr = activeCaptionForScene(sc, t);
-    if (capText) {
+    if (capText && capBox) {
       capText.textContent = capStr;
-      document.getElementById("caption-box").style.display = capStr ? "flex" : "none";
+      capBox.style.display = capStr ? "flex" : "none";
+      capBox.style.opacity = player.captionsOn ? sceneAlpha.toFixed(3) : "0";
     }
 
     // Dock UI

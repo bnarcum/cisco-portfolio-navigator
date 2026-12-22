@@ -1291,6 +1291,7 @@ window.renderAtTime = function(globalT) {
       el.style.opacity = sceneAlpha.toFixed(4);
     } else {
       el.classList.remove('active');
+      el.style.opacity = '0';
     }
   }
 
