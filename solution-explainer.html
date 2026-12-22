@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cisco Solutions Interactive Explainer</title>
+<style>
+  :root {
+    --bg: #07182D;
+    --bg-deep: #040E1C;
+    --bg-card: rgba(12, 34, 62, 0.80);
+    --bg-card-strong: rgba(14, 41, 74, 0.94);
+    --border-subtle: rgba(180, 220, 255, 0.14);
+    --text-primary: #FFFFFF;
+    --text-secondary: #B9C4D2;
+    --text-tertiary: #6C7D92;
+    --cyan: #02C8FF;
+    --blue: #0A60FF;
+    --magenta: #FF007F;
+    --orange: #FF9000;
+    --green: #2DCE5C;
+    --accent: #02C8FF;
+    --accent2: #0A60FF;
+    --brand-gradient: linear-gradient(90deg, #3070E5 0%, #1ABBE9 35%, #1ABBE9 43%, #FD017F 60%, #FCA601 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'CiscoSansTT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    user-select: none;
+  }
+
+  #player-shell {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(1200px 700px at 50% 28%, #0A1E38 0%, #030A14 100%);
+  }
+
+  #stage-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 14px 18px 6px;
+  }
+  body.embed-mode #stage-viewport { padding: 8px 12px 4px; }
+  body.embed-mode #control-dock { padding: 6px 14px 10px; gap: 7px; }
+  body.embed-mode .kbd-hint,
+  body.embed-mode #back-nav-link { display: none; }
+
+  #stage-scaler {
+    position: relative;
+    flex: 0 0 auto;
+    width: 1920px;
+    height: 1080px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(2, 200, 255, 0.2);
+    transform-origin: center center;
+    background: var(--bg);
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+    cursor: pointer;
+  }
+
+  /* Atmospheric Cisco Dark Canvas */
+  .bg-atmos {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(1150px 760px at 14% 12%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 64%),
+      radial-gradient(960px 680px at 88% 84%, color-mix(in srgb, var(--accent2) 15%, transparent), transparent 66%),
+      radial-gradient(700px 480px at 50% 50%, rgba(10, 96, 255, 0.08), transparent 72%),
+      linear-gradient(160deg, #061427 0%, #07182D 52%, #051120 100%);
+    pointer-events: none;
+  }
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(180, 220, 255, 0.038) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(180, 220, 255, 0.038) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 32%, transparent 100%);
+    pointer-events: none;
+  }
+  .bg-top-accent {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: var(--brand-gradient);
+    z-index: 25;
+  }
+
+  /* Stage Persistent Header */
+  .stage-hud {
+    position: absolute;
+    top: 34px; left: 68px; right: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .hud-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .cisco-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 26px;
+  }
+  .cisco-bars span {
+    width: 4px;
+    border-radius: 3px;
+    background: var(--accent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .hud-brand-text {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .hud-sep {
+    width: 1px; height: 22px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .hud-chapter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(8, 25, 48, 0.78);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .hud-chapter-pill .pulse-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .hud-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 22px;
+    opacity: 0.35;
+    transition: opacity 0.25s;
+  }
+  .hud-eq.active { opacity: 0.95; }
+  .hud-eq span {
+    width: 4px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--accent);
+    transition: height 0.08s linear;
+  }
+  .hud-steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-step-dot {
+    width: 28px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    transition: background 0.3s, width 0.3s;
+  }
+  .hud-step-dot.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .hud-step-dot.active {
+    width: 48px;
+    background: var(--accent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  /* Scene Canvas Container */
+  #scenes-root {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    padding: 118px 88px 132px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+  .scene.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Typography & Reusable Motion Cards */
+  .eyebrow {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow-bar {
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--brand-gradient);
+  }
+  .hero-title {
+    font-size: 86px;
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    max-width: 1460px;
+  }
+  .hero-title.medium {
+    font-size: 66px;
+    line-height: 1.1;
+  }
+  .hero-sub {
+    margin-top: 26px;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.42;
+    color: var(--text-secondary);
+    max-width: 1320px;
+  }
+  .hero-quote {
+    margin-top: 28px;
+    padding: 28px 36px;
+    border-radius: 20px;
+    background: rgba(11, 31, 58, 0.78);
+    border: 1px solid rgba(180, 220, 255, 0.18);
+    border-left: 6px solid var(--accent);
+    font-size: 38px;
+    font-weight: 500;
+    line-height: 1.38;
+    color: #F4F9FF;
+    max-width: 1480px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 34px;
+  }
+  .meta-pill {
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: rgba(12, 36, 66, 0.86);
+    border: 1px solid color-mix(in srgb, var(--accent) 44%, transparent);
+    font-size: 20px;
+    font-weight: 700;
+    color: #EBF7FF;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .meta-pill .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Wave Graphic */
+  .wave-wrap {
+    margin-top: 44px;
+    width: 100%;
+    max-width: 1580px;
+    height: 120px;
+    position: relative;
+  }
+
+  /* Section Title */
+  .sec-h {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: #FFFFFF;
+    margin-bottom: 34px;
+  }
+  .sec-sub {
+    font-size: 26px;
+    color: var(--text-secondary);
+    margin-top: -18px;
+    margin-bottom: 34px;
+  }
+
+  /* Challenge Grid (3 columns) */
+  .card-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    width: 100%;
+  }
+  .glass-card {
+    position: relative;
+    padding: 36px 34px;
+    border-radius: 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--card-accent, var(--accent));
+  }
+  .card-tag {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--card-accent, var(--accent));
+    background: color-mix(in srgb, var(--card-accent, var(--accent)) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 42%, transparent);
+  }
+  .card-title {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.24;
+    color: #FFFFFF;
+  }
+  .card-body {
+    font-size: 23px;
+    line-height: 1.48;
+    color: var(--text-secondary);
+  }
+
+  /* Before -> After Split */
+  .ba-stage {
+    display: grid;
+    grid-template-columns: 1fr 120px 1fr;
+    align-items: stretch;
+    gap: 20px;
+    width: 100%;
+  }
+  .ba-panel {
+    padding: 44px 42px;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ba-panel.before {
+    background: linear-gradient(155deg, rgba(255, 0, 127, 0.14), rgba(14, 24, 44, 0.88));
+    border: 1px solid rgba(255, 0, 127, 0.42);
+  }
+  .ba-panel.after {
+    background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 20%, transparent), rgba(10, 32, 60, 0.92));
+    border: 1px solid color-mix(in srgb, var(--accent) 56%, transparent);
+    box-shadow: 0 24px 70px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .ba-label {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .ba-panel.before .ba-label { color: #FF6EB4; }
+  .ba-panel.after .ba-label { color: var(--accent); }
+  .ba-copy {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.32;
+    color: #FFFFFF;
+  }
+  .ba-bridge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ba-arrow-orb {
+    width: 84px; height: 84px;
+    border-radius: 50%;
+    background: var(--brand-gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; font-weight: 900; color: #051120;
+    box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  /* Pillar Impact Rows */
+  .impact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+  }
+  .impact-row {
+    display: grid;
+    grid-template-columns: 310px 1fr 78px 1fr;
+    align-items: center;
+    gap: 22px;
+    padding: 28px 34px;
+    border-radius: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+  }
+  .impact-metric {
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+  .impact-pill {
+    padding: 18px 24px;
+    border-radius: 14px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .impact-pill.before {
+    background: rgba(255, 0, 127, 0.14);
+    border: 1px solid rgba(255, 0, 127, 0.36);
+    color: #FFB2D9;
+  }
+  .impact-pill.after {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+    color: #E8FAFF;
+  }
+  .impact-arrow {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  /* Layered Architecture Tiers */
+  .arch-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+  }
+  .arch-tier {
+    position: relative;
+    padding: 24px 32px;
+    border-radius: 20px;
+    background: var(--bg-card-strong);
+    border: 1px solid rgba(180, 220, 255, 0.16);
+    border-left: 7px solid var(--tier-color, var(--accent));
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32);
+  }
+  .arch-tier-lbl {
+    width: 320px;
+    flex-shrink: 0;
+  }
+  .arch-tier-step {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tier-color, var(--accent));
+    margin-bottom: 4px;
+  }
+  .arch-tier-name {
+    font-size: 26px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+  .arch-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    flex: 1;
+  }
+  .arch-chip {
+    padding: 13px 22px;
+    border-radius: 14px;
+    background: rgba(6, 20, 40, 0.86);
+    border: 1px solid color-mix(in srgb, var(--tier-color, var(--accent)) 45%, transparent);
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .arch-chip .core-tag {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--tier-color, var(--accent)) 22%, transparent);
+    color: var(--tier-color, var(--accent));
+    letter-spacing: 0.08em;
+  }
+
+  /* CTA Scene */
+  .cta-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 26px;
+  }
+  .cta-ring {
+    width: 126px; height: 126px;
+    border-radius: 50%;
+    padding: 5px;
+    background: var(--brand-gradient);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 60px color-mix(in srgb, var(--accent) 44%, transparent);
+  }
+  .cta-ring-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: #07182D;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 46px;
+    color: var(--accent);
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 12px;
+  }
+  .stage-btn {
+    padding: 18px 34px;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    background: rgba(10, 32, 62, 0.9);
+    color: #FFFFFF;
+    transition: transform 0.16s, box-shadow 0.16s, background 0.16s;
+  }
+  .stage-btn.primary {
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #04101F;
+    box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+  .stage-btn:hover { transform: translateY(-2px); }
+
+  /* Live Captions */
+  #caption-box {
+    position: absolute;
+    left: 140px; right: 140px; bottom: 30px;
+    z-index: 24;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  #caption-box.off { opacity: 0; }
+  #caption-text {
+    background: rgba(4, 14, 28, 0.84);
+    border: 1px solid rgba(180, 220, 255, 0.18);
+    backdrop-filter: blur(12px);
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.38;
+    color: #F4F9FF;
+    text-align: center;
+    max-width: 1520px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Click-to-Start Poster Overlay */
+  #start-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    background: radial-gradient(900px 600px at 50% 45%, rgba(7, 24, 45, 0.62), rgba(3, 10, 20, 0.86));
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  #start-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .play-orb {
+    width: 132px; height: 132px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 18%, transparent), 0 20px 60px rgba(0, 0, 0, 0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  #start-overlay:hover .play-orb {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 20px color-mix(in srgb, var(--accent) 24%, transparent), 0 24px 70px rgba(0, 0, 0, 0.7);
+  }
+  .play-orb svg { width: 52px; height: 52px; margin-left: 8px; fill: #04101F; }
+  .start-eyebrow {
+    font-size: 20px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .start-title {
+    font-size: 52px; font-weight: 800; color: #FFFFFF; text-align: center;
+    max-width: 1320px; line-height: 1.16; padding: 0 40px;
+  }
+  .start-meta {
+    font-size: 22px; color: var(--text-secondary);
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  /* Control Dock */
+  #control-dock {
+    width: min(1260px, 98vw);
+    padding: 10px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #scrub-track {
+    position: relative;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .scrub-rail {
+    position: relative;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: visible;
+  }
+  #scrub-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--brand-gradient);
+  }
+  #scrub-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid var(--accent);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .scrub-tick {
+    position: absolute;
+    top: -3px;
+    width: 2px; height: 11px;
+    background: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+  }
+  #scrub-tip {
+    position: absolute;
+    bottom: 20px;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: rgba(7, 24, 45, 0.96);
+    border: 1px solid rgba(2, 200, 255, 0.4);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s;
+  }
+  #scrub-track:hover #scrub-tip { opacity: 1; }
+
+  .dock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .dock-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .dock-btn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(180, 220, 255, 0.18);
+    background: rgba(11, 29, 54, 0.84);
+    color: #EAF5FF;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .dock-btn:hover { border-color: var(--accent); background: rgba(2, 200, 255, 0.14); }
+  .dock-btn.primary {
+    min-width: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color: transparent;
+    color: #04101F;
+    font-weight: 900;
+  }
+  .dock-btn.toggled {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: #FFFFFF;
+  }
+  #time-readout {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    padding: 0 4px;
+  }
+  #vol-slider {
+    width: 68px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  #chapter-strip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+  #chapter-strip::-webkit-scrollbar { display: none; }
+  .chap-btn {
+    flex: 0 0 auto;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(180, 220, 255, 0.16);
+    background: rgba(8, 24, 46, 0.72);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chap-btn:hover { color: #FFFFFF; border-color: rgba(2, 200, 255, 0.4); }
+  .chap-btn.active {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .kbd-hint {
+    font-size: 10.5px;
+    color: var(--text-tertiary);
+  }
+  #back-nav-link {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  #back-nav-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="player-shell">
+  <div id="stage-viewport">
+    <div id="stage-scaler">
+      <div id="stage">
+        <div class="bg-atmos"></div>
+        <div class="bg-grid"></div>
+        <div class="bg-top-accent"></div>
+
+        <header class="stage-hud">
+          <div class="hud-brand">
+            <span class="cisco-bars" aria-hidden="true">
+              <span style="height:10px"></span>
+              <span style="height:18px"></span>
+              <span style="height:26px"></span>
+              <span style="height:18px"></span>
+              <span style="height:10px"></span>
+            </span>
+            <span class="hud-brand-text" id="hud-brand-label">Cisco Solutions Explainer</span>
+            <span class="hud-sep"></span>
+            <span class="hud-chapter-pill"><span class="pulse-dot"></span><span id="hud-chapter-text">BRIEFING</span></span>
+          </div>
+          <div class="hud-right">
+            <div class="hud-eq" id="hud-eq" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="hud-steps" id="hud-steps"></div>
+          </div>
+        </header>
+
+        <div id="scenes-root"></div>
+
+        <div id="caption-box">
+          <div id="caption-text"></div>
+        </div>
+
+        <div id="start-overlay" role="button" tabindex="0" aria-label="Start interactive explainer">
+          <div class="start-eyebrow" id="start-eyebrow">CISCO INTERACTIVE EXPLAINER</div>
+          <div class="play-orb" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
+          </div>
+          <div class="start-title" id="start-title">Loading explainer…</div>
+          <div class="start-meta" id="start-meta"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="control-dock">
+    <div id="scrub-track" aria-label="Timeline scrubber">
+      <div class="scrub-rail" id="scrub-rail">
+        <div id="scrub-fill"></div>
+        <div id="scrub-thumb"></div>
+      </div>
+      <div id="scrub-tip">0:00</div>
+    </div>
+
+    <div class="dock-row">
+      <div class="dock-group">
+        <button type="button" class="dock-btn primary" id="btn-play" title="Play / Pause (Space)">▶</button>
+        <button type="button" class="dock-btn" id="btn-prev" title="Previous chapter (←)">⏮</button>
+        <button type="button" class="dock-btn" id="btn-next" title="Next chapter (→)">⏭</button>
+        <span id="time-readout">0:00 / 0:00</span>
+      </div>
+
+      <div id="chapter-strip"></div>
+
+      <div class="dock-group">
+        <button type="button" class="dock-btn toggled" id="btn-cc" title="Toggle captions (C)">CC</button>
+        <button type="button" class="dock-btn toggled" id="btn-vo" title="Toggle narration voice (V)" style="display:none">🎙 VO</button>
+        <button type="button" class="dock-btn" id="btn-speed" title="Playback speed">1x</button>
+        <button type="button" class="dock-btn" id="btn-mute" title="Mute / Unmute (M)">🔊</button>
+        <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.9" aria-label="Volume" />
+        <button type="button" class="dock-btn" id="btn-fs" title="Fullscreen (F)">⛶</button>
+        <a id="back-nav-link" href="index.html?open=solutions">← Solutions</a>
+      </div>
+    </div>
+    <div class="kbd-hint">Space: Play/Pause · ←/→: Chapters · C: Captions · M: Mute · F: Fullscreen</div>
+  </div>
+</div>
+
+<script src="assets/solution-explainers/timelines.js"></script>
+<script src="assets/cpn-problems.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const params = new URLSearchParams(location.search);
+  const mode = (params.get("mode") || (params.get("pillar") ? "pillar" : "outcome")).toLowerCase();
+  const isEmbedMode = params.get("embed") === "1";
+  const autoStart = params.get("autoplay") === "1";
+  if (isEmbedMode) document.body.classList.add("embed-mode");
+
+  const PILLAR_COLORS = {
+    connectivity: { label: "Connectivity", accent: "#02C8FF", accent2: "#0A60FF" },
+    workplaces: { label: "Workplaces", accent: "#2DCE5C", accent2: "#02C8FF" },
+    "ai-dc": { label: "AI & Data Center", accent: "#5B8CFF", accent2: "#02C8FF" },
+    resilience: { label: "Resilience & Ops", accent: "#FF9000", accent2: "#FF007F" }
+  };
+
+  const CAT_COLORS = {
+    networking: "#02C8FF",
+    security: "#FF007F",
+    collaboration: "#34D399",
+    observability: "#FF9000",
+    computing: "#5B8CFF"
+  };
+
+  function esc(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function stripQuotes(s) {
+    return String(s ?? "").trim().replace(/^[""“”']+|[""“”']+$/g, "").trim();
+  }
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  function easeOutCubic(x) { const t = clamp01(x); return 1 - Math.pow(1 - t, 3); }
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  /* ── Ambient Web Audio Pad for Dynamic Outcome Briefings ────────── */
+  const ambient = {
+    ctx: null, gain: null, oscs: [], active: false,
+    start(vol = 0.9, muted = false) {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          const master = this.ctx.createGain();
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = 620;
+          master.gain.value = muted ? 0 : 0.045 * vol;
+          filter.connect(master);
+          master.connect(this.ctx.destination);
+          this.gain = master;
+          [130.81, 196.00, 246.94, 329.63].forEach((freq, i) => {
+            const o = this.ctx.createOscillator();
+            o.type = i === 0 ? "sine" : "triangle";
+            o.frequency.value = freq * (i % 2 === 0 ? 1.001 : 0.999);
+            const g = this.ctx.createGain();
+            g.gain.value = i === 0 ? 0.35 : 0.16;
+            o.connect(g);
+            g.connect(filter);
+            o.start();
+            this.oscs.push(o);
+          });
+        }
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        this.active = true;
+        this.setVolume(vol, muted);
+      } catch (_) {}
+    },
+    setVolume(vol, muted) {
+      if (!this.gain || !this.ctx) return;
+      try {
+        this.gain.gain.setTargetAtTime(muted || !this.active ? 0 : 0.042 * vol, this.ctx.currentTime, 0.12);
+      } catch (_) {}
+    },
+    pause() {
+      this.active = false;
+      this.setVolume(0, true);
+    }
+  };
+
+  /* ── Optional Browser SpeechSynthesis for Dynamic Outcome Briefings ─ */
+  const tts = {
+    enabled: true,
+    lastSpokenIdx: -1,
+    supported: typeof window.speechSynthesis !== "undefined",
+    stop() {
+      if (!this.supported) return;
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      this.lastSpokenIdx = -1;
+    },
+    speakScene(idx, text, rate, vol, muted) {
+      if (!this.supported || !this.enabled || muted || vol <= 0 || !text) return;
+      if (this.lastSpokenIdx === idx) return;
+      this.lastSpokenIdx = idx;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = Math.max(0.8, Math.min(1.4, rate * 1.04));
+        u.volume = Math.max(0, Math.min(1, vol));
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const preferred = voices.find(v => /en-US/i.test(v.lang) && /(Samantha|Daniel|Alex|Aaron|Google US English|Natural|Andrew)/i.test(v.name))
+          || voices.find(v => /^en/i.test(v.lang));
+        if (preferred) u.voice = preferred;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  };
+
+  /* ── Hydrate Explainer Definition (Pillar or Outcome) ───────────── */
+  function buildOutcomeTimeline(outcomeData) {
+    const p = outcomeData.problem || outcomeData;
+    const pillarId = p.pillar || "connectivity";
+    const pm = PILLAR_COLORS[pillarId] || PILLAR_COLORS.connectivity;
+    const symptomClean = stripQuotes(p.symptom);
+    const proof = p.proof || {};
+    const personas = p.personas || {};
+    const layers = outcomeData.layers && outcomeData.layers.length
+      ? outcomeData.layers
+      : [{
+          key: "connect",
+          label: "Cisco Portfolio Families",
+          rows: (p.families || []).map(fid => ({
+            familyId: fid,
+            name: fid.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+            category: "networking",
+            core: true
+          }))
+        }];
+
+    const layerSummary = layers.map(l => l.label).join(", ");
+    const coreNames = layers.flatMap(l => l.rows).slice(0, 4).map(r => r.name).join(", ");
+
+    const rawScenes = [
+      {
+        id: "01_symptom",
+        chapter: "CUSTOMER CHALLENGE",
+        title: "The Challenge",
+        duration: 8.5,
+        narration: `Customer challenge: ${symptomClean} Target outcome: ${p.outcome}`
+      },
+      {
+        id: "02_proof",
+        chapter: "TRANSFORMATION",
+        title: "Before vs. After",
+        duration: 9.0,
+        narration: proof.before && proof.after
+          ? `Transforming ${proof.metric || "operational impact"}: moving from ${proof.before}, to ${proof.after}.`
+          : `Cisco delivers a measurable operational shift: ${p.outcome}`
+      },
+      {
+        id: "03_architecture",
+        chapter: "SOLUTION ARCHITECTURE",
+        title: "Layered Stack",
+        duration: 10.0,
+        narration: `This solution composes ${outcomeData.familyIds ? outcomeData.familyIds.length : (p.families || []).length} Cisco portfolio families across ${layers.length} architecture tiers, including ${coreNames}.`
+      },
+      {
+        id: "04_personas",
+        chapter: "EXECUTIVE FRAMING",
+        title: "NetOps · CIO · CISO",
+        duration: 9.5,
+        narration: `Tailored value for every stakeholder: ${personas.netops?.line || ""} ${personas.cio?.line || ""}`.trim()
+      },
+      {
+        id: "05_activate",
+        chapter: "NEXT STEPS",
+        title: "Activate Solution",
+        duration: 7.5,
+        narration: `Ready to explore? View this solution on the live portfolio graph, run an interactive simulation, or add the full stack to your account plan.`
+      }
+    ];
+
+    let cursor = 0;
+    const scenes = rawScenes.map((s, idx) => {
+      const start = round3(cursor);
+      const end = round3(start + s.duration);
+      cursor = end;
+      return { ...s, index: idx, start, end };
+    });
+
+    return {
+      mode: "outcome",
+      id: p.id,
+      pillarId,
+      label: pm.label,
+      title: p.outcome,
+      subtitle: symptomClean,
+      accent: pm.accent,
+      accent2: pm.accent2,
+      total_duration: round3(cursor),
+      audio: null,
+      outcome: outcomeData,
+      problem: p,
+      layers,
+      proof,
+      personas,
+      scenes
+    };
+  }
+
+  function round3(n) { return Math.round(n * 1000) / 1000; }
+
+  function resolvePillarSpec(pillarId) {
+    const all = window.__CPN_PILLAR_EXPLAINERS || {};
+    const spec = all[pillarId] || all.connectivity || Object.values(all)[0];
+    if (!spec) return null;
+    return { ...spec, mode: "pillar" };
+  }
+
+  function resolveOutcomeSpec(problemId) {
+    let hydrated = null;
+    try {
+      if (window.parent && window.parent !== window && window.parent.__cpnSolutions?.getOutcome) {
+        hydrated = window.parent.__cpnSolutions.getOutcome(problemId);
+      }
+    } catch (_) {}
+    if (!hydrated && window.__cpnProblems?.getProblem) {
+      const p = window.__cpnProblems.getProblem(problemId) || window.__cpnProblems.PROBLEMS[0];
+      if (p) hydrated = { problem: p, id: p.id, outcome: p.outcome, symptom: p.symptom, proof: p.proof, useCases: p.useCases, bundleName: (p.bundles && p.bundles[0]) || "", familyIds: p.families || [] };
+    }
+    return hydrated ? buildOutcomeTimeline(hydrated) : null;
+  }
+
+  /* ── Render Stage Scenes HTML ───────────────────────────────────── */
+  function buildPillarScenesHtml(spec) {
+    const challengesHtml = (spec.challenges || []).map((c, i) => `
+      <div class="glass-card anim-item" data-delay="${(0.12 + i * 0.2).toFixed(2)}" style="--card-accent:${i === 0 ? "#FF007F" : i === 1 ? "#FF9000" : spec.accent}">
+        <span class="card-tag">${esc(c.tag)}</span>
+        <div class="card-title">${esc(c.headline)}</div>
+        <div class="card-body">${esc(c.detail)}</div>
+      </div>`).join("");
+
+    const tiersHtml = (spec.tiers || []).map((t, i) => `
+      <div class="arch-tier anim-item" data-delay="${(0.1 + i * 0.24).toFixed(2)}" style="--tier-color:${esc(t.color)}">
+        <div class="arch-tier-lbl">
+          <div class="arch-tier-step">Layer 0${i + 1}</div>
+          <div class="arch-tier-name">${esc(t.name)}</div>
+        </div>
+        <div class="arch-chips">
+          ${(t.items || []).map(it => `<span class="arch-chip">${esc(it)}</span>`).join("")}
+        </div>
+      </div>`).join("");
+
+    const impactHtml = (spec.metrics || []).map((m, i) => `
+      <div class="impact-row anim-item" data-delay="${(0.1 + i * 0.22).toFixed(2)}">
+        <div class="impact-metric">${esc(m.label)}</div>
+        <div class="impact-pill before">${esc(m.before)}</div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-pill after">${esc(m.after)}</div>
+      </div>`).join("");
+
+    return `
+      <section class="scene" data-scene-idx="0">
+        <div class="eyebrow anim-item" data-delay="0.04"><span class="eyebrow-bar"></span>${esc(spec.label)} Pillar Explainer</div>
+        <h1 class="hero-title anim-item" data-delay="0.14">${esc(spec.title)}</h1>
+        <p class="hero-sub anim-item" data-delay="0.26">${esc(spec.subtitle)}</p>
+        <div class="pill-row anim-item" data-delay="0.38">
+          <span class="meta-pill"><span class="dot"></span>${spec.outcomeCount} Curated Business Outcomes</span>
+          <span class="meta-pill"><span class="dot" style="background:#FF007F"></span>Narrated Studio Briefing · ${fmtTime(spec.total_duration)}</span>
+          <span class="meta-pill"><span class="dot" style="background:#2DCE5C"></span>Live Graph &amp; dCloud Connected</span>
+        </div>
+        <div class="wave-wrap anim-item" data-delay="0.45">
+          <svg viewBox="0 0 1580 120" width="100%" height="120" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="${esc(spec.accent)}" stop-opacity="0.1"/>
+                <stop offset="35%" stop-color="${esc(spec.accent)}" stop-opacity="0.9"/>
+                <stop offset="70%" stop-color="${esc(spec.accent2)}" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#FF007F" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <path id="hero-wave-path" d="M0,60 Q200,10 400,60 T800,60 T1200,60 T1580,60" fill="none" stroke="url(#waveGrad)" stroke-width="4"/>
+            <path id="hero-wave-path2" d="M0,74 Q220,115 440,74 T880,74 T1320,74 T1580,74" fill="none" stroke="url(#waveGrad)" stroke-width="2" stroke-opacity="0.45"/>
+          </svg>
+        </div>
+      </section>
+
+      <section class="scene" data-scene-idx="1">
+        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>The Customer Friction</div>
+        <h2 class="sec-h anim-item" data-delay="0.10">Why Legacy Approaches Stall</h2>
+        <div class="card-grid-3">${challengesHtml}</div>
+      </section>
+
+      <section class="scene" data-scene-idx="2">
+        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Layered Reference Architecture</div>
+        <h2 class="sec-h anim-item" data-delay="0.10">How Cisco Composes ${esc(spec.label)}</h2>
+        <div class="arch-stack">${tiersHtml}</div>
+      </section>
+
+      <section class="scene" data-scene-idx="3">
+        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Directional Transformation</div>
+        <h2 class="sec-h anim-item" data-delay="0.10">Before → After Operational Shift</h2>
+        <div class="impact-list">${impactHtml}</div>
+      </section>
+
+      <section class="scene" data-scene-idx="4">
+        <div class="cta-wrap">
+          <div class="cta-ring anim-item" data-delay="0.05"><div class="cta-ring-inner">✦</div></div>
+          <div class="eyebrow anim-item" data-delay="0.14" style="margin-bottom:0"><span class="eyebrow-bar"></span>Ready to Explore</div>
+          <h2 class="hero-title medium anim-item" data-delay="0.22">${esc(spec.title)}</h2>
+          <p class="hero-sub anim-item" data-delay="0.30" style="margin-top:0;text-align:center">Inspect all ${spec.outcomeCount} outcomes, launch live scenario simulations, or build an account plan.</p>
+          <div class="cta-actions anim-item" data-delay="0.40">
+            <button type="button" class="stage-btn primary" data-parent-action="filter-pillar" data-pillar="${esc(spec.id)}">Filter ${esc(spec.label)} Outcomes →</button>
+            <button type="button" class="stage-btn" data-parent-action="replay">↺ Replay Explainer</button>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function buildOutcomeScenesHtml(spec) {
+    const p = spec.problem;
+    const proof = spec.proof || {};
+    const layers = spec.layers || [];
+    const personas = spec.personas || {};
+    const famCount = (spec.outcome.familyIds || p.families || []).length;
+
+    const layersHtml = layers.slice(0, 4).map((layer, idx) => {
+      const cat = (layer.rows && layer.rows[0] && layer.rows[0].category) || "networking";
+      const col = CAT_COLORS[cat] || spec.accent;
+      const chips = (layer.rows || []).slice(0, 6).map(r => `
+        <span class="arch-chip">
+          ${esc(r.name)}
+          ${r.core ? '<span class="core-tag">CORE</span>' : ""}
+        </span>`).join("");
+      return `
+        <div class="arch-tier anim-item" data-delay="${(0.08 + idx * 0.2).toFixed(2)}" style="--tier-color:${col}">
+          <div class="arch-tier-lbl">
+            <div class="arch-tier-step">Tier 0${idx + 1}</div>
+            <div class="arch-tier-name">${esc(layer.label)}</div>
+          </div>
+          <div class="arch-chips">${chips}</div>
+        </div>`;
+    }).join("");
+
+    const personaDefs = [
+      { key: "netops", label: "NetOps / IT Ops", accent: "#02C8FF" },
+      { key: "cio", label: "CIO / Business", accent: "#2DCE5C" },
+      { key: "ciso", label: "CISO / Security", accent: "#FF007F" }
+    ];
+    const personaCards = personaDefs.map((pd, i) => {
+      const info = personas[pd.key] || {};
+      return `
+        <div class="glass-card anim-item" data-delay="${(0.1 + i * 0.2).toFixed(2)}" style="--card-accent:${pd.accent}">
+          <span class="card-tag">${esc(pd.label)}</span>
+          <div class="card-title">${esc(info.line || p.outcome)}</div>
+          ${info.symptom ? `<div class="card-body">"${esc(stripQuotes(info.symptom))}"</div>` : ""}
+        </div>`;
+    }).join("");
+
+    const ucPills = (p.useCases || []).slice(0, 4).map(u => `<span class="meta-pill"><span class="dot"></span>${esc(u)}</span>`).join("");
+
+    return `
+      <section class="scene" data-scene-idx="0">
+        <div class="eyebrow anim-item" data-delay="0.04"><span class="eyebrow-bar"></span>${esc(spec.label)} · Solution Briefing</div>
+        <h1 class="hero-title medium anim-item" data-delay="0.14">${esc(p.outcome)}</h1>
+        <div class="hero-quote anim-item" data-delay="0.28">“${esc(stripQuotes(p.symptom))}”</div>
+        <div class="pill-row anim-item" data-delay="0.42">
+          <span class="meta-pill"><span class="dot"></span>${famCount} Cisco ${famCount === 1 ? "Family" : "Families"} · ${layers.length} ${layers.length === 1 ? "Tier" : "Tiers"}</span>
+          ${spec.outcome.bundleName ? `<span class="meta-pill"><span class="dot" style="background:#FF9000"></span>${esc(spec.outcome.bundleName)}</span>` : ""}
+          ${proof.metric ? `<span class="meta-pill"><span class="dot" style="background:#2DCE5C"></span>Focus: ${esc(proof.metric)}</span>` : ""}
+        </div>
+      </section>
+
+      <section class="scene" data-scene-idx="1">
+        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Directional Proof Point</div>
+        <h2 class="sec-h anim-item" data-delay="0.10">${esc(proof.metric || "Operational Transformation")}</h2>
+        <div class="ba-stage">
+          <div class="ba-panel before anim-item" data-delay="0.18">
+            <div class="ba-label">Before Cisco</div>
+            <div class="ba-copy">${esc(proof.before || stripQuotes(p.symptom))}</div>
+          </div>
+          <div class="ba-bridge anim-item" data-delay="0.34">
+            <div class="ba-arrow-orb">→</div>
+          </div>
+          <div class="ba-panel after anim-item" data-delay="0.44">
+            <div class="ba-label">After Cisco</div>
+            <div class="ba-copy">${esc(proof.after || p.outcome)}</div>
+          </div>
+        </div>
+        ${proof.source ? `<div class="sec-sub anim-item" data-delay="0.56" style="margin-top:26px;margin-bottom:0;font-size:20px;color:var(--text-tertiary)">Directional positioning: ${esc(proof.source)}</div>` : ""}
+      </section>
+
+      <section class="scene" data-scene-idx="2">
+        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Layered Composition</div>
+        <h2 class="sec-h anim-item" data-delay="0.10">How the Cisco Portfolio Works Together</h2>
+        <div class="arch-stack">${layersHtml}</div>
+      </section>
+
+      <section class="scene" data-scene-idx="3">
+        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Stakeholder Alignment</div>
+        <h2 class="sec-h anim-item" data-delay="0.10">Executive Value Across Every Room</h2>
+        <div class="card-grid-3">${personaCards}</div>
+      </section>
+
+      <section class="scene" data-scene-idx="4">
+        <div class="cta-wrap">
+          <div class="cta-ring anim-item" data-delay="0.05"><div class="cta-ring-inner">▶</div></div>
+          <div class="eyebrow anim-item" data-delay="0.12" style="margin-bottom:0"><span class="eyebrow-bar"></span>Activate This Solution</div>
+          <h2 class="hero-title medium anim-item" data-delay="0.20" style="font-size:56px">${esc(p.outcome)}</h2>
+          <div class="pill-row anim-item" data-delay="0.30" style="justify-content:center;margin-top:4px">${ucPills}</div>
+          <div class="cta-actions anim-item" data-delay="0.38">
+            <button type="button" class="stage-btn primary" data-parent-action="graph-lens" data-id="${esc(p.id)}">Show on Live Graph →</button>
+            <button type="button" class="stage-btn" data-parent-action="simulate" data-id="${esc(p.id)}">▶ Simulate Live</button>
+            <button type="button" class="stage-btn" data-parent-action="add-plan" data-id="${esc(p.id)}">+ Add to Account</button>
+            <button type="button" class="stage-btn" data-parent-action="replay">↺ Replay</button>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  /* ── Player Engine ──────────────────────────────────────────────── */
+  let spec = null;
+  const player = {
+    playing: false,
+    currentTime: 0,
+    rate: 1.0,
+    captionsOn: true,
+    muted: false,
+    volume: 0.9,
+    audio: null,
+    useAudioClock: false,
+    lastRafMs: 0,
+    sceneEls: []
+  };
+
+  function fitStage() {
+    const vp = document.getElementById("stage-viewport");
+    const sc = document.getElementById("stage-scaler");
+    if (!vp || !sc) return;
+    const padX = isEmbedMode ? 20 : 36;
+    const padY = isEmbedMode ? 12 : 24;
+    const scale = Math.min((vp.clientWidth - padX) / 1920, (vp.clientHeight - padY) / 1080);
+    sc.style.transform = `scale(${Math.max(0.18, scale).toFixed(4)})`;
+  }
+
+  function applyTheme(s) {
+    document.documentElement.style.setProperty("--accent", s.accent || "#02C8FF");
+    document.documentElement.style.setProperty("--accent2", s.accent2 || "#0A60FF");
+    document.title = `${s.title} — Cisco Interactive Explainer`;
+  }
+
+  function renderAtTime(t) {
+    if (!spec) return;
+    const scenes = spec.scenes;
+    let activeIdx = scenes.length - 1;
+    for (let i = 0; i < scenes.length; i++) {
+      if (t < scenes[i].end) { activeIdx = i; break; }
+    }
+    const sc = scenes[activeIdx];
+    const localT = Math.max(0, t - sc.start);
+    const localProg = clamp01(localT / Math.max(0.01, sc.duration));
+
+    document.getElementById("hud-chapter-text").textContent = sc.chapter || sc.title;
+    document.querySelectorAll("#hud-steps .hud-step-dot").forEach((d, idx) => {
+      d.classList.toggle("active", idx === activeIdx);
+      d.classList.toggle("done", idx < activeIdx);
+    });
+
+    player.sceneEls.forEach((el, idx) => {
+      const vis = idx === activeIdx;
+      el.classList.toggle("visible", vis);
+      if (!vis) return;
+      el.querySelectorAll(".anim-item").forEach(item => {
+        const delay = parseFloat(item.dataset.delay || "0") * 2.2;
+        const p = easeOutCubic((localT - delay) / 0.65);
+        item.style.opacity = p.toFixed(3);
+        item.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px)`;
+      });
+    });
+
+    // Subtle animated wave on scene 0 (pillar mode)
+    const w1 = document.getElementById("hero-wave-path");
+    const w2 = document.getElementById("hero-wave-path2");
+    if (w1 && activeIdx === 0) {
+      const phase = t * 2.4;
+      const y1 = 60 + Math.sin(phase) * 34;
+      const y2 = 60 - Math.cos(phase * 0.85) * 34;
+      w1.setAttribute("d", `M0,60 Q200,${y1.toFixed(1)} 400,60 T800,60 T1200,60 T1580,60`);
+      if (w2) w2.setAttribute("d", `M0,74 Q220,${y2.toFixed(1)} 440,74 T880,74 T1320,74 T1580,74`);
+    }
+
+    // Equalizer bars animation
+    const eq = document.getElementById("hud-eq");
+    if (eq) {
+      eq.classList.toggle("active", player.playing && !player.muted);
+      const bars = eq.children;
+      for (let i = 0; i < bars.length; i++) {
+        const h = (player.playing && !player.muted)
+          ? 5 + Math.abs(Math.sin(t * (5.2 + i * 1.1) + i * 1.7)) * 17
+          : 5;
+        bars[i].style.height = `${h.toFixed(1)}px`;
+      }
+    }
+
+    // Captions
+    const capText = document.getElementById("caption-text");
+    if (capText) {
+      capText.textContent = sc.narration || "";
+      document.getElementById("caption-box").style.display = sc.narration ? "flex" : "none";
+    }
+
+    // Outcome mode SpeechSynthesis sync per scene
+    if (spec.mode === "outcome" && player.playing) {
+      tts.speakScene(activeIdx, sc.narration, player.rate, player.volume, player.muted);
+    }
+
+    // Dock UI
+    const pct = clamp01(t / Math.max(0.01, spec.total_duration)) * 100;
+    document.getElementById("scrub-fill").style.width = `${pct.toFixed(3)}%`;
+    document.getElementById("scrub-thumb").style.left = `${pct.toFixed(3)}%`;
+    document.getElementById("time-readout").textContent = `${fmtTime(t)} / ${fmtTime(spec.total_duration)}`;
+    document.getElementById("btn-play").textContent = player.playing ? "❚❚" : "▶";
+    document.querySelectorAll("#chapter-strip .chap-btn").forEach((b, i) => b.classList.toggle("active", i === activeIdx));
+  }
+
+  function seekTo(sec, autoPlay = false) {
+    if (!spec) return;
+    player.currentTime = Math.max(0, Math.min(spec.total_duration, sec));
+    tts.stop();
+    if (player.audio && player.audio.readyState >= 1) {
+      try { player.audio.currentTime = Math.min(player.currentTime, Math.max(0, (player.audio.duration || player.currentTime) - 0.05)); } catch (_) {}
+    }
+    renderAtTime(player.currentTime);
+    if (autoPlay && !player.playing) startPlayback();
+  }
+
+  function startPlayback() {
+    if (!spec) return;
+    document.getElementById("start-overlay").classList.add("hidden");
+    if (player.currentTime >= spec.total_duration - 0.15) player.currentTime = 0;
+    player.playing = true;
+    player.lastRafMs = performance.now();
+    tts.lastSpokenIdx = -1;
+
+    if (player.audio) {
+      player.audio.playbackRate = player.rate;
+      player.audio.volume = player.volume;
+      player.audio.muted = player.muted;
+      try { player.audio.currentTime = player.currentTime; } catch (_) {}
+      const p = player.audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => { player.useAudioClock = true; }).catch(() => { player.useAudioClock = false; });
+      }
+    } else {
+      ambient.start(player.volume, player.muted);
+    }
+    renderAtTime(player.currentTime);
+  }
+
+  function pausePlayback() {
+    player.playing = false;
+    if (player.audio) { try { player.audio.pause(); } catch (_) {} }
+    ambient.pause();
+    tts.stop();
+    renderAtTime(player.currentTime);
+  }
+
+  function togglePlayback() {
+    if (player.playing) pausePlayback();
+    else startPlayback();
+  }
+
+  function jumpChapter(delta) {
+    if (!spec) return;
+    let activeIdx = spec.scenes.length - 1;
+    for (let i = 0; i < spec.scenes.length; i++) {
+      if (player.currentTime < spec.scenes[i].end) { activeIdx = i; break; }
+    }
+    const target = Math.max(0, Math.min(spec.scenes.length - 1, activeIdx + delta));
+    seekTo(spec.scenes[target].start + 0.02, player.playing);
+  }
+
+  function mountExplainer(newSpec) {
+    pausePlayback();
+    if (player.audio) {
+      try { player.audio.pause(); player.audio.src = ""; } catch (_) {}
+      player.audio = null;
+      player.useAudioClock = false;
+    }
+    spec = newSpec;
+    if (!spec) return;
+    applyTheme(spec);
+
+    document.getElementById("hud-brand-label").textContent = spec.mode === "pillar"
+      ? `${spec.label} Pillar Explainer`
+      : `Solution Briefing · ${spec.label}`;
+    document.getElementById("start-eyebrow").textContent = spec.mode === "pillar"
+      ? `NARRATED PILLAR EXPLAINER · ${spec.label.toUpperCase()}`
+      : `INTERACTIVE SOLUTION BRIEFING · ${spec.label.toUpperCase()}`;
+    document.getElementById("start-title").textContent = spec.title;
+    document.getElementById("start-meta").innerHTML = spec.mode === "pillar"
+      ? `<span>🎙 Studio Narrated Audio</span><span>·</span><span>${spec.scenes.length} Chapters</span><span>·</span><span>${fmtTime(spec.total_duration)}</span>`
+      : `<span>✦ Animated Motion Briefing</span><span>·</span><span>${spec.scenes.length} Chapters</span><span>·</span><span>${fmtTime(spec.total_duration)}</span>`;
+
+    // Voice toggle only needed in dynamic outcome mode
+    const btnVo = document.getElementById("btn-vo");
+    btnVo.style.display = spec.mode === "outcome" && tts.supported ? "inline-flex" : "none";
+
+    // Render scenes
+    const scenesRoot = document.getElementById("scenes-root");
+    scenesRoot.innerHTML = spec.mode === "pillar" ? buildPillarScenesHtml(spec) : buildOutcomeScenesHtml(spec);
+    player.sceneEls = [...scenesRoot.querySelectorAll(".scene")];
+
+    // Step dots
+    document.getElementById("hud-steps").innerHTML = spec.scenes.map(() => `<span class="hud-step-dot"></span>`).join("");
+
+    // Scrub ticks + chapters
+    const rail = document.getElementById("scrub-rail");
+    rail.querySelectorAll(".scrub-tick").forEach(n => n.remove());
+    const strip = document.getElementById("chapter-strip");
+    strip.innerHTML = "";
+    spec.scenes.forEach((s, idx) => {
+      if (idx > 0) {
+        const tick = document.createElement("div");
+        tick.className = "scrub-tick";
+        tick.style.left = `${((s.start / spec.total_duration) * 100).toFixed(3)}%`;
+        rail.appendChild(tick);
+      }
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chap-btn";
+      b.textContent = `${idx + 1}. ${s.title}`;
+      b.addEventListener("click", () => {
+        document.getElementById("start-overlay").classList.add("hidden");
+        seekTo(s.start + 0.02, true);
+      });
+      strip.appendChild(b);
+    });
+
+    // Wire interactive stage CTA buttons
+    scenesRoot.querySelectorAll("[data-parent-action]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const act = btn.getAttribute("data-parent-action");
+        if (act === "replay") { seekTo(0, true); return; }
+        pausePlayback();
+        if (isEmbedMode && window.parent !== window) {
+          window.parent.postMessage({
+            type: "cpn-solution-explainer-action",
+            action: act,
+            id: btn.getAttribute("data-id") || spec.id,
+            pillar: btn.getAttribute("data-pillar") || spec.pillarId || spec.id
+          }, "*");
+        } else {
+          const url = act === "filter-pillar"
+            ? `index.html?open=solutions&filter=${encodeURIComponent(btn.getAttribute("data-pillar") || "")}`
+            : `index.html?open=solutions&solution=${encodeURIComponent(btn.getAttribute("data-id") || "")}`;
+          location.href = url;
+        }
+      });
+    });
+
+    // Setup narrated audio if pillar mode
+    if (spec.audio) {
+      const a = new Audio(spec.audio);
+      a.preload = "auto";
+      a.volume = player.volume;
+      a.muted = player.muted;
+      a.addEventListener("ended", () => pausePlayback());
+      player.audio = a;
+    }
+
+    document.getElementById("start-overlay").classList.remove("hidden");
+    player.currentTime = 0;
+    renderAtTime(1.6);
+    document.getElementById("time-readout").textContent = `0:00 / ${fmtTime(spec.total_duration)}`;
+    document.getElementById("scrub-fill").style.width = "0%";
+    document.getElementById("scrub-thumb").style.left = "0%";
+
+    if (autoStart) startPlayback();
+  }
+
+  function tick(now) {
+    if (player.playing && spec) {
+      if (player.useAudioClock && player.audio && !player.audio.paused && !player.audio.ended) {
+        player.currentTime = Math.min(spec.total_duration, player.audio.currentTime);
+      } else {
+        const dt = Math.min(0.1, (now - player.lastRafMs) / 1000) * player.rate;
+        player.currentTime += dt;
+      }
+      player.lastRafMs = now;
+      if (player.currentTime >= spec.total_duration) {
+        player.currentTime = spec.total_duration;
+        pausePlayback();
+      }
+      renderAtTime(player.currentTime);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Wire controls
+  fitStage();
+  window.addEventListener("resize", fitStage);
+
+  const startOv = document.getElementById("start-overlay");
+  startOv.addEventListener("click", () => { player.currentTime = 0; startPlayback(); });
+  startOv.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); player.currentTime = 0; startPlayback(); }
+  });
+
+  document.getElementById("stage").addEventListener("click", e => {
+    if (e.target.closest("#start-overlay") || e.target.closest("button")) return;
+    togglePlayback();
+  });
+
+  document.getElementById("btn-play").addEventListener("click", togglePlayback);
+  document.getElementById("btn-prev").addEventListener("click", () => jumpChapter(-1));
+  document.getElementById("btn-next").addEventListener("click", () => jumpChapter(1));
+
+  document.getElementById("btn-cc").addEventListener("click", () => {
+    player.captionsOn = !player.captionsOn;
+    document.getElementById("btn-cc").classList.toggle("toggled", player.captionsOn);
+    document.getElementById("caption-box").classList.toggle("off", !player.captionsOn);
+  });
+
+  document.getElementById("btn-vo").addEventListener("click", () => {
+    tts.enabled = !tts.enabled;
+    document.getElementById("btn-vo").classList.toggle("toggled", tts.enabled);
+    if (!tts.enabled) tts.stop();
+    else if (player.playing && spec?.mode === "outcome") { tts.lastSpokenIdx = -1; renderAtTime(player.currentTime); }
+  });
+
+  const speeds = [1.0, 1.25, 0.85];
+  let speedIdx = 0;
+  document.getElementById("btn-speed").addEventListener("click", () => {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    player.rate = speeds[speedIdx];
+    if (player.audio) player.audio.playbackRate = player.rate;
+    document.getElementById("btn-speed").textContent = `${player.rate}x`;
+  });
+
+  const volSlider = document.getElementById("vol-slider");
+  const btnMute = document.getElementById("btn-mute");
+  function syncVol() {
+    btnMute.textContent = (player.muted || player.volume === 0) ? "🔇" : "🔊";
+    if (player.audio) { player.audio.volume = player.volume; player.audio.muted = player.muted; }
+    ambient.setVolume(player.volume, player.muted);
+    if (player.muted || player.volume === 0) tts.stop();
+  }
+  btnMute.addEventListener("click", () => { player.muted = !player.muted; syncVol(); });
+  volSlider.addEventListener("input", () => {
+    player.volume = parseFloat(volSlider.value);
+    player.muted = player.volume === 0;
+    syncVol();
+  });
+
+  document.getElementById("btn-fs").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  // Scrubber
+  const scrubTrack = document.getElementById("scrub-track");
+  const scrubTip = document.getElementById("scrub-tip");
+  let scrubbing = false;
+  function timeFromX(clientX) {
+    const r = scrubTrack.getBoundingClientRect();
+    return clamp01((clientX - r.left) / r.width) * (spec?.total_duration || 1);
+  }
+  scrubTrack.addEventListener("pointerdown", e => {
+    scrubbing = true;
+    scrubTrack.setPointerCapture(e.pointerId);
+    document.getElementById("start-overlay").classList.add("hidden");
+    seekTo(timeFromX(e.clientX), false);
+  });
+  scrubTrack.addEventListener("pointermove", e => {
+    if (!spec) return;
+    const r = scrubTrack.getBoundingClientRect();
+    const frac = clamp01((e.clientX - r.left) / r.width);
+    const tHover = frac * spec.total_duration;
+    let sc = spec.scenes[spec.scenes.length - 1];
+    for (const s of spec.scenes) { if (tHover < s.end) { sc = s; break; } }
+    scrubTip.style.left = `${(frac * 100).toFixed(2)}%`;
+    scrubTip.textContent = `${fmtTime(tHover)} · ${sc.title}`;
+    if (scrubbing) seekTo(tHover, false);
+  });
+  scrubTrack.addEventListener("pointerup", () => { scrubbing = false; });
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", e => {
+    if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+    if (e.key === "Escape" && isEmbedMode) {
+      e.preventDefault();
+      pausePlayback();
+      try { window.parent.postMessage({ type: "cpn-solution-explainer-close" }, "*"); } catch (_) {}
+      return;
+    }
+    if (e.code === "Space") { e.preventDefault(); togglePlayback(); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); jumpChapter(-1); }
+    else if (e.code === "ArrowRight") { e.preventDefault(); jumpChapter(1); }
+    else if (e.key.toLowerCase() === "c") document.getElementById("btn-cc").click();
+    else if (e.key.toLowerCase() === "v" && spec?.mode === "outcome") document.getElementById("btn-vo").click();
+    else if (e.key.toLowerCase() === "m") document.getElementById("btn-mute").click();
+    else if (e.key.toLowerCase() === "f") document.getElementById("btn-fs").click();
+  });
+
+  // Accept dynamic hydrated payloads via postMessage (works cleanly even under file://)
+  window.addEventListener("message", e => {
+    if (!e.data || typeof e.data !== "object") return;
+    if (e.data.type === "cpn-solution-explainer-payload" && e.data.outcome) {
+      mountExplainer(buildOutcomeTimeline(e.data.outcome));
+    } else if (e.data.type === "cpn-solution-explainer-pause") {
+      pausePlayback();
+    }
+  });
+
+  // Initial mount
+  const initialSpec = mode === "pillar"
+    ? resolvePillarSpec(params.get("pillar") || "connectivity")
+    : resolveOutcomeSpec(params.get("id") || "branch-app-experience");
+  if (initialSpec) mountExplainer(initialSpec);
+
+  // Notify parent iframe ready
+  if (isEmbedMode && window.parent !== window) {
+    try { window.parent.postMessage({ type: "cpn-solution-explainer-ready" }, "*"); } catch (_) {}
+  }
+
+  window.__cpnExplainerPlayer = { mountExplainer, seekTo, startPlayback, pausePlayback, getSpec: () => spec };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

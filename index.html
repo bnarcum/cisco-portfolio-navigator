@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.16";
+  window.__CPN_BUILD="3.8.17";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -2155,6 +2155,7 @@
       </div>
     </div>
     <div class="sol-hud-actions">
+      <button type="button" class="sol-close sol-explainers-btn" id="sol-explainers-btn" title="Watch narrated pillar explainer videos">▶ Explainers</button>
       <button type="button" class="sol-close sol-share-btn" id="sol-share-btn" title="Copy direct link to this Business Outcome">Copy Link</button>
       <button type="button" class="sol-close" id="sol-close-btn" aria-label="Back to canvas">
         <span aria-hidden="true">←</span> Back to map
@@ -19962,7 +19963,8 @@ function parseSectionDeepLink(opts = {}){
       deal: getParam("deal"),
       view: getParam("view"),
       filter: getParam("filter"),
-      year: getParam("year")
+      year: getParam("year"),
+      explainer: getParam("explainer")
     }
   };
 }
@@ -20041,7 +20043,11 @@ async function openSectionDeepLink(sectionKey, params = {}){
         return false;
       }
     case "solutions":
-      window.__cpnSolutionsUI?.openOverlay?.(params.solution || undefined);
+      window.__cpnSolutionsUI?.openOverlay?.(params.solution || undefined, {
+        filter: params.filter || undefined,
+        explainer: params.explainer || undefined,
+        pillar: params.pillar || undefined
+      });
       return true;
     case "pqc": {
       const stepNum = params.step !== null && params.step !== undefined && params.step !== "" ? Number(params.step) : NaN;
@@ -20135,7 +20141,14 @@ function computeActiveDeepLink(){
   }
   if (document.body.classList.contains("solutions-open") || document.getElementById("solutions-ov")?.classList.contains("open")){
     const solId = typeof window.__cpnSolutionsUI?.getActiveProblemId === "function" ? window.__cpnSolutionsUI.getActiveProblemId() : null;
-    return { key: "solutions", params: solId ? { solution: solId } : {} };
+    const expSt = typeof window.__cpnSolutionsUI?.getExplainerState === "function" ? window.__cpnSolutionsUI.getExplainerState() : null;
+    const p = {};
+    if (solId) p.solution = solId;
+    if (expSt?.open) {
+      p.explainer = expSt.mode;
+      if (expSt.mode === "pillar" && expSt.pillarId) p.pillar = expSt.pillarId;
+    }
+    return { key: "solutions", params: p };
   }
   if (document.body.classList.contains("guided-open") || document.getElementById("gw-overlay")?.classList.contains("show")){
     return { key: "guided", params: {} };

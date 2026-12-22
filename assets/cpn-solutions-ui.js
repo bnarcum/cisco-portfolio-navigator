@@ -9,6 +9,12 @@
   let activeFilter = "all";
   let activeProblemId = null;
   let visibleIds = [];
+  const explainerState = {
+    open: false,
+    mode: "briefing", // "briefing" | "pillar" | "pqc"
+    pillarId: "connectivity",
+    problemId: null
+  };
 
   function api() { return window.__cpnSolutions; }
   function P() { return window.__cpnProblems; }
@@ -90,7 +96,7 @@
     return scored.slice(0, limit).map(x => x.e);
   }
 
-  function openOverlay(initialProblemId) {
+  function openOverlay(initialProblemId, opts = {}) {
     const el = ov();
     if (!el) return;
     // Close Timelines, Post-Quantum & Guided Plan if open so workspaces never stack awkwardly
@@ -103,12 +109,22 @@
     el.setAttribute("aria-hidden", "false");
     document.body.classList.add("solutions-open");
     document.getElementById("solutions-btn")?.classList.add("active");
+    if (opts.filter && ["all", "connectivity", "workplaces", "ai-dc", "resilience"].includes(opts.filter)) {
+      activeFilter = opts.filter;
+      document.querySelectorAll(".sol-fchip").forEach(c => c.classList.toggle("on", c.dataset.filter === activeFilter));
+    }
     if (initialProblemId) activeProblemId = initialProblemId;
     renderCatalog();
-    window.__cpnDeepLink?.syncUrl?.();
+    if (opts.explainer) {
+      const m = opts.explainer === "pqc" ? "pqc" : (opts.explainer === "pillar" ? "pillar" : "briefing");
+      openExplainer({ mode: m, problemId: activeProblemId, pillarId: opts.pillar || undefined });
+    } else {
+      window.__cpnDeepLink?.syncUrl?.();
+    }
   }
 
   function closeOverlay() {
+    if (explainerState.open) closeExplainer();
     const el = ov();
     if (!el || !el.classList.contains("open")) return;
     el.classList.remove("open", "mobile-detail");
@@ -116,6 +132,214 @@
     document.body.classList.remove("solutions-open");
     document.getElementById("solutions-btn")?.classList.remove("active");
     window.__cpnDeepLink?.syncUrl?.();
+  }
+
+  function setFilter(filterKey) {
+    if (!["all", "connectivity", "workplaces", "ai-dc", "resilience"].includes(filterKey)) return;
+    activeFilter = filterKey;
+    document.querySelectorAll(".sol-fchip").forEach(c => c.classList.toggle("on", c.dataset.filter === filterKey));
+    renderCatalog();
+  }
+
+  /* ── Cinema Explainer Modal (Briefing · Narrated Pillar · PQC) ──── */
+  function ensureExplainerModal() {
+    let modal = document.getElementById("sol-explainer-modal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "sol-explainer-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "sol-explainer-title");
+    modal.setAttribute("aria-hidden", "true");
+    modal.innerHTML = `
+      <div class="sol-explainer-shell">
+        <div class="sol-explainer-head">
+          <div class="sol-explainer-title-group">
+            <div class="sol-explainer-title" id="sol-explainer-title">
+              <span class="dot" id="sol-explainer-dot"></span>
+              <span id="sol-explainer-label">Cisco Solutions Explainer</span>
+            </div>
+            <div class="sol-explainer-tabs" id="sol-explainer-tabs" role="tablist"></div>
+          </div>
+          <div class="sol-explainer-head-actions">
+            <button type="button" class="sol-exp-btn" id="sol-explainer-share" title="Copy direct link to this explainer">Copy Link</button>
+            <a class="sol-exp-btn" id="sol-explainer-newtab" href="solution-explainer.html" target="_blank" rel="noopener noreferrer">Open in New Tab ↗</a>
+            <button type="button" class="sol-exp-close" id="sol-explainer-close" title="Close Explainer (Esc)">✕ Close</button>
+          </div>
+        </div>
+        <iframe id="sol-explainer-frame" class="sol-explainer-frame" title="Cisco Solutions Interactive Explainer" allow="autoplay; fullscreen" allowfullscreen src="about:blank"></iframe>
+      </div>`;
+    document.body.appendChild(modal);
+
+    document.getElementById("sol-explainer-close")?.addEventListener("click", closeExplainer);
+    modal.addEventListener("click", e => {
+      if (e.target === modal) closeExplainer();
+    });
+    document.getElementById("sol-explainer-share")?.addEventListener("click", e => {
+      const p = {};
+      if (explainerState.problemId) p.solution = explainerState.problemId;
+      p.explainer = explainerState.mode;
+      if (explainerState.mode === "pillar" && explainerState.pillarId) p.pillar = explainerState.pillarId;
+      window.__cpnDeepLink?.copy?.("solutions", p, e.currentTarget);
+    });
+    window.addEventListener("message", e => {
+      if (!e.data || typeof e.data !== "object") return;
+      if (e.data.type === "cpn-solution-explainer-close" || e.data.type === "cpn-pqc-explainer-close") {
+        if (explainerState.open) closeExplainer();
+      } else if (e.data.type === "cpn-solution-explainer-ready") {
+        if (explainerState.open && explainerState.mode === "briefing" && explainerState.problemId) {
+          pushOutcomePayloadToFrame(explainerState.problemId);
+        }
+      } else if (e.data.type === "cpn-solution-explainer-action") {
+        const act = e.data.action;
+        const targetId = e.data.id || activeProblemId;
+        closeExplainer();
+        if (act === "graph-lens" && targetId) activateGraphLens(targetId);
+        else if (act === "add-plan" && targetId) addSolutionToPlan(targetId);
+        else if (act === "simulate" && targetId) {
+          const out = api()?.getOutcome(targetId);
+          closeOverlay();
+          if (out && window.__cpnSimulator?.openForSolution) window.__cpnSimulator.openForSolution(out);
+          else window.__cpnSimulator?.open?.({ scenario: "ransomware", mode: "with" });
+        } else if (act === "filter-pillar" && e.data.pillar) {
+          setFilter(e.data.pillar);
+        }
+      }
+    });
+    return modal;
+  }
+
+  function pushOutcomePayloadToFrame(problemId) {
+    const frame = document.getElementById("sol-explainer-frame");
+    const outcome = api()?.getOutcome(problemId);
+    if (!frame || !frame.contentWindow || !outcome) return;
+    try {
+      frame.contentWindow.postMessage({
+        type: "cpn-solution-explainer-payload",
+        outcome: JSON.parse(JSON.stringify(outcome))
+      }, "*");
+    } catch (_) {}
+  }
+
+  function renderExplainerTabs() {
+    const tabsEl = document.getElementById("sol-explainer-tabs");
+    if (!tabsEl) return;
+    const info = api()?.getExplainerInfo?.(explainerState.problemId || activeProblemId);
+    const pillarMeta = (api()?.PILLAR_EXPLAINERS || {})[explainerState.pillarId] || info?.pillar || { id: "connectivity", label: "Connectivity" };
+    const tabs = [];
+    if (explainerState.problemId || activeProblemId) {
+      tabs.push({ key: "briefing", label: "✦ Outcome Briefing (0:45)" });
+    }
+    tabs.push({ key: "pillar", label: `🎙 ${pillarMeta.label} Narrated (${pillarMeta.duration || "~1:05"})` });
+    if (info?.featured?.key === "pqc") {
+      tabs.push({ key: "pqc", label: "⚛ 3-min PQC Explainer" });
+    }
+    tabsEl.innerHTML = tabs.map(t => `
+      <button type="button" role="tab" class="sol-exp-tab${explainerState.mode === t.key ? " active" : ""}" data-exp-tab="${t.key}" aria-selected="${explainerState.mode === t.key ? "true" : "false"}">${escapeHtml(t.label)}</button>`).join("");
+    tabsEl.querySelectorAll("[data-exp-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.getAttribute("data-exp-tab");
+        openExplainer({ mode: nextMode, problemId: explainerState.problemId || activeProblemId, pillarId: explainerState.pillarId, autoplay: true });
+      });
+    });
+  }
+
+  function openExplainer(opts = {}) {
+    const modal = ensureExplainerModal();
+    const frame = document.getElementById("sol-explainer-frame");
+    const v = encodeURIComponent(window.__CPN_BUILD || "1");
+
+    const problemId = opts.problemId || activeProblemId;
+    const o = problemId ? api()?.getOutcome(problemId) : null;
+    const pillarId = opts.pillarId || (o && PILLAR_META[o.pillar] ? o.pillar : (activeFilter !== "all" ? activeFilter : "connectivity"));
+    const mode = opts.mode || "briefing";
+    const auto = opts.autoplay ? "&autoplay=1" : "";
+
+    explainerState.open = true;
+    explainerState.mode = mode;
+    explainerState.problemId = problemId;
+    explainerState.pillarId = pillarId;
+
+    const pm = PILLAR_META[pillarId] || PILLAR_META.connectivity;
+    const pExp = (api()?.PILLAR_EXPLAINERS || {})[pillarId];
+    const dot = document.getElementById("sol-explainer-dot");
+    const lbl = document.getElementById("sol-explainer-label");
+    const newTab = document.getElementById("sol-explainer-newtab");
+
+    let embedUrl = "";
+    let standaloneUrl = "";
+    if (mode === "pqc") {
+      embedUrl = `pqc-explainer.html?embed=1&v=${v}`;
+      standaloneUrl = `pqc-explainer.html`;
+      if (dot) { dot.style.background = "#02c8ff"; dot.style.boxShadow = "0 0 10px #02c8ff"; }
+      if (lbl) lbl.textContent = "Cisco Post-Quantum Cryptography — 3-min Interactive Explainer";
+    } else if (mode === "pillar") {
+      embedUrl = `solution-explainer.html?mode=pillar&pillar=${encodeURIComponent(pillarId)}&embed=1${auto}&v=${v}`;
+      standaloneUrl = `solution-explainer.html?mode=pillar&pillar=${encodeURIComponent(pillarId)}`;
+      if (dot) { dot.style.background = pm.color; dot.style.boxShadow = `0 0 10px ${pm.color}`; }
+      if (lbl) lbl.textContent = `${pExp?.title || pm.label} — Narrated Pillar Explainer`;
+    } else {
+      const pid = problemId || "branch-app-experience";
+      embedUrl = `solution-explainer.html?mode=outcome&id=${encodeURIComponent(pid)}&embed=1${auto}&v=${v}`;
+      standaloneUrl = `solution-explainer.html?mode=outcome&id=${encodeURIComponent(pid)}`;
+      if (dot) { dot.style.background = pm.color; dot.style.boxShadow = `0 0 10px ${pm.color}`; }
+      if (lbl) lbl.textContent = o ? `Solution Briefing · ${o.outcome}` : "Cisco Solution Briefing";
+    }
+
+    if (newTab) newTab.href = standaloneUrl;
+    renderExplainerTabs();
+
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    if (frame) {
+      frame.onload = () => {
+        if (explainerState.open && explainerState.mode === "briefing" && explainerState.problemId) {
+          pushOutcomePayloadToFrame(explainerState.problemId);
+        }
+      };
+      frame.src = embedUrl;
+    }
+    window.__cpnDeepLink?.syncUrl?.();
+  }
+
+  function closeExplainer() {
+    if (!explainerState.open) return;
+    explainerState.open = false;
+    const modal = document.getElementById("sol-explainer-modal");
+    const frame = document.getElementById("sol-explainer-frame");
+    if (modal) {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+    if (frame) {
+      try { frame.contentWindow?.postMessage({ type: "cpn-solution-explainer-pause" }, "*"); } catch (_) {}
+      frame.src = "about:blank";
+    }
+    window.__cpnDeepLink?.syncUrl?.();
+  }
+
+  function pillarExplainerRibbonHtml(activePillarKey) {
+    const map = api()?.PILLAR_EXPLAINERS || {};
+    const order = ["connectivity", "workplaces", "ai-dc", "resilience"];
+    const chips = order.map(k => {
+      const p = map[k];
+      if (!p) return "";
+      const isCur = k === activePillarKey;
+      return `
+        <button type="button" class="sol-pvid-chip${isCur ? " active" : ""}" data-open-pillar-explainer="${escapeHtml(k)}" style="--pvid-accent:${p.color}" title="Watch narrated ${escapeHtml(p.label)} pillar explainer (${escapeHtml(p.duration)})">
+          <span class="sol-pvid-play" aria-hidden="true">▶</span>
+          <span class="sol-pvid-name">${escapeHtml(p.label)}</span>
+          <span class="sol-pvid-dur">${escapeHtml(p.duration)}</span>
+        </button>`;
+    }).join("");
+    return `
+      <div class="sol-pvid-ribbon" aria-label="Narrated Pillar Explainer Videos">
+        <div class="sol-pvid-lbl">
+          <span class="sol-pvid-badge">NARRATED EXPLAINERS</span>
+          <span class="sol-pvid-sub">Studio pillar briefings</span>
+        </div>
+        <div class="sol-pvid-list">${chips}</div>
+      </div>`;
   }
 
   function selectOutcome(problemId, opts = {}) {
@@ -319,9 +543,17 @@
       : `<div class="sol-ctx-body">Browse all 36 Cisco dCloud Instant &amp; Scheduled labs in Resources.</div>`;
 
     const allInPlan = o.familyIds.every(fid => isInAccountStack(fid));
+    const expInfo = api()?.getExplainerInfo?.(o.id);
+    const hasPqc = expInfo?.featured?.key === "pqc";
+    const pmColor = (PILLAR_META[pillarKey] || PILLAR_META.connectivity).color;
+    const pTitle = expInfo?.pillar?.title || o.pillarLabel;
+    const pDur = expInfo?.pillar?.duration || "~1:05";
+    const miniTiers = o.layers.slice(0, 3).map(l => `<span class="sol-poster-bar"></span>`).join("");
 
     root.innerHTML = `
       <button type="button" class="sol-mobile-back" id="sol-mobile-back">← All outcomes</button>
+
+      ${pillarExplainerRibbonHtml(pillarKey)}
 
       <section class="sol-hero" data-pillar="${escapeHtml(pillarKey)}">
         <div class="sol-hero-top">
@@ -331,6 +563,8 @@
             ${o.bundleName ? `<span class="sol-pkg-pill">${escapeHtml(o.bundleName)}</span>` : ""}
           </div>
           <div class="sol-hero-actions">
+            ${hasPqc ? `<button type="button" class="sol-act explainer" data-action="watch-pqc" title="Watch the 3-minute narrated Cisco PQC Explainer">▶ 3-min PQC Explainer</button>` : ""}
+            <button type="button" class="sol-act explainer${hasPqc ? " subtle" : ""}" data-action="watch-briefing" title="Play 45-second animated interactive briefing for this outcome">▶ Watch Briefing</button>
             <button type="button" class="sol-act primary" data-action="graph-lens">Show on live graph →</button>
             <button type="button" class="sol-act secondary" data-action="simulate-outcome">▶ Simulate Live</button>
             <button type="button" class="sol-act secondary" data-action="launch-ds">Design Studio 3D →</button>
@@ -341,6 +575,30 @@
         <h3 class="sol-hero-title">${escapeHtml(o.outcome)}</h3>
         <p class="compose-quote">Customer symptom: <em>"${escapeHtml(stripOuterQuotes(o.symptom))}"</em></p>
         ${proofHtml}
+      </section>
+
+      <section class="sol-cinema-strip" style="--cinema-accent:${pmColor}" aria-label="Interactive Explainer Video">
+        <button type="button" class="sol-cinema-poster" data-action="${hasPqc ? "watch-pqc" : "watch-briefing"}" aria-label="Play interactive explainer">
+          <div class="sol-poster-chrome">
+            <span class="sol-poster-tag">${hasPqc ? "NARRATED · 3:28" : "INTERACTIVE · 0:45"}</span>
+            <span class="sol-poster-chapters">${hasPqc ? "7 SCENES" : "5 CHAPTERS"}</span>
+          </div>
+          <div class="sol-poster-play" aria-hidden="true"><span>▶</span></div>
+          <div class="sol-poster-bars" aria-hidden="true">${miniTiers}</div>
+        </button>
+        <div class="sol-cinema-copy">
+          <div class="sol-cinema-kicker">${hasPqc ? "FEATURED NARRATED EXPLAINER + BRIEFING" : "ANIMATED SOLUTION BRIEFING & PILLAR VIDEO"}</div>
+          <div class="sol-cinema-title">${hasPqc ? "AI Just Stress-Tested PQC — Don't Pause. Accelerate." : `${escapeHtml(o.pillarLabel)}: Symptom → Proof → Architecture`}</div>
+          <div class="sol-cinema-desc">${hasPqc
+            ? "Watch the full 3-minute narrated Cisco PQC motion-graphics explainer, or play a 45-second interactive architecture briefing for this outcome."
+            : `Launch a 45-second motion-graphics walkthrough of this outcome (with NetOps / CIO / CISO pitch views) or watch the studio-narrated ${escapeHtml(pTitle)} pillar explainer.`
+          }</div>
+          <div class="sol-cinema-btns">
+            ${hasPqc ? `<button type="button" class="sol-cbtn primary" data-action="watch-pqc">▶ Play 3-min PQC Explainer</button>` : ""}
+            <button type="button" class="sol-cbtn${hasPqc ? "" : " primary"}" data-action="watch-briefing">✦ Play Outcome Briefing · 0:45</button>
+            <button type="button" class="sol-cbtn" data-open-pillar-explainer="${escapeHtml(pillarKey)}">🎙 ${escapeHtml(o.pillarLabel)} Narrated · ${escapeHtml(pDur)}</button>
+          </div>
+        </div>
       </section>
 
       <section>
@@ -375,6 +633,25 @@
 
     document.getElementById("sol-mobile-back")?.addEventListener("click", () => {
       ov()?.classList.remove("mobile-detail");
+    });
+
+    root.querySelectorAll('[data-action="watch-briefing"]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        openExplainer({ mode: "briefing", problemId: o.id, pillarId: pillarKey, autoplay: true });
+      });
+    });
+
+    root.querySelectorAll('[data-action="watch-pqc"]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        openExplainer({ mode: "pqc", problemId: o.id, pillarId: pillarKey });
+      });
+    });
+
+    root.querySelectorAll("[data-open-pillar-explainer]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const pk = btn.getAttribute("data-open-pillar-explainer");
+        openExplainer({ mode: "pillar", problemId: o.id, pillarId: pk, autoplay: true });
+      });
     });
 
     root.querySelectorAll("[data-inspect-family]").forEach(btn => {
@@ -466,6 +743,11 @@
       else openOverlay();
     });
     document.getElementById("sol-close-btn")?.addEventListener("click", closeOverlay);
+    document.getElementById("sol-explainers-btn")?.addEventListener("click", () => {
+      const o = activeProblemId ? api()?.getOutcome(activeProblemId) : null;
+      const pk = (o && PILLAR_META[o.pillar]) ? o.pillar : (activeFilter !== "all" ? activeFilter : "connectivity");
+      openExplainer({ mode: "pillar", problemId: activeProblemId, pillarId: pk, autoplay: true });
+    });
     document.getElementById("sol-share-btn")?.addEventListener("click", (e) => {
       window.__cpnDeepLink?.copy?.("solutions", activeProblemId ? { solution: activeProblemId } : {}, e.currentTarget);
     });
@@ -492,9 +774,11 @@
     document.addEventListener("keydown", e => {
       if (!ov()?.classList.contains("open")) return;
       if (e.key === "Escape") {
+        if (explainerState.open) { closeExplainer(); return; }
         closeOverlay();
         return;
       }
+      if (explainerState.open) return;
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if ((e.key === "ArrowDown" || e.key === "ArrowUp") && visibleIds.length) {
@@ -517,8 +801,13 @@
     init,
     openOverlay,
     closeOverlay,
+    setFilter,
     renderDetail,
     activateGraphLens,
+    openExplainer,
+    closeExplainer,
+    isExplainerOpen: () => explainerState.open,
+    getExplainerState: () => ({ ...explainerState }),
     getActiveProblemId: () => activeProblemId,
     refreshActive: () => { if (activeProblemId) renderDetail(activeProblemId); }
   };

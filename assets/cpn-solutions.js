@@ -20,6 +20,67 @@
     resilience: { id: "resilience", label: "Resilience & ops" }
   };
 
+  const PILLAR_EXPLAINERS = {
+    connectivity: {
+      id: "connectivity",
+      label: "Connectivity",
+      title: "Intelligent Connectivity",
+      subtitle: "Branch, Campus & Agentic Traffic Scale",
+      duration: "1:16",
+      color: "#02c8ff"
+    },
+    workplaces: {
+      id: "workplaces",
+      label: "Workplaces",
+      title: "Future-Proofed Workplaces",
+      subtitle: "Wireless, Hybrid Meetings & AI CX",
+      duration: "1:13",
+      color: "#2dce5c"
+    },
+    "ai-dc": {
+      id: "ai-dc",
+      label: "AI & Data Center",
+      title: "AI-Ready Data Centers",
+      subtitle: "Lossless Fabrics, Compute & Cost Clarity",
+      duration: "1:18",
+      color: "#5b8cff"
+    },
+    resilience: {
+      id: "resilience",
+      label: "Resilience & Ops",
+      title: "Digital Resilience & Ops",
+      subtitle: "Zero Trust, Agentic SOC & Quantum Agility",
+      duration: "1:24",
+      color: "#ff9000"
+    }
+  };
+
+  function getExplainerInfo(problemId) {
+    const P = problemsApi();
+    const p = P && P.getProblem ? P.getProblem(problemId) : null;
+    const pillarId = (p && p.pillar && PILLAR_EXPLAINERS[p.pillar]) ? p.pillar : "connectivity";
+    const pillarMeta = PILLAR_EXPLAINERS[pillarId];
+    const hasPqcVideo = p && p.id === "pqc-readiness";
+    return {
+      problemId: p ? p.id : null,
+      pillarId,
+      pillar: pillarMeta,
+      briefing: p ? {
+        title: p.outcome,
+        duration: "0:45",
+        chapters: 5,
+        url: `solution-explainer.html?mode=outcome&id=${encodeURIComponent(p.id)}`
+      } : null,
+      featured: hasPqcVideo ? {
+        key: "pqc",
+        title: "AI Just Stress-Tested PQC — Don't Pause. Accelerate.",
+        shortLabel: "3-min PQC Explainer",
+        duration: "3:28",
+        url: "pqc-explainer.html"
+      } : null
+    };
+  }
+
   function problemsApi() {
     return window.__cpnProblems;
   }
@@ -164,8 +225,10 @@
   window.__cpnSolutions = {
     LAYER_BY_CAT,
     PILLAR_FILTER,
+    PILLAR_EXPLAINERS,
     listOutcomes,
     getOutcome,
+    getExplainerInfo,
     validFamilyIds,
     coreFamilySet,
     hubFamilyId,
