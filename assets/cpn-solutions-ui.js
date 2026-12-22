@@ -228,9 +228,9 @@
     const pillarMeta = (api()?.PILLAR_EXPLAINERS || {})[explainerState.pillarId] || info?.pillar || { id: "connectivity", label: "Connectivity" };
     const tabs = [];
     if (explainerState.problemId || activeProblemId) {
-      tabs.push({ key: "briefing", label: "✦ Outcome Briefing (0:45)" });
+      tabs.push({ key: "briefing", label: "🎙 Outcome Explainer (~1:05)" });
     }
-    tabs.push({ key: "pillar", label: `🎙 ${pillarMeta.label} Narrated (${pillarMeta.duration || "~1:05"})` });
+    tabs.push({ key: "pillar", label: `🎬 ${pillarMeta.label} Pillar (${pillarMeta.duration || "1:15"})` });
     if (info?.featured?.key === "pqc") {
       tabs.push({ key: "pqc", label: "⚛ 3-min PQC Explainer" });
     }
@@ -239,7 +239,7 @@
     tabsEl.querySelectorAll("[data-exp-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
         const nextMode = btn.getAttribute("data-exp-tab");
-        openExplainer({ mode: nextMode, problemId: explainerState.problemId || activeProblemId, pillarId: explainerState.pillarId, autoplay: true });
+        openExplainer({ mode: nextMode, problemId: explainerState.problemId || activeProblemId, pillarId: explainerState.pillarId });
       });
     });
   }
@@ -253,7 +253,6 @@
     const o = problemId ? api()?.getOutcome(problemId) : null;
     const pillarId = opts.pillarId || (o && PILLAR_META[o.pillar] ? o.pillar : (activeFilter !== "all" ? activeFilter : "connectivity"));
     const mode = opts.mode || "briefing";
-    const auto = opts.autoplay ? "&autoplay=1" : "";
 
     explainerState.open = true;
     explainerState.mode = mode;
@@ -274,16 +273,16 @@
       if (dot) { dot.style.background = "#02c8ff"; dot.style.boxShadow = "0 0 10px #02c8ff"; }
       if (lbl) lbl.textContent = "Cisco Post-Quantum Cryptography — 3-min Interactive Explainer";
     } else if (mode === "pillar") {
-      embedUrl = `solution-explainer.html?mode=pillar&pillar=${encodeURIComponent(pillarId)}&embed=1${auto}&v=${v}`;
+      embedUrl = `solution-explainer.html?mode=pillar&pillar=${encodeURIComponent(pillarId)}&embed=1&v=${v}`;
       standaloneUrl = `solution-explainer.html?mode=pillar&pillar=${encodeURIComponent(pillarId)}`;
       if (dot) { dot.style.background = pm.color; dot.style.boxShadow = `0 0 10px ${pm.color}`; }
       if (lbl) lbl.textContent = `${pExp?.title || pm.label} — Narrated Pillar Explainer`;
     } else {
       const pid = problemId || "branch-app-experience";
-      embedUrl = `solution-explainer.html?mode=outcome&id=${encodeURIComponent(pid)}&embed=1${auto}&v=${v}`;
+      embedUrl = `solution-explainer.html?mode=outcome&id=${encodeURIComponent(pid)}&embed=1&v=${v}`;
       standaloneUrl = `solution-explainer.html?mode=outcome&id=${encodeURIComponent(pid)}`;
       if (dot) { dot.style.background = pm.color; dot.style.boxShadow = `0 0 10px ${pm.color}`; }
-      if (lbl) lbl.textContent = o ? `Solution Briefing · ${o.outcome}` : "Cisco Solution Briefing";
+      if (lbl) lbl.textContent = o ? `Narrated Explainer · ${o.outcome}` : "Cisco Narrated Solution Explainer";
     }
 
     if (newTab) newTab.href = standaloneUrl;
@@ -578,25 +577,25 @@
       </section>
 
       <section class="sol-cinema-strip" style="--cinema-accent:${pmColor}" aria-label="Interactive Explainer Video">
-        <button type="button" class="sol-cinema-poster" data-action="${hasPqc ? "watch-pqc" : "watch-briefing"}" aria-label="Play interactive explainer">
+        <button type="button" class="sol-cinema-poster" data-action="${hasPqc ? "watch-pqc" : "watch-briefing"}" aria-label="Play narrated explainer">
           <div class="sol-poster-chrome">
-            <span class="sol-poster-tag">${hasPqc ? "NARRATED · 3:28" : "INTERACTIVE · 0:45"}</span>
-            <span class="sol-poster-chapters">${hasPqc ? "7 SCENES" : "5 CHAPTERS"}</span>
+            <span class="sol-poster-tag">${hasPqc ? "NARRATED · 3:28" : "NARRATED · ~1:05"}</span>
+            <span class="sol-poster-chapters">${hasPqc ? "7 SCENES" : "4 CHAPTERS"}</span>
           </div>
           <div class="sol-poster-play" aria-hidden="true"><span>▶</span></div>
           <div class="sol-poster-bars" aria-hidden="true">${miniTiers}</div>
         </button>
         <div class="sol-cinema-copy">
-          <div class="sol-cinema-kicker">${hasPqc ? "FEATURED NARRATED EXPLAINER + BRIEFING" : "ANIMATED SOLUTION BRIEFING & PILLAR VIDEO"}</div>
-          <div class="sol-cinema-title">${hasPqc ? "AI Just Stress-Tested PQC — Don't Pause. Accelerate." : `${escapeHtml(o.pillarLabel)}: Symptom → Proof → Architecture`}</div>
+          <div class="sol-cinema-kicker">${hasPqc ? "FEATURED NARRATED EXPLAINER + BRIEFING" : "STUDIO-NARRATED SOLUTION EXPLAINER & PILLAR VIDEO"}</div>
+          <div class="sol-cinema-title">${hasPqc ? "AI Just Stress-Tested PQC — Don't Pause. Accelerate." : `${escapeHtml(o.pillarLabel)}: Symptom → Transformation → Architecture`}</div>
           <div class="sol-cinema-desc">${hasPqc
-            ? "Watch the full 3-minute narrated Cisco PQC motion-graphics explainer, or play a 45-second interactive architecture briefing for this outcome."
-            : `Launch a 45-second motion-graphics walkthrough of this outcome (with NetOps / CIO / CISO pitch views) or watch the studio-narrated ${escapeHtml(pTitle)} pillar explainer.`
+            ? "Watch the full 3-minute narrated Cisco PQC motion-graphics explainer, or play the studio-narrated outcome briefing."
+            : `Play a studio-narrated motion-graphics walkthrough of this exact outcome (with NetOps / CIO / CISO framing) or watch the full ${escapeHtml(pTitle)} pillar explainer.`
           }</div>
           <div class="sol-cinema-btns">
             ${hasPqc ? `<button type="button" class="sol-cbtn primary" data-action="watch-pqc">▶ Play 3-min PQC Explainer</button>` : ""}
-            <button type="button" class="sol-cbtn${hasPqc ? "" : " primary"}" data-action="watch-briefing">✦ Play Outcome Briefing · 0:45</button>
-            <button type="button" class="sol-cbtn" data-open-pillar-explainer="${escapeHtml(pillarKey)}">🎙 ${escapeHtml(o.pillarLabel)} Narrated · ${escapeHtml(pDur)}</button>
+            <button type="button" class="sol-cbtn${hasPqc ? "" : " primary"}" data-action="watch-briefing">🎙 Play Outcome Explainer</button>
+            <button type="button" class="sol-cbtn" data-open-pillar-explainer="${escapeHtml(pillarKey)}">🎬 ${escapeHtml(o.pillarLabel)} Pillar · ${escapeHtml(pDur)}</button>
           </div>
         </div>
       </section>
@@ -637,7 +636,7 @@
 
     root.querySelectorAll('[data-action="watch-briefing"]').forEach(btn => {
       btn.addEventListener("click", () => {
-        openExplainer({ mode: "briefing", problemId: o.id, pillarId: pillarKey, autoplay: true });
+        openExplainer({ mode: "briefing", problemId: o.id, pillarId: pillarKey });
       });
     });
 
@@ -650,7 +649,7 @@
     root.querySelectorAll("[data-open-pillar-explainer]").forEach(btn => {
       btn.addEventListener("click", () => {
         const pk = btn.getAttribute("data-open-pillar-explainer");
-        openExplainer({ mode: "pillar", problemId: o.id, pillarId: pk, autoplay: true });
+        openExplainer({ mode: "pillar", problemId: o.id, pillarId: pk });
       });
     });
 
@@ -746,7 +745,7 @@
     document.getElementById("sol-explainers-btn")?.addEventListener("click", () => {
       const o = activeProblemId ? api()?.getOutcome(activeProblemId) : null;
       const pk = (o && PILLAR_META[o.pillar]) ? o.pillar : (activeFilter !== "all" ? activeFilter : "connectivity");
-      openExplainer({ mode: "pillar", problemId: activeProblemId, pillarId: pk, autoplay: true });
+      openExplainer({ mode: "pillar", problemId: activeProblemId, pillarId: pk });
     });
     document.getElementById("sol-share-btn")?.addEventListener("click", (e) => {
       window.__cpnDeepLink?.copy?.("solutions", activeProblemId ? { solution: activeProblemId } : {}, e.currentTarget);

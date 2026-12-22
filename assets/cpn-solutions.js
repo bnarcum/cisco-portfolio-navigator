@@ -67,8 +67,9 @@
       pillar: pillarMeta,
       briefing: p ? {
         title: p.outcome,
-        duration: "0:45",
-        chapters: 5,
+        duration: "~1:05",
+        chapters: 4,
+        narrated: true,
         url: `solution-explainer.html?mode=outcome&id=${encodeURIComponent(p.id)}`
       } : null,
       featured: hasPqcVideo ? {

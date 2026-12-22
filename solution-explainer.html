@@ -8,12 +8,12 @@
   :root {
     --bg: #07182D;
     --bg-deep: #040E1C;
-    --bg-card: rgba(12, 34, 62, 0.80);
+    --bg-card: rgba(12, 34, 62, 0.82);
     --bg-card-strong: rgba(14, 41, 74, 0.94);
     --border-subtle: rgba(180, 220, 255, 0.14);
     --text-primary: #FFFFFF;
-    --text-secondary: #B9C4D2;
-    --text-tertiary: #6C7D92;
+    --text-secondary: #B9C6D6;
+    --text-tertiary: #6C7F96;
     --cyan: #02C8FF;
     --blue: #0A60FF;
     --magenta: #FF007F;
@@ -59,19 +59,16 @@
     padding: 14px 18px 6px;
   }
   body.embed-mode #stage-viewport { padding: 8px 12px 4px; }
-  body.embed-mode #control-dock { padding: 6px 14px 10px; gap: 7px; }
+  body.embed-mode #control-dock { padding: 6px 14px 10px; gap: 6px; }
   body.embed-mode .kbd-hint,
   body.embed-mode #back-nav-link { display: none; }
 
   #stage-scaler {
     position: relative;
     flex: 0 0 auto;
-    width: 1920px;
-    height: 1080px;
     border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(2, 200, 255, 0.2);
-    transform-origin: center center;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(2, 200, 255, 0.22);
     background: var(--bg);
   }
 
@@ -82,6 +79,7 @@
     overflow: hidden;
     background: var(--bg);
     cursor: pointer;
+    transform-origin: top left;
   }
 
   /* Atmospheric Cisco Dark Canvas */
@@ -89,9 +87,9 @@
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(1150px 760px at 14% 12%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 64%),
-      radial-gradient(960px 680px at 88% 84%, color-mix(in srgb, var(--accent2) 15%, transparent), transparent 66%),
-      radial-gradient(700px 480px at 50% 50%, rgba(10, 96, 255, 0.08), transparent 72%),
+      radial-gradient(1200px 780px at 12% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 64%),
+      radial-gradient(960px 680px at 88% 86%, color-mix(in srgb, var(--accent2) 15%, transparent), transparent 66%),
+      radial-gradient(760px 500px at 52% 48%, rgba(10, 96, 255, 0.09), transparent 72%),
       linear-gradient(160deg, #061427 0%, #07182D 52%, #051120 100%);
     pointer-events: none;
   }
@@ -99,11 +97,17 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(180, 220, 255, 0.038) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(180, 220, 255, 0.038) 1px, transparent 1px);
+      linear-gradient(rgba(180, 220, 255, 0.036) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(180, 220, 255, 0.036) 1px, transparent 1px);
     background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 32%, transparent 100%);
+    mask-image: radial-gradient(ellipse 86% 80% at 50% 50%, #000 32%, transparent 100%);
     pointer-events: none;
+  }
+  .bg-constellation {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.42;
   }
   .bg-top-accent {
     position: absolute;
@@ -116,7 +120,7 @@
   /* Stage Persistent Header */
   .stage-hud {
     position: absolute;
-    top: 34px; left: 68px; right: 68px;
+    top: 32px; left: 68px; right: 68px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -145,21 +149,18 @@
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.92);
   }
-  .hud-sep {
-    width: 1px; height: 22px;
-    background: rgba(255, 255, 255, 0.2);
-  }
+  .hud-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.22); }
   .hud-chapter-pill {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     padding: 8px 18px;
     border-radius: 999px;
-    background: rgba(8, 25, 48, 0.78);
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    font-size: 16px;
+    background: rgba(8, 25, 48, 0.82);
+    border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -171,178 +172,291 @@
     background: var(--accent);
     box-shadow: 0 0 12px var(--accent);
   }
-  .hud-right {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
+  .hud-right { display: flex; align-items: center; gap: 18px; }
   .hud-eq {
     display: inline-flex;
     align-items: flex-end;
     gap: 4px;
     height: 22px;
-    opacity: 0.35;
+    opacity: 0.3;
     transition: opacity 0.25s;
   }
-  .hud-eq.active { opacity: 0.95; }
+  .hud-eq.active { opacity: 0.96; }
   .hud-eq span {
     width: 4px;
-    height: 6px;
+    height: 5px;
     border-radius: 3px;
     background: var(--accent);
-    transition: height 0.08s linear;
   }
-  .hud-steps {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .hud-steps { display: flex; align-items: center; gap: 10px; }
   .hud-step-dot {
-    width: 28px;
-    height: 6px;
+    width: 28px; height: 6px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.16);
-    transition: background 0.3s, width 0.3s;
+    transition: background 0.25s, width 0.25s;
   }
   .hud-step-dot.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
   .hud-step-dot.active {
     width: 48px;
     background: var(--accent);
-    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 72%, transparent);
   }
 
-  /* Scene Canvas Container */
-  #scenes-root {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-  }
+  /* Scenes */
+  #scenes-root { position: absolute; inset: 0; z-index: 10; }
   .scene {
     position: absolute;
     inset: 0;
-    padding: 118px 88px 132px;
+    padding: 112px 84px 142px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    will-change: opacity, transform;
+    will-change: opacity;
   }
-  .scene.visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  .scene.visible { opacity: 1; pointer-events: auto; }
 
-  /* Typography & Reusable Motion Cards */
   .eyebrow {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--accent);
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     display: inline-flex;
     align-items: center;
     gap: 12px;
   }
-  .eyebrow-bar {
-    width: 36px;
-    height: 4px;
-    border-radius: 4px;
-    background: var(--brand-gradient);
-  }
+  .eyebrow-bar { width: 38px; height: 4px; border-radius: 4px; background: var(--brand-gradient); }
   .hero-title {
-    font-size: 86px;
+    font-size: 82px;
     font-weight: 800;
-    line-height: 1.06;
+    line-height: 1.07;
     letter-spacing: -0.03em;
     color: #FFFFFF;
-    max-width: 1460px;
   }
-  .hero-title.medium {
-    font-size: 66px;
-    line-height: 1.1;
-  }
+  .hero-title.medium { font-size: 62px; line-height: 1.12; }
   .hero-sub {
-    margin-top: 26px;
-    font-size: 32px;
-    font-weight: 400;
+    margin-top: 22px;
+    font-size: 30px;
     line-height: 1.42;
     color: var(--text-secondary);
-    max-width: 1320px;
+    max-width: 1260px;
+  }
+  .sec-h {
+    font-size: 54px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: #FFFFFF;
+    margin-bottom: 30px;
+  }
+
+  /* Outcome Scene 0: Two-Column Split with Bespoke Radar Telemetry */
+  .hook-split {
+    display: grid;
+    grid-template-columns: 1.32fr 0.68fr;
+    gap: 48px;
+    align-items: center;
+    width: 100%;
   }
   .hero-quote {
-    margin-top: 28px;
-    padding: 28px 36px;
+    margin-top: 26px;
+    padding: 28px 34px;
     border-radius: 20px;
-    background: rgba(11, 31, 58, 0.78);
+    background: rgba(11, 31, 58, 0.84);
     border: 1px solid rgba(180, 220, 255, 0.18);
-    border-left: 6px solid var(--accent);
-    font-size: 38px;
+    border-left: 6px solid var(--magenta);
+    font-size: 34px;
     font-weight: 500;
     line-height: 1.38;
     color: #F4F9FF;
-    max-width: 1480px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
   }
-  .pill-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 34px;
+  .hero-quote-lbl {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #FF6EB4;
+    margin-bottom: 10px;
   }
+  .telemetry-card {
+    padding: 30px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, rgba(14, 38, 70, 0.88), rgba(7, 22, 42, 0.94));
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.44);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .telemetry-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .tstat {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(5, 16, 33, 0.82);
+    border: 1px solid rgba(180, 220, 255, 0.14);
+    text-align: center;
+  }
+  .tstat-val {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.05;
+  }
+  .tstat-lbl {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+  }
+  .tstat-metric {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 12%, rgba(5, 16, 33, 0.88));
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    text-align: center;
+  }
+  .tstat-metric-k { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .tstat-metric-v { margin-top: 6px; font-size: 20px; font-weight: 700; color: #FFFFFF; line-height: 1.3; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
   .meta-pill {
-    padding: 12px 22px;
+    padding: 11px 20px;
     border-radius: 999px;
     background: rgba(12, 36, 66, 0.86);
     border: 1px solid color-mix(in srgb, var(--accent) 44%, transparent);
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 700;
     color: #EBF7FF;
     display: inline-flex;
     align-items: center;
     gap: 10px;
   }
-  .meta-pill .dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: var(--accent);
-  }
+  .meta-pill .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 
-  /* Wave Graphic */
-  .wave-wrap {
-    margin-top: 44px;
-    width: 100%;
-    max-width: 1580px;
-    height: 120px;
-    position: relative;
-  }
-
-  /* Section Title */
-  .sec-h {
-    font-size: 56px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.12;
-    color: #FFFFFF;
-    margin-bottom: 34px;
-  }
-  .sec-sub {
-    font-size: 26px;
-    color: var(--text-secondary);
-    margin-top: -18px;
-    margin-bottom: 34px;
-  }
-
-  /* Challenge Grid (3 columns) */
-  .card-grid-3 {
+  /* Before -> After Split with Energy Bridge SVG */
+  .ba-stage {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
+    grid-template-columns: 1fr 168px 1fr;
+    align-items: stretch;
+    gap: 12px;
     width: 100%;
   }
+  .ba-panel {
+    padding: 42px 40px;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ba-panel.before {
+    background: linear-gradient(155deg, rgba(255, 0, 127, 0.15), rgba(14, 24, 44, 0.90));
+    border: 1px solid rgba(255, 0, 127, 0.44);
+  }
+  .ba-panel.after {
+    background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 20%, transparent), rgba(10, 32, 60, 0.94));
+    border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
+    box-shadow: 0 24px 70px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .ba-label {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ba-panel.before .ba-label { color: #FF6EB4; }
+  .ba-panel.after .ba-label { color: var(--accent); }
+  .ba-copy { font-size: 36px; font-weight: 700; line-height: 1.32; color: #FFFFFF; }
+  .ba-meter {
+    margin-top: auto;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .ba-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    width: 0%;
+  }
+  .ba-panel.before .ba-meter-fill { background: linear-gradient(90deg, #FF007F, #FF9000); }
+  .ba-panel.after .ba-meter-fill { background: linear-gradient(90deg, var(--accent), #2DCE5C); }
+  .ba-bridge { display: flex; align-items: center; justify-content: center; }
+
+  /* Architecture Stage with Animated Packet Flow Spine */
+  .arch-wrap {
+    position: relative;
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    gap: 20px;
+    width: 100%;
+    align-items: stretch;
+  }
+  .arch-spine { position: relative; width: 54px; }
+  .arch-stack { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+  .arch-tier {
+    position: relative;
+    padding: 22px 30px;
+    border-radius: 20px;
+    background: var(--bg-card-strong);
+    border: 1px solid rgba(180, 220, 255, 0.16);
+    border-left: 7px solid var(--tier-color, var(--accent));
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.34);
+  }
+  .arch-tier.lit {
+    border-color: color-mix(in srgb, var(--tier-color, var(--accent)) 62%, transparent);
+    box-shadow: 0 18px 50px color-mix(in srgb, var(--tier-color, var(--accent)) 22%, transparent);
+  }
+  .arch-tier-lbl { width: 310px; flex-shrink: 0; }
+  .arch-tier-step {
+    font-size: 14px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--tier-color, var(--accent)); margin-bottom: 4px;
+  }
+  .arch-tier-name { font-size: 25px; font-weight: 800; color: #FFFFFF; }
+  .arch-chips { display: flex; flex-wrap: wrap; gap: 12px; flex: 1; }
+  .arch-chip {
+    padding: 12px 20px;
+    border-radius: 13px;
+    background: rgba(6, 20, 40, 0.88);
+    border: 1px solid color-mix(in srgb, var(--tier-color, var(--accent)) 45%, transparent);
+    font-size: 21px;
+    font-weight: 700;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .arch-chip .core-tag {
+    font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+    background: color-mix(in srgb, var(--tier-color, var(--accent)) 22%, transparent);
+    color: var(--tier-color, var(--accent)); letter-spacing: 0.08em;
+  }
+
+  /* 3-Column Card Grid (Challenges & Executive Personas) */
+  .card-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; width: 100%; }
   .glass-card {
     position: relative;
-    padding: 36px 34px;
+    padding: 30px 28px;
     border-radius: 22px;
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
@@ -350,7 +464,8 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
+    transition: border-color 0.25s, box-shadow 0.25s;
   }
   .glass-card::before {
     content: "";
@@ -359,12 +474,16 @@
     height: 4px;
     background: var(--card-accent, var(--accent));
   }
+  .glass-card.spotlight {
+    border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 72%, transparent);
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--card-accent, var(--accent)) 24%, transparent);
+  }
   .card-tag {
     display: inline-flex;
     align-self: flex-start;
     padding: 6px 14px;
     border-radius: 999px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -372,259 +491,115 @@
     background: color-mix(in srgb, var(--card-accent, var(--accent)) 16%, transparent);
     border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 42%, transparent);
   }
-  .card-title {
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.24;
-    color: #FFFFFF;
-  }
-  .card-body {
-    font-size: 23px;
-    line-height: 1.48;
-    color: var(--text-secondary);
-  }
-
-  /* Before -> After Split */
-  .ba-stage {
-    display: grid;
-    grid-template-columns: 1fr 120px 1fr;
-    align-items: stretch;
-    gap: 20px;
-    width: 100%;
-  }
-  .ba-panel {
-    padding: 44px 42px;
-    border-radius: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    position: relative;
-    overflow: hidden;
-  }
-  .ba-panel.before {
-    background: linear-gradient(155deg, rgba(255, 0, 127, 0.14), rgba(14, 24, 44, 0.88));
-    border: 1px solid rgba(255, 0, 127, 0.42);
-  }
-  .ba-panel.after {
-    background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 20%, transparent), rgba(10, 32, 60, 0.92));
-    border: 1px solid color-mix(in srgb, var(--accent) 56%, transparent);
-    box-shadow: 0 24px 70px color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-  .ba-label {
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  .ba-panel.before .ba-label { color: #FF6EB4; }
-  .ba-panel.after .ba-label { color: var(--accent); }
-  .ba-copy {
-    font-size: 38px;
-    font-weight: 700;
-    line-height: 1.32;
-    color: #FFFFFF;
-  }
-  .ba-bridge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .ba-arrow-orb {
-    width: 84px; height: 84px;
-    border-radius: 50%;
-    background: var(--brand-gradient);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 40px; font-weight: 900; color: #051120;
-    box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 55%, transparent);
-  }
+  .card-title { font-size: 27px; font-weight: 800; line-height: 1.26; color: #FFFFFF; }
+  .card-body { font-size: 21px; line-height: 1.46; color: var(--text-secondary); }
 
   /* Pillar Impact Rows */
-  .impact-list {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    width: 100%;
-  }
+  .impact-list { display: flex; flex-direction: column; gap: 22px; width: 100%; }
   .impact-row {
     display: grid;
-    grid-template-columns: 310px 1fr 78px 1fr;
+    grid-template-columns: 300px 1fr 74px 1fr;
     align-items: center;
-    gap: 22px;
-    padding: 28px 34px;
+    gap: 20px;
+    padding: 26px 32px;
     border-radius: 20px;
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
   }
-  .impact-metric {
-    font-size: 24px;
-    font-weight: 800;
-    color: #FFFFFF;
+  .impact-row.lit {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 18px 46px color-mix(in srgb, var(--accent) 16%, transparent);
   }
-  .impact-pill {
-    padding: 18px 24px;
-    border-radius: 14px;
-    font-size: 24px;
-    font-weight: 700;
-  }
-  .impact-pill.before {
-    background: rgba(255, 0, 127, 0.14);
-    border: 1px solid rgba(255, 0, 127, 0.36);
-    color: #FFB2D9;
-  }
-  .impact-pill.after {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
-    color: #E8FAFF;
-  }
-  .impact-arrow {
-    text-align: center;
-    font-size: 32px;
-    font-weight: 900;
-    color: var(--accent);
-  }
+  .impact-metric { font-size: 24px; font-weight: 800; color: #FFFFFF; }
+  .impact-pill { padding: 17px 22px; border-radius: 14px; font-size: 23px; font-weight: 700; }
+  .impact-pill.before { background: rgba(255, 0, 127, 0.14); border: 1px solid rgba(255, 0, 127, 0.36); color: #FFB2D9; }
+  .impact-pill.after { background: color-mix(in srgb, var(--accent) 16%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent); color: #E8FAFF; }
+  .impact-arrow { text-align: center; font-size: 32px; font-weight: 900; color: var(--accent); }
 
-  /* Layered Architecture Tiers */
-  .arch-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    width: 100%;
-  }
-  .arch-tier {
-    position: relative;
-    padding: 24px 32px;
+  /* Outcome Action Dock & Pillar CTA */
+  .activate-bar {
+    margin-top: 28px;
+    padding: 22px 28px;
     border-radius: 20px;
-    background: var(--bg-card-strong);
-    border: 1px solid rgba(180, 220, 255, 0.16);
-    border-left: 7px solid var(--tier-color, var(--accent));
+    background: linear-gradient(100deg, rgba(11, 32, 60, 0.94), rgba(8, 24, 46, 0.90));
+    border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
     display: flex;
     align-items: center;
-    gap: 28px;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32);
+    justify-content: space-between;
+    gap: 20px;
+    box-shadow: 0 22px 56px rgba(0, 0, 0, 0.44);
   }
-  .arch-tier-lbl {
-    width: 320px;
-    flex-shrink: 0;
+  .activate-left { display: flex; align-items: center; gap: 18px; }
+  .mini-ring {
+    width: 58px; height: 58px; border-radius: 50%; padding: 3px;
+    background: var(--brand-gradient); flex-shrink: 0;
   }
-  .arch-tier-step {
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--tier-color, var(--accent));
-    margin-bottom: 4px;
+  .mini-ring-in {
+    width: 100%; height: 100%; border-radius: 50%; background: #07182D;
+    display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--accent);
   }
-  .arch-tier-name {
-    font-size: 26px;
-    font-weight: 800;
-    color: #FFFFFF;
-  }
-  .arch-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    flex: 1;
-  }
-  .arch-chip {
-    padding: 13px 22px;
-    border-radius: 14px;
-    background: rgba(6, 20, 40, 0.86);
-    border: 1px solid color-mix(in srgb, var(--tier-color, var(--accent)) 45%, transparent);
-    font-size: 22px;
-    font-weight: 700;
-    color: #FFFFFF;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .arch-chip .core-tag {
-    font-size: 13px;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--tier-color, var(--accent)) 22%, transparent);
-    color: var(--tier-color, var(--accent));
-    letter-spacing: 0.08em;
-  }
+  .activate-title { font-size: 22px; font-weight: 800; color: #FFFFFF; }
+  .activate-sub { font-size: 17px; color: var(--text-secondary); margin-top: 3px; }
 
-  /* CTA Scene */
-  .cta-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 26px;
-  }
+  .cta-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; }
   .cta-ring {
-    width: 126px; height: 126px;
-    border-radius: 50%;
-    padding: 5px;
+    width: 124px; height: 124px; border-radius: 50%; padding: 5px;
     background: var(--brand-gradient);
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 0 60px color-mix(in srgb, var(--accent) 44%, transparent);
   }
   .cta-ring-inner {
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    background: #07182D;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 46px;
-    color: var(--accent);
+    width: 100%; height: 100%; border-radius: 50%; background: #07182D;
+    display: flex; align-items: center; justify-content: center; font-size: 46px; color: var(--accent);
   }
-  .cta-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 18px;
-    margin-top: 12px;
-  }
+  .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
   .stage-btn {
-    padding: 18px 34px;
-    border-radius: 14px;
+    padding: 15px 26px;
+    border-radius: 13px;
     font: inherit;
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 800;
     cursor: pointer;
     border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-    background: rgba(10, 32, 62, 0.9);
+    background: rgba(10, 32, 62, 0.92);
     color: #FFFFFF;
-    transition: transform 0.16s, box-shadow 0.16s, background 0.16s;
+    transition: transform 0.15s, box-shadow 0.15s;
   }
   .stage-btn.primary {
     border: none;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     color: #04101F;
-    box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 42%, transparent);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 42%, transparent);
   }
   .stage-btn:hover { transform: translateY(-2px); }
 
-  /* Live Captions */
+  /* Live Phrase-Synced Captions */
   #caption-box {
     position: absolute;
-    left: 140px; right: 140px; bottom: 30px;
+    left: 140px; right: 140px; bottom: 26px;
     z-index: 24;
     display: flex;
     justify-content: center;
     pointer-events: none;
-    transition: opacity 0.25s;
+    transition: opacity 0.2s;
   }
   #caption-box.off { opacity: 0; }
   #caption-text {
-    background: rgba(4, 14, 28, 0.84);
-    border: 1px solid rgba(180, 220, 255, 0.18);
+    background: rgba(4, 14, 28, 0.88);
+    border: 1px solid rgba(180, 220, 255, 0.2);
     backdrop-filter: blur(12px);
-    padding: 14px 28px;
+    padding: 13px 28px;
     border-radius: 14px;
     font-size: 24px;
     font-weight: 500;
     line-height: 1.38;
     color: #F4F9FF;
     text-align: center;
-    max-width: 1520px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    max-width: 1480px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
   }
 
-  /* Click-to-Start Poster Overlay */
+  /* Click-to-Start Poster Overlay (guarantees clean direct user gesture for audio lock!) */
   #start-overlay {
     position: absolute;
     inset: 0;
@@ -634,10 +609,10 @@
     align-items: center;
     justify-content: center;
     gap: 24px;
-    background: radial-gradient(900px 600px at 50% 45%, rgba(7, 24, 45, 0.62), rgba(3, 10, 20, 0.86));
+    background: radial-gradient(920px 620px at 50% 45%, rgba(7, 24, 45, 0.60), rgba(3, 10, 20, 0.88));
     backdrop-filter: blur(6px);
     cursor: pointer;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
   }
   #start-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .play-orb {
@@ -659,112 +634,62 @@
   }
   .start-title {
     font-size: 52px; font-weight: 800; color: #FFFFFF; text-align: center;
-    max-width: 1320px; line-height: 1.16; padding: 0 40px;
+    max-width: 1380px; line-height: 1.16; padding: 0 40px;
   }
-  .start-meta {
-    font-size: 22px; color: var(--text-secondary);
-    display: flex; align-items: center; gap: 16px;
-  }
+  .start-meta { font-size: 22px; color: var(--text-secondary); display: flex; align-items: center; gap: 16px; }
 
   /* Control Dock */
   #control-dock {
     width: min(1260px, 98vw);
-    padding: 10px 18px 14px;
+    padding: 8px 18px 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     flex-shrink: 0;
   }
-  #scrub-track {
-    position: relative;
-    height: 14px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-  }
+  #scrub-track { position: relative; height: 14px; display: flex; align-items: center; cursor: pointer; }
   .scrub-rail {
-    position: relative;
-    width: 100%;
-    height: 5px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    overflow: visible;
+    position: relative; width: 100%; height: 5px;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.14);
   }
   #scrub-fill {
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 0%;
-    border-radius: 999px;
-    background: var(--brand-gradient);
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    border-radius: 999px; background: var(--brand-gradient);
   }
   #scrub-thumb {
-    position: absolute;
-    top: 50%;
-    left: 0%;
-    width: 14px; height: 14px;
-    border-radius: 50%;
-    background: #FFFFFF;
-    border: 2px solid var(--accent);
+    position: absolute; top: 50%; left: 0%;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #FFFFFF; border: 2px solid var(--accent);
     transform: translate(-50%, -50%);
     box-shadow: 0 0 12px var(--accent);
   }
   .scrub-tick {
-    position: absolute;
-    top: -3px;
-    width: 2px; height: 11px;
-    background: rgba(255, 255, 255, 0.35);
-    pointer-events: none;
+    position: absolute; top: -3px; width: 2px; height: 11px;
+    background: rgba(255, 255, 255, 0.35); pointer-events: none;
   }
   #scrub-tip {
-    position: absolute;
-    bottom: 20px;
-    transform: translateX(-50%);
-    padding: 4px 10px;
-    border-radius: 7px;
-    background: rgba(7, 24, 45, 0.96);
-    border: 1px solid rgba(2, 200, 255, 0.4);
-    color: #FFFFFF;
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.14s;
+    position: absolute; bottom: 20px; transform: translateX(-50%);
+    padding: 4px 10px; border-radius: 7px;
+    background: rgba(7, 24, 45, 0.96); border: 1px solid rgba(2, 200, 255, 0.4);
+    color: #FFFFFF; font-size: 11px; font-weight: 700; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity 0.14s;
   }
   #scrub-track:hover #scrub-tip { opacity: 1; }
 
-  .dock-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: nowrap;
-  }
-  .dock-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
+  .dock-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+  .dock-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .dock-btn {
-    padding: 6px 11px;
-    border-radius: 8px;
+    padding: 6px 10px; border-radius: 8px;
     border: 1px solid rgba(180, 220, 255, 0.18);
     background: rgba(11, 29, 54, 0.84);
-    color: #EAF5FF;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.14s;
+    color: #EAF5FF; font: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s;
   }
   .dock-btn:hover { border-color: var(--accent); background: rgba(2, 200, 255, 0.14); }
   .dock-btn.primary {
     min-width: 38px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border-color: transparent;
-    color: #04101F;
-    font-weight: 900;
+    border-color: transparent; color: #04101F; font-weight: 900;
   }
   .dock-btn.toggled {
     border-color: var(--accent);
@@ -772,68 +697,53 @@
     color: #FFFFFF;
   }
   #time-readout {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-    padding: 0 4px;
+    font-size: 12px; font-weight: 700; color: var(--text-secondary);
+    font-variant-numeric: tabular-nums; padding: 0 4px;
   }
-  #vol-slider {
-    width: 68px;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
+  #vol-slider { width: 66px; accent-color: var(--accent); cursor: pointer; }
   #chapter-strip {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex: 1 1 auto;
-    min-width: 0;
-    justify-content: center;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 1px;
+    display: flex; align-items: center; gap: 5px;
+    flex: 1 1 auto; min-width: 0; justify-content: center;
+    overflow-x: auto; scrollbar-width: none;
   }
   #chapter-strip::-webkit-scrollbar { display: none; }
   .chap-btn {
-    flex: 0 0 auto;
-    padding: 4px 9px;
-    border-radius: 999px;
+    flex: 0 0 auto; padding: 4px 10px; border-radius: 999px;
     border: 1px solid rgba(180, 220, 255, 0.16);
     background: rgba(8, 24, 46, 0.72);
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: 10.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s;
+    color: var(--text-secondary); font: inherit; font-size: 10.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
   }
   .chap-btn:hover { color: #FFFFFF; border-color: rgba(2, 200, 255, 0.4); }
   .chap-btn.active {
     background: color-mix(in srgb, var(--accent) 22%, transparent);
-    border-color: var(--accent);
-    color: #FFFFFF;
+    border-color: var(--accent); color: #FFFFFF;
   }
-  .kbd-hint {
-    font-size: 10.5px;
-    color: var(--text-tertiary);
-  }
-  #back-nav-link {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--accent);
-    text-decoration: none;
-  }
+  .kbd-hint { font-size: 10.5px; color: var(--text-tertiary); }
+  #back-nav-link { font-size: 11.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
   #back-nav-link:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
+<audio id="master-audio" preload="auto"></audio>
+
 <div id="player-shell">
   <div id="stage-viewport">
     <div id="stage-scaler">
       <div id="stage">
         <div class="bg-atmos"></div>
         <div class="bg-grid"></div>
+        <svg class="bg-constellation" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+          <defs>
+            <linearGradient id="bgLineGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#02C8FF" stop-opacity="0.35"/>
+              <stop offset="50%" stop-color="#0A60FF" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#FF007F" stop-opacity="0.28"/>
+            </linearGradient>
+          </defs>
+          <circle id="bg-ring-1" cx="1640" cy="210" r="240" fill="none" stroke="url(#bgLineGrad)" stroke-width="1.5" stroke-dasharray="10 14"/>
+          <circle id="bg-ring-2" cx="220" cy="890" r="300" fill="none" stroke="url(#bgLineGrad)" stroke-width="1.5" stroke-dasharray="6 18"/>
+        </svg>
         <div class="bg-top-accent"></div>
 
         <header class="stage-hud">
@@ -863,8 +773,8 @@
           <div id="caption-text"></div>
         </div>
 
-        <div id="start-overlay" role="button" tabindex="0" aria-label="Start interactive explainer">
-          <div class="start-eyebrow" id="start-eyebrow">CISCO INTERACTIVE EXPLAINER</div>
+        <div id="start-overlay" role="button" tabindex="0" aria-label="Play narrated explainer">
+          <div class="start-eyebrow" id="start-eyebrow">CISCO NARRATED EXPLAINER</div>
           <div class="play-orb" aria-hidden="true">
             <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
           </div>
@@ -896,10 +806,9 @@
 
       <div class="dock-group">
         <button type="button" class="dock-btn toggled" id="btn-cc" title="Toggle captions (C)">CC</button>
-        <button type="button" class="dock-btn toggled" id="btn-vo" title="Toggle narration voice (V)" style="display:none">🎙 VO</button>
         <button type="button" class="dock-btn" id="btn-speed" title="Playback speed">1x</button>
         <button type="button" class="dock-btn" id="btn-mute" title="Mute / Unmute (M)">🔊</button>
-        <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.9" aria-label="Volume" />
+        <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.95" aria-label="Volume" />
         <button type="button" class="dock-btn" id="btn-fs" title="Fullscreen (F)">⛶</button>
         <a id="back-nav-link" href="index.html?open=solutions">← Solutions</a>
       </div>
@@ -917,7 +826,6 @@
   const params = new URLSearchParams(location.search);
   const mode = (params.get("mode") || (params.get("pillar") ? "pillar" : "outcome")).toLowerCase();
   const isEmbedMode = params.get("embed") === "1";
-  const autoStart = params.get("autoplay") === "1";
   if (isEmbedMode) document.body.classList.add("embed-mode");
 
   const PILLAR_COLORS = {
@@ -948,94 +856,35 @@
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   }
 
-  /* ── Ambient Web Audio Pad for Dynamic Outcome Briefings ────────── */
-  const ambient = {
-    ctx: null, gain: null, oscs: [], active: false,
-    start(vol = 0.9, muted = false) {
+  /* ── Resolve Specs strictly from Studio-Mastered Timelines ──────── */
+  function resolvePillarSpec(pillarId) {
+    const all = window.__CPN_PILLAR_EXPLAINERS || {};
+    const spec = all[pillarId] || all.connectivity || Object.values(all)[0];
+    return spec ? { ...spec, mode: "pillar" } : null;
+  }
+
+  function hydrateOutcomeSpec(problemId, parentOutcome) {
+    const allOut = window.__CPN_OUTCOME_EXPLAINERS || {};
+    const tl = allOut[problemId] || Object.values(allOut)[0];
+    let hydrated = parentOutcome || null;
+    if (!hydrated) {
       try {
-        if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          this.ctx = new AC();
-          const master = this.ctx.createGain();
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = "lowpass";
-          filter.frequency.value = 620;
-          master.gain.value = muted ? 0 : 0.045 * vol;
-          filter.connect(master);
-          master.connect(this.ctx.destination);
-          this.gain = master;
-          [130.81, 196.00, 246.94, 329.63].forEach((freq, i) => {
-            const o = this.ctx.createOscillator();
-            o.type = i === 0 ? "sine" : "triangle";
-            o.frequency.value = freq * (i % 2 === 0 ? 1.001 : 0.999);
-            const g = this.ctx.createGain();
-            g.gain.value = i === 0 ? 0.35 : 0.16;
-            o.connect(g);
-            g.connect(filter);
-            o.start();
-            this.oscs.push(o);
-          });
+        if (window.parent && window.parent !== window && window.parent.__cpnSolutions?.getOutcome) {
+          hydrated = window.parent.__cpnSolutions.getOutcome(problemId);
         }
-        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
-        this.active = true;
-        this.setVolume(vol, muted);
-      } catch (_) {}
-    },
-    setVolume(vol, muted) {
-      if (!this.gain || !this.ctx) return;
-      try {
-        this.gain.gain.setTargetAtTime(muted || !this.active ? 0 : 0.042 * vol, this.ctx.currentTime, 0.12);
-      } catch (_) {}
-    },
-    pause() {
-      this.active = false;
-      this.setVolume(0, true);
-    }
-  };
-
-  /* ── Optional Browser SpeechSynthesis for Dynamic Outcome Briefings ─ */
-  const tts = {
-    enabled: true,
-    lastSpokenIdx: -1,
-    supported: typeof window.speechSynthesis !== "undefined",
-    stop() {
-      if (!this.supported) return;
-      try { window.speechSynthesis.cancel(); } catch (_) {}
-      this.lastSpokenIdx = -1;
-    },
-    speakScene(idx, text, rate, vol, muted) {
-      if (!this.supported || !this.enabled || muted || vol <= 0 || !text) return;
-      if (this.lastSpokenIdx === idx) return;
-      this.lastSpokenIdx = idx;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = Math.max(0.8, Math.min(1.4, rate * 1.04));
-        u.volume = Math.max(0, Math.min(1, vol));
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const preferred = voices.find(v => /en-US/i.test(v.lang) && /(Samantha|Daniel|Alex|Aaron|Google US English|Natural|Andrew)/i.test(v.name))
-          || voices.find(v => /^en/i.test(v.lang));
-        if (preferred) u.voice = preferred;
-        window.speechSynthesis.speak(u);
       } catch (_) {}
     }
-  };
+    const prob = hydrated?.problem || window.__cpnProblems?.getProblem?.(problemId) || window.__cpnProblems?.PROBLEMS?.[0];
+    if (!prob && !tl) return null;
 
-  /* ── Hydrate Explainer Definition (Pillar or Outcome) ───────────── */
-  function buildOutcomeTimeline(outcomeData) {
-    const p = outcomeData.problem || outcomeData;
-    const pillarId = p.pillar || "connectivity";
+    const pillarId = (tl?.pillar || prob?.pillar || "connectivity");
     const pm = PILLAR_COLORS[pillarId] || PILLAR_COLORS.connectivity;
-    const symptomClean = stripQuotes(p.symptom);
-    const proof = p.proof || {};
-    const personas = p.personas || {};
-    const layers = outcomeData.layers && outcomeData.layers.length
-      ? outcomeData.layers
+    const layers = hydrated?.layers && hydrated.layers.length
+      ? hydrated.layers
       : [{
           key: "connect",
           label: "Cisco Portfolio Families",
-          rows: (p.families || []).map(fid => ({
+          rows: (prob?.families || []).map(fid => ({
             familyId: fid,
             name: fid.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
             category: "networking",
@@ -1043,111 +892,37 @@
           }))
         }];
 
-    const layerSummary = layers.map(l => l.label).join(", ");
-    const coreNames = layers.flatMap(l => l.rows).slice(0, 4).map(r => r.name).join(", ");
-
-    const rawScenes = [
-      {
-        id: "01_symptom",
-        chapter: "CUSTOMER CHALLENGE",
-        title: "The Challenge",
-        duration: 8.5,
-        narration: `Customer challenge: ${symptomClean} Target outcome: ${p.outcome}`
-      },
-      {
-        id: "02_proof",
-        chapter: "TRANSFORMATION",
-        title: "Before vs. After",
-        duration: 9.0,
-        narration: proof.before && proof.after
-          ? `Transforming ${proof.metric || "operational impact"}: moving from ${proof.before}, to ${proof.after}.`
-          : `Cisco delivers a measurable operational shift: ${p.outcome}`
-      },
-      {
-        id: "03_architecture",
-        chapter: "SOLUTION ARCHITECTURE",
-        title: "Layered Stack",
-        duration: 10.0,
-        narration: `This solution composes ${outcomeData.familyIds ? outcomeData.familyIds.length : (p.families || []).length} Cisco portfolio families across ${layers.length} architecture tiers, including ${coreNames}.`
-      },
-      {
-        id: "04_personas",
-        chapter: "EXECUTIVE FRAMING",
-        title: "NetOps · CIO · CISO",
-        duration: 9.5,
-        narration: `Tailored value for every stakeholder: ${personas.netops?.line || ""} ${personas.cio?.line || ""}`.trim()
-      },
-      {
-        id: "05_activate",
-        chapter: "NEXT STEPS",
-        title: "Activate Solution",
-        duration: 7.5,
-        narration: `Ready to explore? View this solution on the live portfolio graph, run an interactive simulation, or add the full stack to your account plan.`
-      }
-    ];
-
-    let cursor = 0;
-    const scenes = rawScenes.map((s, idx) => {
-      const start = round3(cursor);
-      const end = round3(start + s.duration);
-      cursor = end;
-      return { ...s, index: idx, start, end };
-    });
-
     return {
       mode: "outcome",
-      id: p.id,
+      id: tl?.id || prob.id,
       pillarId,
-      label: pm.label,
-      title: p.outcome,
-      subtitle: symptomClean,
-      accent: pm.accent,
-      accent2: pm.accent2,
-      total_duration: round3(cursor),
-      audio: null,
-      outcome: outcomeData,
-      problem: p,
+      label: tl?.label || pm.label,
+      title: tl?.title || prob.outcome,
+      subtitle: tl?.subtitle || stripQuotes(prob.symptom),
+      accent: tl?.accent || pm.accent,
+      accent2: tl?.accent2 || pm.accent2,
+      audio: tl?.audio || null,
+      total_duration: tl?.total_duration || 40,
+      scenes: tl?.scenes || [],
+      outcome: hydrated || { id: prob.id, familyIds: prob.families || [], bundleName: (prob.bundles && prob.bundles[0]) || "" },
+      problem: prob,
       layers,
-      proof,
-      personas,
-      scenes
+      proof: prob?.proof || {},
+      personas: prob?.personas || {}
     };
   }
 
-  function round3(n) { return Math.round(n * 1000) / 1000; }
-
-  function resolvePillarSpec(pillarId) {
-    const all = window.__CPN_PILLAR_EXPLAINERS || {};
-    const spec = all[pillarId] || all.connectivity || Object.values(all)[0];
-    if (!spec) return null;
-    return { ...spec, mode: "pillar" };
-  }
-
-  function resolveOutcomeSpec(problemId) {
-    let hydrated = null;
-    try {
-      if (window.parent && window.parent !== window && window.parent.__cpnSolutions?.getOutcome) {
-        hydrated = window.parent.__cpnSolutions.getOutcome(problemId);
-      }
-    } catch (_) {}
-    if (!hydrated && window.__cpnProblems?.getProblem) {
-      const p = window.__cpnProblems.getProblem(problemId) || window.__cpnProblems.PROBLEMS[0];
-      if (p) hydrated = { problem: p, id: p.id, outcome: p.outcome, symptom: p.symptom, proof: p.proof, useCases: p.useCases, bundleName: (p.bundles && p.bundles[0]) || "", familyIds: p.families || [] };
-    }
-    return hydrated ? buildOutcomeTimeline(hydrated) : null;
-  }
-
-  /* ── Render Stage Scenes HTML ───────────────────────────────────── */
+  /* ── Build Studio Motion-Graphics Scenes ────────────────────────── */
   function buildPillarScenesHtml(spec) {
     const challengesHtml = (spec.challenges || []).map((c, i) => `
-      <div class="glass-card anim-item" data-delay="${(0.12 + i * 0.2).toFixed(2)}" style="--card-accent:${i === 0 ? "#FF007F" : i === 1 ? "#FF9000" : spec.accent}">
+      <div class="glass-card beat-item" data-beat="${(0.03 + i * 0.31).toFixed(2)}" data-spotlight="${i}" style="--card-accent:${i === 0 ? "#FF007F" : i === 1 ? "#FF9000" : spec.accent}">
         <span class="card-tag">${esc(c.tag)}</span>
         <div class="card-title">${esc(c.headline)}</div>
         <div class="card-body">${esc(c.detail)}</div>
       </div>`).join("");
 
     const tiersHtml = (spec.tiers || []).map((t, i) => `
-      <div class="arch-tier anim-item" data-delay="${(0.1 + i * 0.24).toFixed(2)}" style="--tier-color:${esc(t.color)}">
+      <div class="arch-tier beat-item" data-beat="${(0.04 + i * 0.28).toFixed(2)}" data-tier-idx="${i}" style="--tier-color:${esc(t.color)}">
         <div class="arch-tier-lbl">
           <div class="arch-tier-step">Layer 0${i + 1}</div>
           <div class="arch-tier-name">${esc(t.name)}</div>
@@ -1158,7 +933,7 @@
       </div>`).join("");
 
     const impactHtml = (spec.metrics || []).map((m, i) => `
-      <div class="impact-row anim-item" data-delay="${(0.1 + i * 0.22).toFixed(2)}">
+      <div class="impact-row beat-item" data-beat="${(0.04 + i * 0.28).toFixed(2)}" data-row-idx="${i}">
         <div class="impact-metric">${esc(m.label)}</div>
         <div class="impact-pill before">${esc(m.before)}</div>
         <div class="impact-arrow">→</div>
@@ -1167,55 +942,64 @@
 
     return `
       <section class="scene" data-scene-idx="0">
-        <div class="eyebrow anim-item" data-delay="0.04"><span class="eyebrow-bar"></span>${esc(spec.label)} Pillar Explainer</div>
-        <h1 class="hero-title anim-item" data-delay="0.14">${esc(spec.title)}</h1>
-        <p class="hero-sub anim-item" data-delay="0.26">${esc(spec.subtitle)}</p>
-        <div class="pill-row anim-item" data-delay="0.38">
+        <div class="eyebrow beat-item" data-beat="0.00"><span class="eyebrow-bar"></span>${esc(spec.label)} Pillar Explainer</div>
+        <h1 class="hero-title beat-item" data-beat="0.06">${esc(spec.title)}</h1>
+        <p class="hero-sub beat-item" data-beat="0.22">${esc(spec.subtitle)}</p>
+        <div class="pill-row beat-item" data-beat="0.42">
           <span class="meta-pill"><span class="dot"></span>${spec.outcomeCount} Curated Business Outcomes</span>
-          <span class="meta-pill"><span class="dot" style="background:#FF007F"></span>Narrated Studio Briefing · ${fmtTime(spec.total_duration)}</span>
+          <span class="meta-pill"><span class="dot" style="background:#FF007F"></span>Studio Narrated · ${fmtTime(spec.total_duration)}</span>
           <span class="meta-pill"><span class="dot" style="background:#2DCE5C"></span>Live Graph &amp; dCloud Connected</span>
         </div>
-        <div class="wave-wrap anim-item" data-delay="0.45">
-          <svg viewBox="0 0 1580 120" width="100%" height="120" preserveAspectRatio="none">
+        <div style="margin-top:44px;width:100%;max-width:1620px;height:110px" class="beat-item" data-beat="0.30">
+          <svg viewBox="0 0 1620 110" width="100%" height="110" preserveAspectRatio="none">
             <defs>
               <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stop-color="${esc(spec.accent)}" stop-opacity="0.1"/>
-                <stop offset="35%" stop-color="${esc(spec.accent)}" stop-opacity="0.9"/>
-                <stop offset="70%" stop-color="${esc(spec.accent2)}" stop-opacity="0.9"/>
+                <stop offset="35%" stop-color="${esc(spec.accent)}" stop-opacity="0.95"/>
+                <stop offset="70%" stop-color="${esc(spec.accent2)}" stop-opacity="0.95"/>
                 <stop offset="100%" stop-color="#FF007F" stop-opacity="0.2"/>
               </linearGradient>
             </defs>
-            <path id="hero-wave-path" d="M0,60 Q200,10 400,60 T800,60 T1200,60 T1580,60" fill="none" stroke="url(#waveGrad)" stroke-width="4"/>
-            <path id="hero-wave-path2" d="M0,74 Q220,115 440,74 T880,74 T1320,74 T1580,74" fill="none" stroke="url(#waveGrad)" stroke-width="2" stroke-opacity="0.45"/>
+            <path id="hero-wave-path" d="M0,55 Q200,12 400,55 T800,55 T1200,55 T1620,55" fill="none" stroke="url(#waveGrad)" stroke-width="4"/>
+            <path id="hero-wave-path2" d="M0,68 Q220,104 440,68 T880,68 T1320,68 T1620,68" fill="none" stroke="url(#waveGrad)" stroke-width="2" stroke-opacity="0.45"/>
           </svg>
         </div>
       </section>
 
       <section class="scene" data-scene-idx="1">
-        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>The Customer Friction</div>
-        <h2 class="sec-h anim-item" data-delay="0.10">Why Legacy Approaches Stall</h2>
+        <div class="eyebrow beat-item" data-beat="0.00"><span class="eyebrow-bar"></span>The Customer Friction</div>
+        <h2 class="sec-h beat-item" data-beat="0.04">Why Legacy Approaches Stall</h2>
         <div class="card-grid-3">${challengesHtml}</div>
       </section>
 
       <section class="scene" data-scene-idx="2">
-        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Layered Reference Architecture</div>
-        <h2 class="sec-h anim-item" data-delay="0.10">How Cisco Composes ${esc(spec.label)}</h2>
-        <div class="arch-stack">${tiersHtml}</div>
+        <div class="eyebrow beat-item" data-beat="0.00"><span class="eyebrow-bar"></span>Layered Reference Architecture</div>
+        <h2 class="sec-h beat-item" data-beat="0.04">How Cisco Composes ${esc(spec.label)}</h2>
+        <div class="arch-wrap">
+          <svg class="arch-spine" viewBox="0 0 54 440" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="27" y1="24" x2="27" y2="416" stroke="rgba(180,220,255,0.22)" stroke-width="3" stroke-linecap="round"/>
+            <line id="spine-pulse" x1="27" y1="24" x2="27" y2="416" stroke="${esc(spec.accent)}" stroke-width="5" stroke-dasharray="56 120" stroke-linecap="round"/>
+            <circle cx="27" cy="64" r="9" fill="${esc(spec.accent)}"/>
+            <circle cx="27" cy="220" r="9" fill="#FF007F"/>
+            <circle cx="27" cy="376" r="9" fill="#FF9000"/>
+          </svg>
+          <div class="arch-stack">${tiersHtml}</div>
+        </div>
       </section>
 
       <section class="scene" data-scene-idx="3">
-        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Directional Transformation</div>
-        <h2 class="sec-h anim-item" data-delay="0.10">Before → After Operational Shift</h2>
+        <div class="eyebrow beat-item" data-beat="0.00"><span class="eyebrow-bar"></span>Directional Transformation</div>
+        <h2 class="sec-h beat-item" data-beat="0.04">Before → After Operational Shift</h2>
         <div class="impact-list">${impactHtml}</div>
       </section>
 
       <section class="scene" data-scene-idx="4">
         <div class="cta-wrap">
-          <div class="cta-ring anim-item" data-delay="0.05"><div class="cta-ring-inner">✦</div></div>
-          <div class="eyebrow anim-item" data-delay="0.14" style="margin-bottom:0"><span class="eyebrow-bar"></span>Ready to Explore</div>
-          <h2 class="hero-title medium anim-item" data-delay="0.22">${esc(spec.title)}</h2>
-          <p class="hero-sub anim-item" data-delay="0.30" style="margin-top:0;text-align:center">Inspect all ${spec.outcomeCount} outcomes, launch live scenario simulations, or build an account plan.</p>
-          <div class="cta-actions anim-item" data-delay="0.40">
+          <div class="cta-ring beat-item" data-beat="0.02"><div class="cta-ring-inner">✦</div></div>
+          <div class="eyebrow beat-item" data-beat="0.08" style="margin-bottom:0"><span class="eyebrow-bar"></span>Ready to Explore</div>
+          <h2 class="hero-title medium beat-item" data-beat="0.16">${esc(spec.title)}</h2>
+          <p class="hero-sub beat-item" data-beat="0.28" style="margin-top:0;text-align:center">Inspect all ${spec.outcomeCount} outcomes, launch live scenario simulations, or build an account plan.</p>
+          <div class="cta-actions beat-item" data-beat="0.40">
             <button type="button" class="stage-btn primary" data-parent-action="filter-pillar" data-pillar="${esc(spec.id)}">Filter ${esc(spec.label)} Outcomes →</button>
             <button type="button" class="stage-btn" data-parent-action="replay">↺ Replay Explainer</button>
           </div>
@@ -1230,16 +1014,18 @@
     const personas = spec.personas || {};
     const famCount = (spec.outcome.familyIds || p.families || []).length;
 
-    const layersHtml = layers.slice(0, 4).map((layer, idx) => {
+    const visibleLayers = layers.slice(0, 4);
+    const layersHtml = visibleLayers.map((layer, idx) => {
       const cat = (layer.rows && layer.rows[0] && layer.rows[0].category) || "networking";
       const col = CAT_COLORS[cat] || spec.accent;
+      const beatAt = (0.06 + (idx / Math.max(1, visibleLayers.length)) * 0.56).toFixed(2);
       const chips = (layer.rows || []).slice(0, 6).map(r => `
         <span class="arch-chip">
           ${esc(r.name)}
           ${r.core ? '<span class="core-tag">CORE</span>' : ""}
         </span>`).join("");
       return `
-        <div class="arch-tier anim-item" data-delay="${(0.08 + idx * 0.2).toFixed(2)}" style="--tier-color:${col}">
+        <div class="arch-tier beat-item" data-beat="${beatAt}" data-tier-idx="${idx}" style="--tier-color:${col}">
           <div class="arch-tier-lbl">
             <div class="arch-tier-step">Tier 0${idx + 1}</div>
             <div class="arch-tier-name">${esc(layer.label)}</div>
@@ -1249,122 +1035,204 @@
     }).join("");
 
     const personaDefs = [
-      { key: "netops", label: "NetOps / IT Ops", accent: "#02C8FF" },
-      { key: "cio", label: "CIO / Business", accent: "#2DCE5C" },
-      { key: "ciso", label: "CISO / Security", accent: "#FF007F" }
+      { key: "netops", label: "NetOps / IT Ops", accent: "#02C8FF", beat: "0.02" },
+      { key: "cio", label: "CIO / Business", accent: "#2DCE5C", beat: "0.28" },
+      { key: "ciso", label: "CISO / Security", accent: "#FF007F", beat: "0.48" }
     ];
     const personaCards = personaDefs.map((pd, i) => {
       const info = personas[pd.key] || {};
       return `
-        <div class="glass-card anim-item" data-delay="${(0.1 + i * 0.2).toFixed(2)}" style="--card-accent:${pd.accent}">
+        <div class="glass-card beat-item" data-beat="${pd.beat}" data-spotlight="${i}" style="--card-accent:${pd.accent}">
           <span class="card-tag">${esc(pd.label)}</span>
           <div class="card-title">${esc(info.line || p.outcome)}</div>
-          ${info.symptom ? `<div class="card-body">"${esc(stripQuotes(info.symptom))}"</div>` : ""}
+          ${info.symptom ? `<div class="card-body">“${esc(stripQuotes(info.symptom))}”</div>` : ""}
         </div>`;
     }).join("");
 
-    const ucPills = (p.useCases || []).slice(0, 4).map(u => `<span class="meta-pill"><span class="dot"></span>${esc(u)}</span>`).join("");
-
     return `
       <section class="scene" data-scene-idx="0">
-        <div class="eyebrow anim-item" data-delay="0.04"><span class="eyebrow-bar"></span>${esc(spec.label)} · Solution Briefing</div>
-        <h1 class="hero-title medium anim-item" data-delay="0.14">${esc(p.outcome)}</h1>
-        <div class="hero-quote anim-item" data-delay="0.28">“${esc(stripQuotes(p.symptom))}”</div>
-        <div class="pill-row anim-item" data-delay="0.42">
-          <span class="meta-pill"><span class="dot"></span>${famCount} Cisco ${famCount === 1 ? "Family" : "Families"} · ${layers.length} ${layers.length === 1 ? "Tier" : "Tiers"}</span>
-          ${spec.outcome.bundleName ? `<span class="meta-pill"><span class="dot" style="background:#FF9000"></span>${esc(spec.outcome.bundleName)}</span>` : ""}
-          ${proof.metric ? `<span class="meta-pill"><span class="dot" style="background:#2DCE5C"></span>Focus: ${esc(proof.metric)}</span>` : ""}
+        <div class="hook-split">
+          <div>
+            <div class="eyebrow beat-item" data-beat="0.00"><span class="eyebrow-bar"></span>${esc(spec.label)} · Solution Explainer</div>
+            <h1 class="hero-title medium beat-item" data-beat="0.34">${esc(p.outcome)}</h1>
+            <div class="hero-quote beat-item" data-beat="0.02">
+              <div class="hero-quote-lbl">Customer Symptom</div>
+              “${esc(stripQuotes(p.symptom))}”
+            </div>
+            <div class="pill-row beat-item" data-beat="0.54">
+              ${spec.outcome.bundleName ? `<span class="meta-pill"><span class="dot" style="background:#FF9000"></span>${esc(spec.outcome.bundleName)}</span>` : ""}
+              ${(p.useCases || []).slice(0, 2).map(u => `<span class="meta-pill"><span class="dot"></span>${esc(u)}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="telemetry-card beat-item" data-beat="0.18">
+            <svg viewBox="0 0 240 200" width="240" height="200" aria-hidden="true">
+              <defs>
+                <linearGradient id="radarGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="${esc(spec.accent)}"/>
+                  <stop offset="100%" stop-color="#FF007F"/>
+                </linearGradient>
+              </defs>
+              <circle cx="120" cy="100" r="82" fill="none" stroke="rgba(180,220,255,0.14)" stroke-width="2"/>
+              <circle cx="120" cy="100" r="56" fill="none" stroke="rgba(180,220,255,0.18)" stroke-width="1.5" stroke-dasharray="6 6"/>
+              <circle id="radar-sweep" cx="120" cy="100" r="82" fill="none" stroke="url(#radarGrad)" stroke-width="5" stroke-dasharray="140 380" stroke-linecap="round"/>
+              <circle cx="120" cy="100" r="14" fill="${esc(spec.accent)}" opacity="0.22"/>
+              <circle cx="120" cy="100" r="6" fill="${esc(spec.accent)}"/>
+              <circle cx="176" cy="64" r="5" fill="#2DCE5C"/>
+              <circle cx="68" cy="138" r="5" fill="#FF007F"/>
+              <circle cx="164" cy="146" r="5" fill="#FF9000"/>
+              <line x1="120" y1="100" x2="176" y2="64" stroke="${esc(spec.accent)}" stroke-width="1.5" stroke-opacity="0.55"/>
+              <line x1="120" y1="100" x2="68" y2="138" stroke="#FF007F" stroke-width="1.5" stroke-opacity="0.55"/>
+              <line x1="120" y1="100" x2="164" y2="146" stroke="#FF9000" stroke-width="1.5" stroke-opacity="0.55"/>
+            </svg>
+            <div class="telemetry-stats">
+              <div class="tstat">
+                <div class="tstat-val">${famCount}</div>
+                <div class="tstat-lbl">Cisco ${famCount === 1 ? "Family" : "Families"}</div>
+              </div>
+              <div class="tstat">
+                <div class="tstat-val">${layers.length}</div>
+                <div class="tstat-lbl">Arch ${layers.length === 1 ? "Tier" : "Tiers"}</div>
+              </div>
+            </div>
+            ${proof.metric ? `
+              <div class="tstat-metric">
+                <div class="tstat-metric-k">Target Outcome Focus</div>
+                <div class="tstat-metric-v">${esc(proof.metric)}</div>
+              </div>` : ""}
+          </div>
         </div>
       </section>
 
       <section class="scene" data-scene-idx="1">
-        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Directional Proof Point</div>
-        <h2 class="sec-h anim-item" data-delay="0.10">${esc(proof.metric || "Operational Transformation")}</h2>
+        <div class="eyebrow beat-item" data-beat="0.00"><span class="eyebrow-bar"></span>Operational Transformation</div>
+        <h2 class="sec-h beat-item" data-beat="0.04">${esc(proof.metric || "Before → After Impact")}</h2>
         <div class="ba-stage">
-          <div class="ba-panel before anim-item" data-delay="0.18">
-            <div class="ba-label">Before Cisco</div>
+          <div class="ba-panel before beat-item" data-beat="0.16">
+            <div class="ba-label"><span>✕</span> Before Cisco</div>
             <div class="ba-copy">${esc(proof.before || stripQuotes(p.symptom))}</div>
+            <div class="ba-meter"><div class="ba-meter-fill" id="meter-before"></div></div>
           </div>
-          <div class="ba-bridge anim-item" data-delay="0.34">
-            <div class="ba-arrow-orb">→</div>
+          <div class="ba-bridge beat-item" data-beat="0.38">
+            <svg viewBox="0 0 168 120" width="168" height="120" aria-hidden="true">
+              <defs>
+                <linearGradient id="bridgeGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#FF007F"/>
+                  <stop offset="50%" stop-color="${esc(spec.accent)}"/>
+                  <stop offset="100%" stop-color="#2DCE5C"/>
+                </linearGradient>
+              </defs>
+              <line x1="8" y1="60" x2="160" y2="60" stroke="rgba(180,220,255,0.2)" stroke-width="4" stroke-linecap="round"/>
+              <line id="bridge-flow" x1="8" y1="60" x2="160" y2="60" stroke="url(#bridgeGrad)" stroke-width="5" stroke-dasharray="28 18" stroke-linecap="round"/>
+              <circle cx="84" cy="60" r="34" fill="#07182D" stroke="url(#bridgeGrad)" stroke-width="5"/>
+              <text x="84" y="72" text-anchor="middle" fill="#FFFFFF" font-size="36" font-weight="900">→</text>
+            </svg>
           </div>
-          <div class="ba-panel after anim-item" data-delay="0.44">
-            <div class="ba-label">After Cisco</div>
+          <div class="ba-panel after beat-item" data-beat="0.50">
+            <div class="ba-label"><span>✓</span> After Cisco</div>
             <div class="ba-copy">${esc(proof.after || p.outcome)}</div>
+            <div class="ba-meter"><div class="ba-meter-fill" id="meter-after"></div></div>
           </div>
         </div>
-        ${proof.source ? `<div class="sec-sub anim-item" data-delay="0.56" style="margin-top:26px;margin-bottom:0;font-size:20px;color:var(--text-tertiary)">Directional positioning: ${esc(proof.source)}</div>` : ""}
+        ${proof.source ? `<div class="beat-item" data-beat="0.72" style="margin-top:24px;font-size:19px;color:var(--text-tertiary)">Directional positioning: ${esc(proof.source)}</div>` : ""}
       </section>
 
       <section class="scene" data-scene-idx="2">
-        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Layered Composition</div>
-        <h2 class="sec-h anim-item" data-delay="0.10">How the Cisco Portfolio Works Together</h2>
-        <div class="arch-stack">${layersHtml}</div>
+        <div class="eyebrow beat-item" data-beat="0.00"><span class="eyebrow-bar"></span>Layered Solution Architecture</div>
+        <h2 class="sec-h beat-item" data-beat="0.04">How the Cisco Portfolio Composes This Outcome</h2>
+        <div class="arch-wrap">
+          <svg class="arch-spine" viewBox="0 0 54 440" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="27" y1="24" x2="27" y2="416" stroke="rgba(180,220,255,0.22)" stroke-width="3" stroke-linecap="round"/>
+            <line id="spine-pulse" x1="27" y1="24" x2="27" y2="416" stroke="${esc(spec.accent)}" stroke-width="5" stroke-dasharray="56 120" stroke-linecap="round"/>
+            <circle cx="27" cy="60" r="9" fill="${esc(spec.accent)}"/>
+            <circle cx="27" cy="220" r="9" fill="#FF007F"/>
+            <circle cx="27" cy="380" r="9" fill="#FF9000"/>
+          </svg>
+          <div class="arch-stack">${layersHtml}</div>
+        </div>
       </section>
 
       <section class="scene" data-scene-idx="3">
-        <div class="eyebrow anim-item" data-delay="0.02"><span class="eyebrow-bar"></span>Stakeholder Alignment</div>
-        <h2 class="sec-h anim-item" data-delay="0.10">Executive Value Across Every Room</h2>
+        <div class="eyebrow beat-item" data-beat="0.00"><span class="eyebrow-bar"></span>Executive Alignment &amp; Activation</div>
+        <h2 class="sec-h beat-item" data-beat="0.04">Value Across Every Stakeholder</h2>
         <div class="card-grid-3">${personaCards}</div>
-      </section>
-
-      <section class="scene" data-scene-idx="4">
-        <div class="cta-wrap">
-          <div class="cta-ring anim-item" data-delay="0.05"><div class="cta-ring-inner">▶</div></div>
-          <div class="eyebrow anim-item" data-delay="0.12" style="margin-bottom:0"><span class="eyebrow-bar"></span>Activate This Solution</div>
-          <h2 class="hero-title medium anim-item" data-delay="0.20" style="font-size:56px">${esc(p.outcome)}</h2>
-          <div class="pill-row anim-item" data-delay="0.30" style="justify-content:center;margin-top:4px">${ucPills}</div>
-          <div class="cta-actions anim-item" data-delay="0.38">
+        <div class="activate-bar beat-item" data-beat="0.64">
+          <div class="activate-left">
+            <div class="mini-ring"><div class="mini-ring-in">▶</div></div>
+            <div>
+              <div class="activate-title">Ready to explore this architecture?</div>
+              <div class="activate-sub">Inspect live dependencies, simulate scenarios, or add all ${famCount} families to your account plan.</div>
+            </div>
+          </div>
+          <div class="cta-actions">
             <button type="button" class="stage-btn primary" data-parent-action="graph-lens" data-id="${esc(p.id)}">Show on Live Graph →</button>
-            <button type="button" class="stage-btn" data-parent-action="simulate" data-id="${esc(p.id)}">▶ Simulate Live</button>
-            <button type="button" class="stage-btn" data-parent-action="add-plan" data-id="${esc(p.id)}">+ Add to Account</button>
+            <button type="button" class="stage-btn" data-parent-action="simulate" data-id="${esc(p.id)}">▶ Simulate</button>
+            <button type="button" class="stage-btn" data-parent-action="add-plan" data-id="${esc(p.id)}">+ Account</button>
             <button type="button" class="stage-btn" data-parent-action="replay">↺ Replay</button>
           </div>
         </div>
       </section>`;
   }
 
-  /* ── Player Engine ──────────────────────────────────────────────── */
+  /* ── Exact Audio-Locked Player Engine (mirrors pqc-explainer.html) ─ */
   let spec = null;
+  const audioEl = document.getElementById("master-audio");
   const player = {
     playing: false,
     currentTime: 0,
     rate: 1.0,
     captionsOn: true,
     muted: false,
-    volume: 0.9,
-    audio: null,
-    useAudioClock: false,
+    volume: 0.95,
+    audioReady: false,
+    audioFailed: false,
     lastRafMs: 0,
     sceneEls: []
   };
 
-  function fitStage() {
+  audioEl.addEventListener("canplay", () => { player.audioReady = true; });
+  audioEl.addEventListener("error", () => { player.audioFailed = true; });
+  audioEl.addEventListener("ended", () => {
+    if (spec) player.currentTime = spec.total_duration;
+    pausePlayback();
+  });
+
+  function fitStageToViewport() {
     const vp = document.getElementById("stage-viewport");
-    const sc = document.getElementById("stage-scaler");
-    if (!vp || !sc) return;
+    const scaler = document.getElementById("stage-scaler");
+    const stage = document.getElementById("stage");
+    if (!vp || !scaler || !stage) return;
     const padX = isEmbedMode ? 20 : 36;
     const padY = isEmbedMode ? 12 : 24;
-    const scale = Math.min((vp.clientWidth - padX) / 1920, (vp.clientHeight - padY) / 1080);
-    sc.style.transform = `scale(${Math.max(0.18, scale).toFixed(4)})`;
+    const availW = Math.max(320, vp.clientWidth - padX);
+    const availH = Math.max(180, vp.clientHeight - padY);
+    const scale = Math.min(availW / 1920, availH / 1080);
+    scaler.style.width = `${Math.round(1920 * scale)}px`;
+    scaler.style.height = `${Math.round(1080 * scale)}px`;
+    stage.style.transform = `scale(${scale.toFixed(5)})`;
   }
 
-  function applyTheme(s) {
-    document.documentElement.style.setProperty("--accent", s.accent || "#02C8FF");
-    document.documentElement.style.setProperty("--accent2", s.accent2 || "#0A60FF");
-    document.title = `${s.title} — Cisco Interactive Explainer`;
+  function activeCaptionForScene(sc, t) {
+    if (Array.isArray(sc.cues) && sc.cues.length) {
+      for (let i = 0; i < sc.cues.length; i++) {
+        if (t <= sc.cues[i].end + 0.15) return sc.cues[i].text;
+      }
+      return sc.cues[sc.cues.length - 1].text;
+    }
+    return sc.narration || "";
   }
 
   function renderAtTime(t) {
-    if (!spec) return;
+    if (!spec || !spec.scenes.length) return;
     const scenes = spec.scenes;
     let activeIdx = scenes.length - 1;
     for (let i = 0; i < scenes.length; i++) {
       if (t < scenes[i].end) { activeIdx = i; break; }
     }
     const sc = scenes[activeIdx];
-    const localT = Math.max(0, t - sc.start);
-    const localProg = clamp01(localT / Math.max(0.01, sc.duration));
+    const voStart = typeof sc.vo_start === "number" ? sc.vo_start : sc.start;
+    const voDur = Math.max(0.5, typeof sc.vo_duration === "number" ? sc.vo_duration : sc.duration);
+    const voProg = (t - voStart) / voDur;
 
     document.getElementById("hud-chapter-text").textContent = sc.chapter || sc.title;
     document.querySelectorAll("#hud-steps .hud-step-dot").forEach((d, idx) => {
@@ -1372,52 +1240,86 @@
       d.classList.toggle("done", idx < activeIdx);
     });
 
+    // Subtle rotating background rings
+    const r1 = document.getElementById("bg-ring-1");
+    const r2 = document.getElementById("bg-ring-2");
+    if (r1) r1.style.strokeDashoffset = `${(-t * 14).toFixed(1)}`;
+    if (r2) r2.style.strokeDashoffset = `${(t * 10).toFixed(1)}`;
+
     player.sceneEls.forEach((el, idx) => {
       const vis = idx === activeIdx;
       el.classList.toggle("visible", vis);
       if (!vis) return;
-      el.querySelectorAll(".anim-item").forEach(item => {
-        const delay = parseFloat(item.dataset.delay || "0") * 2.2;
-        const p = easeOutCubic((localT - delay) / 0.65);
+
+      el.querySelectorAll(".beat-item").forEach(item => {
+        const beat = parseFloat(item.dataset.beat || "0");
+        const p = easeOutCubic((voProg - beat + 0.04) / 0.14);
         item.style.opacity = p.toFixed(3);
-        item.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px)`;
+        item.style.transform = `translateY(${((1 - p) * 24).toFixed(1)}px)`;
       });
+
+      // Highlight active architecture tiers as voiceover walks through them
+      el.querySelectorAll(".arch-tier").forEach(tier => {
+        const beat = parseFloat(tier.dataset.beat || "0");
+        tier.classList.toggle("lit", voProg >= beat && voProg <= beat + 0.36);
+      });
+      el.querySelectorAll(".impact-row").forEach(row => {
+        const beat = parseFloat(row.dataset.beat || "0");
+        row.classList.toggle("lit", voProg >= beat && voProg <= beat + 0.34);
+      });
+      // Sequential spotlight on 3-column cards (Challenges / Personas)
+      const cards = [...el.querySelectorAll("[data-spotlight]")];
+      if (cards.length) {
+        let litIdx = -1;
+        cards.forEach((c, ci) => {
+          const b = parseFloat(c.dataset.beat || "0");
+          if (voProg >= b) litIdx = ci;
+        });
+        cards.forEach((c, ci) => c.classList.toggle("spotlight", ci === litIdx && voProg < 0.85));
+      }
     });
 
-    // Subtle animated wave on scene 0 (pillar mode)
+    // Dynamic SVG motion synced cleanly to t & voProg
+    const radar = document.getElementById("radar-sweep");
+    if (radar) radar.style.strokeDashoffset = `${(-t * 95).toFixed(1)}`;
+
+    const bridgeFlow = document.getElementById("bridge-flow");
+    if (bridgeFlow) bridgeFlow.style.strokeDashoffset = `${(-t * 72).toFixed(1)}`;
+
+    const mb = document.getElementById("meter-before");
+    const ma = document.getElementById("meter-after");
+    if (mb && activeIdx === 1) mb.style.width = `${(easeOutCubic((voProg - 0.16) / 0.25) * 34).toFixed(1)}%`;
+    if (ma && activeIdx === 1) ma.style.width = `${(easeOutCubic((voProg - 0.50) / 0.32) * 94).toFixed(1)}%`;
+
+    const spinePulse = document.getElementById("spine-pulse");
+    if (spinePulse) spinePulse.style.strokeDashoffset = `${(-t * 115).toFixed(1)}`;
+
     const w1 = document.getElementById("hero-wave-path");
     const w2 = document.getElementById("hero-wave-path2");
     if (w1 && activeIdx === 0) {
-      const phase = t * 2.4;
-      const y1 = 60 + Math.sin(phase) * 34;
-      const y2 = 60 - Math.cos(phase * 0.85) * 34;
-      w1.setAttribute("d", `M0,60 Q200,${y1.toFixed(1)} 400,60 T800,60 T1200,60 T1580,60`);
-      if (w2) w2.setAttribute("d", `M0,74 Q220,${y2.toFixed(1)} 440,74 T880,74 T1320,74 T1580,74`);
+      const y1 = 55 + Math.sin(t * 2.4) * 30;
+      const y2 = 55 - Math.cos(t * 2.0) * 30;
+      w1.setAttribute("d", `M0,55 Q200,${y1.toFixed(1)} 400,55 T800,55 T1200,55 T1620,55`);
+      if (w2) w2.setAttribute("d", `M0,68 Q220,${y2.toFixed(1)} 440,68 T880,68 T1320,68 T1620,68`);
     }
 
-    // Equalizer bars animation
+    // Equalizer bars
     const eq = document.getElementById("hud-eq");
     if (eq) {
-      eq.classList.toggle("active", player.playing && !player.muted);
-      const bars = eq.children;
-      for (let i = 0; i < bars.length; i++) {
-        const h = (player.playing && !player.muted)
-          ? 5 + Math.abs(Math.sin(t * (5.2 + i * 1.1) + i * 1.7)) * 17
-          : 5;
-        bars[i].style.height = `${h.toFixed(1)}px`;
+      const activeAudio = player.playing && !player.muted && t >= voStart && t <= (sc.vo_end || sc.end);
+      eq.classList.toggle("active", activeAudio);
+      for (let i = 0; i < eq.children.length; i++) {
+        const h = activeAudio ? 5 + Math.abs(Math.sin(t * (5.8 + i * 1.3) + i * 1.9)) * 17 : 5;
+        eq.children[i].style.height = `${h.toFixed(1)}px`;
       }
     }
 
-    // Captions
+    // Phrase-synced captions
     const capText = document.getElementById("caption-text");
+    const capStr = activeCaptionForScene(sc, t);
     if (capText) {
-      capText.textContent = sc.narration || "";
-      document.getElementById("caption-box").style.display = sc.narration ? "flex" : "none";
-    }
-
-    // Outcome mode SpeechSynthesis sync per scene
-    if (spec.mode === "outcome" && player.playing) {
-      tts.speakScene(activeIdx, sc.narration, player.rate, player.volume, player.muted);
+      capText.textContent = capStr;
+      document.getElementById("caption-box").style.display = capStr ? "flex" : "none";
     }
 
     // Dock UI
@@ -1431,10 +1333,10 @@
 
   function seekTo(sec, autoPlay = false) {
     if (!spec) return;
-    player.currentTime = Math.max(0, Math.min(spec.total_duration, sec));
-    tts.stop();
-    if (player.audio && player.audio.readyState >= 1) {
-      try { player.audio.currentTime = Math.min(player.currentTime, Math.max(0, (player.audio.duration || player.currentTime) - 0.05)); } catch (_) {}
+    const clamped = Math.max(0, Math.min(spec.total_duration, sec));
+    player.currentTime = clamped;
+    if (spec.audio && !player.audioFailed && audioEl.readyState >= 1) {
+      try { audioEl.currentTime = Math.min(clamped, Math.max(0, (audioEl.duration || clamped) - 0.05)); } catch (_) {}
     }
     renderAtTime(player.currentTime);
     if (autoPlay && !player.playing) startPlayback();
@@ -1443,31 +1345,30 @@
   function startPlayback() {
     if (!spec) return;
     document.getElementById("start-overlay").classList.add("hidden");
-    if (player.currentTime >= spec.total_duration - 0.15) player.currentTime = 0;
+    if (player.currentTime >= spec.total_duration - 0.12) player.currentTime = 0;
     player.playing = true;
     player.lastRafMs = performance.now();
-    tts.lastSpokenIdx = -1;
 
-    if (player.audio) {
-      player.audio.playbackRate = player.rate;
-      player.audio.volume = player.volume;
-      player.audio.muted = player.muted;
-      try { player.audio.currentTime = player.currentTime; } catch (_) {}
-      const p = player.audio.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => { player.useAudioClock = true; }).catch(() => { player.useAudioClock = false; });
+    if (spec.audio && !player.audioFailed) {
+      audioEl.playbackRate = player.rate;
+      audioEl.volume = player.volume;
+      audioEl.muted = player.muted;
+      try {
+        if (Math.abs((audioEl.currentTime || 0) - player.currentTime) > 0.12) {
+          audioEl.currentTime = player.currentTime;
+        }
+      } catch (_) {}
+      const p = audioEl.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => { /* Wait for direct user click if browser blocked */ });
       }
-    } else {
-      ambient.start(player.volume, player.muted);
     }
     renderAtTime(player.currentTime);
   }
 
   function pausePlayback() {
     player.playing = false;
-    if (player.audio) { try { player.audio.pause(); } catch (_) {} }
-    ambient.pause();
-    tts.stop();
+    try { audioEl.pause(); } catch (_) {}
     renderAtTime(player.currentTime);
   }
 
@@ -1488,36 +1389,29 @@
 
   function mountExplainer(newSpec) {
     pausePlayback();
-    if (player.audio) {
-      try { player.audio.pause(); player.audio.src = ""; } catch (_) {}
-      player.audio = null;
-      player.useAudioClock = false;
-    }
     spec = newSpec;
     if (!spec) return;
-    applyTheme(spec);
+
+    document.documentElement.style.setProperty("--accent", spec.accent || "#02C8FF");
+    document.documentElement.style.setProperty("--accent2", spec.accent2 || "#0A60FF");
+    document.title = `${spec.title} — Cisco Narrated Explainer`;
 
     document.getElementById("hud-brand-label").textContent = spec.mode === "pillar"
       ? `${spec.label} Pillar Explainer`
-      : `Solution Briefing · ${spec.label}`;
+      : `Solution Explainer · ${spec.label}`;
     document.getElementById("start-eyebrow").textContent = spec.mode === "pillar"
-      ? `NARRATED PILLAR EXPLAINER · ${spec.label.toUpperCase()}`
-      : `INTERACTIVE SOLUTION BRIEFING · ${spec.label.toUpperCase()}`;
+      ? `STUDIO NARRATED PILLAR EXPLAINER · ${spec.label.toUpperCase()}`
+      : `STUDIO NARRATED SOLUTION EXPLAINER · ${spec.label.toUpperCase()}`;
     document.getElementById("start-title").textContent = spec.title;
-    document.getElementById("start-meta").innerHTML = spec.mode === "pillar"
-      ? `<span>🎙 Studio Narrated Audio</span><span>·</span><span>${spec.scenes.length} Chapters</span><span>·</span><span>${fmtTime(spec.total_duration)}</span>`
-      : `<span>✦ Animated Motion Briefing</span><span>·</span><span>${spec.scenes.length} Chapters</span><span>·</span><span>${fmtTime(spec.total_duration)}</span>`;
-
-    // Voice toggle only needed in dynamic outcome mode
-    const btnVo = document.getElementById("btn-vo");
-    btnVo.style.display = spec.mode === "outcome" && tts.supported ? "inline-flex" : "none";
+    document.getElementById("start-meta").innerHTML =
+      `<span>🎙 Cisco Studio Voice</span><span>·</span><span>${spec.scenes.length} Chapters</span><span>·</span><span>${fmtTime(spec.total_duration)}</span>`;
 
     // Render scenes
     const scenesRoot = document.getElementById("scenes-root");
     scenesRoot.innerHTML = spec.mode === "pillar" ? buildPillarScenesHtml(spec) : buildOutcomeScenesHtml(spec);
     player.sceneEls = [...scenesRoot.querySelectorAll(".scene")];
 
-    // Step dots
+    // Step indicators
     document.getElementById("hud-steps").innerHTML = spec.scenes.map(() => `<span class="hud-step-dot"></span>`).join("");
 
     // Scrub ticks + chapters
@@ -1543,7 +1437,7 @@
       strip.appendChild(b);
     });
 
-    // Wire interactive stage CTA buttons
+    // Interactive CTA buttons inside stage
     scenesRoot.querySelectorAll("[data-parent-action]").forEach(btn => {
       btn.addEventListener("click", e => {
         e.stopPropagation();
@@ -1558,38 +1452,41 @@
             pillar: btn.getAttribute("data-pillar") || spec.pillarId || spec.id
           }, "*");
         } else {
-          const url = act === "filter-pillar"
+          location.href = act === "filter-pillar"
             ? `index.html?open=solutions&filter=${encodeURIComponent(btn.getAttribute("data-pillar") || "")}`
             : `index.html?open=solutions&solution=${encodeURIComponent(btn.getAttribute("data-id") || "")}`;
-          location.href = url;
         }
       });
     });
 
-    // Setup narrated audio if pillar mode
+    // Load exact studio-mastered M4A track
+    player.audioReady = false;
+    player.audioFailed = false;
     if (spec.audio) {
-      const a = new Audio(spec.audio);
-      a.preload = "auto";
-      a.volume = player.volume;
-      a.muted = player.muted;
-      a.addEventListener("ended", () => pausePlayback());
-      player.audio = a;
+      const v = params.get("v") ? `?v=${encodeURIComponent(params.get("v"))}` : "";
+      audioEl.src = `${spec.audio}${v}`;
+      audioEl.load();
+    } else {
+      audioEl.removeAttribute("src");
     }
 
     document.getElementById("start-overlay").classList.remove("hidden");
     player.currentTime = 0;
-    renderAtTime(1.6);
+    // Preview frame behind start overlay shows complete Scene 0 composition
+    const previewT = (spec.scenes[0]?.vo_start || 0.4) + (spec.scenes[0]?.vo_duration || 4) * 0.65;
+    renderAtTime(previewT);
     document.getElementById("time-readout").textContent = `0:00 / ${fmtTime(spec.total_duration)}`;
     document.getElementById("scrub-fill").style.width = "0%";
     document.getElementById("scrub-thumb").style.left = "0%";
-
-    if (autoStart) startPlayback();
   }
 
   function tick(now) {
     if (player.playing && spec) {
-      if (player.useAudioClock && player.audio && !player.audio.paused && !player.audio.ended) {
-        player.currentTime = Math.min(spec.total_duration, player.audio.currentTime);
+      if (spec.audio && !player.audioFailed) {
+        // Strict 1:1 lock to audio clock — never race ahead while buffering!
+        if (!audioEl.paused && !audioEl.ended && audioEl.readyState >= 2) {
+          player.currentTime = Math.min(spec.total_duration, audioEl.currentTime);
+        }
       } else {
         const dt = Math.min(0.1, (now - player.lastRafMs) / 1000) * player.rate;
         player.currentTime += dt;
@@ -1605,8 +1502,8 @@
   }
 
   // Wire controls
-  fitStage();
-  window.addEventListener("resize", fitStage);
+  fitStageToViewport();
+  window.addEventListener("resize", fitStageToViewport);
 
   const startOv = document.getElementById("start-overlay");
   startOv.addEventListener("click", () => { player.currentTime = 0; startPlayback(); });
@@ -1629,19 +1526,12 @@
     document.getElementById("caption-box").classList.toggle("off", !player.captionsOn);
   });
 
-  document.getElementById("btn-vo").addEventListener("click", () => {
-    tts.enabled = !tts.enabled;
-    document.getElementById("btn-vo").classList.toggle("toggled", tts.enabled);
-    if (!tts.enabled) tts.stop();
-    else if (player.playing && spec?.mode === "outcome") { tts.lastSpokenIdx = -1; renderAtTime(player.currentTime); }
-  });
-
   const speeds = [1.0, 1.25, 0.85];
   let speedIdx = 0;
   document.getElementById("btn-speed").addEventListener("click", () => {
     speedIdx = (speedIdx + 1) % speeds.length;
     player.rate = speeds[speedIdx];
-    if (player.audio) player.audio.playbackRate = player.rate;
+    audioEl.playbackRate = player.rate;
     document.getElementById("btn-speed").textContent = `${player.rate}x`;
   });
 
@@ -1649,9 +1539,8 @@
   const btnMute = document.getElementById("btn-mute");
   function syncVol() {
     btnMute.textContent = (player.muted || player.volume === 0) ? "🔇" : "🔊";
-    if (player.audio) { player.audio.volume = player.volume; player.audio.muted = player.muted; }
-    ambient.setVolume(player.volume, player.muted);
-    if (player.muted || player.volume === 0) tts.stop();
+    audioEl.volume = player.volume;
+    audioEl.muted = player.muted;
   }
   btnMute.addEventListener("click", () => { player.muted = !player.muted; syncVol(); });
   volSlider.addEventListener("input", () => {
@@ -1692,7 +1581,6 @@
   });
   scrubTrack.addEventListener("pointerup", () => { scrubbing = false; });
 
-  // Keyboard shortcuts
   window.addEventListener("keydown", e => {
     if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
     if (e.key === "Escape" && isEmbedMode) {
@@ -1705,33 +1593,31 @@
     else if (e.code === "ArrowLeft") { e.preventDefault(); jumpChapter(-1); }
     else if (e.code === "ArrowRight") { e.preventDefault(); jumpChapter(1); }
     else if (e.key.toLowerCase() === "c") document.getElementById("btn-cc").click();
-    else if (e.key.toLowerCase() === "v" && spec?.mode === "outcome") document.getElementById("btn-vo").click();
     else if (e.key.toLowerCase() === "m") document.getElementById("btn-mute").click();
     else if (e.key.toLowerCase() === "f") document.getElementById("btn-fs").click();
   });
 
-  // Accept dynamic hydrated payloads via postMessage (works cleanly even under file://)
+  // Hydrate outcome architecture from parent if running under file://
   window.addEventListener("message", e => {
     if (!e.data || typeof e.data !== "object") return;
     if (e.data.type === "cpn-solution-explainer-payload" && e.data.outcome) {
-      mountExplainer(buildOutcomeTimeline(e.data.outcome));
+      const next = hydrateOutcomeSpec(e.data.outcome.id, e.data.outcome);
+      if (next) mountExplainer(next);
     } else if (e.data.type === "cpn-solution-explainer-pause") {
       pausePlayback();
     }
   });
 
-  // Initial mount
   const initialSpec = mode === "pillar"
     ? resolvePillarSpec(params.get("pillar") || "connectivity")
-    : resolveOutcomeSpec(params.get("id") || "branch-app-experience");
+    : hydrateOutcomeSpec(params.get("id") || "branch-app-experience", null);
   if (initialSpec) mountExplainer(initialSpec);
 
-  // Notify parent iframe ready
   if (isEmbedMode && window.parent !== window) {
     try { window.parent.postMessage({ type: "cpn-solution-explainer-ready" }, "*"); } catch (_) {}
   }
 
-  window.__cpnExplainerPlayer = { mountExplainer, seekTo, startPlayback, pausePlayback, getSpec: () => spec };
+  window.__cpnExplainerPlayer = { mountExplainer, seekTo, startPlayback, pausePlayback, renderAtTime, getSpec: () => spec };
   requestAnimationFrame(tick);
 })();
 </script>

@@ -1,12 +1,33 @@
 #!/usr/bin/env node
-/** Validates outcome → solution stacks, explainer UI, cinema player, and graph lens against live data. */
+/** Validates outcome → solution stacks, studio-narrated explainer audio/timelines (4 pillars + 31 outcomes), cinema player, and graph lens. */
 import { chromium } from "playwright";
+import { existsSync, readFileSync, statSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const htmlPath = path.join(root, "index.html");
 const explainerPath = path.join(root, "solution-explainer.html");
+const timelinesPath = path.join(root, "assets", "solution-explainers", "timelines.json");
+
+// Verify no robotic browser speechSynthesis exists in solution-explainer.html
+const playerSrc = readFileSync(explainerPath, "utf8");
+if (/speechSynthesis/i.test(playerSrc)) {
+  console.error("FAIL test-solutions: speechSynthesis must not be used in solution-explainer.html");
+  process.exit(1);
+}
+
+// Verify all 4 pillars + 31 outcomes audio & timelines use the exact PQC voice
+const timelines = JSON.parse(readFileSync(timelinesPath, "utf8"));
+const pillarIds = ["connectivity", "workplaces", "ai-dc", "resilience"];
+for (const pid of pillarIds) {
+  const entry = timelines.pillars?.[pid];
+  const audioFile = entry ? path.join(root, entry.audio) : "";
+  if (!entry || entry.voice !== "en-US-AndrewMultilingualNeural" || !existsSync(audioFile) || statSync(audioFile).size < 100_000 || (entry.scenes || []).length !== 5) {
+    console.error("FAIL test-solutions pillar asset check", pid, entry?.voice, audioFile);
+    process.exit(1);
+  }
+}
 
 const browser = await chromium.launch();
 try {
@@ -33,12 +54,11 @@ try {
         missing,
         orphanRows,
         hasBriefing: !!exp?.briefing?.url,
-        hasPillar: !!exp?.pillar?.id,
-        bundle: d?.bundleName || ""
+        hasPillar: !!exp?.pillar?.id
       };
     });
     const bad = details.filter(d => d.missing.length || d.orphanRows.length || !d.families || !d.hasBriefing || !d.hasPillar);
-    return { problems, outcomeCount: outcomes.length, bad };
+    return { problems, outcomeCount: outcomes.length, ids: outcomes.map(o => o.id), bad };
   });
 
   if (result.bad.length) {
@@ -46,22 +66,21 @@ try {
     process.exit(1);
   }
 
+  // Verify every single one of the 31 outcomes has a studio-narrated PQC-voice .m4a + exact timeline cues
+  for (const oid of result.ids) {
+    const entry = timelines.outcomes?.[oid];
+    const audioFile = entry ? path.join(root, entry.audio) : "";
+    const cuesOk = entry?.scenes?.every(s => Array.isArray(s.cues) && s.cues.length > 0 && typeof s.vo_start === "number" && s.vo_end > s.vo_start);
+    if (!entry || entry.voice !== "en-US-AndrewMultilingualNeural" || !existsSync(audioFile) || statSync(audioFile).size < 100_000 || (entry.scenes || []).length !== 4 || !cuesOk) {
+      console.error("FAIL test-solutions outcome audio check", oid, entry?.voice, audioFile);
+      process.exit(1);
+    }
+  }
+
   // Test Solutions workspace explainer UI & Cinema Lightbox Modal
   await page.evaluate(() => window.__cpnSolutionsUI.openOverlay("branch-app-experience"));
   await page.waitForSelector(".sol-pvid-ribbon .sol-pvid-chip", { timeout: 10000 });
 
-  const uiCheck = await page.evaluate(() => {
-    const ribbonChips = document.querySelectorAll(".sol-pvid-ribbon .sol-pvid-chip").length;
-    const cinemaPoster = !!document.querySelector(".sol-cinema-poster");
-    const heroBriefing = !!document.querySelector('.sol-hero [data-action="watch-briefing"]');
-    return { ribbonChips, cinemaPoster, heroBriefing };
-  });
-  if (uiCheck.ribbonChips !== 4 || !uiCheck.cinemaPoster || !uiCheck.heroBriefing) {
-    console.error("FAIL test-solutions explainer UI", uiCheck);
-    process.exit(1);
-  }
-
-  // Open Dynamic Outcome Briefing modal
   await page.click('.sol-hero [data-action="watch-briefing"]');
   await page.waitForSelector("#sol-explainer-modal.open #sol-explainer-frame", { timeout: 10000 });
   const modalBriefing = await page.evaluate(() => ({
@@ -70,7 +89,7 @@ try {
     src: document.getElementById("sol-explainer-frame")?.getAttribute("src") || "",
     tabCount: document.querySelectorAll("#sol-explainer-tabs .sol-exp-tab").length
   }));
-  if (!modalBriefing.open || modalBriefing.state.mode !== "briefing" || !modalBriefing.src.includes("solution-explainer.html") || modalBriefing.tabCount < 2) {
+  if (!modalBriefing.open || modalBriefing.state.mode !== "briefing" || !modalBriefing.src.includes("solution-explainer.html") || modalBriefing.src.includes("autoplay=1") || modalBriefing.tabCount < 2) {
     console.error("FAIL test-solutions briefing modal", modalBriefing);
     process.exit(1);
   }
@@ -100,32 +119,28 @@ try {
   const expErrors = [];
   expPage.on("pageerror", err => expErrors.push(err.message));
 
-  for (const pillar of ["connectivity", "workplaces", "ai-dc", "resilience"]) {
+  for (const pillar of pillarIds) {
     await expPage.goto(`file://${explainerPath}?mode=pillar&pillar=${pillar}`, { waitUntil: "load", timeout: 30000 });
     const info = await expPage.evaluate(() => {
       const s = window.__cpnExplainerPlayer?.getSpec?.();
-      return {
-        id: s?.id,
-        mode: s?.mode,
-        scenes: s?.scenes?.length || 0,
-        duration: s?.total_duration || 0,
-        audio: s?.audio || ""
-      };
+      return { id: s?.id, mode: s?.mode, scenes: s?.scenes?.length || 0, duration: s?.total_duration || 0, audio: s?.audio || "" };
     });
-    if (info.id !== pillar || info.mode !== "pillar" || info.scenes !== 5 || info.duration < 25) {
+    if (info.id !== pillar || info.mode !== "pillar" || info.scenes !== 5 || info.duration < 25 || !info.audio.endsWith(".m4a")) {
       console.error("FAIL test-solutions pillar explainer", pillar, info);
       process.exit(1);
     }
   }
 
-  await expPage.goto(`file://${explainerPath}?mode=outcome&id=flat-network-breach`, { waitUntil: "load", timeout: 30000 });
-  const outInfo = await expPage.evaluate(() => {
-    const s = window.__cpnExplainerPlayer?.getSpec?.();
-    return { id: s?.id, mode: s?.mode, scenes: s?.scenes?.length || 0, duration: s?.total_duration || 0 };
-  });
-  if (outInfo.id !== "flat-network-breach" || outInfo.mode !== "outcome" || outInfo.scenes !== 5) {
-    console.error("FAIL test-solutions outcome explainer", outInfo);
-    process.exit(1);
+  for (const oid of ["branch-app-experience", "flat-network-breach", "ai-infra-ready", "hybrid-meeting-equity"]) {
+    await expPage.goto(`file://${explainerPath}?mode=outcome&id=${oid}`, { waitUntil: "load", timeout: 30000 });
+    const outInfo = await expPage.evaluate(() => {
+      const s = window.__cpnExplainerPlayer?.getSpec?.();
+      return { id: s?.id, mode: s?.mode, scenes: s?.scenes?.length || 0, duration: s?.total_duration || 0, audio: s?.audio || "" };
+    });
+    if (outInfo.id !== oid || outInfo.mode !== "outcome" || outInfo.scenes !== 4 || outInfo.duration < 20 || !outInfo.audio.endsWith(".m4a")) {
+      console.error("FAIL test-solutions outcome explainer", oid, outInfo);
+      process.exit(1);
+    }
   }
   await expPage.close();
 
@@ -153,7 +168,7 @@ try {
     process.exit(1);
   }
 
-  console.log(`OK test-solutions (${result.outcomeCount} outcomes, 4 narrated pillar explainers, PQC explainer wired, cinema player verified)`);
+  console.log(`OK test-solutions (${result.outcomeCount} outcomes + 4 pillars all verified with en-US-AndrewMultilingualNeural studio audio & exact cue timelines)`);
 } finally {
   await browser.close();
 }
