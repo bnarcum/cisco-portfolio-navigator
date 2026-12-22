@@ -4,8 +4,8 @@ window.__PRELOADED_TIMELINE = {
   "height": 1080,
   "voice": "en-US-AndrewMultilingualNeural",
   "rate": "+2%",
-  "total_duration": 208.484,
-  "total_frames": 6255,
+  "total_duration": 208.767,
+  "total_frames": 6264,
   "scenes": [
     {
       "index": 0,
@@ -78,11 +78,11 @@ window.__PRELOADED_TIMELINE = {
       "title": "Step 3: Crypto Agility & Roadmap",
       "chapter": "STEP 3 \u00b7 CRYPTO AGILITY",
       "start": 154.318,
-      "end": 185.655,
-      "duration": 31.337,
+      "end": 185.938,
+      "duration": 31.62,
       "vo_start": 154.868,
-      "vo_end": 184.805,
-      "vo_duration": 29.937,
+      "vo_end": 185.088,
+      "vo_duration": 30.22,
       "narration": "Step three: plan for crypto agility, not just a one-time migration. Build cryptographic diversity with both pure and hybrid post-quantum capabilities so no single math assumption carries the entire burden. Cisco is implementing quantum-safe communications across the majority of our core portfolio by mid-2027, aligned with NIST and CNSA 2.0 standards, and backed by deep investment in the OpenSSL Foundation and Open Quantum Safe."
     },
     {
@@ -90,11 +90,11 @@ window.__PRELOADED_TIMELINE = {
       "id": "07_cta",
       "title": "Don't Pause. Accelerate.",
       "chapter": "TAKE ACTION",
-      "start": 185.655,
-      "end": 208.484,
+      "start": 185.938,
+      "end": 208.767,
       "duration": 22.829,
-      "vo_start": 186.205,
-      "vo_end": 206.084,
+      "vo_start": 186.488,
+      "vo_end": 206.367,
       "vo_duration": 19.879,
       "narration": "Three immediate steps: establish visibility with a cryptographic inventory, enhance resilience across your infrastructure, and prioritize crypto agility. The math will keep changing. Your ability to respond effectively is the part you control. Learn more at cisco.com/go/pqc."
     }
