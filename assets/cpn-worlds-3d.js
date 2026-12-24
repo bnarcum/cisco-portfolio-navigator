@@ -2070,7 +2070,7 @@
       b.id = "tools-worlds-btn";
       b.className = "tools-btn";
       b.title = "Open 3D Worlds — Mission Globe, Hex Digital Twin, and Cutaway Walk";
-      b.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>3D Worlds</span>`;
+      b.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><ellipse cx="8" cy="8" rx="2.6" ry="5.8"/><path d="M2.2 8h11.6"/></svg><span>3D Worlds</span>`;
       b.addEventListener("click", () => (isOpen ? close() : open("globe")));
       tools.appendChild(b);
     }

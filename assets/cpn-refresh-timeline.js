@@ -742,7 +742,7 @@
     tBtn.type = "button";
     tBtn.className = "tools-btn";
     tBtn.id = "tools-timeline";
-    tBtn.innerHTML = `<span class="ti">⏱</span><span>Refresh Timeline</span>`;
+    tBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 1 1.5 3.5"/><path d="M3 4v4h4"/></svg><span>Refresh Timeline</span>`;
     tBtn.title = "Open Refresh Timeline — current, EOS, and EOL dates across the portfolio (T)";
     tBtn.addEventListener("click", () => {
       if ($("#tl-wrap").classList.contains("show")) {

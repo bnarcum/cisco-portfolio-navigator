@@ -1166,7 +1166,7 @@
       b.id = "tools-sim-btn";
       b.className = "tools-btn";
       b.title = "Live Scenario & Packet Simulator (With vs. Without Cisco)";
-      b.innerHTML = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 2.8 13.2 8 4 13.2V2.8z" fill="currentColor"/></svg><span>Simulate</span>`;
+      b.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5l8 4.5-8 4.5v-9z"/></svg><span>Simulate</span>`;
       b.addEventListener("click", () => (state.active ? close() : open()));
       tools.appendChild(b);
     }

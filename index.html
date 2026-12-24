@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.25";
+  window.__CPN_BUILD="3.8.26";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -1556,22 +1556,37 @@
       opacity:0;transition:all .3s;z-index:500;pointer-events:none;white-space:nowrap}
     #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-    /* Compact bottom-left toolbar (replaced the old legend panel). */
-    #tools{position:fixed;bottom:20px;left:20px;display:flex;gap:6px;z-index:55;flex-wrap:nowrap}
+    /* Compact bottom-left unified glass toolbar pill */
+    #tools{position:fixed;bottom:calc(var(--cpn-footer-h, 30px) + 10px);left:16px;
+      display:inline-flex;align-items:center;gap:2px;padding:3px;z-index:55;flex-wrap:nowrap;
+      border-radius:10px;background:rgba(8,19,38,.86);
+      backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+      border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+    [data-theme="light"] #tools{background:rgba(255,255,255,.92);border-color:rgba(7,24,45,.14);
+      box-shadow:0 6px 20px rgba(7,24,45,.08)}
     body.planner-open #tools{} /* still visible — planner is on the right */
-    .tools-btn{background:var(--glass-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-      border:1px solid var(--border);border-radius:7px;
-      color:var(--muted);font-size:11px;font-weight:600;padding:6px 11px;cursor:pointer;
+    .tools-btn{background:transparent;border:0;border-radius:7px;height:30px;padding:0 12px;
+      color:#b4c6dc;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;
       display:inline-flex;align-items:center;gap:6px;line-height:1;white-space:nowrap;
-      transition:border-color .15s,color .15s,background .15s,transform .12s}
-    .tools-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--surface2)}
-    .tools-btn:active{transform:translateY(1px)}
+      transition:background-color .14s cubic-bezier(.22,1,.36,1),color .14s cubic-bezier(.22,1,.36,1)}
+    .tools-btn svg{color:var(--subtle);flex-shrink:0;transition:color .14s cubic-bezier(.22,1,.36,1)}
+    .tools-btn:hover{background:rgba(2,200,255,.12);color:var(--text)}
+    .tools-btn:hover svg{color:var(--accent)}
+    .tools-btn:active{transform:translateY(0.5px)}
     .tools-btn .ti{font-size:13px;line-height:1;opacity:.85}
-    .tools-btn.active{border-color:var(--accent);color:var(--accent);background:var(--surface2)}
+    .tools-btn.active{background:rgba(2,200,255,.18);color:var(--text)}
+    .tools-btn.active svg{color:var(--accent)}
+    [data-theme="light"] .tools-btn{color:#334155}
+    [data-theme="light"] .tools-btn svg{color:#64748b}
+    [data-theme="light"] .tools-btn:hover{background:rgba(0,110,143,.1);color:#07182d}
+    [data-theme="light"] .tools-btn:hover svg{color:#006e8f}
+    [data-theme="light"] .tools-btn.active{background:rgba(0,110,143,.14);color:#07182d}
+    [data-theme="light"] .tools-btn.active svg{color:#006e8f}
 
-    #hint{position:fixed;bottom:20px;right:72px;left:auto;transform:none;
-      background:var(--surface);border:1px solid var(--border);border-radius:20px;
-      padding:5px 14px;font-size:11px;color:var(--subtle);z-index:49;
+    #hint{position:fixed;bottom:calc(var(--cpn-footer-h, 30px) + 10px);right:60px;left:auto;transform:none;
+      height:36px;display:inline-flex;align-items:center;
+      background:rgba(8,19,38,.86);border:1px solid var(--border);border-radius:10px;
+      padding:0 14px;font-size:11.5px;color:var(--muted);z-index:49;
       white-space:nowrap;pointer-events:none}
     body.planner-open #hint{right:420px}
     @media (max-width:1240px){#hint{display:none}}
@@ -1648,7 +1663,7 @@
 
     /* ─── Guided Tour / Help ──────────────────────────────────────────── */
     #help-fab{
-      position:fixed;right:16px;bottom:calc(var(--cpn-footer-h, 54px) + 12px);width:34px;height:34px;border-radius:10px;
+      position:fixed;right:16px;bottom:calc(var(--cpn-footer-h, 30px) + 10px);width:36px;height:36px;border-radius:10px;
       background:rgba(8,24,48,.88);color:#7eeaff;border:1px solid rgba(2,200,255,.38);font-size:15px;font-weight:600;
       cursor:pointer;z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.36);
       backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -19857,19 +19872,15 @@ function buildFooter(){
   f.id = "v2-footer";
   f.innerHTML = `
     <div class="ft-row">
-      <div>
+      <div class="ft-meta">
         <strong style="color:var(--text)">v${APP_VERSION}</strong>
         <span class="sep"> · </span>
         Portfolio data current as of <strong style="color:var(--text)">${DATA_UPDATED}</strong>
+        <span class="ft-legal" id="ft-legal"><span class="sep"> · </span>Personal educational project, not affiliated with Cisco</span>
       </div>
       <div class="ft-actions">
         <a id="ft-shortcuts">Keyboard shortcuts</a>
       </div>
-    </div>
-    <div class="ft-legal" id="ft-legal">
-      <strong>Disclaimer.</strong>
-      Personal educational project — not affiliated with or endorsed by Cisco.
-      Cisco® trademarks are the property of Cisco Systems, Inc.
     </div>
   `;
   document.body.appendChild(f);

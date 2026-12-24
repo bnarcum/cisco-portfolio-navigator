@@ -2623,7 +2623,7 @@
     tBtn.type = "button";
     tBtn.className = "tools-btn";
     tBtn.id = "tools-acquisitions";
-    tBtn.innerHTML = `<span class="ti">◆</span><span>Acquisitions Timeline</span>`;
+    tBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12l4-4 3 2.5 5-6"/></svg><span>Acquisitions Timeline</span>`;
     tBtn.title = "Acquisitions Timeline — interactive acquisition history (M)";
     tBtn.addEventListener("click", () => {
       if ($("#acq-wrap")?.classList.contains("show")) closeAcquisitionTimeline();

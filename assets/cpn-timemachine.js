@@ -372,7 +372,7 @@
       b.id = "tools-tm-btn";
       b.className = "tools-btn";
       b.title = "33-Year Cisco Portfolio Time Machine (1993 → 2026)";
-      b.innerHTML = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Time Machine</span>`;
+      b.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.6"/></svg><span>Time Machine</span>`;
       b.addEventListener("click", () => (state.active ? close() : open()));
       tools.appendChild(b);
     }

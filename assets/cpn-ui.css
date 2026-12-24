@@ -237,13 +237,15 @@
 
 /* ── Footer & legal ──────────────────────────────────────────── */
 #v2-footer {
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-wrap: nowrap;
+  align-items: center;
   min-height: 28px;
   height: auto;
-  padding: 7px 18px 8px;
-  gap: 4px 14px;
+  padding: 6px 16px 8px;
+  gap: 8px 14px;
   line-height: 1.35;
+  background: transparent;
+  border-top: none;
 }
 #v2-footer .ft-row {
   display: flex;
@@ -252,21 +254,20 @@
   gap: 14px;
   flex: 1 1 100%;
   width: 100%;
-  padding-right: 4px;
+  padding-right: 0;
 }
 #v2-footer .ft-actions {
   flex-shrink: 0;
   white-space: nowrap;
 }
 #v2-footer .ft-legal {
-  flex: 1 1 100%;
-  width: 100%;
-  font-size: 9.5px;
-  line-height: 1.45;
-  color: #a8b8c8;
-  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  padding-top: 6px;
-  margin-top: 2px;
+  display: inline;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
 }
 #v2-footer .ft-legal strong {
   color: var(--muted);
