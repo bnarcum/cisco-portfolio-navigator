@@ -90,10 +90,18 @@
     if (window.__cpnWalkTHREE) return window.__cpnWalkTHREE;
     if (threePromise) return threePromise;
     threePromise = (async () => {
-      const url = new URL("vendor/three.module.min.js", document.baseURI).href;
-      const mod = await import(/* webpackIgnore: true */ url);
-      window.__cpnWalkTHREE = mod;
-      return mod;
+      const localUrl = new URL("vendor/three.module.min.js", document.baseURI).href;
+      try {
+        const mod = await import(/* webpackIgnore: true */ localUrl);
+        window.__cpnWalkTHREE = mod;
+        return mod;
+      } catch (localErr) {
+        // file:// CORS or missing local asset fallback -> jsDelivr Three.js r170
+        const cdnUrl = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
+        const mod = await import(/* webpackIgnore: true */ cdnUrl);
+        window.__cpnWalkTHREE = mod;
+        return mod;
+      }
     })().catch(err => {
       threePromise = null;
       throw err;

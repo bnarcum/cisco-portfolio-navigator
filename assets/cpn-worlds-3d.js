@@ -106,8 +106,21 @@
     activeLabels.push(rec);
     return rec;
   }
+  function overlaySize() {
+    const ov = document.getElementById("cpn-worlds-overlay");
+    const w = ov?.clientWidth || window.innerWidth;
+    const h = ov?.clientHeight || Math.max(320, window.innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 102));
+    return { w, h };
+  }
+  function resizeRenderer() {
+    if (!renderer || !camera) return;
+    const { w, h } = overlaySize();
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
   function updateLabels3D() {
-    const w = window.innerWidth, h = window.innerHeight;
+    const { w, h } = overlaySize();
     for (const item of activeLabels) {
       if (item.hidden) { item.el.style.opacity = "0"; continue; }
       item.tmp.copy(item.pos).project(camera);
@@ -1915,13 +1928,14 @@
     canvas = document.getElementById("cpn-worlds-canvas");
     labelsEl = document.getElementById("cpn-worlds-labels");
 
+    const { w, h } = overlaySize();
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(w, h);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
 
-    camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 400);
+    camera = new THREE.PerspectiveCamera(44, w / Math.max(1, h), 0.1, 400);
     camCtrl.pos = new THREE.Vector3(0, 1.4, 4.4);
     camCtrl.target = new THREE.Vector3(0, 0, 0);
     camCtrl.desiredPos = new THREE.Vector3(0, 1.4, 4.4);
@@ -1945,12 +1959,7 @@
       off.setLength(THREE.MathUtils.clamp(off.length() * (e.deltaY > 0 ? 1.08 : 0.92), 1.9, 65));
       camCtrl.desiredPos.copy(camCtrl.desiredTarget).add(off);
     }, { passive: false });
-    window.addEventListener("resize", () => {
-      if (!renderer || !camera) return;
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    window.addEventListener("resize", resizeRenderer);
 
     worlds = {
       globe: buildGlobeWorld(),
@@ -2030,26 +2039,45 @@
     updateLabels3D();
   }
 
+  let opening = false;
+
   async function open(worldId = "globe", opts = {}) {
-    window.__cpnPqcStudio?.close?.();
-    window.__cpnSimulator?.close?.();
-    window.__cpnTimeMachine?.close?.();
-    window.__cpnSolutionsUI?.closeOverlay?.();
-    await bootEngine();
-    if (!visBound) {
-      document.addEventListener("visibilitychange", onVisibilityChange);
-      visBound = true;
+    if (opening) return;
+    opening = true;
+    try {
+      window.__cpnPqcStudio?.close?.();
+      window.__cpnSimulator?.close?.({ skipRestore: true });
+      window.__cpnTimeMachine?.close?.({ skipRestore: true });
+      window.__cpnSolutionsUI?.closeOverlay?.();
+      window.CPN_RefreshTimeline?.close?.();
+      window.CPN_AcquisitionTimeline?.close?.();
+      await bootEngine();
+      if (!visBound) {
+        document.addEventListener("visibilitychange", onVisibilityChange);
+        visBound = true;
+      }
+      const ov = document.getElementById("cpn-worlds-overlay");
+      ov?.classList.add("open");
+      document.body.classList.add("worlds-3d-open");
+      document.getElementById("tools-worlds-btn")?.classList.add("active");
+      isOpen = true;
+      resizeRenderer();
+      lastFrameMs = 0;
+      clock.start();
+      selectWorld(worldId, opts);
+      cancelAnimationFrame(rafId);
+      rafId = document.hidden ? 0 : requestAnimationFrame(loop);
+    } catch (err) {
+      console.error("[3D Worlds] failed to open:", err);
+      const t = document.getElementById("toast");
+      if (t) {
+        t.textContent = "3D Worlds requires WebGL and network/HTTP access for Three.js.";
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 3600);
+      }
+    } finally {
+      opening = false;
     }
-    const ov = document.getElementById("cpn-worlds-overlay");
-    ov?.classList.add("open");
-    document.body.classList.add("worlds-3d-open");
-    document.getElementById("tools-worlds-btn")?.classList.add("active");
-    isOpen = true;
-    lastFrameMs = 0;
-    clock.start();
-    selectWorld(worldId, opts);
-    cancelAnimationFrame(rafId);
-    rafId = document.hidden ? 0 : requestAnimationFrame(loop);
   }
 
   function close() {
@@ -2071,7 +2099,11 @@
       b.className = "tools-btn";
       b.title = "Open 3D Worlds — Mission Globe, Hex Digital Twin, and Cutaway Walk";
       b.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><ellipse cx="8" cy="8" rx="2.6" ry="5.8"/><path d="M2.2 8h11.6"/></svg><span>3D Worlds</span>`;
-      b.addEventListener("click", () => (isOpen ? close() : open("globe")));
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isOpen) close();
+        else open("globe");
+      });
       tools.appendChild(b);
     }
   }
@@ -2085,9 +2117,9 @@
     syncTheme: syncThemeUI
   };
 
+  injectLauncher();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(injectLauncher, 120));
-  } else {
-    setTimeout(injectLauncher, 120);
+    document.addEventListener("DOMContentLoaded", injectLauncher);
   }
+  setTimeout(injectLauncher, 120);
 })();

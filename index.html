@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.26";
+  window.__CPN_BUILD="3.8.27";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -1556,6 +1556,17 @@
       opacity:0;transition:all .3s;z-index:500;pointer-events:none;white-space:nowrap}
     #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+    /* Dimmed scrim behind framed bottom-tool overlays — clicking outside returns to underlying page */
+    #tool-stage-backdrop{position:fixed;top:var(--topbar-h,102px);left:0;right:0;bottom:0;z-index:38;
+      display:none;background:rgba(3,8,18,.56);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+      cursor:pointer}
+    [data-theme="light"] #tool-stage-backdrop{background:rgba(7,24,45,.22)}
+    body.acq-open #tool-stage-backdrop,
+    body.tl-open #tool-stage-backdrop,
+    body.worlds-3d-open #tool-stage-backdrop{display:block}
+    body.acq-open #pillar-dive-hud,
+    body.tl-open #pillar-dive-hud{display:none!important}
+
     /* Compact bottom-left unified glass toolbar pill */
     #tools{position:fixed;bottom:calc(var(--cpn-footer-h, 30px) + 10px);left:16px;
       display:inline-flex;align-items:center;gap:2px;padding:3px;z-index:55;flex-wrap:nowrap;
@@ -2340,6 +2351,7 @@
     <div class="pdh-b-list" id="pdh-b-list"></div>
   </aside>
 </div>
+<div id="tool-stage-backdrop" aria-hidden="true" title="Click outside to return to underlying view"></div>
 <div id="toast"></div>
 
 <script src="assets/cisco-symbols.js"></script>
@@ -11120,9 +11132,12 @@ function applyViewLevel(mode, opts){
     window.__cpnSolutionsUI?.closeOverlay?.();
     window.__cpnPqcStudio?.close?.();
     window.closeGuidedWizard?.(false);
+    window.CPN_AcquisitionTimeline?.close?.();
+    window.CPN_RefreshTimeline?.close?.();
+    window.__cpnWorlds3D?.close?.();
     if (mode !== "families") {
-      window.__cpnSimulator?.close?.();
-      window.__cpnTimeMachine?.close?.();
+      window.__cpnSimulator?.close?.({ skipRestore: true });
+      window.__cpnTimeMachine?.close?.({ skipRestore: true });
     }
   }
   if (window.__CPN_ROOM_MODE && (mode === "spatial" || mode === "all-products")) {
@@ -11500,6 +11515,8 @@ initAllProductsLayersUI();
 document.querySelectorAll("#vm-seg button[data-vm]").forEach(btn => {
   btn.addEventListener("click", () => {
     if (btn.disabled) return;
+    window.__cpnSimulator?.close?.({ skipRestore: true });
+    window.__cpnTimeMachine?.close?.({ skipRestore: true });
     const mode = btn.dataset.vm;
     applyViewLevel(mode);
   });
@@ -11508,12 +11525,79 @@ document.querySelectorAll("#vm-seg button[data-vm]").forEach(btn => {
 // Expose for external callers (search auto-promote, planner deep-links, etc.).
 window.applyViewLevel = applyViewLevel;
 window.getViewMode    = () => viewMode;
+window.getFocusedPillarId = () => (usePillarLayout() && singlePillarFocused()) ? focusedPillarId() : null;
 window.cpnReturnToOverviewHome = function(){
   closePanel();
   hideTip();
   clearViewTransitionClasses();
   applyViewLevel("overview");
 };
+
+// Click outside Acquisitions Timeline, Refresh Timeline, 3D Worlds, Simulate, or Time Machine
+// to cleanly close the tool and return to the underlying page (Overview, Pillars, etc.).
+(function setupBottomToolsOutsideClick(){
+  let downPt = null;
+  let downTarget = null;
+  document.addEventListener("pointerdown", e => {
+    downPt = { x: e.clientX, y: e.clientY };
+    downTarget = e.target;
+  }, true);
+
+  function closeActiveBottomTool(target) {
+    if (!target || !target.isConnected) return false;
+    const hit = (sel) => !!target.closest(sel) || !!(downTarget && downTarget.closest && downTarget.closest(sel));
+    const inInteractiveHeaderCtrl = hit(
+      "#search, #sr, #resources-wrap, #plans-wrap, #planner-btn, #design-studio-btn, #solutions-btn, #pqc-btn, #guided-btn, #learn-btn, #present-btn, #intro-video-btn, #cpn-share-link-btn, #vm-seg button, button.logo"
+    );
+    const inHeader = hit("#app-chrome");
+    // Clicking the backdrop margin or empty/non-interactive topbar chrome closes framed overlays
+    if (document.body.classList.contains("acq-open") || document.getElementById("acq-wrap")?.classList.contains("show")) {
+      if (!hit("#acq-wrap") && !hit("#tools") && (!inHeader || !inInteractiveHeaderCtrl)) {
+        window.CPN_AcquisitionTimeline?.close?.();
+        return true;
+      }
+    }
+    if (document.body.classList.contains("tl-open") || document.getElementById("tl-wrap")?.classList.contains("show")) {
+      if (!hit("#tl-wrap") && !hit("#tools") && (!inHeader || !inInteractiveHeaderCtrl)) {
+        window.CPN_RefreshTimeline?.close?.();
+        return true;
+      }
+    }
+    if (document.body.classList.contains("worlds-3d-open") || document.getElementById("cpn-worlds-overlay")?.classList.contains("open")) {
+      if (!hit("#cpn-worlds-overlay") && !hit("#tools") && (!inHeader || !inInteractiveHeaderCtrl)) {
+        window.__cpnWorlds3D?.close?.();
+        return true;
+      }
+    }
+    // Simulate & Time Machine float over the canvas: clicking outside their HUDs (empty canvas or empty header) closes & restores underlying view
+    if (document.body.classList.contains("sim-active")) {
+      if (!hit("#sim-hud-top, #sim-hud-bot, #tools, #panel, #planner, g.nd") && (!inHeader || !inInteractiveHeaderCtrl)) {
+        window.__cpnSimulator?.close?.();
+        return true;
+      }
+    }
+    if (document.body.classList.contains("tm-active")) {
+      if (!hit("#tm-bar, #tm-milestone, #tools, #panel, #planner, g.nd") && (!inHeader || !inInteractiveHeaderCtrl)) {
+        window.__cpnTimeMachine?.close?.();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  document.getElementById("tool-stage-backdrop")?.addEventListener("click", () => {
+    window.CPN_AcquisitionTimeline?.close?.();
+    window.CPN_RefreshTimeline?.close?.();
+    window.__cpnWorlds3D?.close?.();
+  });
+
+  document.addEventListener("click", e => {
+    if (e.button !== 0) return;
+    if (downPt && Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 6) return;
+    closeActiveBottomTool(e.target);
+    downTarget = null;
+  });
+})();
 window.getViewFocus   = () => viewFocus;
 window.getAllProductsLayers = () => ({ ...allProductsLayers });
 window.getAllProductsZoomBand = () => allProductsZoomBand(allProductsZoomK);

@@ -1041,6 +1041,11 @@
     }
     if (opts.mode) state.mode = opts.mode;
 
+    if (!state.active) {
+      const curMode = typeof window.getViewMode === "function" ? window.getViewMode() : "overview";
+      const curPillar = typeof window.getFocusedPillarId === "function" ? window.getFocusedPillarId() : null;
+      state.returnView = { mode: curMode, focusPillar: curPillar };
+    }
     const ensureFamilies = typeof window.getViewMode === "function" && window.getViewMode() !== "families";
     if (ensureFamilies && typeof window.applyViewLevel === "function") {
       window.applyViewLevel("families");
@@ -1085,8 +1090,10 @@
     }
   }
 
-  function close() {
+  function close(opts = {}) {
     if (!state.active) return;
+    const ret = state.returnView;
+    state.returnView = null;
     state.active = false;
     cancelAnimationFrame(state.rafId);
     document.body.classList.remove("sim-active");
@@ -1096,6 +1103,10 @@
     clearNodeClasses();
     const layer = document.getElementById("cpn-sim-layer");
     if (layer) layer.innerHTML = "";
+    if (!opts?.skipRestore && ret && typeof window.applyViewLevel === "function") {
+      if (ret.mode === "overview") window.applyViewLevel("overview");
+      else if (ret.mode === "families" && ret.focusPillar) window.applyViewLevel("families", { focusPillar: ret.focusPillar });
+    }
   }
 
   function mountHud() {
@@ -1146,7 +1157,7 @@
     document.getElementById("sim-globe-btn")?.addEventListener("click", () => {
       const sc = state.scenarioId;
       const md = state.mode;
-      close();
+      close({ skipRestore: true });
       window.__cpnWorlds3D?.open?.("globe", { scenario: sc, mode: md });
     });
     document.getElementById("sim-share-btn")?.addEventListener("click", (e) => {

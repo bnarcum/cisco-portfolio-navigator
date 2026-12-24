@@ -267,6 +267,11 @@
     window.CPN_RefreshTimeline?.close?.();
     window.CPN_AcquisitionTimeline?.close?.();
 
+    if (!state.active) {
+      const curMode = typeof window.getViewMode === "function" ? window.getViewMode() : "overview";
+      const curPillar = typeof window.getFocusedPillarId === "function" ? window.getFocusedPillarId() : null;
+      state.returnView = { mode: curMode, focusPillar: curPillar };
+    }
     const ensureFamilies = typeof window.getViewMode === "function" && window.getViewMode() !== "families";
     if (ensureFamilies && typeof window.applyViewLevel === "function") {
       window.applyViewLevel("families");
@@ -286,8 +291,10 @@
     }, ensureFamilies ? 520 : 60);
   }
 
-  function close() {
+  function close(opts = {}) {
     if (!state.active) return;
+    const ret = state.returnView;
+    state.returnView = null;
     stopTimer();
     state.active = false;
     document.body.classList.remove("tm-active");
@@ -298,6 +305,10 @@
     document.querySelectorAll("#gs line.lv").forEach(ln => ln.classList.remove("tm-link-future", "tm-link-present"));
     const layer = document.getElementById("cpn-tm-layer");
     if (layer) layer.innerHTML = "";
+    if (!opts?.skipRestore && ret && typeof window.applyViewLevel === "function") {
+      if (ret.mode === "overview") window.applyViewLevel("overview");
+      else if (ret.mode === "families" && ret.focusPillar) window.applyViewLevel("families", { focusPillar: ret.focusPillar });
+    }
   }
 
   function mountUi() {
