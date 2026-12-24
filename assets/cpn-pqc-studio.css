@@ -4,7 +4,12 @@
    GPU-friendly: animations run ONLY while #pqc-ov.open && !document.hidden
    ============================================================================ */
 
-body.pqc-open #bg-mesh { display: none !important; }
+body.pqc-open #bg-mesh,
+body.pqc-open #top-chips,
+body.pqc-open #first-path,
+body.pqc-open #hint,
+body.pqc-open #tools,
+body.pqc-open #pillar-dive-hud { display: none !important; }
 
 #pqc-ov {
   position: fixed;

@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.24";
+  window.__CPN_BUILD="3.8.25";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -133,11 +133,11 @@
     /* AMBIENT BACKGROUND — graph canvas backdrop */
     #gw{position:fixed;top:var(--topbar-h);left:0;right:0;bottom:0;z-index:1}
     #bg-ambient{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-      background:linear-gradient(165deg,#07070f 0%,#0f0f1a 42%,#12122a 100%)}
+      background:radial-gradient(ellipse 85% 65% at 50% 0%, #0b1c36 0%, #060e1d 48%, #050a14 100%)}
     .bg-pillar-tint{position:absolute;inset:-20%;opacity:0;transition:opacity 2.2s ease;pointer-events:none}
-    .bg-pillar-tint--ai{background:radial-gradient(ellipse 55% 50% at 22% 38%, rgba(59,130,246,.34), transparent 68%)}
-    .bg-pillar-tint--wp{background:radial-gradient(ellipse 50% 45% at 78% 38%, rgba(99,102,241,.26), transparent 65%)}
-    .bg-pillar-tint--res{background:radial-gradient(ellipse 48% 42% at 50% 82%, rgba(192,38,211,.2), transparent 62%)}
+    .bg-pillar-tint--ai{background:radial-gradient(ellipse 55% 50% at 22% 38%, rgba(10,96,255,.3), transparent 68%)}
+    .bg-pillar-tint--wp{background:radial-gradient(ellipse 50% 45% at 78% 38%, rgba(45,206,92,.22), transparent 65%)}
+    .bg-pillar-tint--res{background:radial-gradient(ellipse 48% 42% at 50% 82%, rgba(255,144,0,.18), transparent 62%)}
     #bg-ambient{--ambient-intensity:0}
     #bg-ambient[data-pillar="ai-dc"] .bg-pillar-tint--ai{opacity:var(--ambient-intensity,1)}
     #bg-ambient[data-pillar="workplaces"] .bg-pillar-tint--wp{opacity:var(--ambient-intensity,1)}
@@ -151,17 +151,17 @@
     /* Bottom band — pinned static so drift/beams never shimmer the lower canvas */
     .bg-glow-floor{position:absolute;inset:0;pointer-events:none;
       background:
-        radial-gradient(ellipse 52% 44% at 78% 68%, rgba(91,140,255,.28) 0%, transparent 65%),
-        radial-gradient(ellipse 46% 38% at 50% 88%, rgba(139,92,246,.2) 0%, transparent 62%)}
+        radial-gradient(ellipse 52% 44% at 78% 68%, rgba(2,200,255,.16) 0%, transparent 65%),
+        radial-gradient(ellipse 46% 38% at 50% 88%, rgba(10,96,255,.12) 0%, transparent 62%)}
     .bg-glow{position:absolute;inset:0;opacity:1;
       background:
-        radial-gradient(ellipse 58% 48% at 22% 32%, rgba(59,130,246,.34) 0%, transparent 68%),
-        radial-gradient(ellipse 40% 35% at 50% 42%, rgba(139,92,246,.2) 0%, transparent 70%)}
+        radial-gradient(ellipse 58% 48% at 22% 32%, rgba(10,96,255,.26) 0%, transparent 68%),
+        radial-gradient(ellipse 44% 36% at 74% 32%, rgba(2,200,255,.14) 0%, transparent 70%)}
     .bg-grid{position:absolute;inset:0;opacity:1;
       background-image:
-        linear-gradient(rgba(91,140,255,.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(91,140,255,.08) 1px, transparent 1px),
-        radial-gradient(circle, rgba(139,92,246,.26) 1px, transparent 1px);
+        linear-gradient(rgba(2,200,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(2,200,255,.06) 1px, transparent 1px),
+        radial-gradient(circle, rgba(2,200,255,.22) 1px, transparent 1px);
       background-size:72px 72px, 72px 72px, 36px 36px;
       background-position:0 0, 0 0, 18px 18px}
     #bg-mesh{position:absolute;inset:0;width:100%;height:100%;display:block;
@@ -708,6 +708,8 @@
     body.pillar-focus .pillar-guides .zone-hot .zone-border{stroke-width:2.75}
     body.pillar-focus .pillar-guides .zone-title,
     body.pillar-focus .zone-headers .zone-title{font-size:18px;fill:#7eeaff}
+    html[data-theme="light"] body.pillar-focus .pillar-guides .zone-title,
+    html[data-theme="light"] body.pillar-focus .zone-headers .zone-title{fill:#006e8f}
     body.pillar-focus .pillar-guides .zone-focus-backdrop{filter:url(#pillar-zone-glow)}
     .pillar-context-fo{overflow:visible;pointer-events:none}
     .pillar-context-fo.interactive{pointer-events:all}
@@ -1597,28 +1599,31 @@
       #gs.pillar-zoom-in{animation:none}
     }
 
-    #first-path{position:fixed;left:50%;top:calc(var(--topbar-h) + 14px);
-      transform:translateX(-50%);z-index:58;width:min(520px, calc(100vw - 28px));
+    #first-path{position:fixed;left:50%;top:auto;bottom:calc(var(--cpn-footer-h, 54px) + 56px);
+      transform:translateX(-50%);z-index:58;width:min(920px, calc(100vw - 32px));
       background:var(--glass-bg);border:1px solid var(--border);border-radius:14px;
-      padding:16px 18px 14px;box-shadow:0 16px 40px rgba(0,0,0,.45);
-      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      padding:11px 38px 10px 16px;box-shadow:0 16px 40px rgba(0,0,0,.45);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
     #first-path[hidden]{display:none!important}
-    #first-path .fp-dismiss{position:absolute;top:8px;right:10px;width:28px;height:28px;
-      border:none;background:transparent;color:var(--muted);font-size:20px;line-height:1;
-      cursor:pointer;border-radius:6px}
-    #first-path .fp-dismiss:hover{color:var(--text);background:rgba(255,255,255,.06)}
-    #first-path .fp-kicker{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
-      color:var(--accent);margin-bottom:4px}
-    #first-path .fp-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.25}
-    #first-path .fp-sub{font-size:12.5px;color:var(--muted);line-height:1.45;margin-bottom:12px}
-    #first-path .fp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-    #first-path .fp-actions button{flex:1 1 140px;min-height:38px;border-radius:10px;
+    #first-path .fp-dismiss{position:absolute;top:8px;right:8px;width:26px;height:26px;
+      border:none;background:transparent;color:var(--muted);font-size:18px;line-height:1;
+      cursor:pointer;border-radius:6px;transition:color .15s,background-color .15s}
+    #first-path .fp-dismiss:hover{color:var(--text);background:rgba(255,255,255,.08)}
+    #first-path .fp-head-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px}
+    #first-path .fp-kicker{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--accent);margin:0}
+    #first-path .fp-title{font-size:13.5px;font-weight:600;color:var(--text);margin:0;line-height:1.25}
+    #first-path .fp-sub{font-size:11.5px;color:var(--muted);line-height:1.35;margin:0}
+    #first-path .fp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    #first-path .fp-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+    #first-path .fp-actions button{flex:0 0 auto;min-height:31px;border-radius:8px;
       border:1px solid var(--border);background:var(--surface2);color:var(--text);
-      font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:8px 10px}
-    #first-path .fp-actions button:hover{border-color:var(--accent);color:var(--accent)}
-    #first-path .fp-links{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+      font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:5px 11px;
+      transition:border-color .15s,color .15s,background-color .15s}
+    #first-path .fp-actions button:hover{border-color:var(--accent);color:var(--accent);background:rgba(2,200,255,.08)}
+    #first-path .fp-links{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-left:auto}
     #first-path .fp-links button{border:none;background:none;color:var(--muted);font:inherit;
-      font-size:12px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
+      font-size:11.5px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
     #first-path .fp-links button:hover{color:var(--text)}
     [data-theme="light"] #first-path{box-shadow:0 12px 32px rgba(7,24,45,.12)}
     #fbadge{position:static;transform:none;
@@ -1643,24 +1648,22 @@
 
     /* ─── Guided Tour / Help ──────────────────────────────────────────── */
     #help-fab{
-      position:fixed;right:20px;bottom:calc(var(--cpn-footer-h, 54px) + 12px);width:42px;height:42px;border-radius:50%;
-      background:var(--cisco-blue);color:#fff;border:none;font-size:18px;font-weight:700;
-      cursor:pointer;z-index:60;box-shadow:0 4px 14px rgba(4,159,217,.4);
+      position:fixed;right:16px;bottom:calc(var(--cpn-footer-h, 54px) + 12px);width:34px;height:34px;border-radius:10px;
+      background:rgba(8,24,48,.88);color:#7eeaff;border:1px solid rgba(2,200,255,.38);font-size:15px;font-weight:600;
+      cursor:pointer;z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.36);
+      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
       display:flex;align-items:center;justify-content:center;
-      transition:transform .15s,box-shadow .15s}
-    #help-fab:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(4,159,217,.55)}
-    #help-fab.pulse::before{
-      content:"";position:absolute;inset:-4px;border-radius:50%;
-      border:2px solid var(--cisco-blue);animation:fabPulse 1.8s 3 ease-out;pointer-events:none}
+      transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .16s,background-color .16s,color .16s}
+    #help-fab:hover{transform:translateY(-1px);border-color:rgba(2,200,255,.72);background:rgba(2,200,255,.16);color:#ffffff}
+    [data-theme="light"] #help-fab{background:rgba(255,255,255,.92);color:#006e8f;border-color:rgba(0,110,143,.32);box-shadow:0 4px 14px rgba(7,24,45,.1)}
+    [data-theme="light"] #help-fab:hover{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+    #help-fab.pulse::before{display:none}
     /* Persistent "NEW" badge on the help FAB for returning users when the tour content has been updated. */
     #help-fab.new-badge::after{
       content:"NEW";position:absolute;top:-6px;right:-8px;
-      background:#FF9000;color:#fff;font-size:8.5px;font-weight:800;
+      background:#FF9000;color:#fff;font-size:8.5px;font-weight:700;
       padding:2px 5px;border-radius:9px;letter-spacing:.06em;line-height:1;
-      box-shadow:0 2px 6px rgba(255,107,53,.5);pointer-events:none}
-    @keyframes fabPulse{
-      0%{transform:scale(1);opacity:.8}
-      100%{transform:scale(1.6);opacity:0}}
+      box-shadow:0 2px 6px rgba(255,107,53,.4);pointer-events:none}
 
     /* Guided Plan tour step: wizard visible but non-interactive; tour UI stays on top */
     body.tour-highlight-wizard #gw-overlay.show{
@@ -2281,26 +2284,46 @@
 <div id="hint">Click a pillar to see the families behind it.</div>
 <div id="first-path" hidden role="dialog" aria-labelledby="fp-title">
   <button type="button" class="fp-dismiss" data-fp="skip" aria-label="Dismiss start here">×</button>
-  <p class="fp-kicker">Start here</p>
-  <h2 class="fp-title" id="fp-title">Where do you want to go?</h2>
-  <p class="fp-sub">Click a pillar, or pick a path. Design Studio is in the top bar. Refresh and Acquisitions timelines are at the lower left.</p>
-  <div class="fp-beginner">
-    <div class="fp-beginner-copy"><b>New to IT or Cisco?</b> Switch to Plain English, explore the 5-step office network map, or watch how Cisco products work together live.</div>
-    <div class="fp-beginner-btns">
-      <button type="button" data-fp="learn">Start Learn Mode</button>
-      <button type="button" data-fp="sim">▶ Watch how it works</button>
+  <div class="fp-head-row">
+    <p class="fp-kicker">Start here</p>
+    <h2 class="fp-title" id="fp-title">Where do you want to go?</h2>
+    <p class="fp-sub">Click any pillar above, or jump straight in.</p>
+    <div class="fp-links">
+      <button type="button" data-fp="intro" style="color:var(--accent);font-weight:600">▶ Watch Intro (1:26)</button>
+      <button type="button" data-fp="tour">Take the full tour</button>
+      <button type="button" data-fp="skip">Skip for now</button>
     </div>
   </div>
-  <div class="fp-actions">
-    <button type="button" data-fp="pillar">Explore a pillar</button>
-    <button type="button" data-fp="solutions">Find a solution</button>
-    <button type="button" data-fp="plan">Guided Plan</button>
+  <div class="fp-row">
+    <div class="fp-beginner">
+      <div class="fp-beginner-copy"><b>New to IT or Cisco?</b> Switch to Plain English, explore the 5-step office network map, or watch how Cisco products work together live.</div>
+      <div class="fp-beginner-btns">
+        <button type="button" data-fp="learn">Start Learn Mode</button>
+        <button type="button" data-fp="sim">▶ Watch how it works</button>
+      </div>
+    </div>
+    <div class="fp-actions">
+      <button type="button" data-fp="pillar">Explore a pillar</button>
+      <button type="button" data-fp="solutions">Find a solution</button>
+      <button type="button" data-fp="plan">Guided Plan</button>
+    </div>
   </div>
-  <div class="fp-links">
-    <button type="button" data-fp="intro" style="color:var(--accent);font-weight:600">▶ Watch Intro (1:26)</button>
-    <button type="button" data-fp="tour">Take the full tour</button>
-    <button type="button" data-fp="skip">Skip for now</button>
+</div>
+<div id="pillar-dive-hud" aria-label="Pillar dive connections and cross-pillar bridges">
+  <div class="pdh-legend">
+    <span class="pdh-key"><span class="pdh-line pdh-line--direct"></span>Direct integration</span>
+    <span class="pdh-key"><span class="pdh-line pdh-line--adjacent"></span>Adjacent pairing</span>
+    <span class="pdh-sep" aria-hidden="true"></span>
+    <span class="pdh-hint">Hover any family to illuminate integrations</span>
   </div>
+  <aside class="pdh-bridges" id="pdh-bridges" aria-label="Cross-pillar bridges">
+    <div class="pdh-b-head">
+      <span class="pdh-b-title">Cross-pillar bridges</span>
+      <span class="pdh-b-sub pdh-cnt" id="pdh-b-cnt">0</span>
+    </div>
+    <div class="pdh-b-focus" id="pdh-b-focus" hidden></div>
+    <div class="pdh-b-list" id="pdh-b-list"></div>
+  </aside>
 </div>
 <div id="toast"></div>
 
@@ -5505,7 +5528,7 @@ function pillarLinkOpacity(l, k){
   }
   if (pid){
     if (sp !== tp || sp !== pid) return 0;
-    return l.type === "direct" ? 0.42 : 0.22;
+    return l.type === "direct" ? 0.62 : 0.42;
   }
   if (sp !== tp) return l.type === "direct" ? 0.22 : 0.1;
   return l.type === "direct" ? 0.1 : 0.05;
@@ -6618,7 +6641,9 @@ const sim = d3.forceSimulation(NODES)
   .alphaDecay(0.018);
 
 const lyr = root.append("g");
+const pulseG = root.append("g").attr("class", "pillar-link-pulses").style("pointer-events", "none");
 const ndG = root.append("g");
+const linkLblG = root.append("g").attr("class", "pillar-link-labels").style("pointer-events", "none");
 
 // ── Selections (let — rebound on view-mode changes)
 let lhit, lviz, ndEl;
@@ -6681,6 +6706,10 @@ function buildNodeGroup(sel){
     .style("color", "#ffffff")
     .style("pointer-events", "none")
     .style("display", d => d._hasImage ? "none" : null);
+  const cntG = inner.append("g").attr("class", "nd-cnt").style("display", "none").style("pointer-events", "none");
+  cntG.append("rect").attr("class", "nd-cnt-bg").attr("rx", 7).attr("ry", 7).attr("height", 14);
+  cntG.append("text").attr("class", "nd-cnt-text").attr("text-anchor", "middle").attr("dy", "0.34em")
+    .style("font-size", "9px").style("font-weight", "600");
   const lwrap = sel.append("g").attr("class", "nl-wrap").style("pointer-events", "none");
   lwrap.append("text").attr("class","nl")
     .attr("y", d => d._r + 14).text(d => d._shortName || d.name)
@@ -7037,11 +7066,13 @@ function fitOverviewDeckView(immediate = false){
   const pw = panelOffsetW();
   const bw = maxX - minX;
   const bh = maxY - minY;
+  const fpOpen = document.body.classList.contains("first-path-open");
   const availW = Math.max(320, w - pw - F.marginX);
-  const availH = Math.max(240, h - F.marginY);
+  const availH = Math.max(240, h - F.marginY - (fpOpen ? 82 : 0));
   const k = Math.min(F.maxK, Math.max(F.minK,
     Math.min(availW / bw * F.widthFill, availH / bh * F.heightFill)));
-  applyGraphTransform(0, (minY + maxY) / 2, k, immediate);
+  const yBias = fpOpen ? (44 / Math.max(0.4, k)) : 0;
+  applyGraphTransform(0, (minY + maxY) / 2 + yBias, k, immediate);
 }
 
 function fitPillarLayoutView(immediate = false){
@@ -7070,12 +7101,19 @@ function fitPillarLayoutView(immediate = false){
   });
   const { w, h } = getDims();
   const { left, top, right } = graphChromeInsets();
+  const hudOn = focused && w >= 1140 && !document.body.classList.contains("panel-open")
+    && !document.documentElement.classList.contains("cpn-present-mode")
+    && !document.documentElement.classList.contains("cpn-learn-mode")
+    && !window.__CPN_ROOM_MODE && !window.__CPN_KIOSK_MODE;
+  const dockR = hudOn ? 256 : 0;
   const bw = maxX - minX, bh = maxY - minY;
-  const availW = Math.max(320, w - right - left - F.marginX);
-  const availH = Math.max(240, (focused ? h - top : h) - F.marginY);
+  const availW = Math.max(320, w - Math.max(right, dockR) - left - F.marginX);
+  const availH = Math.max(240, (focused ? h - top - 44 : h) - F.marginY);
   const k = Math.min(F.maxK, Math.max(F.minK,
     Math.min(availW / bw * F.widthFill, availH / bh * F.heightFill)));
-  applyGraphTransform(0, (minY + maxY) / 2, k, immediate, { topBias: 0.18 });
+  const xShift = hudOn ? (dockR / (2 * Math.max(0.4, k))) : 0;
+  const yShift = focused ? (18 / Math.max(0.4, k)) : 0;
+  applyGraphTransform(xShift, (minY + maxY) / 2 + yShift, k, immediate, { topBias: 0.14 });
 }
 
 let graphFitTimer = null;
@@ -7171,11 +7209,228 @@ function updateCanvasFocusState(){
   else setAmbientPillarTint(null);
 }
 
+let pillarBridgeHoverSources = null;
+let _familyProdCounts = null;
+function familyProdCount(id){
+  if (!_familyProdCounts){
+    _familyProdCounts = new Map();
+    if (Array.isArray(PRODUCTS)){
+      PRODUCTS.forEach(p => {
+        if (!p?.family) return;
+        _familyProdCounts.set(p.family, (_familyProdCounts.get(p.family) || 0) + 1);
+      });
+    }
+  }
+  return _familyProdCounts.get(id) || 0;
+}
+
+function clearPillarLinkOverlays(){
+  pulseG.selectAll("*").remove();
+  linkLblG.selectAll("*").remove();
+}
+
+function syncPillarLinkOverlays(focusId){
+  clearPillarLinkOverlays();
+  if (!focusId || !usePillarLayout() || !singlePillarFocused() || solutionLensProblemId || !lviz) return;
+  const pid = focusedPillarId();
+  const light = isLightTheme();
+  const activeLinks = [];
+  lviz.each(function(l){
+    const s = sid(l), t = tid(l);
+    if (s !== focusId && t !== focusId) return;
+    if (familyPillar(s) !== pid || familyPillar(t) !== pid) return;
+    if (!Number.isFinite(l.source?.x) || !Number.isFinite(l.target?.x)) return;
+    activeLinks.push(l);
+  });
+  if (!activeLinks.length) return;
+
+  // Flowing electric-cyan pulse overlay on active Direct links
+  const directLinks = activeLinks.filter(l => l.type === "direct");
+  pulseG.selectAll("line.lv-pulse").data(directLinks, linkKey)
+    .join("line")
+    .attr("class", "lv-pulse")
+    .attr("x1", l => l.source.x).attr("y1", l => l.source.y)
+    .attr("x2", l => l.target.x).attr("y2", l => l.target.y);
+
+  // Floating midpoint integration label pills (node-aware collision avoidance)
+  const avoid = [];
+  viewNodes.forEach(n => {
+    if (familyPillar(n.id) !== pid || !Number.isFinite(n.x) || !Number.isFinite(n.y)) return;
+    avoid.push({ x: n.x, y: n.y + 8, w: Math.max(96, (n._shortName || n.name || "").length * 6.2), h: (n._r || 20) * 2 + 28 });
+  });
+  const placed = [];
+  activeLinks.forEach(l => {
+    const raw = (l.label || "").trim();
+    if (!raw) return;
+    const text = raw.length > 26 ? raw.slice(0, 25) + "…" : raw;
+    const other = sid(l) === focusId ? l.target : l.source;
+    const baseX = (l.source.x + l.target.x) / 2 * 0.84 + other.x * 0.16;
+    const baseY = (l.source.y + l.target.y) / 2 * 0.84 + other.y * 0.16;
+    const w = Math.max(52, text.length * 5.6 + 14);
+    const h = 18;
+    const overlapsAny = (cx, cy) =>
+      avoid.some(b => Math.abs(b.x - cx) < (b.w + w) * 0.52 && Math.abs(b.y - cy) < (b.h + h) * 0.52) ||
+      placed.some(p => Math.abs(p.x - cx) < (p.w + w) * 0.54 && Math.abs(p.y - cy) < 22);
+    const candidates = [
+      [0.56, 0, 0], [0.44, 0, 0], [0.76, 0, 0], [0.26, 0, 0], [0.66, 0, 0], [0.34, 0, 0],
+      [0.56, 0, -24], [0.56, 0, 24], [0.74, 0, -22], [0.36, 0, 22],
+      [0.74, 0, 22], [0.5, -52, -24], [0.5, 52, 24], [0.5, 0, -44], [0.5, 0, 44]
+    ];
+    let mx = baseX, my = baseY;
+    const srcPt = sid(l) === focusId ? l.source : l.target;
+    for (const [t, ox, oy] of candidates){
+      const tx = srcPt.x * (1 - t) + other.x * t + ox;
+      const ty = srcPt.y * (1 - t) + other.y * t + oy;
+      if (!overlapsAny(tx, ty)){
+        mx = tx; my = ty;
+        break;
+      }
+    }
+    placed.push({ x: mx, y: my, w });
+    const dir = l.type === "direct";
+    const g = linkLblG.append("g").attr("transform", `translate(${mx},${my})`);
+    g.append("rect")
+      .attr("x", -w / 2).attr("y", -h / 2)
+      .attr("width", w).attr("height", h).attr("rx", 5)
+      .attr("fill", light ? "rgba(255,255,255,0.96)" : "rgba(6,16,32,0.94)")
+      .attr("stroke", dir ? (light ? "rgba(0,110,143,0.45)" : "rgba(2,200,255,0.58)") : (light ? "rgba(217,119,6,0.45)" : "rgba(255,159,26,0.52)"))
+      .attr("stroke-width", 1);
+    g.append("text")
+      .attr("text-anchor", "middle").attr("dy", "0.33em")
+      .attr("font-size", "9.5px").attr("font-weight", "600")
+      .attr("fill", light ? "#07182d" : (dir ? "#e6f9ff" : "#ffe4b5"))
+      .text(text);
+  });
+}
+
+function updatePillarDiveHud(focusId){
+  const listEl = document.getElementById("pdh-b-list");
+  const cntEl = document.getElementById("pdh-b-cnt");
+  const focusEl = document.getElementById("pdh-b-focus");
+  if (!listEl || !cntEl || !focusEl) return;
+  if (!usePillarLayout() || !singlePillarFocused()){
+    listEl.innerHTML = "";
+    cntEl.textContent = "0";
+    focusEl.hidden = true;
+    return;
+  }
+  const pid = focusedPillarId();
+  const focusNode = focusId && nodeById[focusId] && familyPillar(focusId) === pid ? nodeById[focusId] : null;
+
+  // Gather cross-pillar links originating from this pillar (or from focusNode)
+  const byTarget = new Map();
+  LINKS.forEach(l => {
+    const s = sid(l), t = tid(l);
+    const sp = familyPillar(s), tp = familyPillar(t);
+    if (!sp || !tp || sp === tp) return;
+    let localId = null, remoteId = null;
+    if (sp === pid) { localId = s; remoteId = t; }
+    else if (tp === pid) { localId = t; remoteId = s; }
+    else return;
+    if (focusNode && localId !== focusNode.id) return;
+    const remote = nodeById[remoteId];
+    const local = nodeById[localId];
+    if (!remote || !local) return;
+    let rec = byTarget.get(remoteId);
+    if (!rec){
+      rec = {
+        remote,
+        remotePillar: familyPillar(remoteId),
+        type: l.type,
+        sources: new Set(),
+        labels: []
+      };
+      byTarget.set(remoteId, rec);
+    }
+    rec.sources.add(localId);
+    if (l.type === "direct") rec.type = "direct";
+    if (l.label && !rec.labels.includes(l.label)) rec.labels.push(l.label);
+  });
+
+  const items = [...byTarget.values()].sort((a, b) => {
+    if (a.remotePillar !== b.remotePillar) return a.remotePillar.localeCompare(b.remotePillar);
+    if (a.type !== b.type) return a.type === "direct" ? -1 : 1;
+    return b.sources.size - a.sources.size || a.remote.name.localeCompare(b.remote.name);
+  });
+
+  cntEl.textContent = String(items.length);
+  if (focusNode){
+    focusEl.hidden = false;
+    focusEl.textContent = `From ${focusNode.name}`;
+  } else {
+    focusEl.hidden = true;
+  }
+
+  if (!items.length){
+    listEl.innerHTML = `<div style="padding:10px 8px;font-size:11px;color:var(--subtle)">No cross-pillar bridges for this selection.</div>`;
+    return;
+  }
+
+  const byPillar = new Map();
+  items.forEach(it => {
+    if (!byPillar.has(it.remotePillar)) byPillar.set(it.remotePillar, []);
+    byPillar.get(it.remotePillar).push(it);
+  });
+
+  let html = "";
+  byPillar.forEach((group, rpId) => {
+    const pz = PILLAR_BY_ID[rpId];
+    html += `<div class="pdh-b-group"><span class="pdh-b-gdot" style="background:${pz?.color || "#02c8ff"}"></span>${escapeHtml(pz?.shortLabel || rpId)}</div>`;
+    group.slice(0, 8).forEach(it => {
+      const dot = catColor(it.remote.category);
+      const srcIds = [...it.sources].join(",");
+      const srcNames = [...it.sources].slice(0, 2).map(id => nodeById[id]?.name || id).join(", ");
+      const more = it.sources.size > 2 ? ` +${it.sources.size - 2}` : "";
+      const meta = focusNode
+        ? (it.labels[0] || (it.type === "direct" ? "Direct integration" : "Adjacent pairing"))
+        : (it.labels[0] ? `${srcNames}${more} · ${it.labels[0]}` : `via ${srcNames}${more}`);
+      html += `<button type="button" class="pdh-bridge-chip ${it.type === "direct" ? "is-direct" : "is-adjacent"}" data-remote="${escapeHtml(it.remote.id)}" data-pillar="${escapeHtml(rpId)}" data-sources="${escapeHtml(srcIds)}" title="Jump to ${escapeHtml(it.remote.name)} in ${escapeHtml(pz?.label || rpId)}">
+        <span class="pdh-bc-top">
+          <span class="pdh-bc-name"><span class="pdh-bc-dot" style="background:${dot}"></span>${escapeHtml(it.remote.name)}</span>
+          <span class="pdh-bc-arrow">→</span>
+        </span>
+        <span class="pdh-bc-meta">${escapeHtml(meta)}</span>
+      </button>`;
+    });
+  });
+  listEl.innerHTML = html;
+
+  listEl.querySelectorAll(".pdh-bridge-chip").forEach(btn => {
+    btn.addEventListener("mouseenter", () => {
+      const srcs = (btn.dataset.sources || "").split(",").filter(Boolean);
+      pillarBridgeHoverSources = new Set(srcs);
+      applyPillarNodeVisualState(selected);
+    });
+    btn.addEventListener("mouseleave", () => {
+      pillarBridgeHoverSources = null;
+      applyPillarNodeVisualState(selected);
+    });
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.remote;
+      const targetPillar = btn.dataset.pillar;
+      pillarBridgeHoverSources = null;
+      if (targetPillar){
+        applyViewLevel("families", { focusPillar: targetPillar });
+        setTimeout(() => {
+          const tn = nodeById[targetId];
+          if (tn) openFamilyProductDrawer(tn.id);
+        }, 360);
+      }
+    });
+  });
+}
+
 function syncPillarLinkSignalState(selectedNode){
-  if (!lviz || !usePillarLayout() || solutionLensProblemId) return;
+  if (!lviz || !usePillarLayout() || solutionLensProblemId){
+    clearPillarLinkOverlays();
+    return;
+  }
   const focusId = pillarHoverId || selectedNode?.id || null;
+  const focused = singlePillarFocused();
+  const light = isLightTheme();
   const idleStroke = (l) => {
-    if (isLightTheme()) return l.type === "direct" ? "#475569" : "#94a3b8";
+    if (light) return l.type === "direct" ? "#006e8f" : "#64748b";
+    if (focused) return l.type === "direct" ? "rgba(2,200,255,0.68)" : "rgba(148,194,240,0.48)";
     return l.type === "direct" ? "rgba(140,210,255,0.34)" : "rgba(140,210,255,0.2)";
   };
   if (!focusId){
@@ -7184,9 +7439,11 @@ function syncPillarLinkSignalState(selectedNode){
         .classed("link-signal", false)
         .style("--link-signal-color", null)
         .attr("stroke", idleStroke(l))
-        .attr("stroke-width", l.type === "direct" ? 1.65 : 1)
+        .attr("stroke-width", focused ? (l.type === "direct" ? 1.85 : 1.2) : (l.type === "direct" ? 1.65 : 1))
+        .attr("stroke-dasharray", l.type === "direct" ? null : "5 4")
         .attr("stroke-opacity", pillarLinkOpacity(l));
     });
+    clearPillarLinkOverlays();
     applyLinkHighlight();
     return;
   }
@@ -7201,44 +7458,91 @@ function syncPillarLinkSignalState(selectedNode){
     el.classed("link-signal", touches)
       .style("--link-signal-color", touches ? col : null)
       .attr("stroke", (touches || inSet) ? col : idleStroke(l))
-      .attr("stroke-width", touches ? 2.25 : (inSet ? 1.55 : (l.type === "direct" ? 1.4 : 1)))
-      .attr("stroke-opacity", touches ? 0.92 : (inSet ? 0.48 : Math.min(0.14, pillarLinkOpacity(l) * 0.28)));
+      .attr("stroke-width", touches ? (l.type === "direct" ? 2.6 : 1.9) : (inSet ? 1.55 : (l.type === "direct" ? 1.2 : 0.9)))
+      .attr("stroke-dasharray", l.type === "direct" ? null : "5 4")
+      .attr("stroke-opacity", touches ? 0.96 : (inSet ? 0.44 : Math.min(0.12, pillarLinkOpacity(l) * 0.22)));
   });
+  syncPillarLinkOverlays(focusId);
   applyLinkHighlight();
 }
 
 function applyPillarNodeVisualState(selectedNode){
   if (!ndEl || !usePillarLayout()) return;
   const focusId = pillarHoverId || selectedNode?.id || null;
+  const bridgeSet = pillarBridgeHoverSources;
   const conn = focusId ? connectionNodeSet(focusId, (selectedNode && !pillarHoverId) ? connectionHighlightDepth : 1) : null;
   const boosted = singlePillarFocused();
+  const light = isLightTheme();
+  const hasSpotlight = !!(focusId || (bridgeSet && bridgeSet.size));
   ndEl.each(function(nd){
     const g = d3.select(this);
     const isSel = selectedNode && nd.id === selectedNode.id;
     const isHov = nd.id === pillarHoverId;
-    const isConn = focusId && conn?.has(nd.id);
+    const isBridgeSrc = !!(bridgeSet && bridgeSet.has(nd.id));
+    const isConn = (focusId && conn?.has(nd.id)) || isBridgeSrc;
     const hot = isSel || isHov || isConn;
-    const accent = pillarNodeAccent(nd.id);
+    const catCol = catColor(nd.category);
+    const accent = boosted ? catCol : pillarNodeAccent(nd.id);
     g.classed("nd-selected", isSel)
       .classed("nd-hover", isHov && !isSel)
+      .classed("nd-conn", isConn && !isSel && !isHov)
       .classed("nd-stack", false);
     g.select(".gr")
       .attr("fill", accent)
-      .attr("fill-opacity", hot ? 0.46 : (boosted ? 0.38 : 0.3))
+      .attr("fill-opacity", hot ? (light ? 0.28 : 0.52) : (hasSpotlight ? 0.08 : (boosted ? (light ? 0.16 : 0.34) : 0.3)))
       .attr("filter", "url(#glow)");
-    g.select(".mc")
-      .attr("fill-opacity", hot ? 1 : (focusId ? 0.56 : (boosted ? 1 : 0.9)))
-      .attr("stroke", hot ? "#ffffff" : accent)
-      .attr("stroke-width", hot ? 2.75 : (boosted ? 2.5 : 2.25))
-      .attr("stroke-opacity", hot ? 1 : (focusId ? 0.58 : (boosted ? 1 : 0.94)));
-    g.select(".node-scaler").attr("transform", (isSel || isHov) ? "scale(1.06)" : null);
-    g.select("use.icn")
-      .attr("href", "#icon-" + iconKey(nd))
-      .attr("opacity", hot || !focusId ? 1 : 0.62)
-      .style("display", nd._hasImage ? "none" : null);
+    if (boosted){
+      g.select(".mc")
+        .attr("fill", light ? "#ffffff" : (hot ? "#0c2548" : "#071832"))
+        .attr("fill-opacity", hot ? 1 : (hasSpotlight ? 0.35 : 0.96))
+        .attr("stroke", (isSel || isHov || isBridgeSrc) ? (light ? accent : "#ffffff") : accent)
+        .attr("stroke-width", (isSel || isHov || isBridgeSrc) ? 2.8 : (hot ? 2.4 : 2.1))
+        .attr("stroke-opacity", hot ? 1 : (hasSpotlight ? 0.28 : 0.92));
+      g.select("use.icn")
+        .attr("href", "#icon-" + iconKey(nd))
+        .attr("fill", light ? accent : "#ffffff")
+        .style("color", light ? accent : "#ffffff")
+        .attr("opacity", hot || !hasSpotlight ? 1 : 0.32)
+        .style("display", nd._hasImage ? "none" : null);
+      const cnt = familyProdCount(nd.id);
+      const cntG = g.select("g.nd-cnt");
+      if (cnt > 0 && !cntG.empty()){
+        const label = String(cnt);
+        const bw = label.length > 1 ? 20 : 16;
+        const bx = nd._r * 0.72, by = -nd._r * 0.72;
+        cntG.style("display", null)
+          .attr("transform", `translate(${bx},${by})`)
+          .style("opacity", hot || !hasSpotlight ? 1 : 0.28);
+        cntG.select(".nd-cnt-bg")
+          .attr("x", -bw / 2).attr("y", -7).attr("width", bw)
+          .attr("fill", light ? "#07182d" : "#051226")
+          .attr("stroke", accent).attr("stroke-width", 1.1);
+        cntG.select(".nd-cnt-text")
+          .attr("fill", light ? "#ffffff" : "#dff5ff")
+          .text(label);
+      } else {
+        cntG.style("display", "none");
+      }
+    } else {
+      g.select(".mc")
+        .attr("fill", accent)
+        .attr("fill-opacity", hot ? 1 : (hasSpotlight ? 0.56 : 0.9))
+        .attr("stroke", hot ? "#ffffff" : accent)
+        .attr("stroke-width", hot ? 2.75 : 2.25)
+        .attr("stroke-opacity", hot ? 1 : (hasSpotlight ? 0.58 : 0.94));
+      g.select("use.icn")
+        .attr("href", "#icon-" + iconKey(nd))
+        .attr("fill", "#ffffff")
+        .style("color", "#ffffff")
+        .attr("opacity", hot || !hasSpotlight ? 1 : 0.62)
+        .style("display", nd._hasImage ? "none" : null);
+      g.select("g.nd-cnt").style("display", "none");
+    }
+    g.select(".node-scaler").attr("transform", (isSel || isHov || isBridgeSrc) ? "scale(1.09)" : null);
   });
   syncPillarLinkSignalState(selectedNode);
   updateCanvasFocusState();
+  if (!bridgeSet) updatePillarDiveHud(focusId);
 }
 
 function viewTransitionClass(from, to){
@@ -8360,10 +8664,10 @@ function rebindGraph(opts){
                 applyPillarNodeVisualState(selected);
                 const zk = d3.zoomTransform(svgEl).k;
                 const zf = singlePillarFocused() ? 0 : pillarZoomLabelFade(zk);
-                if (zf === 0 && d !== selected) showNodeTip(ev, d);
+                if (!singlePillarFocused() && zf === 0 && d !== selected) showNodeTip(ev, d);
               }
               else if (viewMode === "all-products"){ pillarHoverId = d.id; applyAllProductsNodeStyles(selected); }
-              if (d !== selected) showNodeTip(ev, d);
+              if (!singlePillarFocused() && d !== selected) showNodeTip(ev, d);
             }
           })
           .on("mousemove", ev => { if (hoverCardsEnabled()) moveTip(ev); })
@@ -8440,10 +8744,23 @@ function rebindGraph(opts){
       return pillarLinkOpacity(l);
     });
   }
-  if (viewMode === "composition") applyCompositionNodeStyles();
-  else if (usePillarLayout()){ applyPillarLabelStyles(selected); applyPillarNodeVisualState(selected); }
-  else if (viewMode === "all-products") applyAllProductsNodeStyles(selected);
-  else resetStandardLabelStyles();
+  if (viewMode === "composition"){
+    ndEl.select("g.nd-cnt").style("display", "none");
+    clearPillarLinkOverlays();
+    applyCompositionNodeStyles();
+  } else if (usePillarLayout()){
+    applyPillarLabelStyles(selected);
+    applyPillarNodeVisualState(selected);
+  } else if (viewMode === "all-products"){
+    ndEl.select("g.nd-cnt").style("display", "none");
+    clearPillarLinkOverlays();
+    applyAllProductsNodeStyles(selected);
+  } else {
+    ndEl.select("g.nd-cnt").style("display", "none");
+    clearPillarLinkOverlays();
+    resetStandardLabelStyles();
+  }
+  if (!usePillarLayout() || !singlePillarFocused()) updatePillarDiveHud(null);
   updateCompositionHint();
   updatePillarGuides();
   if (viewMode === "overview"){
@@ -8837,6 +9154,7 @@ function syncDetailPanelEnhance(d){
 function openPanel(){
   document.getElementById("panel")?.classList.add("open");
   document.getElementById("panel-backdrop")?.classList.add("open");
+  document.body.classList.add("panel-open");
   if (typeof queueGraphChromeRefit === "function") queueGraphChromeRefit();
 }
 
@@ -11055,6 +11373,7 @@ function dismissFirstPath(){
   if (el) el.dataset.done = "1";
   markFirstPathSeen();
   syncFirstPathVisibility();
+  if (viewMode === "overview") fitOverviewDeckView(false);
 }
 function wireFirstPath(){
   const el = document.getElementById("first-path");
@@ -11835,6 +12154,7 @@ window.showProductDetail = function(id) {
 function closePanel() {
   document.getElementById("panel")?.classList.remove("open");
   document.getElementById("panel-backdrop")?.classList.remove("open");
+  document.body.classList.remove("panel-open");
   window.__cpnOutcomeCard?.hide?.();
   if (window.__ccTeaserTimer){ clearInterval(window.__ccTeaserTimer); window.__ccTeaserTimer = null; }
   if (viewMode !== "spatial") refitGraphForChrome(true);
@@ -14696,17 +15016,20 @@ function decodeShareableUrl(){
   } catch(e){ return null; }
 }
 
-/* Plans menu in topbar */
+/* Plans menu in topbar — unified split-pill with #planner-btn */
 function buildPlansMenu(){
   const wrap = document.createElement("div");
   wrap.id = "plans-wrap";
   wrap.innerHTML = `
-    <button id="plans-btn" title="Switch / save / share plans">This account</button>
+    <button id="plans-btn" class="is-default-plan" title="Switch / save / share plans">This account</button>
     <div id="plans-menu" class="mg-menu" role="menu" aria-label="Saved plans"></div>
   `;
-  // Insert just before #planner-btn in topbar
   const pBtn = $("#planner-btn");
-  pBtn.parentNode.insertBefore(wrap, pBtn);
+  const split = document.createElement("div");
+  split.id = "account-split";
+  pBtn.parentNode.insertBefore(split, pBtn);
+  split.appendChild(pBtn);
+  split.appendChild(wrap);
 
   $("#plans-btn").addEventListener("click", e => {
     e.stopPropagation();
@@ -14751,6 +15074,7 @@ function refreshPlansBtn(){
   if (!btn) return;
   const title = accountGlassTitle();
   btn.textContent = title;
+  btn.classList.toggle("is-default-plan", title === "This account");
   btn.title = title === "This account" ? "Switch / save / share plans" : title;
 }
 function renderPlansMenu(){
