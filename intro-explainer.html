@@ -6,15 +6,16 @@
 <title>Cisco Portfolio Navigator — Interactive Intro</title>
 <style>
   :root {
-    --bg: #07182D;
-    --bg-deep: #040E1C;
-    --bg-card: rgba(12, 34, 62, 0.80);
-    --bg-card-strong: rgba(14, 41, 74, 0.94);
-    --border-subtle: rgba(180, 220, 255, 0.15);
+    --bg: #050A14;
+    --bg-deep: #030710;
+    --bg-card: rgba(10, 22, 42, 0.86);
+    --bg-card-strong: rgba(13, 29, 54, 0.94);
+    --border-subtle: rgba(140, 210, 255, 0.16);
     --border-cyan: rgba(2, 200, 255, 0.45);
-    --text-primary: #FFFFFF;
-    --text-secondary: #B4B9C0;
-    --text-tertiary: #6C7F96;
+    --obs-rim: linear-gradient(90deg, transparent, rgba(2, 200, 255, 0.52), rgba(255, 255, 255, 0.28), rgba(2, 200, 255, 0.52), transparent);
+    --text-primary: #F5F9FF;
+    --text-secondary: #9DB2CC;
+    --text-tertiary: #647C99;
     --cyan: #02C8FF;
     --blue: #0A60FF;
     --green: #2DCE5C;
@@ -45,7 +46,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(1280px 760px at 50% 26%, #0B213E 0%, #030A14 100%);
+    background: radial-gradient(1280px 760px at 50% 24%, #0B1C36 0%, #050A14 58%, #02060D 100%);
   }
 
   #stage-wrap {
@@ -96,14 +97,14 @@
   body.render-mode #start-overlay,
   body.render-mode #caption-box { display: none !important; }
 
-  /* 1920x1080 Fixed Stage */
+  /* 1920x1080 Fixed Stage (Cisco Obsidian + Electric Cyan) */
   #stage {
     position: relative;
     width: 1920px;
     height: 1080px;
     transform-origin: top left;
     overflow: hidden;
-    background: radial-gradient(1250px 800px at 78% 18%, #0E2B52 0%, #07182D 52%, #040E1C 100%);
+    background: radial-gradient(1320px 840px at 52% 0%, #0C1F3C 0%, #060E1D 48%, #050A14 100%);
   }
 
   /* Top Brand Accent Line */
@@ -137,11 +138,12 @@
     z-index: 2;
     pointer-events: none;
     background-image:
-      linear-gradient(rgba(2, 200, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(2, 200, 255, 0.045) 1px, transparent 1px);
+      linear-gradient(rgba(2, 200, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(2, 200, 255, 0.055) 1px, transparent 1px),
+      radial-gradient(circle, rgba(2, 200, 255, 0.22) 1px, transparent 1px);
     background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 84% 78% at 50% 48%, rgba(0,0,0,0.85) 0%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 48%, rgba(0,0,0,0.85) 0%, transparent 100%);
+    mask-image: radial-gradient(ellipse 86% 80% at 50% 48%, rgba(0,0,0,0.85) 0%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 86% 80% at 50% 48%, rgba(0,0,0,0.85) 0%, transparent 100%);
   }
 
   /* Persistent Top Bar */
@@ -225,11 +227,20 @@
   }
 
   .card {
+    position: relative;
     border-radius: 20px;
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+    box-shadow: 0 24px 58px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(180, 226, 255, 0.08);
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: var(--obs-rim);
+    pointer-events: none;
+    opacity: 0.72;
   }
 
   .scene-head {
@@ -394,8 +405,9 @@
     position: relative;
     height: 678px;
     border-radius: 24px;
-    background: radial-gradient(760px 420px at 42% 46%, rgba(14, 42, 78, 0.82) 0%, rgba(6, 20, 38, 0.86) 100%);
-    border: 1px solid rgba(2, 200, 255, 0.22);
+    background: radial-gradient(760px 420px at 40% 46%, rgba(12, 31, 60, 0.88) 0%, rgba(5, 12, 24, 0.94) 100%);
+    border: 1px solid rgba(140, 210, 255, 0.22);
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(2, 200, 255, 0.24);
     overflow: hidden;
   }
   .s1-drawer {
@@ -403,15 +415,64 @@
     top: 26px;
     right: 26px;
     bottom: 26px;
-    width: 448px;
+    width: 458px;
     border-radius: 20px;
-    background: rgba(6, 21, 41, 0.94);
+    background: rgba(7, 17, 34, 0.94);
     border: 1px solid rgba(2, 200, 255, 0.42);
-    box-shadow: -14px 0 46px rgba(0, 0, 0, 0.55);
-    padding: 28px 28px;
+    box-shadow: -16px 0 52px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(2, 200, 255, 0.40);
+    padding: 24px 26px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+  }
+  .s1-peek-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .s1-peek-seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(140, 210, 255, 0.20);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .s1-peek-seg span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--text-secondary);
+  }
+  .s1-peek-seg span.on {
+    background: rgba(2, 200, 255, 0.20);
+    color: #FFFFFF;
+    box-shadow: 0 0 12px rgba(2, 200, 255, 0.24);
+  }
+  .s1-conn-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .s1-cchip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(13, 29, 54, 0.92);
+    border: 1px solid rgba(140, 210, 255, 0.22);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #D9EAFF;
+  }
+  .s1-cchip.lit {
+    border-color: var(--cyan);
+    background: rgba(2, 200, 255, 0.16);
+    color: #FFFFFF;
+    box-shadow: 0 0 12px rgba(2, 200, 255, 0.25);
   }
   .s1-dr-kicker {
     font-size: 12px;
@@ -1360,19 +1421,31 @@
               </g>
             </svg>
 
-            <!-- Slide-in Live Inspector Drawer -->
+            <!-- Slide-in Obsidian Two-Stage Peek -> Full View Family Inspector -->
             <div id="s1-drawer" class="s1-drawer">
               <div>
-                <div class="s1-dr-kicker">Interactive Family Drawer</div>
+                <div class="s1-peek-head">
+                  <div class="s1-dr-kicker" style="margin:0;">Family Inspector</div>
+                  <div class="s1-peek-seg">
+                    <span id="s1-seg-peek" class="on">Peek</span>
+                    <span id="s1-seg-full">Full View ↗</span>
+                  </div>
+                </div>
                 <div class="s1-dr-title">Click Any Node to Inspect</div>
-                <div class="s1-dr-sub">Instant architectural context without leaving the graph.</div>
+                <div class="s1-dr-sub">Hover connection chips to trace live cross-pillar bridges—or expand to Full View.</div>
+                <div class="s1-conn-chips">
+                  <span id="s1-ch1" class="s1-cchip lit">Catalyst 9000</span>
+                  <span id="s1-ch2" class="s1-cchip">Secure Firewall</span>
+                  <span id="s1-ch3" class="s1-cchip">Splunk</span>
+                  <span class="s1-cchip" style="color:var(--cyan);border-color:rgba(2,200,255,0.34);">All 14 →</span>
+                </div>
               </div>
               <div class="s1-dr-list">
                 <div id="s1-dr1" class="s1-dr-row">
                   <span class="s1-dr-dot" style="background:var(--cyan);box-shadow:0 0 12px var(--cyan);"></span>
                   <div>
-                    <div class="s1-dr-rt">Live Integrations</div>
-                    <div class="s1-dr-rs">Why families connect across pillars</div>
+                    <div class="s1-dr-rt">Cross-Pillar Bridges</div>
+                    <div class="s1-dr-rs">Hover any chip to illuminate live links</div>
                   </div>
                 </div>
                 <div id="s1-dr2" class="s1-dr-row">
@@ -1391,8 +1464,8 @@
                 </div>
               </div>
               <div class="s1-dr-foot">
-                <span>Double-click to drill into products</span>
-                <span style="color:var(--cyan);">→</span>
+                <span>Peek instantly · Expand to Full View</span>
+                <span style="color:var(--cyan);">↗</span>
               </div>
             </div>
           </div>
@@ -1560,8 +1633,8 @@
                 </div>
               </div>
               <div class="s3-win-stage">
-                <img id="s3-img-net" class="s3-shot" src="assets/intro-explainer/ds-network-bom.jpg?v=3.8.21" alt="Design Studio Network topology and live CCW BOM"/>
-                <img id="s3-img-room" class="s3-shot" src="assets/intro-explainer/ds-room.jpg?v=3.8.21" alt="Design Studio Room diagram and Cisco stencils" style="opacity:0;"/>
+                <img id="s3-img-net" class="s3-shot" src="assets/intro-explainer/ds-network-bom.jpg?v=3.8.30" alt="Design Studio Network topology and live CCW BOM"/>
+                <img id="s3-img-room" class="s3-shot" src="assets/intro-explainer/ds-room.jpg?v=3.8.30" alt="Design Studio Room diagram and Cisco stencils" style="opacity:0;"/>
                 <div id="s3-ltag" class="s3-shot-tag">
                   <span style="width:8px;height:8px;border-radius:50%;background:#FF9000;"></span>
                   <span id="s3-ltag-txt">6-Layer Validated Network + Live Export to CCW</span>
@@ -1582,8 +1655,8 @@
                 </div>
               </div>
               <div class="s3-win-stage">
-                <img id="s3-img-cut" class="s3-shot" src="assets/intro-explainer/ds-cutaway-3d.jpg?v=3.8.21" alt="Three-floor Cutaway 3D workplace view"/>
-                <img id="s3-img-walk" class="s3-shot" src="assets/intro-explainer/ds-walk-explore.jpg?v=3.8.21" alt="Interactive 3D Solution Walk with live packet flow" style="opacity:0;"/>
+                <img id="s3-img-cut" class="s3-shot" src="assets/intro-explainer/ds-cutaway-3d.jpg?v=3.8.30" alt="Three-floor Cutaway 3D workplace view"/>
+                <img id="s3-img-walk" class="s3-shot" src="assets/intro-explainer/ds-walk-explore.jpg?v=3.8.30" alt="Interactive 3D Solution Walk with live packet flow" style="opacity:0;"/>
                 <div id="s3-rtag" class="s3-shot-tag" style="border-color:rgba(45,206,92,0.55);">
                   <span style="width:8px;height:8px;border-radius:50%;background:#2DCE5C;"></span>
                   <span id="s3-rtag-txt">3-Floor Architectural Cutaway · Live Fiber Telemetry</span>
@@ -1655,28 +1728,46 @@
               </div>
             </div>
 
-            <!-- Q2: 33-Year Time Machine & 258 Acquisitions -->
+            <!-- Q2: 33-Year Time Machine & 258 Acquisitions Cisco Bridge Skyline -->
             <div id="s4-q2" class="card s4-card q2">
               <div class="s4-top">
-                <div class="s4-title">33-Year Time Machine</div>
-                <span class="s4-tag" style="color:#FFB84D;">258 Acquisitions</span>
+                <div class="s4-title">Acquisitions Skyline &amp; Time Machine</div>
+                <span class="s4-tag" style="color:#FFB84D;">258 Deals · 1993–2026</span>
               </div>
               <div class="s4-vis">
-                <svg viewBox="0 0 780 184" width="780" height="184" xmlns="http://www.w3.org/2000/svg">
-                  <path id="s4-tm-arc" d="M 62 140 Q 390 14 718 140" fill="none" stroke="url(#cisco-grad)" stroke-width="4" stroke-dasharray="740" stroke-dashoffset="740"/>
-                  <g fill="#FFFFFF" font-size="13" font-weight="700">
-                    <circle cx="96" cy="126" r="7" fill="#0A60FF"/><text x="96" y="158" text-anchor="middle" fill="#B4B9C0">1993</text>
-                    <circle cx="228" cy="89" r="8" fill="#02C8FF"/><text x="228" y="69" text-anchor="middle">Webex</text>
-                    <circle cx="364" cy="70" r="8" fill="#2DCE5C"/><text x="364" y="50" text-anchor="middle">Meraki</text>
-                    <circle cx="516" cy="82" r="8" fill="#FF9000"/><text x="516" y="62" text-anchor="middle">Duo · ThousandEyes</text>
-                    <circle cx="668" cy="119" r="10" fill="#FF007F" filter="url(#glow-cyan)"/><text x="668" y="99" text-anchor="middle" fill="#FF66B2">Splunk</text>
+                <svg id="s4-sky-svg" viewBox="0 0 780 184" width="780" height="184" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="sky-pill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#02C8FF" stop-opacity="0.44"/>
+                      <stop offset="100%" stop-color="#0A60FF" stop-opacity="0.10"/>
+                    </linearGradient>
+                    <linearGradient id="sky-refl" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#02C8FF" stop-opacity="0.34"/>
+                      <stop offset="100%" stop-color="#02C8FF" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Luminous Electric-Cyan Horizon Spine -->
+                  <line x1="22" y1="126" x2="758" y2="126" stroke="#02C8FF" stroke-width="2" filter="url(#glow-cyan)"/>
+                  <!-- Whisper-faint suspension cable linking skyline peaks -->
+                  <path id="s4-sky-cable" d="M 52 104 Q 112 72 178 24 Q 250 88 326 60 Q 410 80 486 58 Q 572 78 654 58 Q 704 94 734 102" fill="none" stroke="rgba(2,200,255,0.34)" stroke-width="1.4" stroke-dasharray="780" stroke-dashoffset="780"/>
+                  <!-- 9-Bar Cisco Bridge Opening Morph (fades out into real skyline) -->
+                  <g id="s4-bridge9" fill="#02C8FF" opacity="1"></g>
+                  <!-- Reflected Stadium-Pill Deal Skyline (populated by JS) -->
+                  <g id="s4-sky-bars" opacity="0"></g>
+                  <!-- Landmark Deal Pills below reflection -->
+                  <g id="s4-sky-deals" opacity="0" font-size="11.5" font-weight="700">
+                    <rect x="234" y="146" width="96" height="22" rx="11" fill="rgba(10,22,42,0.92)" stroke="rgba(255,144,0,0.55)"/><text x="282" y="161" text-anchor="middle" fill="#F5F9FF">WebEx $3.2B</text>
+                    <rect x="352" y="146" width="98" height="22" rx="11" fill="rgba(10,22,42,0.92)" stroke="rgba(45,206,92,0.55)"/><text x="401" y="161" text-anchor="middle" fill="#F5F9FF">Meraki $1.2B</text>
+                    <rect x="472" y="146" width="114" height="22" rx="11" fill="rgba(10,22,42,0.92)" stroke="rgba(2,200,255,0.55)"/><text x="529" y="161" text-anchor="middle" fill="#F5F9FF">Duo · 1000Eyes</text>
+                    <rect x="608" y="146" width="106" height="22" rx="11" fill="rgba(10,22,42,0.92)" stroke="rgba(255,144,0,0.75)"/><text x="661" y="161" text-anchor="middle" fill="#FFB84D">Splunk $28B</text>
                   </g>
-                  <text id="s4-year-num" x="390" y="152" text-anchor="middle" fill="#02C8FF" font-size="40" font-weight="900">2026</text>
+                  <!-- Live Year Badge top-right -->
+                  <text id="s4-year-num" x="746" y="34" text-anchor="end" fill="#02C8FF" font-size="24" font-weight="900">1993</text>
                 </svg>
               </div>
               <div class="s4-foot">
-                <span>Watch the portfolio bloom from 1993 to today</span>
-                <strong>Interactive Logo History</strong>
+                <span>9-bar Cisco bridge morphs into 33 years of acquisitions</span>
+                <strong>Skyline + Time Machine</strong>
               </div>
             </div>
 
@@ -1834,8 +1925,8 @@
   </div>
 </div>
 
-<audio id="master-audio" src="assets/intro-explainer/master_audio.m4a?v=3.8.21" preload="auto"></audio>
-<script src="assets/intro-explainer/timeline.js?v=3.8.21"></script>
+<audio id="master-audio" src="assets/intro-explainer/master_audio.m4a?v=3.8.30" preload="auto"></audio>
+<script src="assets/intro-explainer/timeline.js?v=3.8.30"></script>
 <script>
 /* =========================================================
    MATH & DETERMINISTIC MOTION HELPERS
@@ -2017,6 +2108,68 @@ const s0NodeEls = S0_NODES.map(n => {
 });
 
 /* =========================================================
+   SCENE 4 Q2: 9-BAR CISCO BRIDGE -> REFLECTED SKYLINE BUILDER
+========================================================= */
+const SKY_DEALS = [
+  1, 3, 4, 7, 7, 9, 19, 23, 2, 5, 4, 12, 13, 9, 12, 5,
+  7, 5, 6, 11, 10, 7, 11, 7, 9, 6, 6, 9, 6, 2, 11, 4, 3, 3
+];
+const SKY_HEAVY = new Set([3, 6, 7, 9, 12, 14, 16, 19, 20, 23, 24, 25, 26, 27, 30]);
+
+const s4BridgeG = document.getElementById("s4-bridge9");
+const s4SkyBarsG = document.getElementById("s4-sky-bars");
+const BRIDGE9_H = [30, 50, 92, 50, 30, 50, 92, 50, 30];
+BRIDGE9_H.forEach((h, i) => {
+  const isTower = (i === 2 || i === 6);
+  const x = 236 + i * 36;
+  const r = document.createElementNS(svgNS, "rect");
+  r.setAttribute("x", String(x));
+  r.setAttribute("y", String(126 - h));
+  r.setAttribute("width", "12");
+  r.setAttribute("height", String(isTower ? h + 18 : h));
+  r.setAttribute("rx", "6");
+  r.setAttribute("fill", isTower ? "#02C8FF" : "rgba(2,200,255,0.78)");
+  if (isTower) r.setAttribute("filter", "url(#glow-cyan)");
+  s4BridgeG.appendChild(r);
+});
+
+const s4SkyBarItems = SKY_DEALS.map((cnt, i) => {
+  const x = 44 + i * 20.8;
+  const h = Math.max(14, Math.round((cnt / 23) * 96));
+  const heavy = SKY_HEAVY.has(i);
+  const g = document.createElementNS(svgNS, "g");
+  const pill = document.createElementNS(svgNS, "rect");
+  pill.setAttribute("x", x.toFixed(1));
+  pill.setAttribute("y", (126 - h).toFixed(1));
+  pill.setAttribute("width", "14");
+  pill.setAttribute("height", String(h));
+  pill.setAttribute("rx", "7");
+  pill.setAttribute("fill", "url(#sky-pill)");
+  pill.setAttribute("stroke", heavy ? "rgba(255,144,0,0.78)" : "rgba(2,200,255,0.58)");
+  pill.setAttribute("stroke-width", "1.2");
+
+  const refl = document.createElementNS(svgNS, "rect");
+  refl.setAttribute("x", x.toFixed(1));
+  refl.setAttribute("y", "127");
+  refl.setAttribute("width", "14");
+  refl.setAttribute("height", String(Math.max(7, Math.round(h * 0.24))));
+  refl.setAttribute("rx", "5");
+  refl.setAttribute("fill", "url(#sky-refl)");
+
+  const dot = document.createElementNS(svgNS, "circle");
+  dot.setAttribute("cx", (x + 7).toFixed(1));
+  dot.setAttribute("cy", (126 - h + 7).toFixed(1));
+  dot.setAttribute("r", "5.2");
+  dot.setAttribute("fill", heavy ? "#FF9000" : "#02C8FF");
+
+  g.appendChild(refl);
+  g.appendChild(pill);
+  g.appendChild(dot);
+  s4SkyBarsG.appendChild(g);
+  return { g, distFromCenter: Math.abs(i - 16.5) / 16.5 };
+});
+
+/* =========================================================
    SCENE RENDERERS (100% DETERMINISTIC FROM t / lt / voProg)
 ========================================================= */
 function renderScene0(t, lt, d, voProg) {
@@ -2117,11 +2270,18 @@ function renderScene1(t, lt, d, voProg) {
   document.getElementById("s1-f3").setAttribute("opacity", (filP * 0.85).toFixed(3));
   document.getElementById("s1-legend").setAttribute("opacity", filP.toFixed(3));
 
-  // Right Family Inspector Drawer slides in for the final third
+  // Right Obsidian Peek -> Full View Family Inspector slides in for the final half
   setSlideX(document.getElementById("s1-drawer"), prog(voProg, 0.44, 0.18), 90);
   setReveal(document.getElementById("s1-dr1"), prog(voProg, 0.50, 0.12), 14);
   setReveal(document.getElementById("s1-dr2"), prog(voProg, 0.58, 0.12), 14);
   setReveal(document.getElementById("s1-dr3"), prog(voProg, 0.66, 0.12), 14);
+  const fullViewOn = voProg >= 0.72;
+  document.getElementById("s1-seg-peek").classList.toggle("on", !fullViewOn);
+  document.getElementById("s1-seg-full").classList.toggle("on", fullViewOn);
+  const activeChip = Math.floor(lt * 0.9) % 3;
+  ["s1-ch1", "s1-ch2", "s1-ch3"].forEach((id, idx) => {
+    document.getElementById(id).classList.toggle("lit", idx === activeChip);
+  });
 }
 
 function renderScene2(t, lt, d, voProg) {
@@ -2227,10 +2387,20 @@ function renderScene4(t, lt, d, voProg) {
   const shieldRot = (lt * 22).toFixed(1);
   document.getElementById("s4-shield").setAttribute("transform", `rotate(${shieldRot} 585 108)`);
 
-  // Q2: 33-Year Time Machine arc & live year counter (1993 -> 2026)
-  const tmP = easeOutQuart(prog(voProg, 0.30, 0.30));
-  document.getElementById("s4-tm-arc").setAttribute("stroke-dashoffset", (740 * (1 - tmP)).toFixed(1));
-  document.getElementById("s4-year-num").textContent = String(Math.round(lerp(1993, 2026, tmP)));
+  // Q2: 9-Bar Cisco Bridge morphs into Reflected Acquisitions Skyline (1993 -> 2026)
+  const bridgeFade = 1 - easeInOutCubic(prog(voProg, 0.34, 0.12));
+  document.getElementById("s4-bridge9").setAttribute("opacity", bridgeFade.toFixed(3));
+  const skyReveal = prog(voProg, 0.36, 0.30);
+  document.getElementById("s4-sky-bars").setAttribute("opacity", skyReveal > 0 ? "1" : "0");
+  s4SkyBarItems.forEach(({ g, distFromCenter }) => {
+    const bp = easeOutCubic(clamp01((skyReveal - distFromCenter * 0.45) / 0.45));
+    g.setAttribute("opacity", bp.toFixed(3));
+    g.setAttribute("transform", `translate(0, ${lerp(18, 0, bp).toFixed(1)})`);
+  });
+  const cableP = easeOutQuart(prog(voProg, 0.42, 0.24));
+  document.getElementById("s4-sky-cable").setAttribute("stroke-dashoffset", (780 * (1 - cableP)).toFixed(1));
+  document.getElementById("s4-sky-deals").setAttribute("opacity", easeOutCubic(prog(voProg, 0.50, 0.18)).toFixed(3));
+  document.getElementById("s4-year-num").textContent = String(Math.round(lerp(1993, 2026, easeOutQuart(prog(voProg, 0.30, 0.34)))));
 
   // Q3: Refresh lifecycle horizon bars
   const rp = easeOutQuart(prog(voProg, 0.54, 0.24));
