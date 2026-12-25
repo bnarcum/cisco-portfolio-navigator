@@ -556,7 +556,7 @@
                 <span class="ld" style="background:${catColor(cat)}"></span>${MAIN_CAT_LABELS[cat]}</button>`).join("")}
             </div>
           </div>
-          <button type="button" class="rc-btn" id="tl-only-stack">Show only stack items</button>
+          <button type="button" class="rc-btn" id="tl-only-stack">Account plan only</button>
           <button type="button" class="rc-btn" id="tl-share" title="Copy direct link to Refresh Timeline">Copy Link</button>
           <button type="button" class="rc-btn" id="tl-close">Close</button>
         </div>
@@ -621,7 +621,7 @@
 
     $("#tl-only-stack").addEventListener("click", () => {
       TL.onlyStack = !TL.onlyStack;
-      $("#tl-only-stack").textContent = TL.onlyStack ? "Show all" : "Show only stack items";
+      $("#tl-only-stack").textContent = TL.onlyStack ? "Show all" : "Account plan only";
       renderTimeline();
     });
     $("#tl-share")?.addEventListener("click", (e) => window.__cpnDeepLink?.copy?.("refresh", {}, e.currentTarget));

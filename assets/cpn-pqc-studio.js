@@ -80,11 +80,11 @@
       <div class="pqcs-bar">
         <div class="pqcs-bar-inner">
           <div class="pqcs-steps" role="tablist" aria-label="Post-Quantum walkthrough steps">
-            <button type="button" class="pqcs-step-btn active" data-pqcs-goto="0" role="tab" aria-selected="true"><span class="pqcs-step-num">0</span>Start Here</button>
+            <button type="button" class="pqcs-step-btn active" data-pqcs-goto="0" role="tab" aria-selected="true">Overview</button>
             <button type="button" class="pqcs-step-btn" data-pqcs-goto="1" role="tab" aria-selected="false"><span class="pqcs-step-num">1</span>Today's math</button>
             <button type="button" class="pqcs-step-btn" data-pqcs-goto="2" role="tab" aria-selected="false"><span class="pqcs-step-num">2</span>What quantum changes</button>
             <button type="button" class="pqcs-step-btn" data-pqcs-goto="3" role="tab" aria-selected="false"><span class="pqcs-step-num">3</span>The new locks</button>
-            <button type="button" class="pqcs-step-btn" data-pqcs-goto="4" role="tab" aria-selected="false"><span class="pqcs-step-num">4</span>What you can actually do</button>
+            <button type="button" class="pqcs-step-btn" data-pqcs-goto="4" role="tab" aria-selected="false"><span class="pqcs-step-num">4</span>What you can do</button>
           </div>
           <div class="pqcs-bar-actions">
             <button type="button" class="pqcs-util-btn explainer" id="pqcs-explainer-btn" title="Watch the 3-minute narrated Cisco PQC explainer">▶ Watch Explainer</button>
@@ -100,7 +100,6 @@
         <section class="pqcs-card active" data-step="0" aria-labelledby="pqcs-h0">
           <div class="pqcs-grid">
             <div>
-              <div class="pqcs-kicker">Post-Quantum Cryptography · Plain-English Guide</div>
               <h1 class="pqcs-h" id="pqcs-h0">Why today's encryption is changing — and what comes next</h1>
               <p class="pqcs-p">
                 Almost every HTTPS website, VPN tunnel, and device certificate relies on public-key math from the 1970s.
@@ -110,12 +109,11 @@
                 <b>Don't pause. Accelerate. (Dec 2026 update)</b>
                 AI-assisted research (Nov 30, 2026) stress-tested lattice math with a theoretical shortcut requiring over 2<sup>1000</sup> quantum operations — no practical threat to standardized ML-KEM or ML-DSA. Both Cisco and the Dec 2, 2026 NSA, CISA, and ONCD joint statement urge teams to accelerate PQC migration and build <strong>crypto agility</strong> now.
                 <div class="pqcs-note-actions">
-                  <button type="button" class="pqcs-explainer-cta" data-pqcs-open-explainer>▶ Watch 3-min Interactive Explainer</button>
-                  <a class="pqcs-explainer-link" href="https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate" target="_blank" rel="noopener noreferrer">Read Cisco Blog ↗</a>
+                  <button type="button" class="pqcs-explainer-cta" data-pqcs-open-explainer>▶ Watch 3-min Explainer</button>
+                  <a class="pqcs-explainer-link" href="https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate" target="_blank" rel="noopener noreferrer">Cisco Security Blog ↗</a>
                   <a class="pqcs-explainer-link" href="pqc-explainer.html" target="_blank" rel="noopener noreferrer">Open standalone ↗</a>
                 </div>
               </div>
-              <p class="pqcs-meta"><strong>3-minute interactive guide</strong> &nbsp;·&nbsp; Built for everyone on the team &nbsp;·&nbsp; Connected to Cisco's public PQC roadmap</p>
             </div>
             <div class="pqcs-stage">
               <div class="pqcs-stage-head">
@@ -169,8 +167,8 @@
             </div>
           </div>
           <div class="pqcs-foot">
-            <span class="pqcs-meta">Use <strong>← →</strong> arrow keys or click Next to step through.</span>
-            <button type="button" class="pqcs-btn primary" data-pqcs-goto="1">Start: The problem with today's math →</button>
+            <span class="pqcs-meta"></span>
+            <button type="button" class="pqcs-btn primary" data-pqcs-goto="1">Start: Today's math →</button>
           </div>
         </section>
 

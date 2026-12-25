@@ -228,11 +228,11 @@
     const pillarMeta = (api()?.PILLAR_EXPLAINERS || {})[explainerState.pillarId] || info?.pillar || { id: "connectivity", label: "Connectivity" };
     const tabs = [];
     if (explainerState.problemId || activeProblemId) {
-      tabs.push({ key: "briefing", label: "🎙 Outcome Explainer (~1:05)" });
+      tabs.push({ key: "briefing", label: "Outcome briefing (1:05)" });
     }
-    tabs.push({ key: "pillar", label: `🎬 ${pillarMeta.label} Pillar (${pillarMeta.duration || "1:15"})` });
+    tabs.push({ key: "pillar", label: `${pillarMeta.label} pillar (${pillarMeta.duration || "1:15"})` });
     if (info?.featured?.key === "pqc") {
-      tabs.push({ key: "pqc", label: "⚛ 3-min PQC Explainer" });
+      tabs.push({ key: "pqc", label: "PQC explainer (3:28)" });
     }
     tabsEl.innerHTML = tabs.map(t => `
       <button type="button" role="tab" class="sol-exp-tab${explainerState.mode === t.key ? " active" : ""}" data-exp-tab="${t.key}" aria-selected="${explainerState.mode === t.key ? "true" : "false"}">${escapeHtml(t.label)}</button>`).join("");
@@ -332,10 +332,9 @@
         </button>`;
     }).join("");
     return `
-      <div class="sol-pvid-ribbon" aria-label="Narrated Pillar Explainer Videos">
+      <div class="sol-pvid-ribbon" aria-label="Pillar explainers">
         <div class="sol-pvid-lbl">
-          <span class="sol-pvid-badge">NARRATED EXPLAINERS</span>
-          <span class="sol-pvid-sub">Studio pillar briefings</span>
+          <span class="sol-pvid-sub">Pillar briefings</span>
         </div>
         <div class="sol-pvid-list">${chips}</div>
       </div>`;
@@ -552,61 +551,35 @@
     root.innerHTML = `
       <button type="button" class="sol-mobile-back" id="sol-mobile-back">← All outcomes</button>
 
-      ${pillarExplainerRibbonHtml(pillarKey)}
-
       <section class="sol-hero" data-pillar="${escapeHtml(pillarKey)}">
         <div class="sol-hero-top">
           <div class="sol-hero-tags">
             <span class="sol-pillar-pill">${escapeHtml(o.pillarLabel)}</span>
-            <span class="sol-pkg-pill">${o.familyIds.length} ${o.familyIds.length === 1 ? "family" : "families"} · ${o.layers.length} ${o.layers.length === 1 ? "tier" : "tiers"}</span>
+            <span class="sol-pkg-pill">${o.familyIds.length} ${o.familyIds.length === 1 ? "family" : "families"}</span>
             ${o.bundleName ? `<span class="sol-pkg-pill">${escapeHtml(o.bundleName)}</span>` : ""}
           </div>
           <div class="sol-hero-actions">
-            ${hasPqc ? `<button type="button" class="sol-act explainer" data-action="watch-pqc" title="Watch the 3-minute narrated Cisco PQC Explainer">▶ 3-min PQC Explainer</button>` : ""}
-            <button type="button" class="sol-act explainer${hasPqc ? " subtle" : ""}" data-action="watch-briefing" title="Play 45-second animated interactive briefing for this outcome">▶ Watch Briefing</button>
             <button type="button" class="sol-act primary" data-action="graph-lens">Show on live graph →</button>
-            <button type="button" class="sol-act secondary" data-action="simulate-outcome">▶ Simulate Live</button>
-            <button type="button" class="sol-act secondary" data-action="launch-ds">Design Studio 3D →</button>
-            <button type="button" class="sol-act ghost" data-action="open-hub">Open anchor family</button>
-            <button type="button" class="sol-act ghost" data-action="add-plan">${allInPlan ? "✓ In account" : "+ Add to account"}</button>
+            ${hasPqc ? `<button type="button" class="sol-act explainer" data-action="watch-pqc" title="Watch the 3-minute narrated Cisco PQC Explainer">▶ PQC Explainer</button>` : ""}
+            <button type="button" class="sol-act explainer${hasPqc ? " subtle" : ""}" data-action="watch-briefing" title="Play narrated briefing for this outcome">▶ Watch briefing</button>
+            <button type="button" class="sol-act ghost" data-action="simulate-outcome">Simulate</button>
+            <button type="button" class="sol-act ghost" data-action="launch-ds">Design Studio</button>
+            <button type="button" class="sol-act ghost" data-action="add-plan">${allInPlan ? "✓ In plan" : "+ Add to plan"}</button>
           </div>
         </div>
         <h3 class="sol-hero-title">${escapeHtml(o.outcome)}</h3>
-        <p class="compose-quote">Customer symptom: <em>"${escapeHtml(stripOuterQuotes(o.symptom))}"</em></p>
+        <p class="compose-quote">"${escapeHtml(stripOuterQuotes(o.symptom))}"</p>
         ${proofHtml}
-      </section>
-
-      <section class="sol-cinema-strip" style="--cinema-accent:${pmColor}" aria-label="Interactive Explainer Video">
-        <button type="button" class="sol-cinema-poster" data-action="${hasPqc ? "watch-pqc" : "watch-briefing"}" aria-label="Play narrated explainer">
-          <div class="sol-poster-chrome">
-            <span class="sol-poster-tag">${hasPqc ? "NARRATED · 3:28" : "NARRATED · ~1:05"}</span>
-            <span class="sol-poster-chapters">${hasPqc ? "7 SCENES" : "4 CHAPTERS"}</span>
-          </div>
-          <div class="sol-poster-play" aria-hidden="true"><span>▶</span></div>
-          <div class="sol-poster-bars" aria-hidden="true">${miniTiers}</div>
-        </button>
-        <div class="sol-cinema-copy">
-          <div class="sol-cinema-kicker">${hasPqc ? "FEATURED NARRATED EXPLAINER + BRIEFING" : "STUDIO-NARRATED SOLUTION EXPLAINER & PILLAR VIDEO"}</div>
-          <div class="sol-cinema-title">${hasPqc ? "AI Just Stress-Tested PQC — Don't Pause. Accelerate." : `${escapeHtml(o.pillarLabel)}: Symptom → Transformation → Architecture`}</div>
-          <div class="sol-cinema-desc">${hasPqc
-            ? "Watch the full 3-minute narrated Cisco PQC motion-graphics explainer, or play the studio-narrated outcome briefing."
-            : `Play a studio-narrated motion-graphics walkthrough of this exact outcome (with NetOps / CIO / CISO framing) or watch the full ${escapeHtml(pTitle)} pillar explainer.`
-          }</div>
-          <div class="sol-cinema-btns">
-            ${hasPqc ? `<button type="button" class="sol-cbtn primary" data-action="watch-pqc">▶ Play 3-min PQC Explainer</button>` : ""}
-            <button type="button" class="sol-cbtn${hasPqc ? "" : " primary"}" data-action="watch-briefing">🎙 Play Outcome Explainer</button>
-            <button type="button" class="sol-cbtn" data-open-pillar-explainer="${escapeHtml(pillarKey)}">🎬 ${escapeHtml(o.pillarLabel)} Pillar · ${escapeHtml(pDur)}</button>
-          </div>
-        </div>
       </section>
 
       <section>
         <div class="sol-section-hdr">
-          <span class="sol-section-lbl">Solution Architecture · Layered Composition</span>
-          <span class="sol-section-hint">Click any family card to inspect models on the live canvas</span>
+          <span class="sol-section-lbl">Solution Architecture</span>
         </div>
         <div class="sol-arch">${layersHtml}</div>
       </section>
+
+      ${pillarExplainerRibbonHtml(pillarKey)}
 
       <section class="sol-context-grid">
         <div class="sol-ctx-card">

@@ -704,13 +704,9 @@ body.panel-open .pdh-bridges {
 .pdh-bridge-chip:hover {
   background: rgba(2, 200, 255, 0.11);
   border-color: rgba(2, 200, 255, 0.45);
-  transform: translateX(-2px);
-}
-.pdh-bridge-chip.is-direct {
-  border-left: 2px solid #02c8ff;
 }
 .pdh-bridge-chip.is-adjacent {
-  border-left: 2px dashed #ff9f1a;
+  border-style: dashed;
 }
 .pdh-bc-top {
   display: flex;
@@ -872,4 +868,103 @@ html[data-theme="light"] body #first-path {
   background: rgba(255, 255, 255, 0.92);
   border-color: rgba(7, 24, 45, 0.12);
   color: #0f172a;
+}
+
+/* ── Global Overlay Hygiene, Z-Index Guard & Responsive Shell ── */
+/* Never bleed canvas filter chips over active workspaces or detail panels */
+body.solutions-open #top-chips,
+body.guided-open #top-chips,
+body.worlds-3d-open #top-chips,
+body.acq-open #top-chips,
+body.tl-open #top-chips,
+body.panel-open #top-chips,
+body.solutions-open #pillar-dive-hud,
+body.guided-open #pillar-dive-hud,
+body.worlds-3d-open #pillar-dive-hud,
+body.acq-open #pillar-dive-hud,
+body.tl-open #pillar-dive-hud {
+  display: none !important;
+}
+
+/* Hide irrelevant canvas filter bar whenever a full-screen workspace is open */
+body.solutions-open .actionbar-filters,
+body.guided-open .actionbar-filters,
+body.pqc-open .actionbar-filters,
+body.acq-open .actionbar-filters,
+body.tl-open .actionbar-filters,
+body.worlds-3d-open .actionbar-filters {
+  display: none !important;
+}
+
+/* Exception-only product lifecycle badge (EOS / EOL) */
+.p-status-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--st-c, #ff9000);
+  background: color-mix(in srgb, var(--st-c, #ff9000) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--st-c, #ff9000) 36%, transparent);
+}
+
+/* Hide empty Cross-pillar bridges panel */
+#pdh-bridges[hidden] {
+  display: none !important;
+}
+
+/* Compact, non-wrapping mobile shell (<= 768px) */
+@media (max-width: 768px) {
+  #topbar {
+    gap: 8px;
+    padding: 6px 10px;
+    min-height: 46px;
+  }
+  #topbar .sw.mg-search {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    min-height: 32px;
+  }
+  #topbar .dv {
+    display: none;
+  }
+  #intro-video-btn {
+    margin-left: auto;
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+  .actionbar-primary,
+  .actionbar-filters {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 5px 10px;
+    gap: 6px;
+  }
+  .actionbar-primary::-webkit-scrollbar,
+  .actionbar-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .actionbar-end {
+    flex-wrap: nowrap !important;
+    flex-shrink: 0;
+  }
+  #tools {
+    left: 10px !important;
+    right: 54px !important;
+    max-width: calc(100vw - 64px);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  #tools::-webkit-scrollbar {
+    display: none;
+  }
+  #tools .tools-btn {
+    flex-shrink: 0;
+  }
+  #hint {
+    display: none !important;
+  }
 }

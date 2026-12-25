@@ -631,8 +631,8 @@
       root.id = "design-studio";
       root.innerHTML = `
         <header id="ds-header">
-          <span class="ds-logo">⬡ Design Studio</span>
-          <span id="ds-version" class="ds-version" title="Design Studio build"></span>
+          <span class="ds-logo">Design Studio</span>
+          <span id="ds-version" class="ds-version" hidden></span>
           <div id="ds-score-badge" title="Design completeness score">—</div>
           <div id="ds-tabs">
             <button type="button" data-tab="intent" class="active">Intent</button>
@@ -642,14 +642,14 @@
           <span class="ds-spacer"></span>
           <button type="button" class="ds-btn" id="ds-gallery" title="Template gallery">Gallery</button>
           <button type="button" class="ds-btn" id="ds-tour" title="Start guided tour (optional)">Tour</button>
-          <button type="button" class="ds-btn" id="ds-undo">↶</button>
-          <button type="button" class="ds-btn" id="ds-redo">↷</button>
+          <button type="button" class="ds-btn" id="ds-undo" title="Undo" aria-label="Undo">↶</button>
+          <button type="button" class="ds-btn" id="ds-redo" title="Redo" aria-label="Redo">↷</button>
           <button type="button" class="ds-btn" id="ds-start-over" title="Clear canvas, rooms, and BOM">Start Over</button>
           <button type="button" class="ds-btn ds-export-ccw" id="ds-export-ccw">Export to CCW</button>
           <button type="button" class="ds-btn" id="ds-ai-design">Ask AI</button>
           <button type="button" class="ds-btn" id="ds-theme-toggle" title="Toggle light / dark theme" aria-label="Toggle theme">☀ Light</button>
           <button type="button" class="ds-btn" id="ds-share" title="Copy direct link to Design Studio">Copy Link</button>
-          <button type="button" class="ds-btn primary" id="ds-close">Close</button>
+          <button type="button" class="ds-btn" id="ds-close">Close</button>
         </header>
         <div id="ds-body">
           <div id="ds-main">
@@ -676,7 +676,7 @@
                   <div class="ds-intent-fold-body"><div class="ds-templates" id="ds-templates"></div></div>
                 </details>
                 <details class="ds-intent-fold" id="ds-intent-compare-fold">
-                  <summary>Compare CVDs <span class="ds-intent-fold-hint">side-by-side options</span></summary>
+                  <summary>Compare validated designs <span class="ds-intent-fold-hint">side-by-side options</span></summary>
                   <div class="ds-intent-fold-body"><div id="ds-compare" class="ds-compare-wrap"></div></div>
                 </details>
                 <details class="ds-intent-fold" id="ds-intent-ref-fold">
@@ -747,16 +747,9 @@
                   <button type="button" data-panel="validate" data-sb-tier="quote">Validate</button>
                   <button type="button" data-panel="suggest" data-sb-tier="quote">Suggest</button>
                   <button type="button" data-panel="cables" data-sb-tier="quote">Cables</button>
-                  <button type="button" data-panel="engineer" data-sb-tier="more">Eng</button>
-                  <button type="button" data-panel="sites" data-sb-tier="more">Sites</button>
+                  <button type="button" data-panel="engineer" data-sb-tier="quote">Engineer</button>
+                  <button type="button" data-panel="sites" data-sb-tier="quote">Sites</button>
                 </div>
-                <details id="ds-panel-more-fold" class="ds-panel-more-fold">
-                  <summary>More panels</summary>
-                  <div class="ds-panel-more-btns">
-                    <button type="button" data-panel="engineer">Engineer</button>
-                    <button type="button" data-panel="sites">Sites</button>
-                  </div>
-                </details>
                 <div id="ds-panel-body"></div>
               </div>
               <details id="ds-explore-fold" class="ds-explore-fold">
@@ -1888,7 +1881,7 @@ Account: ${this.design.account}`;
         const accent = s.accent || STN()?.resolveAccent?.(def) || "#02C8FF";
         const icon = STN()?.renderSymbolPreview?.(symbolId, accent, 22, s.id, def) || "▣";
         return `<div class="ds-stencil" draggable="true" data-stencil="${s.id}" title="${escapeHtml(s.label)} · ${escapeHtml(s.pid || "")}">
-          <span class="ds-st-icon">${icon}</span>${escapeHtml(s.label.slice(0, 14))}</div>`;
+          <span class="ds-st-icon">${icon}</span><span class="ds-st-label">${escapeHtml(s.label)}</span></div>`;
       }).join("") || `<div class="ds-empty">No stencils match</div>`;
       grid.querySelectorAll(".ds-stencil").forEach(el => {
         el.ondragstart = e => e.dataTransfer.setData("text/stencil", el.dataset.stencil);
@@ -2375,10 +2368,14 @@ Account: ${this.design.account}`;
     }
 
     renderMinimap() {
-      if (!this.showMinimap) return;
+      const mm = document.getElementById("ds-minimap");
       const svg = document.getElementById("ds-minimap-svg");
       const nodes = this.visibleNodes();
-      if (!svg || !nodes.length) return;
+      if (mm) mm.style.display = (this.showMinimap && nodes.length > 0) ? "" : "none";
+      if (!this.showMinimap || !svg || !nodes.length) {
+        if (svg) svg.innerHTML = "";
+        return;
+      }
       const xs = nodes.flatMap(n => [n.x, n.x + (n.w || 76)]);
       const ys = nodes.flatMap(n => [n.y, n.y + (n.h || 46)]);
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);

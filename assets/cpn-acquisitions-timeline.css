@@ -1680,7 +1680,6 @@ body.acq-open #first-path {
   padding: 10px 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--acq-pillar-color, #02c8ff);
   background: rgba(10, 22, 42, 0.78);
   cursor: pointer;
   transition: border-color 0.14s ease, background 0.14s ease;
@@ -1689,7 +1688,6 @@ body.acq-open #first-path {
 [data-theme="light"] .acq-deal-row {
   background: #ffffff;
   border-color: rgba(7, 24, 45, 0.1);
-  border-left-color: var(--acq-pillar-color, #02c8ff);
 }
 
 .acq-deal-row.featured {

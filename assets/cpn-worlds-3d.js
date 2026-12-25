@@ -194,14 +194,10 @@
             <div class="w3d-title" id="w3d-g-hl"></div>
             <div class="w3d-lede" id="w3d-g-desc"></div>
             <div class="w3d-kpis" id="w3d-g-kpis"></div>
-            <div style="font-size:11.5px;color:var(--muted,#9bb8d3);line-height:1.45;">
-              Drag to rotate the globe, scroll to zoom, or click any glowing hub pin to fly directly to that region.
-            </div>
           </aside>
           <aside class="w3d-glass w3d-rail-r">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span class="w3d-eyebrow">Live Telemetry</span>
-              <span class="w3d-badge ill" id="w3d-g-rprov">Illustrative</span>
             </div>
             <div id="w3d-g-tel"></div>
           </aside>

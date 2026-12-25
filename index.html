@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.27";
+  window.__CPN_BUILD="3.8.28";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -1268,8 +1268,8 @@
     .lpb-step a.lpb-launch:hover{background:#fff}
     .ptab[data-tab="labs"] .ptab-b{background:#00d4ff;color:#001824}
     .lab-card{background:var(--surface2);border:1px solid var(--border);border-radius:9px;
-      padding:12px;margin-bottom:10px;border-left:3px solid #00d4ff}
-    .lab-card.done{border-left-color:var(--green);opacity:.88}
+      padding:12px;margin-bottom:10px}
+    .lab-card.done{border-color:rgba(45,206,92,.45);opacity:.88}
     .lab-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
     .lab-check{width:18px;height:18px;flex-shrink:0;margin-top:1px;cursor:pointer;accent-color:#00d4ff}
     .lab-name{font-size:13px;font-weight:700;flex:1}
@@ -1721,7 +1721,7 @@
 
     #tour-popover{
       position:fixed;z-index:9002;background:var(--surface);
-      border:1px solid rgba(4,159,217,.55);border-left:4px solid var(--cisco-blue);
+      border:1px solid rgba(4,159,217,.55);
       border-radius:12px;padding:18px 20px 14px;width:max-content;
       max-width:min(420px, calc(100vw - 28px));
       box-shadow:0 0 0 1px rgba(4,159,217,.2),0 20px 52px rgba(0,0,0,.72),
@@ -1753,8 +1753,8 @@
     .tp-body strong{color:var(--text);font-weight:600}
     .tp-body code{background:var(--bg);padding:1px 6px;border-radius:4px;
       font-size:11px;color:var(--accent);border:1px solid var(--border)}
-    .tp-tip{background:rgba(4,159,217,.08);border-left:2px solid var(--cisco-blue);
-      padding:8px 12px;border-radius:4px;font-size:12px;color:var(--muted);
+    .tp-tip{background:rgba(4,159,217,.08);border:1px solid rgba(4,159,217,.22);
+      padding:8px 12px;border-radius:7px;font-size:12px;color:var(--muted);
       margin-bottom:14px;line-height:1.45}
     .tp-tip b{color:var(--cisco-blue)}
     .tp-bar{display:flex;align-items:center;justify-content:space-between;
@@ -2048,71 +2048,27 @@
         <span class="res-copy"><span class="res-t">dCloud Labs</span><span class="res-s">Hands-on Cisco demos &amp; sandboxes</span></span>
         <span class="res-badge" id="res-dcloud-cnt">36</span>
       </button>
-      <button id="ai-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Ask AI — generate stacks, justify recs (BYOK)">
+      <button id="ai-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Ask AI — generate architecture drafts and talk tracks">
         <span class="res-ico res-ico--blue" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1.2l.85 2.95 2.95.85-2.95.85L8 8.8l-.85-2.95-2.95-.85 2.95-.85L8 1.2z" fill="currentColor"/><path d="M13.2 9.1l.55 1.85 1.85.55-1.85.55-.55 1.85-.55-1.85-1.85-.55 1.85-.55.55-1.85z" fill="currentColor" opacity=".85"/></svg>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5h11a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H6.6L3.5 14v-2.3h-1a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M5 7h6M5 9.2h3.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
         </span>
-        <span class="res-copy"><span class="res-t">Ask AI</span><span class="res-s">Generate stacks &amp; justify recs (BYOK)</span></span>
+        <span class="res-copy"><span class="res-t">Ask AI</span><span class="res-s">Generate architecture drafts &amp; talk tracks</span></span>
         <kbd class="res-kbd">A</kbd>
       </button>
       <div class="res-menu-div" role="separator"></div>
-      <div class="res-menu-sec">Explore &amp; Learn</div>
-      <button id="res-learn-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Learn Mode — plain English explanations and 5-step IT mental model">
-        <span class="res-ico res-ico--green" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 5.5 8 2.5l6 3-6 3-6-3z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M4.2 7.2v3.6c0 .9 1.7 1.9 3.8 1.9s3.8-1 3.8-1.9V7.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
-        </span>
-        <span class="res-copy"><span class="res-t">Learn Mode (Beginner)</span><span class="res-s">Plain English &amp; 5-step IT network map</span></span>
-      </button>
+      <div class="res-menu-sec">Reference</div>
       <button id="res-glossary-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Plain-English IT &amp; Cisco acronym glossary">
         <span class="res-ico res-ico--cyan" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 2.8h7.5a2 2 0 0 1 2 2v8.4H5a2 2 0 0 0-2 2V2.8z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.5 6h4.5M5.5 8.5h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
         </span>
         <span class="res-copy"><span class="res-t">IT &amp; Cisco Glossary</span><span class="res-s">Plain-English definitions for acronyms</span></span>
       </button>
-      <button id="res-sim-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Live Scenario &amp; Packet Simulator — With vs. Without Cisco" onclick="document.getElementById('resources-menu').hidden=true;window.__cpnSimulator?.open?.()">
-        <span class="res-ico res-ico--cyan" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 2.8 13.2 8 4 13.2V2.8z" fill="currentColor"/></svg>
-        </span>
-        <span class="res-copy"><span class="res-t">Live Scenario Simulator</span><span class="res-s">Ransomware, Brownout, AI Burst &amp; PQC</span></span>
-      </button>
-      <button id="res-tm-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="33-Year Cisco Portfolio Time Machine (1993–2026)" onclick="document.getElementById('resources-menu').hidden=true;window.__cpnTimeMachine?.open?.()">
-        <span class="res-ico res-ico--blue" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        </span>
-        <span class="res-copy"><span class="res-t">33-Year Time Machine</span><span class="res-s">Watch Cisco bloom from 1993 → 2026</span></span>
-      </button>
-      <button id="res-acq-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Open Cisco Acquisitions Timeline (M)">
-        <span class="res-ico res-ico--amber" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M4.5 5.5 2 8l2.5 2.5M11.5 5.5 14 8l-2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg>
-        </span>
-        <span class="res-copy"><span class="res-t">Acquisitions Timeline</span><span class="res-s">258 Cisco deals (1993–2026)</span></span>
-        <kbd class="res-kbd">M</kbd>
-      </button>
-      <button id="res-tl-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Open Product Refresh Timeline (T)">
-        <span class="res-ico res-ico--green" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="7" height="2.4" rx="1.2" fill="currentColor" opacity=".65"/><rect x="5" y="7" width="9" height="2.4" rx="1.2" fill="currentColor"/><rect x="3" y="10.5" width="6" height="2.4" rx="1.2" fill="currentColor" opacity=".8"/></svg>
-        </span>
-        <span class="res-copy"><span class="res-t">Refresh Timeline</span><span class="res-s">Current, EOS &amp; EOL lifecycle view</span></span>
-        <kbd class="res-kbd">T</kbd>
-      </button>
-      <button id="res-intro-video-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Watch the narrated Cisco Portfolio Navigator intro video (1:26)">
-        <span class="res-ico res-ico--cyan" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.35"/><path d="M6.6 5.5 11 8l-4.4 2.5V5.5z" fill="currentColor"/></svg>
-        </span>
-        <span class="res-copy"><span class="res-t">Watch Intro Video</span><span class="res-s">1:26 narrated overview of Navigator</span></span>
-      </button>
       <button id="res-tour-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="Start interactive Navigator tour (?)">
         <span class="res-ico res-ico--violet" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.35"/><path d="M6.4 6.2a1.65 1.65 0 1 1 2.4 1.48c-.5.28-.8.58-.8 1.22v.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.4" r=".75" fill="currentColor"/></svg>
         </span>
-        <span class="res-copy"><span class="res-t">Interactive Tour</span><span class="res-s">Step-by-step feature walkthrough</span></span>
+        <span class="res-copy"><span class="res-t">Interactive Tour</span><span class="res-s">Step-by-step walkthrough</span></span>
         <kbd class="res-kbd">?</kbd>
-      </button>
-      <button id="res-keys-btn" class="mg-menu-item res-item" type="button" role="menuitem" title="View all keyboard shortcuts">
-        <span class="res-ico" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="1.75" y="3.5" width="12.5" height="9" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M4.2 6.5h1.2M7.4 6.5h1.2M10.6 6.5h1.2M5.2 9.5h5.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-        </span>
-        <span class="res-copy"><span class="res-t">Keyboard Shortcuts</span><span class="res-s">Quick navigation hotkeys</span></span>
       </button>
       <div class="res-menu-div" role="separator"></div>
       <div class="res-menu-sec">Workspace</div>
@@ -2181,11 +2137,9 @@
   <header class="sol-hud">
     <div class="sol-hud-left">
       <div class="sol-hud-title-wrap">
-        <span class="sol-hud-eyebrow">Solutions</span>
-        <h2 id="sol-panel-title">Business outcomes</h2>
+        <h2 id="sol-panel-title">Solutions</h2>
         <span class="sol-count-pill" id="sol-count-pill">31 outcomes</span>
       </div>
-      <p class="sol-sub" id="sol-panel-sub">Explore how Cisco portfolio families compose end-to-end architectures.</p>
     </div>
     <div class="sol-hud-controls">
       <div class="sol-search-wrap">
@@ -2342,7 +2296,7 @@
     <span class="pdh-sep" aria-hidden="true"></span>
     <span class="pdh-hint">Hover any family to illuminate integrations</span>
   </div>
-  <aside class="pdh-bridges" id="pdh-bridges" aria-label="Cross-pillar bridges">
+  <aside class="pdh-bridges" id="pdh-bridges" aria-label="Cross-pillar bridges" hidden>
     <div class="pdh-b-head">
       <span class="pdh-b-title">Cross-pillar bridges</span>
       <span class="pdh-b-sub pdh-cnt" id="pdh-b-cnt">0</span>
@@ -4732,7 +4686,12 @@ function focusedPillarId(){ return singlePillarFocused() ? [...activePillars][0]
 function clearPillarFilter(){ activePillars.clear(); }
 function focusPillarOnly(id){ activePillars = new Set([id]); }
 function familiesInPillar(pillarId){
-  return NODES.filter(n => familyPillar(n.id) === pillarId).length;
+  return NODES.filter(n => {
+    if (familyPillar(n.id) !== pillarId) return false;
+    const fProds = PRODUCTS.filter(p => p.family === n.id);
+    if (fProds.length === 0) return (facetState.status.size ? facetState.status : new Set(["current"])).has("current");
+    return fProds.some(p => productMatchesFilters(p));
+  }).length;
 }
 function bboxesOverlap(a, b, gap){
   gap = gap || 0;
@@ -7335,10 +7294,12 @@ function updatePillarDiveHud(focusId){
   const cntEl = document.getElementById("pdh-b-cnt");
   const focusEl = document.getElementById("pdh-b-focus");
   if (!listEl || !cntEl || !focusEl) return;
+  const bridgePanel = document.getElementById("pdh-bridges");
   if (!usePillarLayout() || !singlePillarFocused()){
     listEl.innerHTML = "";
     cntEl.textContent = "0";
     focusEl.hidden = true;
+    if (bridgePanel) bridgePanel.hidden = true;
     return;
   }
   const pid = focusedPillarId();
@@ -7389,9 +7350,11 @@ function updatePillarDiveHud(focusId){
   }
 
   if (!items.length){
-    listEl.innerHTML = `<div style="padding:10px 8px;font-size:11px;color:var(--subtle)">No cross-pillar bridges for this selection.</div>`;
+    listEl.innerHTML = "";
+    if (bridgePanel) bridgePanel.hidden = true;
     return;
   }
+  if (bridgePanel) bridgePanel.hidden = false;
 
   const byPillar = new Map();
   items.forEach(it => {
@@ -8316,7 +8279,7 @@ function updatePillarLegend(show){
   bar.hidden = !visible;
   if (sep) sep.hidden = !visible;
   if (!visible){ bar.innerHTML = ""; return; }
-  const total = NODES.length;
+  const total = PILLAR_LAYOUT.zones.reduce((sum, z) => sum + familiesInPillar(z.id), 0);
   const allActive = allPillarsSelected() ? " active" : "";
   const rows = [...PILLAR_LAYOUT.zones].map(z => {
     const cnt = familiesInPillar(z.id);
@@ -12126,14 +12089,8 @@ function showDetailPanel(d) {
       ${pqcHtml ? `<div id="fam-pqc-rest" hidden>${pqcHtml}</div>` : ""}
       ${renderOutcomeSlot(d.id)}
       <div class="p-overview-split">
-        <div class="p-sec"><div class="p-sec-t">Quick links</div><div class="lb">
-          <a class="la" href="${productPageUrl(d)}" target="_blank" rel="noopener noreferrer">Product page <span>cisco.com ↗</span></a>
-          <a class="la" href="${documentationUrl(d)}" target="_blank" rel="noopener noreferrer">Documentation <span>docs ↗</span></a>
-        </div></div>
-        <div>
-          <div class="p-sec"><div class="p-sec-t">Use cases</div><div class="tr">${(d.useCases||[]).map(u=>`<span class="tg" onclick="filterTagUC('${u}')">${u}</span>`).join("") || `<span class="p-desc" style="margin:0">None listed.</span>`}</div></div>
-          <div class="p-sec"><div class="p-sec-t">Industries</div><div class="tr">${(d.industries||[]).map(i=>`<span class="tg" onclick="filterTagInd('${i}')">${i}</span>`).join("") || `<span class="p-desc" style="margin:0">None listed.</span>`}</div></div>
-        </div>
+        <div class="p-sec"><div class="p-sec-t">Use cases</div><div class="tr">${(d.useCases||[]).map(u=>`<span class="tg" onclick="filterTagUC('${u}')">${u}</span>`).join("") || `<span class="p-desc" style="margin:0">None listed.</span>`}</div></div>
+        <div class="p-sec"><div class="p-sec-t">Industries</div><div class="tr">${(d.industries||[]).map(i=>`<span class="tg" onclick="filterTagInd('${i}')">${i}</span>`).join("") || `<span class="p-desc" style="margin:0">None listed.</span>`}</div></div>
       </div>
     </div>
     <div class="p-tab-pane${activeTab === "products" ? " on" : ""}" data-tab="products" role="tabpanel">${productsHtml}</div>
@@ -12213,7 +12170,7 @@ window.showProductDetail = function(id) {
   ph.innerHTML = `
     <div class="p-head-badges">
       <div class="p-badge" style="background:${cat.color};color:${p.category==='computing'?'#fff':'#000'}">${cat.label}</div>
-      <div style="padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;background:${statusColor}22;color:${statusColor}">${statusLabel}</div>
+      ${p.status !== "current" ? `<div class="p-status-pill" style="--st-c:${statusColor}">${statusLabel}</div>` : ""}
     </div>
     <div class="p-name">${p.name}</div>
     <div class="p-head-actions">
@@ -12407,11 +12364,11 @@ function applyFilters() {
     const label = viewMode === "all-products" ? "items" : "portfolio families";
     if (activePillars.size > 0 && viewMode === "families"){
       const names = [...activePillars].map(id => PILLAR_ZONE_BY_ID[id]?.shortLabel || id).join(" + ");
-      badge.textContent = `${names} · ${vis.size} families · Click All pillars or Reset to show all`;
+      badge.textContent = `${names} · ${vis.size} families`;
     } else if (viewMode === "all-products"){
-      badge.textContent = `Showing ${vis.size} of ${total} ${label} · Zoom in for product detail · Layer chips filter links`;
+      badge.textContent = `${vis.size} of ${total} ${label}`;
     } else {
-      badge.textContent=`Showing ${vis.size} of ${total} ${label}`;
+      badge.textContent = `${vis.size} of ${total} ${label}`;
     }
     badge.style.display="block";
   }
@@ -14399,7 +14356,7 @@ STYLE.textContent = `
 
   /* Migration plan rendering */
   .mig-card{background:var(--surface2);border:1px solid var(--border);border-radius:9px;
-    padding:12px;margin-bottom:10px;border-left:3px solid #FF9000}
+    padding:12px;margin-bottom:10px}
   .mig-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
   .mig-from{font-weight:700;font-size:13px}
   .mig-arrow{color:var(--muted)}
@@ -14892,7 +14849,7 @@ STYLE.textContent = `
   .ai-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
   .ai-action-btn{background:rgba(2,200,255,.12);border:1px solid rgba(2,200,255,.4);border-radius:999px;
     color:#7dd8ff;font-size:11px;font-weight:600;padding:5px 11px;cursor:pointer;transition:all .14s}
-  .ai-action-btn:hover{background:linear-gradient(135deg,#02c8ff 0%,#0a60ff 100%);border-color:transparent;color:#04101f;font-weight:700}
+  .ai-action-btn:hover{background:linear-gradient(135deg,#02c8ff 0%,#0a60ff 100%);border-color:transparent;color:#04101f}
   .ai-input-wrap{border-top:1px solid rgba(140,210,255,.14);padding:11px 12px;flex-shrink:0;
     display:flex;align-items:stretch;gap:8px;background:rgba(4,12,26,.55)}
   #ai-input{flex:1;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(140,210,255,.22);
@@ -16796,7 +16753,7 @@ function renderGuidedStudio() {
 
   left.innerHTML = `
     <section>
-      <div class="gw-sec-lbl">1 · Customer Industry <span>${INDUSTRY_TEMPLATES.length} profiles</span></div>
+      <div class="gw-sec-lbl">Industry <span>${INDUSTRY_TEMPLATES.length}</span></div>
       <div class="gw-ind-grid">
         ${INDUSTRY_TEMPLATES.map(t => {
           const th = wizardIndustryTheme(t.id);
@@ -16809,7 +16766,7 @@ function renderGuidedStudio() {
     </section>
 
     <section>
-      <div class="gw-sec-lbl">2 · Organization Scale</div>
+      <div class="gw-sec-lbl">Scale</div>
       <div class="gw-size-grid">
         ${WIZARD_SIZES.map(s => `<button type="button" class="gw-choice${wizardState.size === s.id ? " on" : ""}" data-gw-size="${escapeHtml(s.id)}">
           <strong>${escapeHtml(s.label)}</strong>
@@ -16819,7 +16776,7 @@ function renderGuidedStudio() {
     </section>
 
     <section>
-      <div class="gw-sec-lbl">3 · Strategic Focus Areas <span>${wizardState.domains.size || "Baseline"}</span></div>
+      <div class="gw-sec-lbl">Priorities <span>${wizardState.domains.size || "Baseline"}</span></div>
       <div class="gw-chip-wrap">
         ${domains.map(d => {
           const on = wizardState.domains.has(d.id);
@@ -16829,7 +16786,7 @@ function renderGuidedStudio() {
     </section>
 
     <section>
-      <div class="gw-sec-lbl">4 · Outgoing / Legacy Tech <span>${wizardState.legacy.size ? wizardState.legacy.size + " selected" : "Optional"}</span></div>
+      <div class="gw-sec-lbl">Replacing <span>${wizardState.legacy.size ? wizardState.legacy.size + " selected" : "Optional"}</span></div>
       <div class="gw-chip-wrap">
         ${WIZARD_LEGACY_TILES.map(l => {
           const on = wizardState.legacy.has(l.id);
@@ -16887,55 +16844,39 @@ function renderGuidedStudio() {
 
   const aiHint = aiIsConfigured()
     ? ""
-    : `<div class="gw-ai-hint" style="font-size:11px;color:var(--muted)">First time using Ask AI? <button type="button" id="gw-ai-cfg" style="background:none;border:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline">Configure BYOK key</button> once.</div>`;
+    : `<div class="gw-ai-hint" style="font-size:11px;color:var(--muted)"><button type="button" id="gw-ai-cfg" style="background:none;border:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline">Connect an AI provider</button> to generate deliverables.</div>`;
 
   stage.innerHTML = `
-    <section class="gw-live-hero">
-      <div class="gw-ring-wrap">
-        <svg viewBox="0 0 140 140" aria-hidden="true">
-          <defs>
-            <linearGradient id="gwRingG" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#02c8ff"/>
-              <stop offset="55%" stop-color="#2dce5c"/>
-              <stop offset="100%" stop-color="#ff9000"/>
-            </linearGradient>
-          </defs>
-          <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(140,210,255,0.14)" stroke-width="10"/>
-          <circle cx="70" cy="70" r="58" fill="none" stroke="url(#gwRingG)" stroke-width="10" stroke-linecap="round"
-            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" style="transition:stroke-dashoffset 0.42s cubic-bezier(.22,1,.36,1)"/>
-        </svg>
-        <div class="gw-ring-center">
-          <strong>${hitCount}/3</strong>
-          <span>Pillars</span>
+    <section class="gw-live-hero gw-live-hero--compact">
+      <div class="gw-hero-main">
+        <div class="gw-hero-head-row">
+          <div>
+            <h3 class="gw-hero-title">${escapeHtml(indObj?.name || "Enterprise")} · ${escapeHtml(sizeObj?.label || "")}</h3>
+            ${legacyNames.length ? `<p class="gw-hero-sub">Includes migration paths off ${escapeHtml(legacyNames.join(", "))}.</p>` : ""}
+          </div>
+          <div class="gw-metrics">
+            <div class="gw-metric"><strong>${famCards.length}</strong><span>Families</span></div>
+            <div class="gw-metric"><strong>${hitCount}/3</strong><span>Pillars</span></div>
+            <div class="gw-metric"><strong>${bestBundle.pct}%</strong><span>${escapeHtml(bestBundle.name.split(" ")[0])}</span></div>
+            ${labs.length ? `<div class="gw-metric"><strong>${labs.length}</strong><span>dCloud Labs</span></div>` : ""}
+          </div>
         </div>
-      </div>
-
-      <div>
-        <div class="gw-hero-eyebrow">Live Blueprint · ${escapeHtml(indObj?.name || "Enterprise")} · ${escapeHtml(sizeObj?.label || "")}</div>
-        <h3 class="gw-hero-title">Tailored One Cisco Architecture</h3>
-        <p class="gw-hero-sub">Updates instantaneously as you adjust industry, scale, and focus areas${legacyNames.length ? ` · includes migration paths off ${escapeHtml(legacyNames.join(", "))}` : ""}.</p>
         <div class="gw-pillar-dots">
           <span class="gw-pdot${hit.ai ? " hit" : ""}">${hit.ai ? "✓ " : ""}AI-Ready Data Centers</span>
           <span class="gw-pdot${hit.wp ? " hit--wp" : ""}">${hit.wp ? "✓ " : ""}Future-Proofed Workplaces</span>
           <span class="gw-pdot${hit.res ? " hit--res" : ""}">${hit.res ? "✓ " : ""}Digital Resilience</span>
         </div>
-        <div class="gw-metrics">
-          <div class="gw-metric"><strong>${famCards.length}</strong><span>Recommended Families</span></div>
-          <div class="gw-metric"><strong>${pct}%</strong><span>One Cisco Balance</span></div>
-          <div class="gw-metric"><strong>${bestBundle.pct}%</strong><span>${escapeHtml(bestBundle.name.split(" ")[0])} Match</span></div>
-          <div class="gw-metric"><strong>${labs.length}</strong><span>Matched dCloud Labs</span></div>
-        </div>
         <div class="gw-hero-ctas">
           <button type="button" class="gw-cta prim" id="gw-explore-graph">Apply &amp; Explore on Graph →</button>
           <button type="button" class="gw-cta sec" id="gw-simulate-live">▶ Simulate Live</button>
-          <button type="button" class="gw-cta sec" id="gw-open-ds">Launch in Design Studio 3D →</button>
+          <button type="button" class="gw-cta sec" id="gw-open-ds">Open in Design Studio →</button>
           <button type="button" class="gw-cta ghost" id="gw-ask-ai">Ask AI</button>
         </div>
       </div>
     </section>
 
     <section>
-      <div class="gw-sec-lbl">Live Architecture Composition <span>Click any family to inspect models on canvas</span></div>
+      <div class="gw-sec-lbl">Recommended Families <span>${famCards.length}</span></div>
       <div class="gw-stack-grid">
         ${famCards.map((n, i) => {
           const ti = TIER_INFO[n.category] || TIER_INFO.networking;
@@ -16966,7 +16907,7 @@ function renderGuidedStudio() {
       </div>
 
       <div class="gw-deck-card">
-        <div class="gw-sec-lbl" style="margin-bottom:2px">AI Executive Deliverables <span>BYOK</span></div>
+        <div class="gw-sec-lbl" style="margin-bottom:2px">Executive Deliverables</div>
         <div class="gw-ai-chips">
           ${WIZARD_AI_PROMPTS.map(p => `<button type="button" class="gw-ai-chip${wizardState.aiSelected.has(p.id) ? " sel" : ""}" data-id="${escapeHtml(p.id)}">${escapeHtml(p.label)}</button>`).join("")}
         </div>
@@ -17093,11 +17034,9 @@ function buildGuidedWizard() {
     <header class="gw-hud">
       <div class="gw-hud-left">
         <div class="gw-hud-title-row">
-          <span class="gw-hud-eyebrow">Guided Plan</span>
-          <h2 id="gw-title">Live Architecture Studio</h2>
-          <span class="gw-hud-pill" id="gw-hud-pill">0 families live</span>
+          <h2 id="gw-title">Guided Plan</h2>
+          <span class="gw-hud-pill" id="gw-hud-pill">0 families</span>
         </div>
-        <p class="gw-hud-sub">Tune industry, scale, priorities, and outgoing tech — your One Cisco blueprint updates in real time.</p>
       </div>
       <div class="gw-hud-right">
         <button type="button" class="gw-hud-btn" id="gw-share" title="Copy direct link to Guided Plan">Copy Link</button>
@@ -19436,10 +19375,10 @@ function buildAiAssistant(){
   p.id = "ai-panel";
   p.innerHTML = `
     <div class="ai-h">
-      <div class="t">Ask AI <span style="font-weight:400;color:var(--muted);font-size:10px;margin-left:6px">BYOK</span></div>
+      <div class="t">Ask AI</div>
       <div class="acts">
         <button id="ai-share" title="Copy direct link to Ask AI">Copy Link</button>
-        <button id="ai-cfg">Configure</button>
+        <button id="ai-cfg">Settings</button>
         <button id="ai-clr">Clear</button>
         <button id="ai-x" title="Close">×</button>
       </div>
@@ -19456,18 +19395,17 @@ function buildAiAssistant(){
   m.id = "ai-cfg-modal";
   m.innerHTML = `
     <div class="ai-cfg-box">
-      <h3>Configure AI Assistant</h3>
-      <p>Bring-your-own-key for an OpenAI-compatible chat completions endpoint.
-        Key is stored only in <code>localStorage</code> on this device.</p>
+      <h3>AI Provider Settings</h3>
+      <p>Connect your AI provider. Your API key stays in this browser and is never sent to us.</p>
 
       <label>Provider</label>
       <select id="ai-cfg-prov">
-        <option value="openrouter">OpenRouter — works from file:// (recommended)</option>
-        <option value="groq">Groq — works from file://</option>
-        <option value="lmstudio">LM Studio (local) — no key needed</option>
-        <option value="ollama">Ollama (local) — no key needed</option>
-        <option value="openai">OpenAI — needs http:// or custom proxy</option>
-        <option value="anthropic">Anthropic — needs http:// or custom proxy</option>
+        <option value="openrouter">OpenRouter (recommended)</option>
+        <option value="groq">Groq</option>
+        <option value="lmstudio">LM Studio (local, no key required)</option>
+        <option value="ollama">Ollama (local, no key required)</option>
+        <option value="openai">OpenAI (requires web server or proxy)</option>
+        <option value="anthropic">Anthropic (requires web server or proxy)</option>
         <option value="custom">Custom endpoint…</option>
       </select>
 
@@ -20248,18 +20186,10 @@ function wireResourcesMenu(){
   menu.addEventListener("click", (e) => {
     if (e.target.closest(".mg-menu-item")) setOpen(false);
   });
-  document.getElementById("res-acq-btn")?.addEventListener("click", () => { window.__cpnSolutionsUI?.closeOverlay?.(); window.__cpnPqcStudio?.close?.(); window.closeGuidedWizard?.(false); window.CPN_AcquisitionTimeline?.open?.(); });
-  document.getElementById("res-tl-btn")?.addEventListener("click", () => { window.__cpnSolutionsUI?.closeOverlay?.(); window.__cpnPqcStudio?.close?.(); window.closeGuidedWizard?.(false); window.CPN_RefreshTimeline?.open?.(); });
   document.getElementById("intro-video-btn")?.addEventListener("click", () => {
     window.__cpnIntroExplainer?.open?.();
   });
-  document.getElementById("res-intro-video-btn")?.addEventListener("click", () => {
-    const rm = document.getElementById("resources-menu");
-    if (rm) rm.hidden = true;
-    window.__cpnIntroExplainer?.open?.();
-  });
   document.getElementById("res-tour-btn")?.addEventListener("click", () => window.startTour?.());
-  document.getElementById("res-keys-btn")?.addEventListener("click", () => openShortcuts?.());
   document.addEventListener("click", (e) => {
     if (!wrap.contains(e.target)) setOpen(false);
   });
