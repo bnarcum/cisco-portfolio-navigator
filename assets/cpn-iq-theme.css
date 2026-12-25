@@ -305,7 +305,10 @@ html:root:not([data-theme="light"]) body #planner.mg-panel::before {
   pointer-events: none;
 }
 html:root:not([data-theme="light"]) body #panel-backdrop {
-  background: rgba(3, 8, 18, 0.48);
+  background: transparent;
+}
+html:root:not([data-theme="light"]) body.panel-expanded #panel-backdrop.open {
+  background: rgba(3, 8, 18, 0.56);
 }
 
 /* Detail Panel Interior */
@@ -365,6 +368,8 @@ html:root:not([data-theme="light"]) body #panel.mg-panel .p-outcome-teaser:hover
 }
 html:root:not([data-theme="light"]) body #panel.mg-panel .explore-btn,
 html:root:not([data-theme="light"]) body #panel.mg-panel .add-stack-btn,
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-footer-expand,
+html:root:not([data-theme="light"]) body #panel.mg-panel #pexpand,
 html:root:not([data-theme="light"]) body #panel.mg-panel #pcl {
   border-radius: 8px;
   border-color: var(--border-strong);
@@ -372,6 +377,8 @@ html:root:not([data-theme="light"]) body #panel.mg-panel #pcl {
 }
 html:root:not([data-theme="light"]) body #panel.mg-panel .explore-btn:hover,
 html:root:not([data-theme="light"]) body #panel.mg-panel .add-stack-btn:hover,
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-footer-expand:hover,
+html:root:not([data-theme="light"]) body #panel.mg-panel #pexpand:hover,
 html:root:not([data-theme="light"]) body #panel.mg-panel #pcl:hover {
   background: rgba(2, 200, 255, 0.14);
   border-color: var(--accent);
@@ -869,6 +876,51 @@ html[data-theme="light"] body #first-path {
   border-color: rgba(7, 24, 45, 0.12);
   color: #0f172a;
 }
+html[data-theme="light"] body #panel.mg-panel {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(7, 24, 45, 0.14);
+  border-radius: 12px;
+  color: #07182d;
+  box-shadow: 0 18px 48px rgba(7, 24, 45, 0.16);
+}
+html[data-theme="light"] body #panel.mg-panel #phead {
+  background: linear-gradient(180deg, rgba(0, 110, 143, 0.05) 0%, transparent 100%);
+  border-bottom-color: rgba(7, 24, 45, 0.1);
+}
+html[data-theme="light"] body #panel.mg-panel #pfooter {
+  background: #f8fafc;
+  border-top-color: rgba(7, 24, 45, 0.1);
+}
+html[data-theme="light"] body #panel.mg-panel .p-tabs {
+  background: #eef2f7;
+  border: 1px solid rgba(7, 24, 45, 0.08);
+}
+html[data-theme="light"] body #panel.mg-panel .p-tab {
+  color: #475569;
+}
+html[data-theme="light"] body #panel.mg-panel .p-tab.on {
+  background: #0a60ff;
+  color: #ffffff;
+}
+html[data-theme="light"] body #panel.mg-panel .p-footer-expand,
+html[data-theme="light"] body #panel.mg-panel #pexpand,
+html[data-theme="light"] body #panel.mg-panel #pcl,
+html[data-theme="light"] body #panel.mg-panel .explore-btn,
+html[data-theme="light"] body #panel.mg-panel .p-conn-chip,
+html[data-theme="light"] body #panel.mg-panel #pfooter .rc-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+html[data-theme="light"] body #panel.mg-panel .p-footer-expand:hover,
+html[data-theme="light"] body #panel.mg-panel #pexpand:hover,
+html[data-theme="light"] body #panel.mg-panel #pcl:hover,
+html[data-theme="light"] body #panel.mg-panel .explore-btn:hover,
+html[data-theme="light"] body #panel.mg-panel .p-conn-chip:hover {
+  background: #eff6ff;
+  border-color: #0284c7;
+  color: #0369a1;
+}
 
 /* ── Global Overlay Hygiene, Z-Index Guard & Responsive Shell ── */
 /* Never bleed canvas filter chips over active workspaces or detail panels */
@@ -878,6 +930,7 @@ body.worlds-3d-open #top-chips,
 body.acq-open #top-chips,
 body.tl-open #top-chips,
 body.panel-open #top-chips,
+body.panel-open #help-fab,
 body.solutions-open #pillar-dive-hud,
 body.guided-open #pillar-dive-hud,
 body.worlds-3d-open #pillar-dive-hud,

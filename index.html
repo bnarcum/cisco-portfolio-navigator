@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.28";
+  window.__CPN_BUILD="3.8.29";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -517,42 +517,76 @@
     [data-theme="light"] #outcome-card .oc-prob-next{border-top-color:rgba(7,24,45,.1)}
     @media (prefers-reduced-motion:reduce){#outcome-card{transition:none}}
 
-    #panel-backdrop{position:fixed;inset:var(--topbar-h) 0 0 0;z-index:59;background:rgba(6,11,20,.38);
-      opacity:0;pointer-events:none;transition:opacity .22s ease}
-    #panel-backdrop.open{opacity:1;pointer-events:auto}
+    #panel-backdrop{position:fixed;inset:var(--topbar-h) 0 0 0;z-index:59;background:transparent;
+      opacity:0;pointer-events:none;transition:opacity .22s ease,background-color .22s ease}
+    #panel-backdrop.open{opacity:1;pointer-events:none}
+    body.panel-expanded #panel-backdrop.open{background:rgba(6,11,20,.52);pointer-events:auto;
+      backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
     body.tl-open #panel-backdrop.open{pointer-events:none;opacity:0;background:transparent}
-    #panel{position:fixed;top:calc(var(--topbar-h) + 16px);right:16px;
-      width:min(1040px, calc(100vw - 280px));max-width:calc(100vw - 32px);
+    #panel{position:fixed;top:calc(var(--topbar-h) + 12px);right:14px;
+      width:420px;max-width:calc(100vw - 28px);
       container-type:inline-size;
-      max-height:calc(100vh - var(--topbar-h) - 32px);
+      max-height:calc(100vh - var(--topbar-h) - 24px);
       background:var(--glass-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
       border:1px solid var(--glass-edge);border-radius:12px;
       overflow:hidden;display:flex;flex-direction:column;
       transform:translateX(calc(100% + 24px));
-      transition:transform .25s cubic-bezier(.4,0,.2,1);z-index:60;
+      transition:transform .24s cubic-bezier(.4,0,.2,1),width .24s cubic-bezier(.4,0,.2,1),right .24s cubic-bezier(.4,0,.2,1);z-index:60;
       box-shadow:0 16px 48px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.04) inset}
+    #panel.is-expanded{
+      width:min(920px, calc(100vw - 48px));
+      right:calc((100vw - min(920px, calc(100vw - 48px))) / 2);
+      max-width:calc(100vw - 32px);
+      box-shadow:0 24px 72px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.06) inset}
     #panel::before{content:"";position:absolute;top:0;bottom:0;left:0;width:2px;
       border-radius:12px 0 0 12px;
       background:linear-gradient(180deg, var(--accent), rgba(10,96,255,.35));opacity:.65;pointer-events:none}
     #panel.open{transform:translateX(0)}
-    @media (max-width:980px){
-      #panel{width:calc(100vw - 24px);right:12px}
+    @media (max-width:768px){
+      #panel,#panel.is-expanded{width:calc(100vw - 20px);right:10px}
     }
-    #phead{flex-shrink:0;padding:14px 18px 0;background:inherit;border-bottom:1px solid rgba(255,255,255,.06)}
-    #pbody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 18px}
-    #pfooter{flex-shrink:0;padding:12px 18px;border-top:1px solid var(--border);
+    #pexpand{position:absolute;top:14px;right:52px;width:32px;height:32px;
+      border-radius:8px;border:1px solid var(--border);background:var(--surface2);
+      color:var(--muted);font-size:14px;line-height:1;cursor:pointer;z-index:6;
+      display:flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s,background-color .15s}
+    #pexpand:hover{border-color:var(--accent);color:var(--accent);background:rgba(2,200,255,.08)}
+    #pexpand[aria-expanded="true"]{border-color:var(--accent);color:var(--accent);background:rgba(2,200,255,.14)}
+    #panel:not(.is-expanded) .p-hero--matrix,
+    #panel:not(.is-expanded) .p-hero--hardware{height:108px;margin-bottom:8px}
+    #panel:not(.is-expanded) .p-hero--matrix .p-hero-matrix-img{padding:10px 12px 44px}
+    #panel:not(.is-expanded) .p-hero--hardware .p-hero-matrix-img{padding:8px 12px 10px}
+    #phead{flex-shrink:0;padding:14px 16px 10px;background:inherit;border-bottom:1px solid rgba(255,255,255,.06)}
+    #pbody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 16px}
+    #pfooter{flex-shrink:0;padding:10px 16px;border-top:1px solid var(--border);
       background:rgba(10,34,64,.55);display:flex;gap:8px;align-items:center}
-    #pfooter .add-stack-btn,#pfooter .p-footer-btn{flex:1;height:40px;margin:0;font-size:12px}
-    #pfooter .p-footer-icon{width:40px;height:40px;flex-shrink:0;border-radius:8px;border:1px solid var(--border);
+    #pfooter .p-footer-expand{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border);
+      background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:11.5px;font-weight:600;
+      cursor:pointer;white-space:nowrap;flex-shrink:0;transition:border-color .15s,color .15s,background-color .15s}
+    #pfooter .p-footer-expand:hover{border-color:var(--accent);color:var(--accent);background:rgba(2,200,255,.08)}
+    #pfooter .add-stack-btn,#pfooter .p-footer-btn{flex:1;height:36px;margin:0;font-size:12px}
+    #pfooter .p-footer-icon{width:36px;height:36px;flex-shrink:0;border-radius:8px;border:1px solid var(--border);
       background:transparent;color:#c8cfd8;font:inherit;font-size:14px;cursor:pointer;font-family:inherit}
     #pfooter .p-footer-icon:hover{border-color:var(--accent);color:var(--text)}
     #pfooter .p-extra{display:flex;gap:6px;flex:1;margin:0}
-    #pfooter .p-extra .rc-btn{flex:1;height:40px;font-size:11px}
-    #phead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:8px;padding-right:48px}
-    #phead > .p-bc,#phead > .p-tabs,#phead > .cc-teaser,#phead > .p-hero:not(.p-hero--compact){grid-column:1 / -1}
-    #phead > .p-hero--compact{grid-column:1;min-width:0;margin-bottom:0}
-    #phead > .p-head-actions{grid-column:2;grid-row:2;align-self:center}
-    #phead > .p-name{margin:0;font-size:18px}
+    #pfooter .p-extra .rc-btn{flex:1;height:36px;font-size:11.5px}
+    #phead{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;row-gap:8px}
+    #phead > .p-bc{padding-right:78px;margin-bottom:0}
+    #phead > .p-tabs,#phead > .cc-teaser,#phead > .p-hero:not(.p-hero--compact){grid-column:1 / -1}
+    #phead > .p-hero--compact{grid-column:1 / -1;min-width:0;margin-bottom:0}
+    #phead > .p-head-actions{grid-column:1 / -1;align-self:center}
+    #phead > .p-name{grid-column:1 / -1;margin:0;font-size:19px;letter-spacing:-.02em}
+    #phead .p-hero-cat-chip{display:none}
+    #panel.is-expanded #phead > .p-name{font-size:22px}
+    .p-peek-conns{margin:0 0 14px}
+    .p-peek-conns-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+    .p-peek-conns-all{background:none;border:0;color:var(--accent);font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:0}
+    .p-peek-conns-all:hover{text-decoration:underline}
+    .p-peek-conn-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .p-conn-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+      border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-size:11.5px;
+      font-weight:600;cursor:pointer;transition:border-color .14s,background-color .14s,color .14s}
+    .p-conn-chip:hover{border-color:var(--accent);background:rgba(2,200,255,.1);color:var(--accent)}
+    .p-conn-chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
     .p-head-badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:0}
     .p-stat-line{font-size:12px;color:#a8b2bf;margin:-4px 0 14px}
     .p-stat-line b{color:#e8eef4;font-weight:700}
@@ -644,7 +678,8 @@
     .p-eol-toggle.open::before{transform:rotate(90deg)}
     .p-eol-body{display:none;padding-bottom:8px}
     .p-eol-body.open{display:block}
-    [data-theme="light"] #panel-backdrop{background:rgba(7,24,45,.22)}
+    [data-theme="light"] #panel-backdrop{background:transparent}
+    [data-theme="light"] body.panel-expanded #panel-backdrop.open{background:rgba(7,24,45,.28)}
     [data-theme="light"] #phead{border-bottom-color:rgba(7,24,45,.08)}
     [data-theme="light"] #pfooter{background:rgba(255,255,255,.88)}
     [data-theme="light"] .p-outcome-teaser{background:rgba(0,110,143,.08);border-color:rgba(0,110,143,.22)}
@@ -765,27 +800,23 @@
     .p-banner-title{font-size:12px;font-weight:700;margin-bottom:3px}
     .p-banner-body{font-size:11px;color:var(--muted);line-height:1.5}
     .p-name{font-size:20px;font-weight:700;line-height:1.2;margin-bottom:10px}
-    #panel.fam-card-open[data-panel-tab="overview"] #phead > .p-name,
-    #panel.fam-card-open[data-panel-tab="overview"] #phead > .p-head-badges{display:none}
     .fam-card{--card-accent:#02c8ff;--card-ink:#041018;
-      border:1px solid color-mix(in srgb, var(--card-accent) 45%, transparent);
-      border-radius:16px;padding:16px;margin:0 0 16px;
-      background:color-mix(in srgb, var(--card-accent) 10%, transparent)}
-    .fam-card-mark{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;
-      background:var(--card-accent);color:var(--card-ink);margin-bottom:14px}
-    .fam-card-kicker{margin:0 0 4px;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--card-accent)}
-    .fam-card-name{margin:0;font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
-    .fam-card-lead{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--text)}
-    .fam-card-pills{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    .fam-card-pills li{border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.06)}
-    [data-theme="light"] .fam-card-pills li{background:rgba(7,24,45,.05)}
-    .fam-card-pills span{display:block;font-size:11px;color:var(--muted)}
-    .fam-card-pills b{display:block;margin-top:2px;font-size:14px;font-weight:700}
-    .fam-card-more{margin-top:14px;width:100%;height:36px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;font-weight:650;
-      border:1px solid color-mix(in srgb, var(--card-accent) 55%, transparent);background:transparent;color:var(--text)}
+      border:1px solid color-mix(in srgb, var(--card-accent) 28%, var(--border));
+      border-radius:12px;padding:13px 14px;margin:0 0 14px;
+      background:color-mix(in srgb, var(--card-accent) 6%, var(--surface2))}
+    .fam-card-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+    .fam-card-head-row:empty{display:none}
+    .fam-card-lead{margin:0;font-size:13.5px;line-height:1.5;color:var(--text)}
+    .fam-card-pills{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .fam-card-pills li{border-radius:9px;padding:7px 9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+    [data-theme="light"] .fam-card-pills li{background:rgba(7,24,45,.04);border-color:rgba(7,24,45,.08)}
+    .fam-card-pills span{display:block;font-size:10px;color:var(--muted)}
+    .fam-card-pills b{display:block;margin-top:2px;font-size:13px;font-weight:700}
+    .fam-card-more{margin-top:10px;width:100%;height:32px;border-radius:8px;cursor:pointer;font:inherit;font-size:12px;font-weight:650;
+      border:1px solid color-mix(in srgb, var(--card-accent) 45%, transparent);background:transparent;color:var(--text)}
+    .fam-card-more:hover{background:color-mix(in srgb, var(--card-accent) 10%, transparent)}
     .fam-card-more:focus-visible{outline:2px solid var(--card-accent);outline-offset:2px}
     @media (max-width:520px){
-      .fam-card-name{font-size:22px}
       .fam-card-pills{grid-template-columns:1fr}
     }
     .p-desc{font-size:13px;color:#c8cfd8;line-height:1.65;margin-bottom:12px}
@@ -2179,7 +2210,8 @@
   <button type="button" id="sl-clear">Clear lens</button>
 </div>
 <div id="panel" class="mg-panel">
-  <button id="pcl">&#xd7;</button>
+  <button type="button" id="pexpand" title="Expand to full view" aria-label="Expand to full view" aria-expanded="false">⤢</button>
+  <button type="button" id="pcl" title="Close" aria-label="Close">&#xd7;</button>
   <div id="phead"></div>
   <div id="pbody"></div>
   <div id="pfooter"></div>
@@ -6809,9 +6841,9 @@ function resetStandardLabelStyles(){
 function panelOffsetW(){
   if (typeof plannerOpen !== "undefined" && plannerOpen) return 490;
   const panel = document.getElementById("panel");
-  if (panel?.classList.contains("open")) {
-    const w = panel.offsetWidth || 400;
-    return w + 32;
+  if (panel?.classList.contains("open") && !panel.classList.contains("is-expanded")) {
+    const w = panel.offsetWidth || 420;
+    return w + 28;
   }
   return 0;
 }
@@ -9094,11 +9126,32 @@ function renderConnectionRow(r, fromNode){
   const plain = (r.depth === 1 && fromNode && window.__cpnLearn?.isPlainEnglish?.())
     ? window.__cpnLearn.explainLink(fromNode.id, r.node.id, r.label, fromNode.name, r.node.name)
     : "";
-  return `<div class="ri${r.depth > 1 ? " ri-ext" : ""}" onclick="jumpTo('${r.node.id}')">
+  return `<div class="ri${r.depth > 1 ? " ri-ext" : ""}" data-conn-target="${escapeHtml(r.node.id)}" onclick="jumpTo('${r.node.id}')">
     <div class="rd" style="background:${catColor(r.node.category)}"></div>
     <div class="rif"><div class="rn">${escapeHtml(r.node.name)}${hop}</div>
     <div class="rt">${sub}</div>${plain ? `<div class="rc-plain">${escapeHtml(plain)}</div>` : ""}</div>
     <div class="ra">›</div></div>`;
+}
+
+function renderPeekConnectionsHtml(d){
+  const { direct } = buildConnectionRels(d.id, 1);
+  if (!direct.length) return "";
+  const preview = direct.slice(0, 4);
+  const moreBtn = direct.length > 4
+    ? `<button type="button" class="p-peek-conns-all" data-open-tab="connections">All ${direct.length} →</button>`
+    : "";
+  return `<div class="p-peek-conns">
+    <div class="p-peek-conns-head">
+      <div class="p-sec-t" style="margin:0">Top connections</div>
+      ${moreBtn}
+    </div>
+    <div class="p-peek-conn-chips">${preview.map(r =>
+      `<button type="button" class="p-conn-chip" data-conn-target="${escapeHtml(r.node.id)}" onclick="jumpTo('${r.node.id}')" title="${escapeHtml(r.label || "")}">
+        <span class="p-conn-chip-dot" style="background:${catColor(r.node.category)}"></span>
+        <span>${escapeHtml(r.node.name)}</span>
+      </button>`
+    ).join("")}</div>
+  </div>`;
 }
 
 function renderConnectionsSectionBody(d){
@@ -9222,20 +9275,7 @@ function renderFamilyCard(d, productCount){
       </div>`
     : `<p class="fam-card-lead">${escapeHtml(d.desc || "")}</p>`;
   return `<section class="fam-card" style="--card-accent:${cat.color};--card-ink:${ink}">
-    <div class="fam-card-mark" aria-hidden="true">
-      <svg viewBox="0 0 64 40" width="64" height="40">
-        <rect x="4" y="8" width="56" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
-        <circle cx="16" cy="20" r="3" fill="currentColor"/>
-        <circle cx="28" cy="20" r="3" fill="currentColor"/>
-        <circle cx="40" cy="20" r="3" fill="currentColor"/>
-        <rect x="48" y="16" width="8" height="8" rx="1" fill="currentColor"/>
-      </svg>
-    </div>
-    <div class="fam-card-head-row">
-      <p class="fam-card-kicker">${escapeHtml(cat.label)}</p>
-      ${plainToggle}
-    </div>
-    <h2 class="fam-card-name">${escapeHtml(d.name)}</h2>
+    ${plainToggle ? `<div class="fam-card-head-row">${plainToggle}</div>` : ""}
     ${bodyLead}
     <ul class="fam-card-pills">${facts.map(f => `<li><span>${escapeHtml(f.label)}</span><b>${escapeHtml(f.value)}</b></li>`).join("")}</ul>
     ${more}
@@ -9273,19 +9313,31 @@ function renderPanelStatLine(prodCount, useCaseCount, linkCount){
   return `<div class="p-stat-line"><b>${prodCount}</b> products · <b>${useCaseCount}</b> use cases · <b>${linkCount}</b> direct links</div>`;
 }
 
+function setPanelExpanded(expanded){
+  const panel = document.getElementById("panel");
+  const btn = document.getElementById("pexpand");
+  if (!panel) return;
+  const on = !!expanded;
+  panel.classList.toggle("is-expanded", on);
+  document.body.classList.toggle("panel-expanded", on);
+  if (btn){
+    btn.textContent = on ? "⤡" : "⤢";
+    btn.title = on ? "Return to compact peek" : "Expand to full view";
+    btn.setAttribute("aria-label", on ? "Return to compact peek" : "Expand to full view");
+    btn.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+  const footBtn = panelFooter()?.querySelector(".p-footer-expand");
+  if (footBtn) footBtn.textContent = on ? "Compact ⤡" : "Full view ⤢";
+  if (typeof queueGraphChromeRefit === "function") queueGraphChromeRefit();
+}
+
 function renderPanelFooter(id, kind, inStk){
   const pf = panelFooter();
   if (!pf) return;
-  pf.innerHTML = `
-    <button type="button" class="add-stack-btn p-footer-btn${inStk ? " added" : ""}">${inStk ? "✓ Already listed" : "+ Add to their products"}</button>`;
-  pf.querySelector(".add-stack-btn")?.addEventListener("click", () => {
-    if (!inStk){
-      addToStack(id, kind);
-      const btn = pf.querySelector(".add-stack-btn");
-      if (btn){ btn.textContent = "✓ Already listed"; btn.classList.add("added"); }
-      const headBtn = panelHead()?.querySelector(".p-head-add");
-      if (headBtn){ headBtn.textContent = "✓ In plan"; headBtn.classList.add("added"); }
-    }
+  const isExp = !!document.getElementById("panel")?.classList.contains("is-expanded");
+  pf.innerHTML = `<button type="button" class="p-footer-expand">${isExp ? "Compact ⤡" : "Full view ⤢"}</button>`;
+  pf.querySelector(".p-footer-expand")?.addEventListener("click", () => {
+    setPanelExpanded(!document.getElementById("panel")?.classList.contains("is-expanded"));
   });
 }
 
@@ -12087,6 +12139,7 @@ function showDetailPanel(d) {
     <div class="p-tab-pane${activeTab === "overview" ? " on" : ""}" data-tab="overview" role="tabpanel">
       ${renderFamilyCard(d, curProds.length)}
       ${pqcHtml ? `<div id="fam-pqc-rest" hidden>${pqcHtml}</div>` : ""}
+      ${renderPeekConnectionsHtml(d)}
       ${renderOutcomeSlot(d.id)}
       <div class="p-overview-split">
         <div class="p-sec"><div class="p-sec-t">Use cases</div><div class="tr">${(d.useCases||[]).map(u=>`<span class="tg" onclick="filterTagUC('${u}')">${u}</span>`).join("") || `<span class="p-desc" style="margin:0">None listed.</span>`}</div></div>
@@ -12208,15 +12261,71 @@ window.showProductDetail = function(id) {
 };
 
 function closePanel() {
-  document.getElementById("panel")?.classList.remove("open");
+  const panel = document.getElementById("panel");
+  panel?.classList.remove("open", "is-expanded");
   document.getElementById("panel-backdrop")?.classList.remove("open");
-  document.body.classList.remove("panel-open");
+  document.body.classList.remove("panel-open", "panel-expanded");
+  const expBtn = document.getElementById("pexpand");
+  if (expBtn){
+    expBtn.textContent = "⤢";
+    expBtn.title = "Expand to full view";
+    expBtn.setAttribute("aria-label", "Expand to full view");
+    expBtn.setAttribute("aria-expanded", "false");
+  }
   window.__cpnOutcomeCard?.hide?.();
   if (window.__ccTeaserTimer){ clearInterval(window.__ccTeaserTimer); window.__ccTeaserTimer = null; }
   if (viewMode !== "spatial") refitGraphForChrome(true);
 }
+document.getElementById("pexpand")?.addEventListener("click", () => {
+  setPanelExpanded(!document.getElementById("panel")?.classList.contains("is-expanded"));
+});
 document.getElementById("pcl").addEventListener("click",()=>{ selected=null; clearLinkSelection(); resetHL(); closePanel(); });
 document.getElementById("panel-backdrop")?.addEventListener("click",()=>{ selected=null; clearLinkSelection(); resetHL(); closePanel(); });
+document.getElementById("pbody")?.addEventListener("click", (e) => {
+  const tabBtn = e.target.closest("[data-open-tab]");
+  if (tabBtn) switchPanelTab(tabBtn.getAttribute("data-open-tab"));
+});
+// Live canvas hover preview: hovering a connection inside the Peek inspector illuminates that link on the graph
+(function wirePanelConnectionHover(){
+  const pb = document.getElementById("pbody");
+  if (!pb || pb.dataset.connHoverWired) return;
+  pb.dataset.connHoverWired = "1";
+  let hoveredTargetId = null;
+  pb.addEventListener("pointerover", (e) => {
+    const row = e.target.closest("[data-conn-target]");
+    const targetId = row?.getAttribute("data-conn-target") || null;
+    if (targetId === hoveredTargetId) return;
+    hoveredTargetId = targetId;
+    if (!targetId || !selected || viewMode !== "families") return;
+    const focusIds = new Set([selected.id, targetId]);
+    if (typeof ndEl !== "undefined" && ndEl){
+      ndEl.each(function(nd){
+        const hit = focusIds.has(nd.id);
+        d3.select(this).select(".mc").attr("fill-opacity", hit ? 1 : .14)
+          .attr("stroke", nd.id === targetId ? "#02c8ff" : (nd.id === selected.id ? "#fff" : "transparent"));
+        d3.select(this).select(".icn").attr("opacity", hit ? 1 : .16);
+        d3.select(this).select(".nl").style("opacity", hit ? 1 : .25);
+      });
+    }
+    if (typeof lviz !== "undefined" && lviz){
+      lviz.each(function(l){
+        const s = sid(l), t = tid(l);
+        const match = (s === selected.id && t === targetId) || (t === selected.id && s === targetId);
+        d3.select(this)
+          .attr("stroke", match ? "#02c8ff" : "#0d2847")
+          .attr("stroke-opacity", match ? 1 : .06)
+          .attr("stroke-width", match ? 3 : 1);
+      });
+    }
+  });
+  pb.addEventListener("pointerout", (e) => {
+    if (!hoveredTargetId) return;
+    const next = e.relatedTarget?.closest?.("[data-conn-target]");
+    if (next && next.getAttribute("data-conn-target") === hoveredTargetId) return;
+    hoveredTargetId = null;
+    if (selected && viewMode === "families") applyConnectionHighlight(selected, connectionHighlightDepth);
+  });
+})();
 
 window.jumpTo = (id, opts = {}) => {
   const d=nodeById[id]; if(!d) return;
