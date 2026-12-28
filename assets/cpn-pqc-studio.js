@@ -1242,7 +1242,7 @@
       roundRect(ctx, cx2 - 48, midY - 34, 96, 68, 10);
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = light ? "#167a36" : "#6be892";
-      ctx.font = "800 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.font = "800 11px CiscoSansTT, -apple-system, sans-serif";
       ctx.fillText(Math.sin(t * 2) > 0 ? "1011 · 010" : "0110 · 101", cx2, midY - 4);
       ctx.fillStyle = sub;
       ctx.font = "600 9.5px CiscoSansTT, -apple-system, sans-serif";

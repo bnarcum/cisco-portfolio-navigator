@@ -13,6 +13,11 @@
     const overlay = document.getElementById("logo-intro");
     if (!trigger || !overlay) return;
 
+    // Portal overlay to <body> so #app-chrome backdrop-filter never clips position:fixed
+    if (overlay.parentElement !== document.body) {
+      document.body.appendChild(overlay);
+    }
+
     const animBlock = overlay.querySelector(".logo-intro-anim");
     const video = overlay.querySelector(".logo-intro-video");
     const staticImg = overlay.querySelector(".logo-intro-static");
@@ -30,6 +35,7 @@
     }
 
     function goOverviewHome() {
+      window.__cpnSolutionsUI?.closeOverlay?.();
       if (typeof window.cpnReturnToOverviewHome === "function") {
         window.cpnReturnToOverviewHome();
       } else if (typeof window.applyViewLevel === "function") {
@@ -82,19 +88,16 @@
       return false;
     }
 
-    function playCssIntro() {
+    function playCssIntro(durationMs) {
       if (animBlock) animBlock.hidden = false;
       if (video) video.hidden = true;
       if (staticImg) staticImg.hidden = true;
       overlay.classList.add("is-playing");
-      scheduleClose(INTRO_MS);
+      scheduleClose(durationMs || INTRO_MS);
     }
 
     function playStaticIntro() {
-      if (animBlock) animBlock.hidden = true;
-      if (video) video.hidden = true;
-      if (staticImg) staticImg.hidden = false;
-      scheduleClose(REDUCED_MS);
+      playCssIntro(REDUCED_MS);
     }
 
     async function playVideoIntro() {
@@ -113,6 +116,7 @@
     async function openIntro() {
       if (playing) return;
       playing = true;
+      goOverviewHome();
       overlay.hidden = false;
       overlay.setAttribute("aria-hidden", "false");
       document.body.classList.add("logo-intro-open");

@@ -451,7 +451,7 @@
     const labelHead = 24;
     if (!entries.length) return;
     const gap = 22;
-    const rowGap = 18;
+    const rowGap = 24;
     const rowThreshold = 0.18;
     const meta = entries.map(e => {
       const def = STN()?.getDef?.(e.n.stencilId, "room");
@@ -461,7 +461,11 @@
     }).sort((a, b) => (a.item.relY - b.item.relY) || (a.item.relX - b.item.relX));
     const rows = [];
     meta.forEach(e => {
-      const row = rows.find(r => Math.abs(r.relY - e.item.relY) <= rowThreshold);
+      const isTable = e.def?.shape === "table";
+      const row = rows.find(r =>
+        Math.abs(r.relY - e.item.relY) <= rowThreshold &&
+        ((r.items[0]?.def?.shape === "table") === isTable)
+      );
       if (row) {
         row.items.push(e);
         row.relY = row.items.reduce((s, x) => s + x.item.relY, 0) / row.items.length;
@@ -514,6 +518,12 @@
       let item = tpl.items.find(it => it.label === n.label);
       if (!item) {
         item = tpl.items.find(it => it.stencilId === n.stencilId && !claimed.has(it.label));
+      }
+      if (!item) {
+        const def = STN()?.getDef?.(n.stencilId, "room");
+        if (def?.role === "control" || /navigator|touch/i.test(n.stencilId || "")) {
+          item = tpl.items.find(it => /touch|navigator/i.test(it.stencilId) && !claimed.has(it.label));
+        }
       }
       if (!item) return;
       claimed.add(item.label);
@@ -571,10 +581,11 @@
     const nodes = design.nodes.filter(n => n.canvas !== "room");
     const byLayer = {};
     nodes.forEach(n => { (byLayer[n.layer || "access"] ||= []).push(n); });
-    LAYERS.forEach(layer => {
+    const activeLayers = LAYERS.filter(l => byLayer[l]?.length);
+    const colStep = 168;
+    activeLayers.forEach((layer, colIdx) => {
       const group = byLayer[layer];
-      if (!group) return;
-      const x = LAYER_X[layer] || 400;
+      const x = 40 + colIdx * colStep;
       group.sort((a, b) => String(a.label).localeCompare(String(b.label)));
       group.forEach((n, i) => {
         const def = STN()?.getDef?.(n.stencilId, "network");
@@ -631,7 +642,7 @@
       root.id = "design-studio";
       root.innerHTML = `
         <header id="ds-header">
-          <span class="ds-logo">Design Studio</span>
+          <span class="ds-logo"><img class="ds-logo-mark" src="assets/cpn-logo.svg" alt="" width="28" height="28" decoding="async"/><span class="ds-logo-copy"><strong>Design Studio</strong><small>Cisco Portfolio</small></span></span>
           <span id="ds-version" class="ds-version" hidden></span>
           <div id="ds-score-badge" title="Design completeness score">—</div>
           <div id="ds-tabs">
@@ -696,6 +707,28 @@
               <div id="ds-stale-banner" class="ds-stale-banner" hidden></div>
               <div id="ds-floorplan"></div>
               <div id="ds-toolbar"></div>
+              <div id="ds-empty-starter" hidden>
+                <div class="ds-empty-card">
+                  <div class="ds-empty-eyebrow">Design Studio Canvas</div>
+                  <h3 id="ds-empty-title">Start your topology</h3>
+                  <p id="ds-empty-sub">Drag any device from the right rail, or launch from a validated starting point.</p>
+                  <div class="ds-empty-actions">
+                    <button type="button" class="ds-empty-act primary" data-ds-start="starter">
+                      <strong>⚡ Drop Starter Stack</strong>
+                      <span>Pre-wired core, access &amp; Wi-Fi in 1 click</span>
+                    </button>
+                    <button type="button" class="ds-empty-act" data-ds-start="gallery">
+                      <strong>Browse Templates</strong>
+                      <span>Validated campus, DC &amp; room blueprints</span>
+                    </button>
+                    <button type="button" class="ds-empty-act" data-ds-start="intent">
+                      <strong>Describe with AI</strong>
+                      <span>Turn a brief into topology + BOM</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="ds-sidebar-toggle" title="Collapse / expand right sidebar" aria-label="Toggle right sidebar" aria-expanded="true">⟩</button>
               <div id="ds-minimap"><svg id="ds-minimap-svg"></svg></div>
               <div id="ds-legend" hidden></div>
               <div id="ds-align-bar" hidden role="toolbar" aria-label="Align selected devices">
@@ -737,7 +770,17 @@
             </div>
             <div id="ds-sidebar-main" class="ds-sidebar-main">
               <div id="ds-sidebar-build" class="ds-sidebar-pane">
-                <div id="ds-palette-head"><input id="ds-palette-search" type="search" placeholder="Search stencils…"/></div>
+                <div id="ds-palette-head">
+                  <input id="ds-palette-search" type="search" placeholder="Search stencils…"/>
+                  <div id="ds-palette-cats" class="ds-palette-cats" role="group" aria-label="Filter stencil categories">
+                    <button type="button" class="active" data-pcat="all">All</button>
+                    <button type="button" data-pcat="switching">Switch</button>
+                    <button type="button" data-pcat="wireless">Wi-Fi</button>
+                    <button type="button" data-pcat="security">Security</button>
+                    <button type="button" data-pcat="wan">WAN / DC</button>
+                    <button type="button" data-pcat="collab">Collab</button>
+                  </div>
+                </div>
                 <div id="ds-palette"><div class="ds-stencil-grid" id="ds-stencil-grid"></div></div>
                 <div id="ds-inspector" hidden></div>
               </div>
@@ -917,6 +960,68 @@
       $("ds-layers-band").onclick = () => { this.design.showLayerBands = !this.design.showLayerBands; $("ds-layers-band").classList.toggle("active", this.design.showLayerBands); $("ds-layers-band").textContent = "Layers: " + (this.design.showLayerBands ? "on" : "off"); this.renderCanvas(); };
       $("ds-layer-filter").onchange = e => { this.layerFilter = e.target.value; this.renderCanvas(); };
       $("ds-palette-search").oninput = e => { this.paletteFilter = e.target.value.toLowerCase(); this.renderPalette(); };
+      $("ds-palette-cats")?.addEventListener("click", e => {
+        const b = e.target.closest("[data-pcat]");
+        if (!b) return;
+        this.paletteCat = b.dataset.pcat || "all";
+        $$("#ds-palette-cats button").forEach(x => x.classList.toggle("active", x === b));
+        this.renderPalette();
+      });
+      $("ds-sidebar-toggle")?.addEventListener("click", () => {
+        const root = document.getElementById("design-studio");
+        const collapsed = root?.classList.toggle("ds-sidebar-collapsed");
+        const btn = $("ds-sidebar-toggle");
+        if (btn) {
+          btn.textContent = collapsed ? "⟨" : "⟩";
+          btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        }
+      });
+      $("ds-empty-starter")?.addEventListener("click", e => {
+        const b = e.target.closest("[data-ds-start]");
+        if (!b) return;
+        const act = b.dataset.dsStart;
+        if (act === "gallery") this.openGallery();
+        else if (act === "intent") this.setTab("intent");
+        else if (act === "starter") {
+          if (this.tab === "room") {
+            const firstTpl = Object.keys(TPL()?.ROOM_TEMPLATES || {})[0];
+            if (firstTpl) this.addRoomTemplate(firstTpl);
+          } else {
+            const addN = (id) => {
+              const def = STN()?.getDef?.(id, "network");
+              const st = stencilFor(id, "network");
+              if (!def && !st) return null;
+              const node = {
+                id: uid(), stencilId: id, label: def?.label || st?.label || id, pid: def?.pid || st?.pid,
+                layer: def?.layer || st?.layer || "access", x: 160, y: 160, canvas: "network",
+                w: def?.w || st?.w || 76, h: def?.h || st?.h || 46, qty: 1
+              };
+              this.design.nodes.push(node);
+              return node;
+            };
+            const wan = addN("c8200");
+            const fw = addN("fpr2130");
+            const core = addN("c9500-core");
+            const dist = addN("c9400-dist");
+            const acc = addN("c9300-access");
+            const ap = addN("cw9179f");
+            const wire = (a, b, media, label) => {
+              if (!a || !b) return;
+              this.design.links.push({ id: uid(), from: a.id, to: b.id, media, label, length: "5m", fromPort: "Te1/1/1", toPort: "Te1/1/1" });
+            };
+            wire(wan, fw, "fiber-sm", "WAN Edge");
+            wire(fw, core, "fiber-sm", "10G Trunk");
+            wire(core, dist, "fiber-sm", "40G Uplink");
+            wire(dist, acc, "fiber-mm", "10G Uplink");
+            wire(acc, ap, "cat6", "mGig PoE+");
+            autoLayoutNetwork(this.design);
+            this.pushHistory();
+            this.render();
+            this.fitView();
+            this.toast("Starter campus stack placed & wired");
+          }
+        }
+      });
       $("ds-room-template").onchange = e => { if (e.target.value) { this.addRoomTemplate(e.target.value); e.target.value = ""; } };
       $("ds-floor-upload").onclick = () => $("ds-floor-input").click();
       $("ds-floor-input").onchange = e => this.uploadFloorPlan(e.target.files[0]);
@@ -1291,7 +1396,8 @@
     close() {
       saveDesign(this.design);
       window.__DS_WALK?.close?.();
-      window.__DS_PREMIUM?.plannerSyncHint?.(this);
+      window.__DS_LIVE3D?.unmount?.();
+      window.__DS_LIVE3D?.clearDiagramFailover?.();
       this.el?.classList.remove("open");
       this.el?.classList.remove("ds-present-mode");
       document.body.classList.remove("design-studio-open");
@@ -1369,9 +1475,14 @@
       const wasWalkTab = this.tab === "room" || this.tab === "network";
       const prevTab = this.tab;
       this.tab = tab;
+      const live3dOpen = window.__DS_LIVE3D?.isOpen?.();
       if (prevTab === "intent" && (tab === "room" || tab === "network")) this.sidebarMode = "build";
       this.syncIntentChrome(tab);
-      if (tab !== "room" && tab !== "network") window.__DS_WALK?.close?.();
+      window.__DS_LIVE3D?.clearDiagramFailover?.();
+      if (tab !== "room" && tab !== "network") {
+        window.__DS_WALK?.close?.();
+        window.__DS_LIVE3D?.unmount?.();
+      }
       if (tab === "network" || tab === "room") this.design.mode = tab;
       if (tab === "room" && !this.activeRoomId && this.design.rooms.length)
         this.activeRoomId = this.design.rooms[0].id;
@@ -1398,8 +1509,11 @@
       this.refreshExplore();
       this.syncSidebarMode();
       window.__DS_PREMIUM?.refresh?.(this);
+      if (tab === "intent") window.__DS_LIVE3D?.renderSolutionsBridge?.(this);
       if (walkOpen && wasWalkTab && (tab === "room" || tab === "network"))
         window.__DS_WALK?.rebuild?.(this);
+      else if (live3dOpen && (tab === "room" || tab === "network"))
+        window.__DS_LIVE3D?.mount?.(this);
     }
 
     renderRoomGuide() {
@@ -1504,6 +1618,7 @@
       }
       document.getElementById("ds-intent-explore-fold")?.setAttribute("open", "");
       this.previewIntent();
+      this.render();
       const roomTotal = plan.roomPlan.reduce((s, r) => s + r.count, 0);
       const hasNet = this.design.nodes.some(n => n.canvas !== "room");
       this.toast(roomTotal
@@ -1524,8 +1639,9 @@
       const cta = document.getElementById("ds-rationale-cta");
       if (!cta) return;
       const btns = [];
-      if (hasNet) btns.push(`<button type="button" class="ds-btn${roomTotal > 0 ? "" : " primary"}" data-goto="network">View network diagram${roomTotal > 0 ? "" : " →"}</button>`);
+      if (hasNet) btns.push(`<button type="button" class="ds-btn" data-goto="network">View network diagram</button>`);
       if (roomTotal > 0) btns.push(`<button type="button" class="ds-btn" data-goto="room">View the ${roomTotal} room${roomTotal === 1 ? "" : "s"}</button>`);
+      if (hasNet || roomTotal > 0) btns.push(`<button type="button" class="ds-btn ds-btn-3d" data-goto="live3d">Open 3D Live</button>`);
       if (roomTotal > 0) btns.push(`<button type="button" class="ds-btn primary" data-goto="walk">Walk this design</button>`);
       if (!btns.length) { cta.hidden = true; cta.innerHTML = ""; this.syncWalkOffer(); return; }
       cta.innerHTML = `<span class="ds-rationale-cta-label">Your draft is ready on the canvas</span><div class="ds-rationale-cta-btns">${btns.join("")}</div>`;
@@ -1533,6 +1649,15 @@
       cta.querySelectorAll("[data-goto]").forEach(b => {
         b.onclick = () => {
           if (b.dataset.goto === "walk") { this.walkThisDesign(); return; }
+          if (b.dataset.goto === "live3d") {
+            const targetTab = hasNet ? "network" : "room";
+            if (targetTab === "room") this.activeRoomId = this.design.activeRoomId || this.activeRoomId;
+            this.setTab(targetTab);
+            this.roomView = "live3d";
+            window.__DS_LIVE3D?.mount?.(this);
+            window.__DS_PREMIUM?.renderCanvasViewToggle?.(this);
+            return;
+          }
           if (b.dataset.goto === "room") this.activeRoomId = this.design.activeRoomId || this.activeRoomId;
           this.setTab(b.dataset.goto);
           this.fitView();
@@ -1871,9 +1996,23 @@ Account: ${this.design.account}`;
 
     renderPalette() {
       const grid = document.getElementById("ds-stencil-grid");
+      const catsBar = document.getElementById("ds-palette-cats");
+      if (catsBar) catsBar.hidden = this.tab === "room";
       NETWORK_STENCILS = buildNetworkStencils();
       ROOM_STENCILS = buildRoomStencils();
       let stencils = this.tab === "room" ? ROOM_STENCILS : NETWORK_STENCILS;
+      if (this.tab !== "room" && this.paletteCat && this.paletteCat !== "all") {
+        const matchCat = s => {
+          const txt = (s.id + " " + s.label + " " + (s.layer || "")).toLowerCase();
+          if (this.paletteCat === "switching") return /c9[2345]00|ms\d|switch|catalyst|n9k|apic/.test(txt);
+          if (this.paletteCat === "wireless") return /cw9|mr\d|ap\b|wireless|wi-fi|wlc|9800|spaces|mt\d/.test(txt);
+          if (this.paletteCat === "security") return /fpr|firepower|ise|umbrella|duo|secure|firewall|defense|hypershield/.test(txt);
+          if (this.paletteCat === "wan") return /8[0235]00|sd-wan|vmanage|mx\d|wan|mpls|internet|ucs|n9k|apic|dc|router/.test(txt);
+          if (this.paletteCat === "collab") return /room|board|webex|desk|phone|collab|camera|mic|display/.test(txt);
+          return true;
+        };
+        stencils = stencils.filter(matchCat);
+      }
       if (this.paletteFilter) stencils = stencils.filter(s => (s.label + s.id + (s.pid || "")).toLowerCase().includes(this.paletteFilter));
       grid.innerHTML = stencils.slice(0, 120).map(s => {
         const def = STN()?.getDef?.(s.id, this.tab === "room" ? "room" : "network");
@@ -2168,10 +2307,11 @@ Account: ${this.design.account}`;
       if (this.tab === "network" && this.design.showLayerBands !== false && !this.presentation) {
         const activeLayers = [...new Set(nodes.map(n => n.layer).filter(Boolean))];
         bandsG.innerHTML = LAYERS.filter(l => activeLayers.includes(l)).map(layer => {
-          const x = (LAYER_X[layer] || 400) - 12;
           const layerNodes = nodes.filter(n => n.layer === layer);
-          const maxY = layerNodes.length ? Math.max(...layerNodes.map(n => n.y + (n.h || 46))) + 48 : 520;
-          const bandH = Math.max(420, maxY - 60);
+          const minX = layerNodes.length ? Math.min(...layerNodes.map(n => n.x)) : (LAYER_X[layer] || 400);
+          const x = minX - 16;
+          const maxY = layerNodes.length ? Math.max(...layerNodes.map(n => n.y + (n.h || 46))) + 56 : 520;
+          const bandH = Math.max(400, maxY - 60);
           return layerBandSvg(layer, x, bandH);
         }).join("");
       } else bandsG.innerHTML = "";
@@ -2288,6 +2428,22 @@ Account: ${this.design.account}`;
           })()}
         </g>`;
       }).join("");
+
+      const emptyEl = document.getElementById("ds-empty-starter");
+      if (emptyEl) {
+        const showEmpty = !this.presentation && this.tab !== "intent" && nodes.length === 0;
+        emptyEl.hidden = !showEmpty;
+        if (showEmpty) {
+          const ttl = document.getElementById("ds-empty-title");
+          if (ttl) ttl.textContent = this.tab === "room" ? "Start your collaboration room" : "Start your network topology";
+        }
+      }
+      const hasSel = !!(this.selectedNode || this.selectedLink || (this.selectedNodes && this.selectedNodes.size > 0));
+      const dupBtn = document.getElementById("ds-dup");
+      const delBtn = document.getElementById("ds-delete-sel");
+      if (dupBtn) dupBtn.classList.toggle("ds-ctx-idle", !hasSel);
+      if (delBtn) delBtn.classList.toggle("ds-ctx-idle", !hasSel);
+      window.__DS_LIVE3D?.applyDiagramFailoverClasses?.(this);
 
       linksG.querySelectorAll(".ds-link").forEach(el => {
         el.onmouseenter = () => { el.classList.add("hover"); };

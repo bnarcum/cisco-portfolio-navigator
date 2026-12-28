@@ -1,8 +1,10 @@
 {
-  "generated": "2026-08-17T17:08:46.846Z",
+  "generated": "2026-12-28T21:14:57.064Z",
   "counts": {
-    "generated": 254,
-    "wikipedia": 4
+    "generated": 229,
+    "wikimedia-commons": 22,
+    "wikipedia": 6,
+    "simple-icons": 1
   },
   "items": {
     "crescendo-communications": {
@@ -87,11 +89,11 @@
     },
     "telebit": {
       "id": "telebit",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/telebit.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Telebit_logo.svg",
+      "path": "assets/acq-logos/telebit-brand.svg",
+      "verified": true
     },
     "nashoba-networks": {
       "id": "nashoba-networks",
@@ -327,19 +329,19 @@
     },
     "cerent": {
       "id": "cerent",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/cerent.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikipedia",
+      "ok": true,
+      "sourceUrl": "https://en.wikipedia.org/wiki/File:Cerent_Logo.png",
+      "path": "assets/acq-logos/cerent-brand.png",
+      "verified": true
     },
     "ibm-networking-hardware-division": {
       "id": "ibm-networking-hardware-division",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/ibm-networking-hardware-division.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:IBM_logo.svg",
+      "path": "assets/acq-logos/ibm-networking-hardware-division-brand.svg",
+      "verified": true
     },
     "cocom": {
       "id": "cocom",
@@ -399,11 +401,11 @@
     },
     "pirelli-optical-systems": {
       "id": "pirelli-optical-systems",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/pirelli-optical-systems.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pirelli_-_logo_full_(Italy,_1997).svg",
+      "path": "assets/acq-logos/pirelli-optical-systems-brand.svg",
+      "verified": true
     },
     "compatible-systems": {
       "id": "compatible-systems",
@@ -663,11 +665,11 @@
     },
     "linksys": {
       "id": "linksys",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/linksys.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Linksys_Logo_2016.svg",
+      "path": "assets/acq-logos/linksys-brand.svg",
+      "verified": true
     },
     "latitude-communications": {
       "id": "latitude-communications",
@@ -711,11 +713,11 @@
     },
     "parc": {
       "id": "parc",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/parc.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Xerox_PARC_logo.svg",
+      "path": "assets/acq-logos/parc-brand.svg",
+      "verified": true
     },
     "p-cube": {
       "id": "p-cube",
@@ -775,11 +777,11 @@
     },
     "airespace": {
       "id": "airespace",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/airespace.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airespace_wordmark.svg",
+      "path": "assets/acq-logos/airespace-brand.svg",
+      "verified": true
     },
     "topspin-communications": {
       "id": "topspin-communications",
@@ -855,11 +857,11 @@
     },
     "scientific-atlanta": {
       "id": "scientific-atlanta",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/scientific-atlanta.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scientific_Atlanta_logo.svg",
+      "path": "assets/acq-logos/scientific-atlanta-brand.svg",
+      "verified": true
     },
     "cybertrust": {
       "id": "cybertrust",
@@ -991,11 +993,11 @@
     },
     "webex": {
       "id": "webex",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/webex.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cisco_Webex_logo_-_Brandlogos.net.svg",
+      "path": "assets/acq-logos/webex-brand.svg",
+      "verified": true
     },
     "spanslogic": {
       "id": "spanslogic",
@@ -1031,11 +1033,11 @@
     },
     "navini-networks": {
       "id": "navini-networks",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/navini-networks.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo_of_Navini_Networks.svg",
+      "path": "assets/acq-logos/navini-networks-brand.svg",
+      "verified": true
     },
     "securent": {
       "id": "securent",
@@ -1079,11 +1081,11 @@
     },
     "jabber": {
       "id": "jabber",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/jabber.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jabber_logo.png",
+      "path": "assets/acq-logos/jabber-brand.png",
+      "verified": true
     },
     "richards-zeta-building-intelligence": {
       "id": "richards-zeta-building-intelligence",
@@ -1095,11 +1097,11 @@
     },
     "pure-digital": {
       "id": "pure-digital",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/pure-digital.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flip_Video_Logo.svg",
+      "path": "assets/acq-logos/pure-digital-brand.svg",
+      "verified": true
     },
     "tidal-software": {
       "id": "tidal-software",
@@ -1111,19 +1113,19 @@
     },
     "tandberg": {
       "id": "tandberg",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/tandberg.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tandberg_logo.svg",
+      "path": "assets/acq-logos/tandberg-brand.svg",
+      "verified": true
     },
     "starent-networks": {
       "id": "starent-networks",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/starent-networks.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Starent_Networks_logo.svg",
+      "path": "assets/acq-logos/starent-networks-brand.svg",
+      "verified": true
     },
     "scansafe": {
       "id": "scansafe",
@@ -1295,11 +1297,11 @@
     },
     "meraki": {
       "id": "meraki",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/meraki.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meraki_Logo_2016.svg",
+      "path": "assets/acq-logos/meraki-brand.svg",
+      "verified": true
     },
     "cariden": {
       "id": "cariden",
@@ -1367,11 +1369,11 @@
     },
     "sourcefire": {
       "id": "sourcefire",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/sourcefire.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sourcefire_black_logo.png",
+      "path": "assets/acq-logos/sourcefire-brand.png",
+      "verified": true
     },
     "whiptail": {
       "id": "whiptail",
@@ -1543,11 +1545,11 @@
     },
     "jasper": {
       "id": "jasper",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/jasper.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jasper_Technologies_logo.svg",
+      "path": "assets/acq-logos/jasper-brand.svg",
+      "verified": true
     },
     "cliqr": {
       "id": "cliqr",
@@ -1599,11 +1601,11 @@
     },
     "appdynamics": {
       "id": "appdynamics",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/appdynamics.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:App_Dynamics_logo.png",
+      "path": "assets/acq-logos/appdynamics-brand.png",
+      "verified": true
     },
     "viptela": {
       "id": "viptela",
@@ -1655,11 +1657,11 @@
     },
     "broadsoft": {
       "id": "broadsoft",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/broadsoft.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikipedia",
+      "ok": true,
+      "sourceUrl": "https://en.wikipedia.org/wiki/File:BroadSoft_logo.png",
+      "path": "assets/acq-logos/broadsoft-brand.png",
+      "verified": true
     },
     "cmpute-io": {
       "id": "cmpute-io",
@@ -1695,11 +1697,11 @@
     },
     "duo-security": {
       "id": "duo-security",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/duo-security.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Duo_Security_Logo_Navy.png",
+      "path": "assets/acq-logos/duo-security-brand.png",
+      "verified": true
     },
     "ensoft": {
       "id": "ensoft",
@@ -1775,11 +1777,11 @@
     },
     "thousandeyes": {
       "id": "thousandeyes",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/thousandeyes.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:ThousandEyes-Logo.png",
+      "path": "assets/acq-logos/thousandeyes-brand.png",
+      "verified": true
     },
     "modcam": {
       "id": "modcam",
@@ -1823,11 +1825,11 @@
     },
     "slido": {
       "id": "slido",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/slido.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Slido-logo.png",
+      "path": "assets/acq-logos/slido-brand.png",
+      "verified": true
     },
     "dashbase": {
       "id": "dashbase",
@@ -1975,19 +1977,19 @@
     },
     "splunk": {
       "id": "splunk",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/splunk.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Splunk_logo.png",
+      "path": "assets/acq-logos/splunk-brand.svg",
+      "verified": true
     },
     "isovalent": {
       "id": "isovalent",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/isovalent.svg",
-      "verified": false,
-      "ok": true
+      "source": "simple-icons",
+      "ok": true,
+      "sourceUrl": "https://simpleicons.org/?q=cilium",
+      "path": "assets/acq-logos/isovalent-brand.svg",
+      "verified": true
     },
     "deepfactor": {
       "id": "deepfactor",
@@ -1999,11 +2001,11 @@
     },
     "robust-intelligence": {
       "id": "robust-intelligence",
-      "source": "generated",
-      "sourceUrl": null,
-      "path": "assets/acq-logos/robust-intelligence.svg",
-      "verified": false,
-      "ok": true
+      "source": "wikimedia-commons",
+      "ok": true,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Robust_Intelligence_logo_(Stacked).png",
+      "path": "assets/acq-logos/robust-intelligence-brand.png",
+      "verified": true
     },
     "deeper-insights-ai": {
       "id": "deeper-insights-ai",

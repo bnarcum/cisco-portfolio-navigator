@@ -1,0 +1,62 @@
+{
+  "title": "Cisco Portfolio Navigator — Interactive Intro",
+  "palette": "connectivity",
+  "fps": 30,
+  "bitrate": "128k",
+  "pronunciation": {
+    "\\bCCW\\b": "C-C-W",
+    "\\bSKUs\\b": "skews",
+    "\\bEOS\\b": "end of sale",
+    "\\bEOL\\b": "end of life"
+  },
+  "scenes": [
+    {
+      "id": "01_hook",
+      "title": "The Portfolio, Alive",
+      "chapter": "THE PORTFOLIO, ALIVE",
+      "lead_in": 0.65,
+      "tail_pad": 0.50,
+      "narration": "Cisco spans 58 product families and over 370 products across networking, security, observability, collaboration, and AI. What if you could see and explore how every piece actually connects?"
+    },
+    {
+      "id": "02_pillars",
+      "title": "One Cisco, Three Pillars",
+      "chapter": "ONE CISCO",
+      "lead_in": 0.40,
+      "tail_pad": 0.50,
+      "narration": "Welcome to Cisco Portfolio Navigator. Start from One Cisco: three strategic outcome pillars anchored by secure global connectivity. Drill into any family to inspect live integrations, Cloud Control operations, and post-quantum readiness."
+    },
+    {
+      "id": "03_solutions",
+      "title": "31 Outcomes. Live 3D Blueprints.",
+      "chapter": "SOLUTIONS",
+      "lead_in": 0.40,
+      "tail_pad": 0.50,
+      "narration": "Don't start with SKUs. Start with the customer's challenge. Open Solutions to explore 31 real-world business outcomes, complete with interactive 3D blueprints, live failover telemetry, and narrated executive briefs."
+    },
+    {
+      "id": "04_studio",
+      "title": "Design in 2D. Walk It in 3D.",
+      "chapter": "DESIGN STUDIO",
+      "lead_in": 0.40,
+      "tail_pad": 0.50,
+      "narration": "Ready to turn an outcome into a blueprint? Open Design Studio to map validated topologies, configure real rooms, and test live failover in 3D. Then step inside six interactive Walk styles, from Voxel Lab to LEGO and Synthwave, and export a bill of materials ready for CCW."
+    },
+    {
+      "id": "05_explore_deeper",
+      "title": "Simulate, Track, and Prove It",
+      "chapter": "SIMULATE & TRACK",
+      "lead_in": 0.40,
+      "tail_pad": 0.50,
+      "narration": "Go even deeper. Stress-test live threats and AI bursts in the Scenario Simulator, or watch 258 acquisitions unfold across the 33-year Time Machine. Filter end-of-sale and end-of-life upgrade paths on the Refresh Timeline, and jump into post-quantum readiness, Ask AI, dCloud labs, and the glossary anytime."
+    },
+    {
+      "id": "06_cta",
+      "title": "Your Turn to Explore",
+      "chapter": "START NAVIGATING",
+      "lead_in": 0.45,
+      "tail_pad": 1.60,
+      "narration": "The entire Cisco portfolio. Interactive, connected, and ready to explore."
+    }
+  ]
+}

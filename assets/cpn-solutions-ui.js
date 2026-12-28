@@ -125,6 +125,7 @@
 
   function closeOverlay() {
     if (explainerState.open) closeExplainer();
+    window.__cpnBlueprint3D?.unmountActive?.();
     const el = ov();
     if (!el || !el.classList.contains("open")) return;
     el.classList.remove("open", "mobile-detail");
@@ -195,7 +196,6 @@
         const targetId = e.data.id || activeProblemId;
         closeExplainer();
         if (act === "graph-lens" && targetId) activateGraphLens(targetId);
-        else if (act === "add-plan" && targetId) addSolutionToPlan(targetId);
         else if (act === "simulate" && targetId) {
           const out = api()?.getOutcome(targetId);
           closeOverlay();
@@ -471,6 +471,197 @@
     }
   }
 
+  function renderSolutionBlueprintHtml(o, pillarKey) {
+    const bpApi = window.__cpnSolutionBlueprints;
+    const spec = bpApi?.get?.(o.id);
+    if (!spec || !spec.stages || !spec.stages.length) return "";
+
+    const pm = PILLAR_META[pillarKey] || PILLAR_META.connectivity;
+    const PLANE_META = bpApi.PLANE_META || {
+      data: { id: "data", label: "Traffic / Data", color: "#02c8ff" },
+      policy: { id: "policy", label: "Control & Policy", color: "#a855f7" },
+      telemetry: { id: "telemetry", label: "Telemetry & Assurance", color: "#f59e0b" }
+    };
+
+    const ciscoCount = spec.stages.reduce((acc, s) => acc + s.nodes.filter(n => typeof n === "string").length, 0);
+    const flowCount = (spec.flows || []).length;
+    const planesUsed = [...new Set((spec.flows || []).map(f => f.plane).filter(p => PLANE_META[p]))];
+    const simBtnLabel = spec.sim?.btn || "Simulate Event";
+
+    const legendHtml = planesUsed.map(p => {
+      const m = PLANE_META[p];
+      return `<span class="sbp-leg-item sbp-leg-${p}"><i class="sbp-leg-line" style="--leg-c:${m.color}"></i>${escapeHtml(m.label)}</span>`;
+    }).join("");
+
+    const stepsHtml = spec.stages.map((st, idx) => `
+      <button type="button" class="sbp3d-step-btn" data-bp-stage="${idx}">
+        <span class="sbp3d-step-num">0${idx + 1}</span>
+        <span class="sbp3d-step-lbl">${escapeHtml(st.label)}</span>
+      </button>`).join("");
+
+    const defaultExplain = "Drag to orbit in 3D · Hover any Cisco medallion to inspect live flows · Click a stage below or launch the live event simulation.";
+
+    return `
+      <section class="sol-blueprint-card sbp3d-card" data-bp-mode="with" data-pillar="${escapeHtml(pillarKey)}" style="--bp-accent:${pm.color}">
+        <div class="sbp-head">
+          <div class="sbp-head-left">
+            <span class="sbp-live-dot" aria-hidden="true"></span>
+            <span class="sbp-title">Live 3D Solution Blueprint</span>
+            <span class="sbp-meta">${spec.stages.length} stages · ${ciscoCount} Cisco ${ciscoCount === 1 ? "family" : "families"} · ${flowCount} live flows</span>
+          </div>
+          <div class="sbp-controls">
+            <div class="sbp-mode-seg" role="group" aria-label="Architecture state comparison">
+              <button type="button" class="sbp-mbtn active" data-bp-set="with">With Cisco</button>
+              <button type="button" class="sbp-mbtn" data-bp-set="before">Before Cisco</button>
+            </div>
+            <button type="button" class="sbp-sim-btn" data-bp-sim="1" title="Inject a live threat or fault into the 3D architecture to compare With Cisco vs Before Cisco in real time">⚡ ${escapeHtml(simBtnLabel)}</button>
+            <button type="button" class="sbp-cam-btn" data-bp-cam="1" title="Toggle 3D isometric orbit vs top-down schematic view">3D</button>
+          </div>
+        </div>
+        ${spec.estateNote ? `<div class="sbp-estate-note">${escapeHtml(spec.estateNote)}</div>` : ""}
+        <div class="sbp3d-viewport">
+          <canvas class="sbp3d-canvas" aria-label="Interactive 3D holographic architecture simulation for ${escapeHtml(o.outcome)}"></canvas>
+          <div class="sbp3d-hud" hidden aria-live="polite"></div>
+          <div class="sbp3d-tooltip" hidden></div>
+          <div class="sbp3d-orbit-hint">Drag to orbit in 3D · Hover any medallion</div>
+        </div>
+        <div class="sbp3d-walk">
+          <div class="sbp3d-walk-top">
+            <div class="sbp3d-steps" role="tablist" aria-label="Architectural flow walkthrough">
+              <button type="button" class="sbp3d-step-btn active" data-bp-stage="-1">All</button>
+              ${stepsHtml}
+            </div>
+            <button type="button" class="sbp3d-play-btn" data-bp-walk="1" title="Auto-walk each stage of the live architecture">▶ Guided Walk</button>
+          </div>
+          <div class="sbp3d-explain" data-bp-explain>${escapeHtml(defaultExplain)}</div>
+        </div>
+        <div class="sbp-foot">
+          <div class="sbp-status sbp-status--with">
+            <span class="sbp-status-pill">INTEGRATED FLOW</span>
+            <span class="sbp-status-copy">${escapeHtml(o.proof?.after || "Unified Cisco telemetry & automated cross-tier enforcement")}</span>
+          </div>
+          <div class="sbp-status sbp-status--before">
+            <span class="sbp-status-pill">FRAGMENTED GAPS</span>
+            <span class="sbp-status-copy">${escapeHtml(o.proof?.before || "Siloed tools, manual handoffs, and blind spots across teams")}</span>
+          </div>
+          <div class="sbp-legend" aria-label="Flow planes">${legendHtml}</div>
+        </div>
+      </section>`;
+  }
+
+  function wireSolutionBlueprint(root, o) {
+    const bp = root.querySelector(".sol-blueprint-card");
+    const spec = window.__cpnSolutionBlueprints?.get?.(o.id);
+    if (!bp || !spec || !window.__cpnBlueprint3D) return;
+
+    const c = ctx();
+    const getIcon = typeof c.iconKey === "function" ? c.iconKey : () => "product";
+    const archCards = [...root.querySelectorAll(".sol-node-card[data-card-family]")];
+    const explainEl = bp.querySelector("[data-bp-explain]");
+    const stepBtns = [...bp.querySelectorAll("[data-bp-stage]")];
+    const walkBtn = bp.querySelector("[data-bp-walk]");
+    const defaultExplain = explainEl ? explainEl.textContent : "";
+
+    let walkTimer = null;
+    const stopWalk = () => {
+      if (walkTimer) { clearInterval(walkTimer); walkTimer = null; }
+      walkBtn?.classList.remove("is-running");
+      if (walkBtn) walkBtn.textContent = "▶ Guided Walk";
+    };
+
+    const syncCards = (fid) => {
+      archCards.forEach(card => {
+        const id = card.getAttribute("data-card-family");
+        card.classList.toggle("is-bp-focus", !!fid && id === fid);
+      });
+    };
+
+    const engine = window.__cpnBlueprint3D.mount(bp, {
+      spec,
+      outcome: o,
+      catHex: CAT_HEX,
+      getIcon,
+      isInPlan: () => false,
+      onHoverFamily: (fid) => syncCards(fid),
+      onSelectFamily: (fid) => {
+        closeOverlay();
+        if (typeof window.jumpTo === "function") window.jumpTo(fid, { closePanel: false });
+      }
+    });
+    if (!engine) return;
+
+    const selectStage = (idx) => {
+      engine.setStage(idx);
+      stepBtns.forEach(b => b.classList.toggle("active", Number(b.getAttribute("data-bp-stage")) === idx));
+      if (explainEl) {
+        explainEl.textContent = idx >= 0 && spec.stages[idx]?.explain
+          ? `Stage 0${idx + 1} (${spec.stages[idx].label}): ${spec.stages[idx].explain}`
+          : defaultExplain;
+      }
+    };
+
+    stepBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopWalk();
+        selectStage(Number(btn.getAttribute("data-bp-stage")));
+      });
+    });
+
+    walkBtn?.addEventListener("click", () => {
+      if (walkTimer) {
+        stopWalk();
+        selectStage(-1);
+        return;
+      }
+      walkBtn.classList.add("is-running");
+      walkBtn.textContent = "■ Stop Walk";
+      let step = 0;
+      selectStage(0);
+      walkTimer = setInterval(() => {
+        step++;
+        if (step >= spec.stages.length) {
+          stopWalk();
+          selectStage(-1);
+        } else {
+          selectStage(step);
+        }
+      }, 2800);
+    });
+
+    // With Cisco vs Before Cisco live toggle (works live even mid-simulation!)
+    bp.querySelectorAll("[data-bp-set]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-bp-set");
+        engine.setMode(mode);
+        bp.querySelectorAll("[data-bp-set]").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // Live interactive Threat / Fault Event Simulation toggle
+    const simBtn = bp.querySelector("[data-bp-sim]");
+    const simBaseLabel = simBtn ? simBtn.textContent : "⚡ Simulate Event";
+    simBtn?.addEventListener("click", () => {
+      const running = engine.toggleSim();
+      simBtn.classList.toggle("is-running", running);
+      simBtn.textContent = running ? "■ Stop Simulation" : simBaseLabel;
+    });
+
+    // 3D Isometric vs Top-Down Schematic camera toggle
+    const camBtn = bp.querySelector("[data-bp-cam]");
+    camBtn?.addEventListener("click", () => {
+      const is3d = engine.toggleCamera3D();
+      camBtn.textContent = is3d ? "3D" : "Top";
+      camBtn.classList.toggle("is-flat", !is3d);
+    });
+
+    // Bidirectional card hover -> 3D spotlight
+    archCards.forEach(card => {
+      const fid = card.getAttribute("data-card-family");
+      card.addEventListener("mouseenter", () => engine.setExternalFocus(fid));
+      card.addEventListener("mouseleave", () => engine.setExternalFocus(null));
+    });
+  }
+
   function renderDetail(problemId) {
     const o = api()?.getOutcome(problemId);
     const root = document.getElementById("sol-detail-root");
@@ -490,26 +681,27 @@
       const connector = idx > 0 ? `<div class="sol-tier-connector" aria-hidden="true"></div>` : "";
       const cards = layer.rows.map(r => {
         const models = modelCountForFamily(r.familyId);
-        const inPlan = isInAccountStack(r.familyId);
         const catColor = CAT_HEX[r.category] || "#02c8ff";
         const plainInfo = window.__cpnLearn?.getFamilyPlain?.(r.familyId);
         const descText = (usePlain && plainInfo?.plain) ? plainInfo.plain : r.shortDesc;
         const roleTag = (usePlain && plainInfo?.role) ? `<span class="sol-role-pill">${escapeHtml(plainInfo.role)}</span>` : "";
+        const inCmp = (window.__cpnV2?.phases?.getCompareList?.() || []).includes(r.familyId);
         return `
-          <article class="sol-node-card" style="--node-cat:${catColor}">
+          <article class="sol-node-card" data-card-family="${escapeHtml(r.familyId)}" style="--node-cat:${catColor}">
             <div class="sol-node-top">
               <div class="sol-node-name">
                 <span>${escapeHtml(r.name)}</span>
                 ${roleTag}
                 ${r.core ? '<span class="tag-core">CORE</span>' : ""}
-                ${inPlan ? '<span class="tag-inplan">In account ✓</span>' : ""}
               </div>
               ${models ? `<span class="sol-node-models">${models} model${models === 1 ? "" : "s"}</span>` : ""}
             </div>
             <div class="sol-node-desc">${escapeHtml(descText)}</div>
             <div class="sol-node-foot">
-              <button type="button" class="sol-node-btn" data-inspect-family="${escapeHtml(r.familyId)}">Inspect family →</button>
-              <button type="button" class="sol-node-btn sol-node-btn--plan${inPlan ? " added" : ""}" data-plan-family="${escapeHtml(r.familyId)}">${inPlan ? "✓ In account" : "+ Add to account"}</button>
+              <button type="button" class="sol-node-btn sol-node-btn--inspect" data-inspect-family="${escapeHtml(r.familyId)}">Inspect →</button>
+              <span class="sol-node-acts-mini">
+                <button type="button" class="cpn-cmp-mini${inCmp ? " in-cmp" : ""}" data-compare-family="${escapeHtml(r.familyId)}" title="Toggle in side-by-side Compare">${inCmp ? "✓ Comparing" : "⇆ Compare"}</button>
+              </span>
             </div>
           </article>`;
       }).join("");
@@ -562,9 +754,7 @@
             <button type="button" class="sol-act primary" data-action="graph-lens">Show on live graph →</button>
             ${hasPqc ? `<button type="button" class="sol-act explainer" data-action="watch-pqc" title="Watch the 3-minute narrated Cisco PQC Explainer">▶ PQC Explainer</button>` : ""}
             <button type="button" class="sol-act explainer${hasPqc ? " subtle" : ""}" data-action="watch-briefing" title="Play narrated briefing for this outcome">▶ Watch briefing</button>
-            <button type="button" class="sol-act ghost" data-action="simulate-outcome">Simulate</button>
             <button type="button" class="sol-act ghost" data-action="launch-ds">Design Studio</button>
-            <button type="button" class="sol-act ghost" data-action="add-plan">${allInPlan ? "✓ In plan" : "+ Add to plan"}</button>
           </div>
         </div>
         <h3 class="sol-hero-title">${escapeHtml(o.outcome)}</h3>
@@ -572,9 +762,11 @@
         ${proofHtml}
       </section>
 
+      ${renderSolutionBlueprintHtml(o, pillarKey)}
+
       <section>
         <div class="sol-section-hdr">
-          <span class="sol-section-lbl">Solution Architecture</span>
+          <span class="sol-section-lbl">Architecture Components</span>
         </div>
         <div class="sol-arch">${layersHtml}</div>
       </section>
@@ -603,6 +795,8 @@
         </div>
       </section>`;
 
+    wireSolutionBlueprint(root, o);
+
     document.getElementById("sol-mobile-back")?.addEventListener("click", () => {
       ov()?.classList.remove("mobile-detail");
     });
@@ -626,43 +820,51 @@
       });
     });
 
+    root.querySelectorAll("[data-card-family]").forEach(card => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("button, a")) return;
+        const fid = card.getAttribute("data-card-family");
+        closeOverlay();
+        if (typeof window.jumpTo === "function") window.jumpTo(fid, { closePanel: false });
+      });
+    });
+
     root.querySelectorAll("[data-inspect-family]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
         const fid = btn.getAttribute("data-inspect-family");
         closeOverlay();
         if (typeof window.jumpTo === "function") window.jumpTo(fid, { closePanel: false });
       });
     });
 
-    root.querySelectorAll("[data-plan-family]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const fid = btn.getAttribute("data-plan-family");
-        if (typeof window.addToStack === "function") {
-          window.addToStack(fid, "node");
-          renderDetail(o.id);
-        }
+    root.querySelectorAll("[data-compare-family]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const fid = btn.getAttribute("data-compare-family");
+        window.__cpnV2?.phases?.toggleCompareSilent?.(fid);
+        renderDetail(o.id);
       });
-    });
-
-    root.querySelector('[data-action="add-plan"]')?.addEventListener("click", () => {
-      addSolutionToPlan(o.id);
     });
 
     root.querySelector('[data-action="graph-lens"]')?.addEventListener("click", () => {
       activateGraphLens(o.id);
     });
 
-    root.querySelector('[data-action="simulate-outcome"]')?.addEventListener("click", () => {
+    root.querySelector('[data-action="launch-ds"]')?.addEventListener("click", async () => {
       closeOverlay();
-      if (window.__cpnSimulator?.openForSolution) {
-        window.__cpnSimulator.openForSolution(o);
-      } else {
-        window.__cpnSimulator?.open?.({ scenario: "ransomware", mode: "with" });
+      if (window.__cpnLazy?.loadDesignStudio) {
+        try {
+          await window.__cpnLazy.loadDesignStudio();
+          window.DesignStudio?.open?.();
+          if (window.DesignStudio?.instance) {
+            window.__DS_LIVE3D?.launchFromOutcome?.(window.DesignStudio.instance, o.id, { open3D: false });
+          }
+          return;
+        } catch (err) {
+          console.error(err);
+        }
       }
-    });
-
-    root.querySelector('[data-action="launch-ds"]')?.addEventListener("click", () => {
-      closeOverlay();
       document.getElementById("design-studio-btn")?.click();
     });
 
@@ -682,18 +884,6 @@
     });
 
     window.__cpnLearn?.annotateGlossary?.(root);
-  }
-
-  function addSolutionToPlan(problemId) {
-    const o = api()?.getOutcome(problemId);
-    if (!o || typeof window.addToStack !== "function") return;
-    o.familyIds.forEach(fid => window.addToStack(fid, "node"));
-    renderDetail(problemId);
-    if (typeof window.openPlanner === "function") {
-      window.openPlanner();
-    } else if (typeof window.togglePlanner === "function") {
-      window.togglePlanner(true);
-    }
   }
 
   function activateGraphLens(problemId) {
@@ -738,10 +928,6 @@
     document.getElementById("sl-reopen")?.addEventListener("click", () => {
       const id = window.solutionLensProblemId;
       openOverlay(id);
-    });
-    document.getElementById("sl-add")?.addEventListener("click", () => {
-      const id = window.solutionLensProblemId;
-      if (id) addSolutionToPlan(id);
     });
     document.addEventListener("keydown", e => {
       if (!ov()?.classList.contains("open")) return;

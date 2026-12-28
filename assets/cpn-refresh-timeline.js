@@ -9,7 +9,8 @@
     zoom: 1.0,
     minZoom: 0.2,
     maxZoom: 6,
-    onlyStack: false,
+    statusFilter: "all",
+    searchQuery: "",
     mainCat: null,
     yearSpan: 0,
     startY: 0,
@@ -218,7 +219,7 @@
       if (!anchor) return;
       const pct = Math.max(0, Math.min(1, (anchor.getTime() - startMs) / totalMs));
       const dot = document.createElement("div");
-      dot.className = `tl-mini-dot ${p.status}`;
+      dot.className = `tl-mini-dot ${p.status === "current" ? "cur" : p.status}`;
       dot.style.left = `${pct * 100}%`;
       dots.appendChild(dot);
     });
@@ -281,13 +282,43 @@
     vp.style.left = `${canvas.scrollLeft * ratio}px`;
   }
 
+  function isUpcoming24m(p, now) {
+    if (p.status === "current") return false;
+    const horizon = new Date(now.getFullYear() + 2, now.getMonth(), now.getDate()).getTime();
+    const minMs = now.getTime() - 180 * 86400e3; // recently passed or within next 24m
+    for (const s of [p.eosDate, p.eolDate]) {
+      const d = parseFuzzyDate(s);
+      if (d && d.getTime() >= minMs && d.getTime() <= horizon) return true;
+    }
+    return false;
+  }
+
+  function successorName(p) {
+    if (!p?.successor) return "";
+    const prod = getProducts().find(x => x.id === p.successor);
+    return prod?.name || nodeById(p.successor)?.name || p.successor;
+  }
+
+  function jumpToToday() {
+    const canvas = $("#tl-canvas");
+    if (!canvas || TL.yearSpan <= 0) return;
+    const now = new Date();
+    const startMs = new Date(TL.startY, 0, 1).getTime();
+    const totalMs = Math.max(1, (TL.endY - TL.startY) * 365.25 * 86400e3);
+    const pct = Math.max(0, Math.min(1, (now.getTime() - startMs) / totalMs));
+    const dataW = TL.yearSpan * TL_BASE_PX_PER_YEAR * TL.zoom;
+    const targetX = TL_LABEL_W + TL_GAP + pct * dataW - canvas.clientWidth * 0.5;
+    canvas.scrollTo({ left: Math.max(0, targetX), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    renderMinimapFromScroll();
+  }
+
   function setReadout(product) {
     const readout = $("#tl-readout");
     if (!readout) return;
     if (!product) {
       readout.hidden = true;
       TL.hoverId = null;
-      readout.querySelectorAll(".tl-block-active").forEach(el => el.classList.remove("tl-block-active"));
+      $("#tl-inner")?.querySelectorAll(".tl-block-active").forEach(el => el.classList.remove("tl-block-active"));
       return;
     }
     TL.hoverId = product.id;
@@ -295,9 +326,11 @@
     const statusEl = $("#tl-readout-status");
     const nameEl = $("#tl-readout-name");
     const metaEl = $("#tl-readout-meta");
+    const succEl = $("#tl-readout-succ");
+    const openBtn = $("#tl-readout-open");
     const fam = nodeById(product.family);
     if (statusEl) {
-      statusEl.className = product.status;
+      statusEl.className = product.status === "current" ? "cur" : product.status;
       statusEl.textContent = product.status === "current" ? "Current"
         : product.status === "eos" ? "End of Sale" : "End of Life";
     }
@@ -308,22 +341,68 @@
       if (product.eolDate) parts.push(`EOL ${formatMilestoneDate(product.eolDate)}`);
       metaEl.textContent = parts.join(" · ");
     }
+    if (succEl) {
+      const sName = successorName(product);
+      if (sName) {
+        succEl.textContent = `→ ${sName}`;
+        succEl.hidden = false;
+      } else {
+        succEl.hidden = true;
+      }
+    }
+    if (openBtn) openBtn.dataset.id = product.id;
     const inner = $("#tl-inner");
     inner?.querySelectorAll(".tl-block-active").forEach(el => el.classList.remove("tl-block-active"));
     inner?.querySelector(`.tl-block[data-id="${CSS.escape(product.id)}"]`)?.classList.add("tl-block-active");
   }
 
+  function updateKpiCounts(baseProducts, now) {
+    const counts = {
+      all: baseProducts.length,
+      current: 0,
+      eos: 0,
+      eol: 0,
+      next24: 0
+    };
+    baseProducts.forEach(p => {
+      if (p.status === "current") counts.current++;
+      else if (p.status === "eos") counts.eos++;
+      else if (p.status === "eol") counts.eol++;
+      if (isUpcoming24m(p, now)) counts.next24++;
+    });
+    document.querySelectorAll("#tl-filterbar .tl-kpi-btn").forEach(btn => {
+      const key = btn.dataset.status || "all";
+      btn.classList.toggle("active", TL.statusFilter === key);
+      const cntEl = btn.querySelector(".tl-kpi-cnt");
+      if (cntEl && counts[key] != null) cntEl.textContent = String(counts[key]);
+    });
+  }
+
   function renderTimeline() {
     const inner = $("#tl-inner");
     if (!inner) return;
-    const canvas = $("#tl-canvas");
     const now = new Date();
-    const stack = getStack();
+    const q = (TL.searchQuery || "").trim().toLowerCase();
 
-    const visibleProducts = getProducts().filter(p => {
-      if (TL.onlyStack && !stack.has(p.id) && !stack.has(p.family)) return false;
+    const baseProducts = getProducts().filter(p => {
       if (!productMatchesMainCat(p)) return false;
-      return productVisibleInTimeline(p);
+      if (!productVisibleInTimeline(p)) return false;
+      if (q) {
+        const famName = (nodeById(p.family)?.name || "").toLowerCase();
+        const succ = successorName(p).toLowerCase();
+        if (!p.name.toLowerCase().includes(q) && !famName.includes(q) && !succ.includes(q) && !(p.id || "").toLowerCase().includes(q)) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    updateKpiCounts(baseProducts, now);
+
+    const visibleProducts = baseProducts.filter(p => {
+      if (TL.statusFilter === "all") return true;
+      if (TL.statusFilter === "next24") return isUpcoming24m(p, now);
+      return p.status === TL.statusFilter;
     });
 
     let startY = now.getFullYear() - 5;
@@ -443,10 +522,13 @@
             : b.unknownLeft ? " unknown-left"
               : b.unknownRight ? " unknown-right"
                 : "";
+          const statusCls = b.p.status === "current" ? "cur" : b.p.status;
+          const succ = successorName(b.p);
           const tip = `${b.p.name} — ${b.p.status.toUpperCase()}` +
             `${b.p.eosDate ? " · EOS " + b.p.eosDate : ""}` +
-            `${b.p.eolDate ? " · EOL " + b.p.eolDate : ""}`;
-          return `<div class="tl-block ${b.p.status}${narrow ? " narrow" : ""}${unkCls}${TL.hoverId === b.p.id ? " tl-block-active" : ""}"
+            `${b.p.eolDate ? " · EOL " + b.p.eolDate : ""}` +
+            `${succ ? " · → " + succ : ""}`;
+          return `<div class="tl-block ${statusCls}${narrow ? " narrow" : ""}${unkCls}${TL.hoverId === b.p.id ? " tl-block-active" : ""}"
             data-id="${escapeHtml(b.p.id)}"
             tabindex="0"
             role="button"
@@ -481,9 +563,13 @@
       <span class="tl-legend-hint">Zoom: <code>+</code> / <code>−</code> / <code>0</code> reset · <code>FIT</code> fit-to-data · <code>⌘/Ctrl+scroll</code></span>
     </div>`;
 
+    const emptyHtml = !totalShown
+      ? `<div class="tl-empty-state">No products match this filter. Try clearing search or switching back to <strong>All</strong>.</div>`
+      : "";
+
     inner.innerHTML =
       `<div id="tl-layer-decades" aria-hidden="true"></div>` +
-      axisHtml + rowHtml + legendHtml;
+      axisHtml + (rowHtml || emptyHtml) + legendHtml;
 
     renderDecadeBands(startY, endY, startMs, totalMs, dataW);
     renderMinimap(visibleProducts, startMs, totalMs);
@@ -500,13 +586,33 @@
     renderTimeline();
   }
 
-  function openTimelineView() {
+  function openTimelineView(opts = {}) {
     window.CPN_AcquisitionTimeline?.close?.();
+    if (opts && typeof opts.search === "string") {
+      TL.searchQuery = opts.search.trim();
+      TL.statusFilter = opts.status || "all";
+      TL.catFilter = "";
+      const sEl = $("#tl-search");
+      const sClr = $("#tl-search-clr");
+      if (sEl) sEl.value = TL.searchQuery;
+      if (sClr) sClr.hidden = !TL.searchQuery;
+      const catBtn = $("#tl-cat-btn");
+      if (catBtn) {
+        catBtn.textContent = "All portfolios ▾";
+        catBtn.setAttribute("aria-label", "Filter by portfolio: All portfolios");
+      }
+      $("#tl-filterbar")?.querySelectorAll(".tl-kpi-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.status === TL.statusFilter);
+      });
+    }
     $("#tl-wrap")?.classList.add("show");
     document.body.classList.add("tl-open");
     $("#tools-timeline")?.classList.add("active");
     setTimelineZoom(TL.zoom);
-    requestAnimationFrame(() => renderMinimapFromScroll());
+    requestAnimationFrame(() => {
+      jumpToToday();
+      renderMinimapFromScroll();
+    });
   }
 
   function closeTimelineView() {
@@ -537,8 +643,8 @@
       <div id="tl-ambient" aria-hidden="true"></div>
       <div id="tl-head">
         <div class="tl-heading">
-          <div class="tl-title">Refresh Timeline</div>
-          <div class="tl-sub">Current, End-of-Sale, and End-of-Life products by family. Scroll to pan years · hover bars for readout · ⌘/Ctrl + scroll to zoom.</div>
+          <div class="tl-title">Refresh Timeline <span class="tl-title-pill">Lifecycle Radar</span></div>
+          <div class="tl-sub">Track Current, EOS, and EOL milestones &amp; upgrade successors across all Cisco families.</div>
           <div id="tl-stats-ticker" class="tl-stats-ticker" aria-live="polite"></div>
         </div>
         <div class="tl-head-controls">
@@ -548,6 +654,7 @@
             <button type="button" id="tl-zoom-in" title="Zoom in (+)">+</button>
             <button type="button" id="tl-zoom-fit" title="Fit data span to viewport" style="border-left:1px solid var(--border);font-size:10px;letter-spacing:.04em">FIT</button>
           </div>
+          <button type="button" class="rc-btn" id="tl-jump-today" title="Center timeline on Today">Today</button>
           <div class="tl-cat-wrap">
             <button type="button" class="tbs tl-cat-btn" id="tl-cat-btn" title="Filter by main portfolio" aria-haspopup="true" aria-expanded="false" aria-label="Filter by portfolio: All portfolios">All portfolios ▾</button>
             <div id="tl-cat-drop" class="tl-cat-drop" role="menu" aria-label="Main portfolio filter">
@@ -556,9 +663,21 @@
                 <span class="ld" style="background:${catColor(cat)}"></span>${MAIN_CAT_LABELS[cat]}</button>`).join("")}
             </div>
           </div>
-          <button type="button" class="rc-btn" id="tl-only-stack">Account plan only</button>
           <button type="button" class="rc-btn" id="tl-share" title="Copy direct link to Refresh Timeline">Copy Link</button>
           <button type="button" class="rc-btn" id="tl-close">Close</button>
+        </div>
+      </div>
+      <div id="tl-filterbar">
+        <div class="tl-kpi-pills" role="group" aria-label="Lifecycle status filter">
+          <button type="button" class="tl-kpi-btn active" data-status="all">All <span class="tl-kpi-cnt">0</span></button>
+          <button type="button" class="tl-kpi-btn" data-status="current"><span class="tl-kpi-dot" style="background:#2dce5c"></span>Current <span class="tl-kpi-cnt">0</span></button>
+          <button type="button" class="tl-kpi-btn" data-status="eos"><span class="tl-kpi-dot" style="background:#fca601"></span>End of Sale <span class="tl-kpi-cnt">0</span></button>
+          <button type="button" class="tl-kpi-btn" data-status="eol"><span class="tl-kpi-dot" style="background:#ef4444"></span>End of Life <span class="tl-kpi-cnt">0</span></button>
+          <button type="button" class="tl-kpi-btn" data-status="next24"><span class="tl-kpi-dot" style="background:#fd017f"></span>Refresh Next 24m <span class="tl-kpi-cnt">0</span></button>
+        </div>
+        <div class="tl-search-wrap">
+          <input type="search" id="tl-search" placeholder="Filter products, families, successors…" autocomplete="off" aria-label="Filter Refresh Timeline"/>
+          <button type="button" id="tl-search-clr" class="tl-search-clr" hidden aria-label="Clear search">×</button>
         </div>
       </div>
       <div id="tl-canvas-area">
@@ -570,6 +689,8 @@
           <span id="tl-readout-status"></span>
           <span id="tl-readout-name"></span>
           <span id="tl-readout-meta"></span>
+          <span id="tl-readout-succ" hidden></span>
+          <button type="button" class="rc-btn" id="tl-readout-open">Inspect →</button>
         </div>
         <div id="tl-minimap">
           <div id="tl-minimap-track" role="slider" tabindex="0"
@@ -619,10 +740,29 @@
       }
     });
 
-    $("#tl-only-stack").addEventListener("click", () => {
-      TL.onlyStack = !TL.onlyStack;
-      $("#tl-only-stack").textContent = TL.onlyStack ? "Show all" : "Account plan only";
+    tl.querySelectorAll(".tl-kpi-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        TL.statusFilter = btn.dataset.status || "all";
+        renderTimeline();
+      });
+    });
+    const searchEl = $("#tl-search");
+    const searchClr = $("#tl-search-clr");
+    searchEl?.addEventListener("input", () => {
+      TL.searchQuery = searchEl.value || "";
+      if (searchClr) searchClr.hidden = !TL.searchQuery;
       renderTimeline();
+    });
+    searchClr?.addEventListener("click", () => {
+      TL.searchQuery = "";
+      if (searchEl) { searchEl.value = ""; searchEl.focus(); }
+      searchClr.hidden = true;
+      renderTimeline();
+    });
+    $("#tl-jump-today")?.addEventListener("click", jumpToToday);
+    $("#tl-readout-open")?.addEventListener("click", () => {
+      const id = $("#tl-readout-open")?.dataset?.id || TL.hoverId;
+      if (id) showProductDetail(id, { skipOutcomeCard: true });
     });
     $("#tl-share")?.addEventListener("click", (e) => window.__cpnDeepLink?.copy?.("refresh", {}, e.currentTarget));
     $("#tl-close").addEventListener("click", closeTimelineView);

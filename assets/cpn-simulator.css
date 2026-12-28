@@ -29,43 +29,64 @@
   animation: simRingExpand 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Dim non-participating graph elements during active simulation */
+/* Dim non-participating graph elements during active simulation — keep portfolio legible */
 body.sim-active #gs .nd {
   transition: opacity 0.35s ease, filter 0.35s ease;
 }
 body.sim-active #gs .nd.sim-dim {
-  opacity: 0.14 !important;
+  opacity: 0.42 !important;
 }
-body.sim-active #gs .nd.sim-lit {
-  opacity: 1 !important;
-  filter: drop-shadow(0 0 12px rgba(2, 200, 255, 0.72));
-}
-body.sim-active #gs .nd.sim-threat {
-  opacity: 1 !important;
-  filter: drop-shadow(0 0 14px rgba(255, 45, 95, 0.85));
-}
-body.sim-active #gs .nd.sim-shield {
-  opacity: 1 !important;
-  filter: drop-shadow(0 0 14px rgba(45, 206, 92, 0.85));
-}
-body.sim-active #gs .nd.sim-pqc-dec {
-  opacity: 1 !important;
-  filter: drop-shadow(0 0 12px rgba(2, 200, 255, 0.85));
-}
-body.sim-active #gs .nd.sim-pqc-2027 {
-  opacity: 1 !important;
-  filter: drop-shadow(0 0 12px rgba(45, 206, 92, 0.75));
-}
+body.sim-active #gs .nd.sim-lit,
+body.sim-active #gs .nd.sim-threat,
+body.sim-active #gs .nd.sim-shield,
+body.sim-active #gs .nd.sim-pqc-dec,
+body.sim-active #gs .nd.sim-pqc-2027,
 body.sim-active #gs .nd.sim-pqc-assess {
   opacity: 1 !important;
-  filter: drop-shadow(0 0 12px rgba(255, 144, 0, 0.8));
+  cursor: pointer;
+}
+body.sim-active #gs .nd.sim-lit *,
+body.sim-active #gs .nd.sim-threat *,
+body.sim-active #gs .nd.sim-shield *,
+body.sim-active #gs .nd.sim-pqc-dec *,
+body.sim-active #gs .nd.sim-pqc-2027 *,
+body.sim-active #gs .nd.sim-pqc-assess * {
+  opacity: 1 !important;
+}
+body.sim-active #gs .nd.sim-lit {
+  filter: drop-shadow(0 0 12px rgba(2, 200, 255, 0.78));
+}
+body.sim-active #gs .nd.sim-threat {
+  filter: drop-shadow(0 0 14px rgba(255, 45, 95, 0.88));
+}
+body.sim-active #gs .nd.sim-shield {
+  filter: drop-shadow(0 0 14px rgba(45, 206, 92, 0.88));
+}
+body.sim-active #gs .nd.sim-pqc-dec {
+  filter: drop-shadow(0 0 12px rgba(2, 200, 255, 0.88));
+}
+body.sim-active #gs .nd.sim-pqc-2027 {
+  filter: drop-shadow(0 0 12px rgba(45, 206, 92, 0.78));
+}
+body.sim-active #gs .nd.sim-pqc-assess {
+  filter: drop-shadow(0 0 12px rgba(255, 144, 0, 0.84));
 }
 body.sim-active #gs line.lv {
-  stroke-opacity: 0.08 !important;
+  stroke-opacity: 0.16 !important;
 }
 body.sim-active #hint,
-body.sim-active #first-path {
+body.sim-active #first-path,
+body.sim-active #tools,
+body.sim-active #learn-path-banner,
+body.sim-active #refarch-badge {
   display: none !important;
+}
+body.sim-active.panel-open #panel {
+  z-index: 430;
+}
+body.sim-active.panel-open #sim-hud-bot {
+  left: max(16px, calc((100vw - 440px) / 2));
+  width: min(820px, calc(100vw - 472px));
 }
 
 /* Floating Top Cinema Scenario Bar */
@@ -113,6 +134,7 @@ body.sim-active #first-path {
   letter-spacing: 0.11em;
   color: #6de2ff;
   padding-right: 4px;
+  white-space: nowrap;
 }
 .sim-live-dot {
   width: 7px;
@@ -199,6 +221,7 @@ body.sim-active #first-path {
   background: rgba(255, 255, 255, 0.045);
   color: var(--text);
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.14s;
 }
 .sim-ctrl-btn:hover {
@@ -210,7 +233,7 @@ body.sim-active #first-path {
 /* Floating Bottom Telemetry Ticker */
 #sim-hud-bot {
   position: fixed;
-  bottom: 58px;
+  bottom: 34px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 380;
@@ -281,20 +304,39 @@ body.sim-active #first-path {
   color: #fda4af;
 }
 
+.sim-scrub-hint {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0.78;
+}
 .sim-steps-row {
   display: flex;
   align-items: stretch;
   gap: 7px;
 }
 .sim-step-card {
+  font: inherit;
+  text-align: left;
   flex: 1 1 0;
   min-width: 0;
   padding: 7px 9px;
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(140, 210, 255, 0.12);
-  opacity: 0.42;
-  transition: opacity 0.25s, border-color 0.25s, background 0.25s, transform 0.25s;
+  border: 1px solid rgba(140, 210, 255, 0.14);
+  opacity: 0.56;
+  cursor: pointer;
+  transition: opacity 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.sim-step-card:hover {
+  opacity: 0.96;
+  border-color: rgba(2, 200, 255, 0.45);
+  background: rgba(2, 200, 255, 0.08);
+  transform: translateY(-1px);
+}
+.sim-step-card:focus-visible {
+  outline: 2px solid #02c8ff;
+  outline-offset: 2px;
 }
 .sim-step-card.done {
   opacity: 0.82;

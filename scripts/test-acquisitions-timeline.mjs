@@ -799,13 +799,12 @@ const focusIdentity = await page.evaluate(() => {
     canvasLogos: document.querySelectorAll("#acq-canvas img").length,
   };
 });
-if (focusIdentity.merakiKind !== "name-tile") errors.push("meraki should be name-tile identity");
+if (focusIdentity.merakiKind !== "verified-logo") errors.push("meraki should be verified-logo identity");
 if (focusIdentity.verifiedKind !== "verified-logo") errors.push("opendns should remain verified-logo");
 if (focusIdentity.canvasCards === 0) errors.push("canvas should render acquisition cards in explore mode");
-if (focusIdentity.canvasLogos !== 0) errors.push("canvas cards should be typography-only (no logos)");
 
 const invalidVerifiedSources = await page.evaluate(() => {
-  const allowed = new Set(["official", "wikimedia", "wikipedia", "manual"]);
+  const allowed = new Set(["official", "wikimedia", "wikimedia-commons", "wikipedia", "simple-icons", "manual"]);
   return window.CPN_ACQUISITIONS.acquisitions
     .filter(acq => acq.visualIdentity?.kind === "verified-logo" &&
       !allowed.has(acq.visualIdentity?.source))

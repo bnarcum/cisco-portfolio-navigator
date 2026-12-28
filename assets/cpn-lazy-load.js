@@ -57,7 +57,8 @@
     "design-studio-walk-models.js",
     "design-studio-walk-quest.js",
     "design-studio-walk.js",
-    "design-studio.js"
+    "design-studio.js",
+    "assets/cpn-ds-live3d.js"
   ];
 
   let dsPromise = null;

@@ -61,11 +61,39 @@
       features: { manualMove: true, quest: false, avatar: true, voxel: false, dpad: true, pointerLock: true, viewmodel: true }
     },
     lab: {
-      label: "Lab",
+      label: "Lab (Voxel)",
       title: "Explorer Lab",
-      hint: "WASD move · drag look · Esc exit",
+      hint: "WASD move · double-Space fly · T day/night · Esc exit",
       className: "ds-walk-lab",
       features: { manualMove: true, quest: true, avatar: true, voxel: true, dpad: true, pointerLock: true, viewmodel: true }
+    },
+    lego: {
+      label: "LEGO",
+      title: "Brick Studio Walk",
+      hint: "WASD move · double-Space fly · E inspect · Esc exit",
+      className: "ds-walk-lego",
+      features: { manualMove: true, quest: true, avatar: true, voxel: false, worldKind: "lego", bright: true, dpad: true, pointerLock: true, viewmodel: true }
+    },
+    diorama: {
+      label: "Diorama",
+      title: "Architectural Diorama",
+      hint: "WASD move · O dollhouse · E inspect · Esc exit",
+      className: "ds-walk-diorama",
+      features: { manualMove: true, quest: false, avatar: true, voxel: false, worldKind: "diorama", bright: true, dpad: true, pointerLock: true, viewmodel: true }
+    },
+    synthwave: {
+      label: "Synthwave",
+      title: "Retro 80s Outrun Walk",
+      hint: "WASD move · double-Space fly · E inspect · Esc exit",
+      className: "ds-walk-synthwave",
+      features: { manualMove: true, quest: true, avatar: true, voxel: false, worldKind: "synthwave", dpad: true, pointerLock: true, viewmodel: true }
+    },
+    cyber: {
+      label: "Cyber Neon",
+      title: "Optical Fiber Cyber Walk",
+      hint: "WASD move · double-Space fly · E inspect · Esc exit",
+      className: "ds-walk-cyber",
+      features: { manualMove: true, quest: true, avatar: true, voxel: false, cyber: true, dpad: true, pointerLock: true, viewmodel: true }
     }
   };
   const PACKET_SPEEDS = [
@@ -104,6 +132,9 @@
     cableRouting: "tidy",
     focusedChamberId: null,
     dollhouse: false,
+    timeOfDay: "day",
+    creativeFly: false,
+    lastSpaceTs: 0,
     orbit: { yaw: 0.68, pitch: 0.64, dist: 22, cx: 0, cz: 0 },
     tour: null,
     voxelClouds: null,
@@ -139,7 +170,7 @@
 
   function usesGlassHud() {
     const key = currentWalkStyle();
-    return key === "lab" || key === "explore";
+    return Boolean(WALK_STYLES[key]);
   }
 
   function esc(s) {
@@ -293,12 +324,48 @@
   }
 
 
-  function addVoxelEnvironment(THREE, scene, bright = true) {
-    // Image-based lighting (added separately) carries most of the ambient now,
-    // so the punch-in lights are tuned for ACES tone mapping.
-    scene.add(new THREE.AmbientLight(0xffffff, bright ? 0.42 : 0.3));
-    const sun = new THREE.DirectionalLight(0xfff4d0, bright ? 1.25 : 0.85);
-    sun.position.set(22, 46, 16);
+  function addVoxelEnvironment(THREE, scene, bright = true, styleObj = null) {
+    const tod = state.timeOfDay || "day";
+    const worldKind = styleObj?.features?.worldKind || (styleObj?.features?.cyber ? "cyber" : (bright ? "voxel" : "explore"));
+    const isBright = Boolean(bright || styleObj?.features?.bright);
+
+    // Shader-lite Hemisphere + Sun + Rim lighting tuned per World Style & Time of Day
+    let hemiSky = 0xbfe2ff, hemiGnd = 0x263848, hemiInt = isBright ? 0.58 : 0.35;
+    let sunCol = 0xfff4d0, sunInt = isBright ? 1.35 : 0.85, sunPos = [22, 46, 16];
+    let fillCol = 0x8ec8f8, fillInt = 0.42;
+
+    if (worldKind === "voxel") {
+      if (tod === "sunset") {
+        hemiSky = 0xffa870; hemiGnd = 0x2a1830; hemiInt = 0.62;
+        sunCol = 0xff9a4a; sunInt = 1.45; sunPos = [42, 16, -24];
+        fillCol = 0xc878ff; fillInt = 0.45;
+      } else if (tod === "night") {
+        hemiSky = 0x3b63a8; hemiGnd = 0x060c18; hemiInt = 0.45;
+        sunCol = 0x7ea8e8; sunInt = 0.52; sunPos = [-20, 38, -18];
+        fillCol = 0x02c8ff; fillInt = 0.38;
+      }
+    } else if (worldKind === "lego") {
+      hemiSky = 0xdff2ff; hemiGnd = 0x3d6644; hemiInt = 0.72;
+      sunCol = 0xfff9e6; sunInt = 1.42; sunPos = [18, 48, 22];
+      fillCol = 0xa8d8ff; fillInt = 0.48;
+    } else if (worldKind === "diorama") {
+      hemiSky = 0xffe4cc; hemiGnd = 0x456b73; hemiInt = 0.75;
+      sunCol = 0xffdfb8; sunInt = 1.35; sunPos = [28, 36, 18];
+      fillCol = 0x88c8c4; fillInt = 0.45;
+    } else if (worldKind === "synthwave") {
+      hemiSky = 0xff4fa8; hemiGnd = 0x110426; hemiInt = 0.55;
+      sunCol = 0xff7b54; sunInt = 0.95; sunPos = [0, 18, -42];
+      fillCol = 0x02c8ff; fillInt = 0.62;
+    } else if (worldKind === "cyber") {
+      hemiSky = 0x02c8ff; hemiGnd = 0x050812; hemiInt = 0.48;
+      sunCol = 0x9ce8ff; sunInt = 0.78; sunPos = [18, 34, 14];
+      fillCol = 0xfd017f; fillInt = 0.45;
+    }
+
+    scene.add(new THREE.HemisphereLight(hemiSky, hemiGnd, hemiInt));
+    scene.add(new THREE.AmbientLight(0xffffff, isBright && tod !== "night" ? 0.22 : 0.16));
+    const sun = new THREE.DirectionalLight(sunCol, sunInt);
+    sun.position.set(sunPos[0], sunPos[1], sunPos[2]);
     if (THREE.PCFSoftShadowMap !== undefined) {
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
@@ -311,7 +378,7 @@
     }
     scene.add(sun);
     state.sun = sun;
-    const fill = new THREE.DirectionalLight(0x8ec8f8, 0.4);
+    const fill = new THREE.DirectionalLight(fillCol, fillInt);
     fill.position.set(-16, 22, -12);
     scene.add(fill);
   }
@@ -446,21 +513,143 @@
     addAdaptiveVenue(THREE, scene, bounds, graph);
   }
 
+  function addCyberWorld(THREE, scene, bounds, graph) {
+    state.environmentTags = {};
+    scene.background = new THREE.Color(0x02040a);
+    scene.fog = new THREE.FogExp2(0x02040a, 0.016);
+    const pad = 10;
+    const w = Math.max(bounds.maxX - bounds.minX + pad * 2, 24);
+    const d = Math.max(bounds.maxZ - bounds.minZ + pad * 2, 24);
+    const cx = (bounds.minX + bounds.maxX) / 2;
+    const cz = (bounds.minZ + bounds.maxZ) / 2;
+
+    // Glowing obsidian neon-fiber floor texture
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#040710";
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i <= 512; i += 32) {
+      const major = i % 128 === 0;
+      ctx.strokeStyle = major ? "rgba(2,200,255,0.42)" : "rgba(253,1,127,0.12)";
+      ctx.lineWidth = major ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(10, 10);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    state.disposables.push(tex);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, d),
+      new THREE.MeshStandardMaterial({
+        color: 0x050914, map: tex, metalness: 0.45, roughness: 0.35,
+        emissive: 0x041224, emissiveIntensity: 0.45
+      })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(cx, 0, cz);
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Spectrum horizon rings (Cisco 2026 gradient inspired: cyan -> magenta -> amber)
+    const maxR = Math.max(w, d) * 0.42;
+    [
+      { r: maxR * 0.92, col: 0x02c8ff, op: 0.22 },
+      { r: maxR * 0.98, col: 0xfd017f, op: 0.16 },
+      { r: maxR * 1.04, col: 0xfca601, op: 0.12 }
+    ].forEach(ringSpec => {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(ringSpec.r, ringSpec.r + 0.14, 96),
+        new THREE.MeshBasicMaterial({ color: ringSpec.col, transparent: true, opacity: ringSpec.op, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(cx, 0.04, cz);
+      ring.userData.noShadow = true;
+      scene.add(ring);
+    });
+
+    // Tall corner optical-fiber monolith light pillars
+    const pillarCols = [0x02c8ff, 0x0a60ff, 0xfd017f, 0xfca601];
+    [
+      [cx - w * 0.42, cz - d * 0.42],
+      [cx + w * 0.42, cz - d * 0.42],
+      [cx + w * 0.42, cz + d * 0.42],
+      [cx - w * 0.42, cz + d * 0.42]
+    ].forEach(([px, pz], idx) => {
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.22, 14, 12),
+        new THREE.MeshBasicMaterial({ color: pillarCols[idx % 4], transparent: true, opacity: 0.34 })
+      );
+      beam.position.set(px, 7, pz);
+      beam.userData.noShadow = true;
+      scene.add(beam);
+    });
+
+    // Neon glowing pedestals for each chamber
+    (graph?.chambers || []).forEach(ch => {
+      const theme = zoneTheme(ch.zone);
+      const ped = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.5, 1.75, 0.2, 6),
+        new THREE.MeshStandardMaterial({
+          color: 0x081020, emissive: theme.accent, emissiveIntensity: 0.28, metalness: 0.5, roughness: 0.3
+        })
+      );
+      ped.position.set(ch.pos.x, 0.1, ch.pos.z);
+      scene.add(ped);
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(1.78, 0.04, 8, 48),
+        new THREE.MeshBasicMaterial({ color: theme.accent, transparent: true, opacity: 0.85 })
+      );
+      halo.rotation.x = Math.PI / 2;
+      halo.position.set(ch.pos.x, 0.22, ch.pos.z);
+      halo.userData.noShadow = true;
+      scene.add(halo);
+    });
+    addAdaptiveVenue(THREE, scene, bounds, graph);
+  }
+
   function setupDiagramWorld(THREE, scene, bounds, graph, style) {
     style = WALK_STYLES[style] || activeWalkStyle();
+    const VOX = window.__DS_WALK_VOXEL;
     if (style.features.voxel) {
-      const VOX = window.__DS_WALK_VOXEL;
       if (!VOX || !bounds) return;
       state.environmentTags = {};
       const isNet = graph?.kind === "network";
-      const sky = VOX.setBlockSky(THREE, scene, isNet);
+      const tod = state.timeOfDay || "day";
+      const sky = VOX.setBlockSky(THREE, scene, isNet, tod);
       state.disposables.push(sky);
-      VOX.addDiagramWorld(THREE, scene, bounds, graph, state.disposables);
-      state.voxelClouds = VOX.addVoxelClouds?.(THREE, scene, bounds, isNet) || null;
+      VOX.addDiagramWorld(THREE, scene, bounds, graph, state.disposables, tod);
+      state.voxelClouds = VOX.addVoxelClouds?.(THREE, scene, bounds, isNet || tod === "night") || null;
       addAdaptiveVenue(THREE, scene, bounds, graph);
       return;
     }
     state.voxelClouds = null;
+    if (style.features.worldKind === "lego" && VOX?.addLegoWorld && bounds) {
+      state.environmentTags = {};
+      VOX.addLegoWorld(THREE, scene, bounds, graph, state.disposables);
+      state.voxelClouds = VOX.addVoxelClouds?.(THREE, scene, bounds, false) || null;
+      addAdaptiveVenue(THREE, scene, bounds, graph);
+      return;
+    }
+    if (style.features.worldKind === "diorama" && VOX?.addDioramaWorld && bounds) {
+      state.environmentTags = {};
+      VOX.addDioramaWorld(THREE, scene, bounds, graph, state.disposables);
+      addAdaptiveVenue(THREE, scene, bounds, graph);
+      return;
+    }
+    if (style.features.worldKind === "synthwave" && VOX?.addSynthwaveWorld && bounds) {
+      state.environmentTags = {};
+      VOX.addSynthwaveWorld(THREE, scene, bounds, graph, state.disposables);
+      addAdaptiveVenue(THREE, scene, bounds, graph);
+      return;
+    }
+    if (style.features.cyber && bounds) {
+      addCyberWorld(THREE, scene, bounds, graph);
+      return;
+    }
     if (bounds) addExecutiveWorld(THREE, scene, bounds, graph);
   }
 
@@ -981,6 +1170,25 @@
     if (dk === "ap") attachApCoverageRings(THREE, g);
     if (dk === "firewall") attachFirewallShield(THREE, g);
     if (dk === "codec") attachAvSignalBeam(THREE, g, ch, graph);
+    if (kind !== "room" || /switch|router|firewall|server|codec|nexus|ucs/i.test(dk + " " + (ch.stencilId || ""))) {
+      attachPortLeds(THREE, g, ch);
+    }
+  }
+
+  function attachPortLeds(THREE, g, ch) {
+    const colors = [0x22c55e, 0x02c8ff, 0x22c55e, 0xfca601];
+    const leds = [];
+    const geo = new THREE.BoxGeometry(0.085, 0.06, 0.05);
+    state.disposables.push(geo);
+    for (let i = 0; i < 4; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: colors[i], transparent: true, opacity: 0.92 });
+      state.disposables.push(mat);
+      const led = new THREE.Mesh(geo, mat);
+      led.position.set(-0.34 + i * 0.22, 0.36, 0.62);
+      g.add(led);
+      leds.push({ mesh: led, mat, phase: Math.random() * 14, speed: 3.4 + (i % 3) * 2.1 + Math.random() * 2.4 });
+    }
+    g.userData.portLeds = leds;
   }
 
   function attachApCoverageRings(THREE, g) {
@@ -1051,6 +1259,14 @@
 
   function animateRoleEffects(t) {
     state.devicePods.forEach(pod => {
+      const leds = pod.userData?.portLeds;
+      if (leds) {
+        for (let i = 0; i < leds.length; i++) {
+          const l = leds[i];
+          const blink = Math.sin(t * l.speed + l.phase) > -0.25 ? 1 : 0.18;
+          l.mat.opacity = blink;
+        }
+      }
       const fx = pod.userData?.roleFx;
       if (!fx) return;
       if (fx.type === "ap" && fx.rings) {
@@ -1729,7 +1945,7 @@
 
     const scene = new THREE.Scene();
     state.scene = scene;
-    addVoxelEnvironment(THREE, scene, style.features.voxel);
+    addVoxelEnvironment(THREE, scene, style.features.voxel, style);
     addImageBasedLighting(THREE, scene, renderer);
     state.bounds = graph.layoutBounds || {
       minX: Math.min(...graph.chambers.map(c => c.pos.x)) - 8,
@@ -2554,11 +2770,58 @@
     return true;
   }
 
+  function syncFlyHud() {
+    const btn = state.overlay?.querySelector('[data-action="creative-fly"]');
+    if (btn) {
+      btn.classList.toggle("active", !!state.creativeFly);
+      btn.textContent = state.creativeFly ? "Fly · ON" : "Fly";
+    }
+  }
+
+  function toggleCreativeFly(force) {
+    const next = typeof force === "boolean" ? force : !state.creativeFly;
+    state.creativeFly = next;
+    if (next) {
+      state.vel.y = 0;
+      if (state.pos.y < avatarEyeHeight() + 0.8) state.pos.y = avatarEyeHeight() + 1.4;
+      state.onGround = false;
+      setStatus("Jetpack Fly ON · Space rise · Shift/Q descend · double-Space land");
+    } else {
+      setStatus("Jetpack Fly OFF — landed");
+    }
+    syncFlyHud();
+  }
+
+  function cycleTimeOfDay() {
+    const order = ["day", "sunset", "night"];
+    const next = order[(order.indexOf(state.timeOfDay || "day") + 1) % order.length];
+    state.timeOfDay = next;
+    const studio = state.studio;
+    if (currentWalkStyle() !== "lab") setWalkStyle("lab");
+    close(true);
+    open(studio);
+  }
+
   function updatePlayer(dt) {
     if (updateFly(dt)) { applyCamera(); return; }
     const style = activeWalkStyle();
 
-    {
+    if (state.creativeFly && style.features.manualMove) {
+      let vy = 0;
+      if (state.keys[" "] || state.keys["Space"]) vy += 7.8;
+      if (state.keys["Shift"] || state.keys["q"]) vy -= 7.8;
+      state.vel.y = vy;
+      state.pos.y = Math.min(18, state.pos.y + vy * dt);
+      if (state.pos.y <= avatarEyeHeight()) {
+        state.pos.y = avatarEyeHeight();
+        state.vel.y = 0;
+        state.onGround = true;
+        state.creativeFly = false;
+        syncFlyHud();
+      } else {
+        state.onGround = false;
+      }
+    } else {
       state.vel.y = (state.vel.y ?? 0) - 30 * dt;
       state.pos.y += state.vel.y * dt;
       if (state.pos.y <= avatarEyeHeight()) {
@@ -3653,13 +3916,20 @@
     const questBtn = style.features.quest
       ? `<button type="button" class="ds-walk-btn ds-walk-btn-ghost ds-walk-btn-quest" data-action="cable-quest" title="Cable Quest — wire devices in 3D">Quest</button>`
       : "";
+    const todMeta = { day: "☀ Day", sunset: "🌅 Sunset", night: "🌙 Night" }[state.timeOfDay || "day"] || "☀ Day";
+    const timeBtn = style.features.voxel
+      ? `<button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="time-of-day" title="Cycle Voxel lighting: Day / Sunset / Night (T)">${todMeta}</button>`
+      : "";
+    const flyBtn = style.features.manualMove
+      ? `<button type="button" class="ds-walk-btn ds-walk-btn-ghost${state.creativeFly ? " active" : ""}" data-action="creative-fly" title="Creative Jetpack Fly (double-tap Space)">${state.creativeFly ? "Fly · ON" : "Fly"}</button>`
+      : "";
     return `<div class="ds-walk-hud ds-walk-hud-glass">
       <div class="ds-walk-hud-row1">
         <strong class="ds-walk-title">${esc(style.title)}</strong>
         <div class="ds-walk-style-switch" aria-label="Walkthrough mode">${styleBtns}</div>
         <button type="button" class="ds-walk-close" title="Exit walkthrough" aria-label="Close">✕</button>
       </div>
-      <p class="ds-walk-context" id="ds-walk-context">WASD move · drag look · O dollhouse · C cables · Esc exit</p>
+      <p class="ds-walk-context" id="ds-walk-context">${esc(style.hint || "WASD move · drag look · O dollhouse · C cables · Esc exit")}</p>
       <div class="ds-walk-hud-row2">
         <button type="button" class="ds-walk-btn ds-walk-btn-primary" data-action="prev-dev" title="Previous device">‹ Prev</button>
         <button type="button" class="ds-walk-btn ds-walk-btn-primary" data-action="next-dev" title="Next device">Next ›</button>
@@ -3669,6 +3939,8 @@
           <span class="ds-walk-btn-ico" aria-hidden="true">◎</span> Where to?
         </button>
         ${outcomesBtn}
+        ${timeBtn}
+        ${flyBtn}
         <button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="cable-routing" title="Switch between tidy chases and overhead X-Ray arcs (C)">Cables · Tidy</button>
         <button type="button" class="ds-walk-btn ds-walk-btn-ghost" data-action="packets" title="Show or hide data packets on links">Packets</button>
         <button type="button" class="ds-walk-btn ds-walk-btn-ghost ds-walk-pkt-speed" data-action="packet-speed" title="Packet speed">Speed · Normal</button>
@@ -3780,6 +4052,8 @@
         close(true);
         open(studio);
       }
+      else if (a === "time-of-day") { e.preventDefault(); e.stopPropagation(); cycleTimeOfDay(); }
+      else if (a === "creative-fly") { e.preventDefault(); e.stopPropagation(); toggleCreativeFly(); }
       else if (a === "wayfind-open") openWayfindMenu();
       else if (a === "wayfind-close") closeWayfindMenu();
       else if (a === "wayfind-stop") { clearWayfinding(); setStatus("Wayfinding stopped"); }
@@ -3900,9 +4174,19 @@
         if (e.key === "e" || e.key === "E") { e.preventDefault(); interactNearby(); return; }
         if (e.key === "o" || e.key === "O") { e.preventDefault(); toggleDollhouse(); return; }
         if (e.key === "c" || e.key === "C") { e.preventDefault(); toggleCableRouting(); return; }
+        if ((e.key === "t" || e.key === "T") && style.features.voxel) { e.preventDefault(); cycleTimeOfDay(); return; }
         if (style.features.manualMove && e.code === "Space" && !state.fly && !state.dollhouse) {
           e.preventDefault();
-          if (state.onGround) {
+          if (!e.repeat) {
+            const now = performance.now();
+            if (now - (state.lastSpaceTs || 0) < 340) {
+              state.lastSpaceTs = 0;
+              toggleCreativeFly();
+              return;
+            }
+            state.lastSpaceTs = now;
+          }
+          if (!state.creativeFly && state.onGround) {
             state.vel.y = 10.5;
             state.onGround = false;
           }
@@ -4181,6 +4465,7 @@
     if (state._resize) window.removeEventListener("resize", state._resize);
     disposeScene();
     state.fly = null;
+    state.creativeFly = false;
     state.keys = {};
     state.pointerLocked = false;
     if (state.overlay) {
@@ -4188,6 +4473,7 @@
       state.overlay.setAttribute("aria-hidden", "true");
       state.overlay.innerHTML = "";
     }
+    state.mode = null;
     if (state.studio && !silent) {
       state.studio.roomView = "diagram";
       window.__DS_PREMIUM?.renderRoomViewToggle?.(state.studio);
@@ -4197,7 +4483,6 @@
     window.__DS_WALK_QUEST?.end?.(false);
     closeAvatarBuilder(false);
     window.__DS_WALK_AUDIO?.stop?.();
-    state.mode = null;
     if (!silent) state.studio = null;
   }
 

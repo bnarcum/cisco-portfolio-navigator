@@ -913,81 +913,13 @@
     });
   }
 
-  function renderHud() {
-    const top = document.getElementById("sim-hud-top");
-    const bot = document.getElementById("sim-hud-bot");
-    if (!top || !bot) return;
-    renderScenarioTabs();
-    const sc = currentScenario();
-    const track = currentTrack();
+  const SIM_STEP_MS = 1450;
+  const SIM_HOLD_MS = 1800;
 
-    top.querySelectorAll(".sim-scen-btn").forEach(b => b.classList.toggle("on", b.dataset.scen === state.scenarioId));
-    top.querySelectorAll(".sim-mode-btn").forEach(b => b.classList.toggle("on", b.dataset.simMode === state.mode));
-    const pauseBtn = document.getElementById("sim-pause-btn");
-    if (pauseBtn) pauseBtn.textContent = state.paused ? "▶ Play" : "❚❚ Pause";
-
-    const provClass = sc.isPqc ? "sim-prov is-public" : "sim-prov";
-    const provLabel = sc.isPqc ? "PUBLIC ROADMAP" : (sc.beginner ? "BEGINNER WALKTHROUGH" : "ILLUSTRATIVE");
-    const usePlain = !!window.__cpnLearn?.isPlainEnglish?.();
-    const outcomeText = (usePlain && track.plainOutcome) ? track.plainOutcome : track.outcome;
-    bot.classList.toggle("is-without", state.mode === "without");
-    bot.innerHTML = `
-      <div class="sim-bot-top">
-        <div class="sim-bot-title">
-          <span>${sc.title}</span>
-          <span class="${provClass}">${provLabel}</span>
-        </div>
-        <span class="sim-outcome-pill">${outcomeText}</span>
-      </div>
-      <div class="sim-steps-row">
-        ${track.steps.map((s, i) => `
-          <div class="sim-step-card" data-sim-step="${i}">
-            <div class="sim-step-t">${s.t}</div>
-            <div class="sim-step-lbl">${(usePlain && s.plain) ? s.plain : s.label}</div>
-          </div>`).join("")}
-      </div>`;
-    window.__cpnLearn?.annotateGlossary?.(bot);
-  }
-
-  function updateStepCards(curIdx) {
-    document.querySelectorAll("#sim-hud-bot .sim-step-card").forEach(c => {
-      const i = Number(c.dataset.simStep);
-      c.classList.toggle("cur", i === curIdx);
-      c.classList.toggle("done", i < curIdx);
-    });
-  }
-
-  function tick(now) {
-    if (!state.active) return;
-    state.rafId = requestAnimationFrame(tick);
-    if (state.paused || document.hidden) return;
-    if (state._lastFrameMs && now - state._lastFrameMs < 15.5) return;
-    state._lastFrameMs = now;
-
-    const STEP_MS = 1450;
-    const HOLD_MS = 1800;
-    const count = Math.max(1, state.activeArcs.length);
-    const totalMs = count * STEP_MS + HOLD_MS;
-    const elapsed = (now - state.startTime + state.elapsedBeforePause) % totalMs;
-    const curStep = Math.min(count - 1, Math.floor(elapsed / STEP_MS));
-
-    if (curStep !== state.lastStepIdx) {
-      state.lastStepIdx = curStep;
-      applyNodeHighlights(curStep);
-      updateStepCards(curStep);
-      const arc = state.activeArcs[curStep];
-      const layer = document.getElementById("cpn-sim-layer");
-      if (arc && layer) {
-        spawnRing(layer, arc.a.x, arc.a.y, arc.col);
-        setTimeout(() => {
-          if (state.active && state.lastStepIdx === curStep) spawnRing(layer, arc.b.x, arc.b.y, arc.col);
-        }, Math.round(STEP_MS * 0.62));
-      }
-    }
-
+  function renderArcsAtElapsed(elapsed) {
     state.activeArcs.forEach(arc => {
-      const start = arc.idx * STEP_MS;
-      const localT = (elapsed - start) / STEP_MS;
+      const start = arc.idx * SIM_STEP_MS;
+      const localT = (elapsed - start) / SIM_STEP_MS;
       if (localT < 0) {
         arc.base.setAttribute("stroke-opacity", "0");
         arc.glow.setAttribute("stroke-opacity", "0");
@@ -1012,6 +944,125 @@
     });
   }
 
+  function jumpToStep(stepIdx) {
+    if (!state.active) return;
+    const count = Math.max(1, state.activeArcs.length);
+    const idx = Math.max(0, Math.min(count - 1, Number(stepIdx) || 0));
+    const targetElapsed = idx * SIM_STEP_MS + SIM_STEP_MS * 0.72;
+    state.paused = true;
+    state.elapsedBeforePause = targetElapsed;
+    state.lastStepIdx = idx;
+    const pauseBtn = document.getElementById("sim-pause-btn");
+    if (pauseBtn) pauseBtn.textContent = "▶ Play";
+    applyNodeHighlights(idx);
+    updateStepCards(idx);
+    renderArcsAtElapsed(targetElapsed);
+    const arc = state.activeArcs[idx];
+    const layer = document.getElementById("cpn-sim-layer");
+    if (arc && layer) {
+      spawnRing(layer, arc.a.x, arc.a.y, arc.col);
+      spawnRing(layer, arc.b.x, arc.b.y, arc.col);
+    }
+  }
+
+  function renderHud() {
+    const top = document.getElementById("sim-hud-top");
+    const bot = document.getElementById("sim-hud-bot");
+    if (!top || !bot) return;
+    renderScenarioTabs();
+    const sc = currentScenario();
+    const track = currentTrack();
+
+    top.querySelectorAll(".sim-scen-btn").forEach(b => b.classList.toggle("on", b.dataset.scen === state.scenarioId));
+    top.querySelectorAll(".sim-mode-btn").forEach(b => b.classList.toggle("on", b.dataset.simMode === state.mode));
+    const pauseBtn = document.getElementById("sim-pause-btn");
+    if (pauseBtn) pauseBtn.textContent = state.paused ? "▶ Play" : "❚❚ Pause";
+
+    const provClass = sc.isPqc ? "sim-prov is-public" : "sim-prov";
+    const provLabel = sc.isPqc ? "PUBLIC ROADMAP" : (sc.beginner ? "BEGINNER WALKTHROUGH" : "ILLUSTRATIVE");
+    const usePlain = !!window.__cpnLearn?.isPlainEnglish?.();
+    const outcomeText = (usePlain && track.plainOutcome) ? track.plainOutcome : track.outcome;
+    bot.classList.toggle("is-without", state.mode === "without");
+    bot.innerHTML = `
+      <div class="sim-bot-top">
+        <div class="sim-bot-title">
+          <span>${sc.title}</span>
+          <span class="${provClass}">${provLabel}</span>
+          <span class="sim-scrub-hint">Click any step or glowing node to inspect</span>
+        </div>
+        <span class="sim-outcome-pill">${outcomeText}</span>
+      </div>
+      <div class="sim-steps-row">
+        ${track.steps.map((s, i) => `
+          <button type="button" class="sim-step-card" data-sim-step="${i}" title="Click to jump to ${s.t}">
+            <div class="sim-step-t">${s.t}</div>
+            <div class="sim-step-lbl">${(usePlain && s.plain) ? s.plain : s.label}</div>
+          </button>`).join("")}
+      </div>`;
+    bot.querySelectorAll(".sim-step-card").forEach(btn => {
+      btn.addEventListener("click", () => jumpToStep(Number(btn.dataset.simStep)));
+    });
+    window.__cpnLearn?.annotateGlossary?.(bot);
+  }
+
+  function updateStepCards(curIdx) {
+    document.querySelectorAll("#sim-hud-bot .sim-step-card").forEach(c => {
+      const i = Number(c.dataset.simStep);
+      c.classList.toggle("cur", i === curIdx);
+      c.classList.toggle("done", i < curIdx);
+      c.setAttribute("aria-pressed", i === curIdx ? "true" : "false");
+    });
+  }
+
+  function tick(now) {
+    if (!state.active) return;
+    state.rafId = requestAnimationFrame(tick);
+    if (state.paused || document.hidden) return;
+    if (state._lastFrameMs && now - state._lastFrameMs < 15.5) return;
+    state._lastFrameMs = now;
+
+    const count = Math.max(1, state.activeArcs.length);
+    const totalMs = count * SIM_STEP_MS + SIM_HOLD_MS;
+    const elapsed = (now - state.startTime + state.elapsedBeforePause) % totalMs;
+    const curStep = Math.min(count - 1, Math.floor(elapsed / SIM_STEP_MS));
+
+    if (curStep !== state.lastStepIdx) {
+      state.lastStepIdx = curStep;
+      applyNodeHighlights(curStep);
+      updateStepCards(curStep);
+      const arc = state.activeArcs[curStep];
+      const layer = document.getElementById("cpn-sim-layer");
+      if (arc && layer) {
+        spawnRing(layer, arc.a.x, arc.a.y, arc.col);
+        setTimeout(() => {
+          if (state.active && state.lastStepIdx === curStep) spawnRing(layer, arc.b.x, arc.b.y, arc.col);
+        }, Math.round(SIM_STEP_MS * 0.62));
+      }
+    }
+
+    renderArcsAtElapsed(elapsed);
+  }
+
+  function fitScenarioViewport() {
+    if (typeof window.__cpnFitSimNodes !== "function") return;
+    const track = currentTrack();
+    if (!track?.steps?.length) return;
+    const ids = new Set();
+    track.steps.forEach(st => {
+      if (st.from) ids.add(st.from);
+      if (st.to) ids.add(st.to);
+    });
+    requestAnimationFrame(() => {
+      if (!state.active) return;
+      const svgRect = document.getElementById("gs")?.getBoundingClientRect();
+      const topRect = document.getElementById("sim-hud-top")?.getBoundingClientRect();
+      const botRect = document.getElementById("sim-hud-bot")?.getBoundingClientRect();
+      const topPad = svgRect && topRect ? Math.max(96, Math.round(topRect.bottom - svgRect.top + 34)) : 124;
+      const botPad = svgRect && botRect ? Math.max(175, Math.round(svgRect.bottom - botRect.top + 48)) : 205;
+      window.__cpnFitSimNodes([...ids], { top: topPad, bottom: botPad, side: 72 });
+    });
+  }
+
   function restartPlayback() {
     cancelAnimationFrame(state.rafId);
     state.lastStepIdx = -1;
@@ -1021,6 +1072,9 @@
     state.paused = false;
     rebuildArcs();
     renderHud();
+    applyNodeHighlights(0);
+    updateStepCards(0);
+    fitScenarioViewport();
     state.rafId = requestAnimationFrame(tick);
   }
 
@@ -1045,6 +1099,9 @@
       const curMode = typeof window.getViewMode === "function" ? window.getViewMode() : "overview";
       const curPillar = typeof window.getFocusedPillarId === "function" ? window.getFocusedPillarId() : null;
       state.returnView = { mode: curMode, focusPillar: curPillar };
+      if (typeof window.__cpnClearFiltersForSim === "function") {
+        state.restoreFilters = window.__cpnClearFiltersForSim();
+      }
     }
     const ensureFamilies = typeof window.getViewMode === "function" && window.getViewMode() !== "families";
     if (ensureFamilies && typeof window.applyViewLevel === "function") {
@@ -1093,7 +1150,9 @@
   function close(opts = {}) {
     if (!state.active) return;
     const ret = state.returnView;
+    const restoreFilters = state.restoreFilters;
     state.returnView = null;
+    state.restoreFilters = null;
     state.active = false;
     cancelAnimationFrame(state.rafId);
     document.body.classList.remove("sim-active");
@@ -1103,6 +1162,7 @@
     clearNodeClasses();
     const layer = document.getElementById("cpn-sim-layer");
     if (layer) layer.innerHTML = "";
+    if (typeof restoreFilters === "function") restoreFilters();
     if (!opts?.skipRestore && ret && typeof window.applyViewLevel === "function") {
       if (ret.mode === "overview") window.applyViewLevel("overview");
       else if (ret.mode === "families" && ret.focusPillar) window.applyViewLevel("families", { focusPillar: ret.focusPillar });
@@ -1123,7 +1183,6 @@
         <button type="button" class="sim-mode-btn" data-sim-mode="without">Without Cisco</button>
         <button type="button" class="sim-mode-btn on" data-sim-mode="with">With One Cisco</button>
       </div>
-      <button type="button" class="sim-ctrl-btn" id="sim-globe-btn" title="Open this scenario in the 3D Mission Globe">3D Globe</button>
       <button type="button" class="sim-ctrl-btn" id="sim-pause-btn">❚❚ Pause</button>
       <button type="button" class="sim-ctrl-btn" id="sim-share-btn" title="Copy direct link to this scenario">Copy Link</button>
       <button type="button" class="sim-ctrl-btn" id="sim-close-btn" aria-label="Close simulator">✕</button>`;
@@ -1154,20 +1213,49 @@
       renderHud();
       updateStepCards(state.lastStepIdx);
     });
-    document.getElementById("sim-globe-btn")?.addEventListener("click", () => {
-      const sc = state.scenarioId;
-      const md = state.mode;
-      close({ skipRestore: true });
-      window.__cpnWorlds3D?.open?.("globe", { scenario: sc, mode: md });
-    });
     document.getElementById("sim-share-btn")?.addEventListener("click", (e) => {
       window.__cpnDeepLink?.copy?.("simulator", { scenario: state.scenarioId, mode: state.mode }, e.currentTarget);
     });
     document.getElementById("sim-close-btn")?.addEventListener("click", close);
 
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && state.active) close();
+      if (!state.active) return;
+      const tag = (e.target?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "Escape") { close(); return; }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        const next = Math.min(Math.max(0, state.activeArcs.length - 1), (state.lastStepIdx < 0 ? 0 : state.lastStepIdx) + 1);
+        jumpToStep(next);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        const prev = Math.max(0, (state.lastStepIdx < 0 ? 0 : state.lastStepIdx) - 1);
+        jumpToStep(prev);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        document.getElementById("sim-pause-btn")?.click();
+      }
     });
+
+    // Clicking any glowing node during Live Sim pauses and opens its product drawer
+    document.getElementById("gs")?.addEventListener("click", (e) => {
+      if (!state.active) return;
+      const nd = e.target?.closest?.("g.nd");
+      if (!nd) return;
+      const isParticipating = nd.classList.contains("sim-lit") || nd.classList.contains("sim-shield")
+        || nd.classList.contains("sim-threat") || nd.classList.contains("sim-pqc-dec")
+        || nd.classList.contains("sim-pqc-2027") || nd.classList.contains("sim-pqc-assess");
+      const id = nd.__data__?.id;
+      if (!isParticipating || !id) return;
+      e.stopPropagation();
+      if (!state.paused) {
+        state.elapsedBeforePause += performance.now() - state.startTime;
+        state.paused = true;
+        const pauseBtn = document.getElementById("sim-pause-btn");
+        if (pauseBtn) pauseBtn.textContent = "▶ Play";
+      }
+      window.__cpnInspectFamilyInSim?.(id);
+    }, true);
 
     // Inject crisp trigger button into #tools bar
     const tools = document.getElementById("tools");
@@ -1185,7 +1273,36 @@
     setTimeout(refreshDomainHalos, 1200);
   }
 
-  window.__cpnSimulator = { open, openForSolution, close, refreshDomainHalos, refreshHud: renderHud, isActive: () => state.active, getState: () => ({ scenario: state.scenarioId, mode: state.mode }) };
+  function findScenarioForFamily(familyId) {
+    if (!familyId) return null;
+    for (const sc of SCENARIOS) {
+      if (sc.with?.steps?.some(st => st.from === familyId || st.to === familyId)) {
+        return { kind: "flagship", id: sc.id, short: sc.short, title: sc.title };
+      }
+    }
+    for (const [sid, sc] of Object.entries(SOLUTION_SCENARIOS)) {
+      if (sc.with?.steps?.some(st => st.from === familyId || st.to === familyId)) {
+        return { kind: "solution", id: "sol:" + sid, scenario: { id: "sol:" + sid, isCustom: true, ...sc }, short: sc.short, title: sc.title };
+      }
+    }
+    return null;
+  }
+
+  function openForFamily(familyId) {
+    const match = findScenarioForFamily(familyId);
+    if (!match) {
+      open({ scenario: "ransomware", mode: "with" });
+      return false;
+    }
+    if (match.kind === "flagship") {
+      open({ scenario: match.id, mode: "with" });
+    } else {
+      open({ customScenario: match.scenario, mode: "with" });
+    }
+    return true;
+  }
+
+  window.__cpnSimulator = { open, openForSolution, openForFamily, findScenarioForFamily, jumpToStep, close, refreshDomainHalos, refreshHud: renderHud, isActive: () => state.active, getState: () => ({ scenario: state.scenarioId, mode: state.mode }) };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountHud);

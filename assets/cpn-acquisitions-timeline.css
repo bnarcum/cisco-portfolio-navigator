@@ -23,13 +23,20 @@
   border: 1px solid rgba(140, 210, 255, 0.22);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
 }
+#acq-wrap.show::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #3070e5 0%, #1abbe9 38%, #fd017f 72%, #fca601 100%);
+  z-index: 20;
+  pointer-events: none;
+}
 [data-theme="light"] #acq-wrap.show {
   border-color: rgba(7, 24, 45, 0.16);
   box-shadow: 0 20px 54px rgba(7, 24, 45, 0.18);
-}
-
-body.planner-open #acq-wrap {
-  right: 490px;
 }
 
 body:has(#acq-wrap.show) #v2-footer,
@@ -252,22 +259,25 @@ body.acq-open #first-path {
 
 #acq-current-period {
   display: inline-block;
-  padding: 2px 7px;
+  padding: 2px 10px;
   border: 1px solid rgba(2, 200, 255, 0.28);
   border-radius: 999px;
   color: var(--accent);
-  background: rgba(2, 200, 255, 0.07);
-  font-size: 10px;
-  font-weight: 700;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: 0.03em;
+  background: rgba(2, 200, 255, 0.08);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
 }
 
 #acq-spend-ticker {
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--muted);
-  font-weight: 600;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.005em;
 }
 
 .acq-head-controls {
@@ -454,16 +464,19 @@ body.acq-open #first-path {
 
 #acq-focus-inner {
   display: grid;
-  grid-template-columns: 84px 1fr auto;
-  gap: 16px;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
   align-items: start;
   animation: acqDecodeIn 0.25s ease both;
 }
 
 #acq-focus-visual {
   position: relative;
-  width: 72px;
-  height: 72px;
+  width: fit-content;
+  height: fit-content;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #acq-focus-visual::before,
@@ -492,13 +505,14 @@ body.acq-open #first-path {
 }
 
 #acq-focus-logo {
-  width: 72px;
-  height: 72px;
-  border-radius: 4px;
+  width: 110px;
+  height: 60px;
+  border-radius: 10px;
   object-fit: contain;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  padding: 8px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  padding: 8px 12px;
 }
 
 #acq-focus-logo[hidden],
@@ -519,20 +533,27 @@ body.acq-open #first-path {
 }
 
 #acq-focus-wordmark {
-  width: 72px;
-  min-height: 72px;
-  border-radius: 4px;
-  border: 1px solid color-mix(in srgb, var(--acq-era-color, #02c8ff) 45%, var(--border));
-  background: color-mix(in srgb, var(--acq-era-color, #02c8ff) 12%, var(--surface2));
-  color: var(--text);
-  font-size: 10px;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--acq-pillar-color, var(--acq-era-color, #02c8ff)) 48%, rgba(255, 255, 255, 0.14));
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--acq-pillar-color, var(--acq-era-color, #02c8ff)) 26%, rgba(14, 24, 42, 0.96)), rgba(7, 14, 28, 0.96));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #f4f8ff;
+  font-size: 20px;
   font-weight: 800;
-  line-height: 1.2;
-  padding: 8px 6px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 0;
   display: grid;
   place-items: center;
   text-align: center;
-  white-space: pre-line;
+}
+[data-theme="light"] #acq-focus-wordmark {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--acq-pillar-color, var(--acq-era-color, #02c8ff)) 16%, #ffffff), #f1f6fc);
+  color: #07182d;
+  box-shadow: 0 4px 12px rgba(7, 24, 45, 0.1);
 }
 
 #acq-focus-headline {
@@ -640,7 +661,8 @@ body.acq-open #first-path {
   font-size: 11px;
   color: var(--muted);
   margin-bottom: 5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
 }
 
@@ -776,7 +798,8 @@ body.acq-open #first-path {
   transform: translateX(-50%);
   font-size: 10px;
   font-weight: 700;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   pointer-events: none;
   opacity: 0.58;
@@ -906,7 +929,8 @@ body.acq-open #first-path {
   font-weight: 700;
   line-height: 1;
   color: rgba(235, 246, 255, 0.92);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
 
@@ -1032,20 +1056,76 @@ body.acq-open #first-path {
   position: absolute;
   top: var(--lm-top, calc(50% + 28px));
   transform: translate3d(calc(var(--tx, 0) - 50%), 0, 0);
-  max-width: 148px;
-  padding: 4px 8px 4px 14px;
+  max-width: 184px;
+  padding: 4px 9px 4px 14px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--acq-era-color, #02c8ff) 52%, transparent);
-  background: rgba(7, 20, 38, 0.9);
+  background: rgba(7, 20, 38, 0.92);
   color: var(--text);
-  font-size: 9.5px;
-  font-weight: 700;
+  font-size: 10.5px;
+  font-weight: 600;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.acq-landmark.has-logo {
+  padding: 3px 9px 3px 4px;
+}
+.acq-landmark.has-logo::before,
+.acq-landmark.has-mono::before {
+  display: none;
+}
+.acq-landmark.has-mono {
+  padding: 3px 9px 3px 4px;
+}
+
+.acq-lm-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 34px;
+  max-width: 82px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  flex-shrink: 0;
+}
+.acq-lm-logo img {
+  display: block;
+  height: 13px;
+  width: auto;
+  max-width: 68px;
+  object-fit: contain;
+}
+[data-theme="light"] .acq-lm-logo {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(7, 24, 45, 0.1);
+}
+
+.acq-lm-mono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #f4f8ff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--acq-era-color, #02c8ff) 48%, #0e1d36), #091324);
+  border: 1px solid color-mix(in srgb, var(--acq-era-color, #02c8ff) 65%, rgba(255, 255, 255, 0.2));
+  flex-shrink: 0;
+}
+[data-theme="light"] .acq-lm-mono {
+  color: #07182d;
+  background: color-mix(in srgb, var(--acq-era-color, #02c8ff) 16%, #ffffff);
 }
 
 /* Dot indicator */
@@ -1084,7 +1164,8 @@ body.acq-open #first-path {
 
 .acq-landmark-val {
   color: #ffb84d;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 8.5px;
   font-weight: 700;
 }
@@ -1300,13 +1381,16 @@ body.acq-open #first-path {
   justify-content: space-between;
   gap: 5px;
   margin-top: 4px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 9px;
   letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .acq-card-date {
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .acq-card-value {
@@ -1390,7 +1474,8 @@ body.acq-open #first-path {
   margin-bottom: 10px;
   color: var(--text);
   font-size: 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
 }
 
 .acq-year-expansion-close {
@@ -1504,7 +1589,8 @@ body.acq-open #first-path {
   margin-top: 6px;
   font-size: 10px;
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
 }
 
 .acq-pillar-rail {
@@ -1560,10 +1646,13 @@ body.acq-open #first-path {
 
 .acq-pillar-card-top {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9.5px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  line-height: 1.2;
 }
 
 .acq-pillar-card-year {
@@ -1663,7 +1752,8 @@ body.acq-open #first-path {
   margin-left: auto;
   font-size: 11px;
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
 }
 
 .acq-deals-list {
@@ -1674,7 +1764,7 @@ body.acq-open #first-path {
 
 .acq-deal-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
   gap: 14px;
   align-items: center;
   padding: 10px 14px;
@@ -1683,6 +1773,126 @@ body.acq-open #first-path {
   background: rgba(10, 22, 42, 0.78);
   cursor: pointer;
   transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+/* ── Company Brand Medallions & Monogram Crests (Cards, Pillars, Deals) ── */
+.acq-card-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  height: 18px;
+  max-width: 100%;
+  padding: 2px 6px;
+  margin-bottom: 3px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.acq-card-brand img {
+  display: block;
+  height: 12px;
+  width: auto;
+  max-width: 72px;
+  object-fit: contain;
+}
+[data-theme="light"] .acq-card-brand {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(7, 24, 45, 0.1);
+}
+
+.acq-pillar-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.acq-pillar-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-width: 26px;
+  max-width: 96px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  flex-shrink: 0;
+}
+.acq-pillar-brand img {
+  display: block;
+  height: 17px;
+  width: auto;
+  max-width: 82px;
+  object-fit: contain;
+}
+[data-theme="light"] .acq-pillar-brand {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(7, 24, 45, 0.1);
+}
+
+.acq-pillar-mono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #f4f8ff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--acq-pillar-color, #02c8ff) 32%, #0e1d36), #081224);
+  border: 1px solid color-mix(in srgb, var(--acq-pillar-color, #02c8ff) 52%, rgba(255, 255, 255, 0.14));
+  flex-shrink: 0;
+}
+[data-theme="light"] .acq-pillar-mono {
+  color: #07182d;
+  background: color-mix(in srgb, var(--acq-pillar-color, #02c8ff) 14%, #ffffff);
+}
+
+.acq-deal-logo {
+  width: 64px;
+  height: 38px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.acq-deal-logo.is-logo {
+  background: rgba(255, 255, 255, 0.96);
+  padding: 5px 7px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+}
+.acq-deal-logo.is-logo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+[data-theme="light"] .acq-deal-logo.is-logo {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(7, 24, 45, 0.12);
+}
+.acq-deal-logo.is-mono {
+  width: 42px;
+  height: 38px;
+  margin: 0 auto;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #f4f8ff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--acq-pillar-color, #02c8ff) 30%, #0e1d36), #081224);
+  border: 1px solid color-mix(in srgb, var(--acq-pillar-color, #02c8ff) 50%, rgba(255, 255, 255, 0.14));
+}
+[data-theme="light"] .acq-deal-logo.is-mono {
+  color: #07182d;
+  background: color-mix(in srgb, var(--acq-pillar-color, #02c8ff) 14%, #ffffff);
 }
 
 [data-theme="light"] .acq-deal-row {
@@ -1762,7 +1972,8 @@ body.acq-open #first-path {
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
 }
 
 .acq-deal-val {
@@ -1868,7 +2079,8 @@ body.acq-open #first-path {
   font-size: 9px;
   color: var(--subtle);
   margin-top: 3px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
 }
 
 .acq-zoom {
@@ -1904,7 +2116,8 @@ body.acq-open #first-path {
   border-right: 1px solid var(--border);
   min-width: 46px;
   text-align: center;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
 }
 
 #acq-particles {
@@ -2014,7 +2227,8 @@ body.acq-open #first-path {
   position: absolute;
   top: calc(100% + 18px);
   white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans, "CiscoSansTT", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;

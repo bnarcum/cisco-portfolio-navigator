@@ -22,14 +22,20 @@
       { c: "cmd", tag: "Live Sim", title: "Simulate: 256-GPU AI Training Burst", sub: "UCS AI Pods + Silicon One 800G + Hypershield / AI Defense", act: () => window.__cpnSimulator?.open?.({ scenario: "ai-burst", mode: "with" }) },
       { c: "cmd", tag: "Live Sim", title: "Simulate: Post-Quantum Readiness Scan", sub: "Live Cisco public CNSA 2.0 / Dec 2026 & 2027 PQC roadmap sweep", act: () => window.__cpnSimulator?.open?.({ scenario: "pqc", mode: "with" }) },
       { c: "cmd", tag: "Cinema", title: "33-Year Cisco Time Machine (1993 → 2026)", sub: "Watch Cisco's portfolio bloom chronologically across 33 years", act: () => window.__cpnTimeMachine?.open?.() },
-      { c: "cmd", tag: "Command", title: "Open Guided Plan Live Studio", sub: "Build a live One Cisco architecture & pillar coverage blueprint", act: () => window.openGuidedWizard?.() },
       { c: "cmd", tag: "Command", title: "Open Solutions Workspace", sub: "31 business outcomes → layered multi-family architectures", act: () => window.__cpnSolutionsUI?.openOverlay?.() },
       { c: "cmd", tag: "Command", title: "Open Design Studio", sub: "2D topology, 3D room planner, Walk 2.0 & CCW BOM prep", act: () => document.getElementById("design-studio-btn")?.click() },
+      { c: "cmd", tag: "Command", title: "Open Post-Quantum Cryptography Studio", sub: "Interactive animated guide & Cisco CNSA 2.0 readiness", act: () => document.getElementById("pqc-btn")?.click() },
+      { c: "cmd", tag: "Command", title: "Open Compare Side-by-Side", sub: "Compare up to 4 Cisco families or products with diff highlighting", act: () => window.__cpnV2?.phases?.openComparePanel?.() },
+      { c: "cmd", tag: "Command", title: "Open IT & Cisco Glossary", sub: "Plain-English definitions for networking, security & Cisco acronyms", act: () => window.__cpnLearn?.openGlossary?.("") },
       { c: "cmd", tag: "Command", title: "Open dCloud Hands-On Labs", sub: "Browse & launch Instant and Scheduled Cisco dCloud labs", act: () => window.openDcloudBrowser?.() },
       { c: "cmd", tag: "Command", title: "Open Acquisitions Timeline", sub: "258 Cisco acquisitions from 1993 to 2026 (M)", act: () => window.CPN_AcquisitionTimeline?.open?.() },
       { c: "cmd", tag: "Command", title: "Open Product Refresh Timeline", sub: "Current, EOS & EOL lifecycle roadmap (T)", act: () => window.CPN_RefreshTimeline?.open?.() },
+      { c: "cmd", tag: "Command", title: "Focus Pillar: AI-Ready Data Centers", sub: "Dive into Nexus, ACI, UCS, Silicon One & Intersight", act: () => { document.querySelector('#vm-seg [data-vm="families"]')?.click(); setTimeout(() => document.querySelector('.pp[data-p="ai-dc"]')?.click(), 60); } },
+      { c: "cmd", tag: "Command", title: "Focus Pillar: Future-Proofed Workplaces", sub: "Dive into Catalyst, Meraki, Webex & Secure Access", act: () => { document.querySelector('#vm-seg [data-vm="families"]')?.click(); setTimeout(() => document.querySelector('.pp[data-p="workplaces"]')?.click(), 60); } },
+      { c: "cmd", tag: "Command", title: "Focus Pillar: Digital Resilience", sub: "Dive into Splunk, ThousandEyes, Hypershield, AI Defense & Duo", act: () => { document.querySelector('#vm-seg [data-vm="families"]')?.click(); setTimeout(() => document.querySelector('.pp[data-p="resilience"]')?.click(), 60); } },
+      { c: "cmd", tag: "Command", title: "Ask AI Architecture Assistant", sub: "Generate architecture drafts & executive talk tracks (A)", act: () => document.getElementById("ai-btn")?.click() },
       { c: "cmd", tag: "Command", title: "Toggle Light / Dark Presentation Theme", sub: "Switch between Cisco Obsidian Dark and Presentation Light", act: () => document.getElementById("theme-toggle")?.click() },
-      { c: "cmd", tag: "Command", title: "Toggle Present Mode", sub: "Streamline toolbar for customer presentations", act: () => document.getElementById("present-btn")?.click() }
+      { c: "cmd", tag: "Command", title: "Copy Direct Shareable Link", sub: "Copy URL for the current view & selection", act: () => document.getElementById("cpn-share-link-btn")?.click() }
     );
 
     // 2. Solutions / Business Outcomes
@@ -263,6 +269,42 @@
       }
     });
   }
+
+  function setAltLabels(on) {
+    const active = Boolean(on);
+    if (document.body.classList.contains("alt-labels-active") === active) return;
+    if (active) {
+      const vm = window.getViewMode?.();
+      if (vm !== "families" && vm !== "all-products") return;
+      if (document.body.classList.contains("solutions-open") || document.body.classList.contains("guided-open") || document.body.classList.contains("design-studio-open") || document.body.classList.contains("pqc-open")) return;
+      document.querySelectorAll("#gs .nd").forEach(g => {
+        const d = g.__data__;
+        if (!d || !d.name) return;
+        const t = g.querySelector("text.nl") || g.querySelector("text");
+        if (!t) return;
+        if (t.dataset.origText == null) t.dataset.origText = t.textContent || "";
+        t.textContent = d.name;
+      });
+      document.body.classList.add("alt-labels-active");
+    } else {
+      document.querySelectorAll("#gs .nd text[data-orig-text]").forEach(t => {
+        t.textContent = t.dataset.origText;
+        delete t.dataset.origText;
+      });
+      document.body.classList.remove("alt-labels-active");
+    }
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Alt" && !e.repeat) {
+      const tag = (document.activeElement?.tagName || "").toLowerCase();
+      if (tag !== "input" && tag !== "textarea" && tag !== "select") setAltLabels(true);
+    }
+  });
+  document.addEventListener("keyup", e => {
+    if (e.key === "Alt") setAltLabels(false);
+  });
+  window.addEventListener("blur", () => setAltLabels(false));
 
   window.__cpnCmdK = { open, close };
 

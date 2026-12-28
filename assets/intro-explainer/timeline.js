@@ -3,8 +3,8 @@ window.__PRELOADED_TIMELINE = {
   "voice": "en-US-AndrewMultilingualNeural",
   "rate": "+2%",
   "fps": 30,
-  "total_duration": 86.316,
-  "total_frames": 2590,
+  "total_duration": 99.691,
+  "total_frames": 2991,
   "audio_file": "master_audio.m4a",
   "scenes": [
     {
@@ -13,22 +13,22 @@ window.__PRELOADED_TIMELINE = {
       "title": "The Portfolio, Alive",
       "chapter": "THE PORTFOLIO, ALIVE",
       "start": 0.0,
-      "end": 15.782,
-      "duration": 15.782,
+      "end": 15.203,
+      "duration": 15.203,
       "vo_start": 0.65,
-      "vo_end": 15.232,
-      "vo_duration": 14.582,
-      "narration": "Cisco spans 58 product families and over 370 products across networking, security, observability, collaboration, and AI. What if you could see\u2014and explore\u2014how every piece actually connects?",
+      "vo_end": 14.703,
+      "vo_duration": 14.053,
+      "narration": "Cisco spans 58 product families and over 370 products across networking, security, observability, collaboration, and AI. What if you could see and explore how every piece actually connects?",
       "cues": [
         {
           "start": 0.65,
-          "end": 9.958,
+          "end": 9.62,
           "text": "Cisco spans 58 product families and over 370 products across networking, security, observability, collaboration, and AI."
         },
         {
-          "start": 9.958,
-          "end": 15.232,
-          "text": "What if you could see\u2014and explore\u2014how every piece actually connects?"
+          "start": 9.62,
+          "end": 14.703,
+          "text": "What if you could see and explore how every piece actually connects?"
         }
       ]
     },
@@ -37,53 +37,58 @@ window.__PRELOADED_TIMELINE = {
       "id": "02_pillars",
       "title": "One Cisco, Three Pillars",
       "chapter": "ONE CISCO",
-      "start": 15.782,
-      "end": 33.227,
-      "duration": 17.445,
-      "vo_start": 16.202,
-      "vo_end": 32.677,
-      "vo_duration": 16.475,
-      "narration": "Welcome to Cisco Portfolio Navigator. Start from One Cisco: three strategic outcome pillars anchored by secure global connectivity. Zoom into any family to uncover live integrations, Cloud Control operations, and post-quantum readiness.",
+      "start": 15.203,
+      "end": 32.749,
+      "duration": 17.546,
+      "vo_start": 15.603,
+      "vo_end": 32.249,
+      "vo_duration": 16.646,
+      "narration": "Welcome to Cisco Portfolio Navigator. Start from One Cisco: three strategic outcome pillars anchored by secure global connectivity. Drill into any family to inspect live integrations, Cloud Control operations, and post-quantum readiness.",
       "cues": [
         {
-          "start": 16.202,
-          "end": 18.807,
+          "start": 15.603,
+          "end": 18.224,
           "text": "Welcome to Cisco Portfolio Navigator."
         },
         {
-          "start": 18.807,
-          "end": 25.355,
+          "start": 18.224,
+          "end": 24.811,
           "text": "Start from One Cisco: three strategic outcome pillars anchored by secure global connectivity."
         },
         {
-          "start": 25.355,
-          "end": 32.677,
-          "text": "Zoom into any family to uncover live integrations, Cloud Control operations, and post-quantum readiness."
+          "start": 24.811,
+          "end": 32.249,
+          "text": "Drill into any family to inspect live integrations, Cloud Control operations, and post-quantum readiness."
         }
       ]
     },
     {
       "index": 2,
       "id": "03_solutions",
-      "title": "Outcomes, Not SKUs",
+      "title": "31 Outcomes. Live 3D Blueprints.",
       "chapter": "SOLUTIONS",
-      "start": 33.227,
-      "end": 46.588,
-      "duration": 13.361,
-      "vo_start": 33.647,
-      "vo_end": 46.038,
-      "vo_duration": 12.391,
-      "narration": "Don't start with SKUs\u2014start with the customer's challenge. Flip to Solutions to illuminate the exact architecture behind 31 real-world business outcomes, complete with narrated executive briefs.",
+      "start": 32.749,
+      "end": 48.247,
+      "duration": 15.498,
+      "vo_start": 33.149,
+      "vo_end": 47.747,
+      "vo_duration": 14.598,
+      "narration": "Don't start with SKUs. Start with the customer's challenge. Open Solutions to explore 31 real-world business outcomes, complete with interactive 3D blueprints, live failover telemetry, and narrated executive briefs.",
       "cues": [
         {
-          "start": 33.647,
-          "end": 37.371,
-          "text": "Don't start with SKUs\u2014start with the customer's challenge."
+          "start": 33.149,
+          "end": 34.657,
+          "text": "Don't start with SKUs."
         },
         {
-          "start": 37.371,
-          "end": 46.038,
-          "text": "Flip to Solutions to illuminate the exact architecture behind 31 real-world business outcomes, complete with narrated executive briefs."
+          "start": 34.657,
+          "end": 37.124,
+          "text": "Start with the customer's challenge."
+        },
+        {
+          "start": 37.124,
+          "end": 47.747,
+          "text": "Open Solutions to explore 31 real-world business outcomes, complete with interactive 3D blueprints, live failover telemetry, and narrated executive briefs."
         }
       ]
     },
@@ -92,48 +97,58 @@ window.__PRELOADED_TIMELINE = {
       "id": "04_studio",
       "title": "Design in 2D. Walk It in 3D.",
       "chapter": "DESIGN STUDIO",
-      "start": 46.588,
-      "end": 60.501,
-      "duration": 13.913,
-      "vo_start": 47.008,
-      "vo_end": 59.951,
-      "vo_duration": 12.943,
-      "narration": "Ready to move from story to blueprint? Open Design Studio to map validated topologies, configure real rooms, step inside the interactive 3D Walk, and export a CCW-ready bill of materials.",
+      "start": 48.247,
+      "end": 68.503,
+      "duration": 20.256,
+      "vo_start": 48.647,
+      "vo_end": 68.003,
+      "vo_duration": 19.356,
+      "narration": "Ready to turn an outcome into a blueprint? Open Design Studio to map validated topologies, configure real rooms, and test live failover in 3D. Then step inside six interactive Walk styles, from Voxel Lab to LEGO and Synthwave, and export a bill of materials ready for CCW.",
       "cues": [
         {
-          "start": 47.008,
-          "end": 49.652,
-          "text": "Ready to move from story to blueprint?"
+          "start": 48.647,
+          "end": 51.658,
+          "text": "Ready to turn an outcome into a blueprint?"
         },
         {
-          "start": 49.652,
-          "end": 59.951,
-          "text": "Open Design Studio to map validated topologies, configure real rooms, step inside the interactive 3D Walk, and export a CCW-ready bill of materials."
+          "start": 51.658,
+          "end": 58.755,
+          "text": "Open Design Studio to map validated topologies, configure real rooms, and test live failover in 3D."
+        },
+        {
+          "start": 58.755,
+          "end": 68.003,
+          "text": "Then step inside six interactive Walk styles, from Voxel Lab to LEGO and Synthwave, and export a bill of materials ready for CCW."
         }
       ]
     },
     {
       "index": 4,
       "id": "05_explore_deeper",
-      "title": "Simulate, Time-Travel, and Prove It",
+      "title": "Simulate, Track, and Prove It",
       "chapter": "SIMULATE & TRACK",
-      "start": 60.501,
-      "end": 78.549,
-      "duration": 18.048,
-      "vo_start": 60.921,
-      "vo_end": 77.999,
-      "vo_duration": 17.078,
-      "narration": "Go even deeper. Stress-test ransomware and AI bursts in the Live Scenario Simulator, watch 258 acquisitions bloom across the 33-Year Time Machine, track refresh lifecycles, and build AI-assisted account plans with dCloud labs.",
+      "start": 68.503,
+      "end": 92.034,
+      "duration": 23.531,
+      "vo_start": 68.903,
+      "vo_end": 91.534,
+      "vo_duration": 22.631,
+      "narration": "Go even deeper. Stress-test live threats and AI bursts in the Scenario Simulator, or watch 258 acquisitions unfold across the 33-year Time Machine. Filter end-of-sale and end-of-life upgrade paths on the Refresh Timeline, and jump into post-quantum readiness, Ask AI, dCloud labs, and the glossary anytime.",
       "cues": [
         {
-          "start": 60.921,
-          "end": 62.06,
+          "start": 68.903,
+          "end": 70.02,
           "text": "Go even deeper."
         },
         {
-          "start": 62.06,
-          "end": 77.999,
-          "text": "Stress-test ransomware and AI bursts in the Live Scenario Simulator, watch 258 acquisitions bloom across the 33-Year Time Machine, track refresh lifecycles, and build AI-assisted account plans with dCloud labs."
+          "start": 70.02,
+          "end": 79.772,
+          "text": "Stress-test live threats and AI bursts in the Scenario Simulator, or watch 258 acquisitions unfold across the 33-year Time Machine."
+        },
+        {
+          "start": 79.772,
+          "end": 91.534,
+          "text": "Filter end-of-sale and end-of-life upgrade paths on the Refresh Timeline, and jump into post-quantum readiness, Ask AI, dCloud labs, and the glossary anytime."
         }
       ]
     },
@@ -142,18 +157,23 @@ window.__PRELOADED_TIMELINE = {
       "id": "06_cta",
       "title": "Your Turn to Explore",
       "chapter": "START NAVIGATING",
-      "start": 78.549,
-      "end": 86.316,
-      "duration": 7.767,
-      "vo_start": 78.999,
-      "vo_end": 84.666,
-      "vo_duration": 5.667,
-      "narration": "The entire Cisco portfolio\u2014interactive, connected, and ready to explore.",
+      "start": 92.034,
+      "end": 99.691,
+      "duration": 7.657,
+      "vo_start": 92.484,
+      "vo_end": 98.091,
+      "vo_duration": 5.607,
+      "narration": "The entire Cisco portfolio. Interactive, connected, and ready to explore.",
       "cues": [
         {
-          "start": 78.999,
-          "end": 84.666,
-          "text": "The entire Cisco portfolio\u2014interactive, connected, and ready to explore."
+          "start": 92.484,
+          "end": 94.587,
+          "text": "The entire Cisco portfolio."
+        },
+        {
+          "start": 94.587,
+          "end": 98.091,
+          "text": "Interactive, connected, and ready to explore."
         }
       ]
     }

@@ -308,10 +308,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/telebit.webp",
       "wikiTitle": "Telebit",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/telebit.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/telebit-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Telebit_logo.svg"
       }
     },
     {
@@ -1020,10 +1020,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/cerent.webp",
       "wikiTitle": "Cerent",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/cerent.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/cerent-brand.png",
+        "source": "wikipedia",
+        "sourceUrl": "https://en.wikipedia.org/wiki/File:Cerent_Logo.png"
       }
     },
     {
@@ -1043,10 +1043,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/ibm-networking-hardware-division.webp",
       "wikiTitle": "IBM Networking Hardware Division",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/ibm-networking-hardware-division.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/ibm-networking-hardware-division-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:IBM_logo.svg"
       }
     },
     {
@@ -1235,10 +1235,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/pirelli-optical-systems.webp",
       "wikiTitle": "Pirelli Optical Systems",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/pirelli-optical-systems.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/pirelli-optical-systems-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pirelli_-_logo_full_(Italy,_1997).svg"
       }
     },
     {
@@ -2026,10 +2026,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/linksys.webp",
       "wikiTitle": "Linksys",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/linksys.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/linksys-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Linksys_Logo_2016.svg"
       }
     },
     {
@@ -2170,10 +2170,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/parc.webp",
       "wikiTitle": "Parc Technologies",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/parc.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/parc-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Xerox_PARC_logo.svg"
       }
     },
     {
@@ -2366,10 +2366,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/airespace.webp",
       "wikiTitle": "Airespace",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/airespace.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/airespace-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airespace_wordmark.svg"
       }
     },
     {
@@ -2604,10 +2604,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/scientific-atlanta.webp",
       "wikiTitle": "Scientific Atlanta",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/scientific-atlanta.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/scientific-atlanta-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scientific_Atlanta_logo.svg"
       }
     },
     {
@@ -3015,10 +3015,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/webex.webp",
       "wikiTitle": "WebEx",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/webex.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/webex-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cisco_Webex_logo_-_Brandlogos.net.svg"
       }
     },
     {
@@ -3131,10 +3131,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/navini-networks.webp",
       "wikiTitle": "Navini Networks",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/navini-networks.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/navini-networks-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo_of_Navini_Networks.svg"
       }
     },
     {
@@ -3274,10 +3274,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/jabber.webp",
       "wikiTitle": "Jabber, Inc.",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/jabber.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/jabber-brand.png",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jabber_logo.png"
       }
     },
     {
@@ -3322,10 +3322,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/pure-digital.webp",
       "wikiTitle": "Pure Digital Technologies",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/pure-digital.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/pure-digital-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flip_Video_Logo.svg"
       }
     },
     {
@@ -3372,10 +3372,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/tandberg.webp",
       "wikiTitle": "Tandberg",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/tandberg.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/tandberg-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tandberg_logo.svg"
       }
     },
     {
@@ -3398,10 +3398,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/starent-networks.webp",
       "wikiTitle": "Starent Networks",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/starent-networks.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/starent-networks-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Starent_Networks_logo.svg"
       }
     },
     {
@@ -3928,10 +3928,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/meraki.webp",
       "wikiTitle": "Meraki",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/meraki.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/meraki-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meraki_Logo_2016.svg"
       }
     },
     {
@@ -4151,10 +4151,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/sourcefire.webp",
       "wikiTitle": "Sourcefire",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/sourcefire.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/sourcefire-brand.png",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sourcefire_black_logo.png"
       }
     },
     {
@@ -4690,10 +4690,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/jasper.webp",
       "wikiTitle": "Jasper Technologies",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/jasper.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/jasper-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jasper_Technologies_logo.svg"
       }
     },
     {
@@ -4860,10 +4860,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/appdynamics.webp",
       "wikiTitle": "AppDynamics",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/appdynamics.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/appdynamics-brand.png",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:App_Dynamics_logo.png"
       }
     },
     {
@@ -5037,10 +5037,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/broadsoft.webp",
       "wikiTitle": "BroadSoft",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/broadsoft.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/broadsoft-brand.png",
+        "source": "wikipedia",
+        "sourceUrl": "https://en.wikipedia.org/wiki/File:BroadSoft_logo.png"
       }
     },
     {
@@ -5159,10 +5159,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/duo-security.webp",
       "wikiTitle": "Duo Security",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/duo-security.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/duo-security-brand.png",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Duo_Security_Logo_Navy.png"
       }
     },
     {
@@ -5410,10 +5410,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/thousandeyes.webp",
       "wikiTitle": "ThousandEyes",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/thousandeyes.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/thousandeyes-brand.png",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:ThousandEyes-Logo.png"
       }
     },
     {
@@ -5566,10 +5566,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/slido.webp",
       "wikiTitle": "Slido",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/slido.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/slido-brand.png",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Slido-logo.png"
       }
     },
     {
@@ -6050,10 +6050,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/splunk.webp",
       "wikiTitle": "Splunk",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/splunk.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/splunk-brand.svg",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Splunk_logo.png"
       }
     },
     {
@@ -6076,10 +6076,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/isovalent.webp",
       "wikiTitle": "Isovalent",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/isovalent.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/isovalent-brand.svg",
+        "source": "simple-icons",
+        "sourceUrl": "https://simpleicons.org/?q=cilium"
       }
     },
     {
@@ -6128,10 +6128,10 @@ window.CPN_ACQUISITIONS = {
       "logo": "assets/acq-logos/robust-intelligence.webp",
       "wikiTitle": "Robust Intelligence",
       "visualIdentity": {
-        "kind": "name-tile",
-        "path": "assets/acq-logos/robust-intelligence.svg",
-        "source": "generated",
-        "sourceUrl": null
+        "kind": "verified-logo",
+        "path": "assets/acq-logos/robust-intelligence-brand.png",
+        "source": "wikimedia-commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Robust_Intelligence_logo_(Stacked).png"
       }
     },
     {

@@ -253,6 +253,26 @@
     }
   }
 
+  function hasVerifiedLogo(acq) {
+    return acq?.visualIdentity?.kind === "verified-logo" && Boolean(acq.visualIdentity.path);
+  }
+
+  function companyMonogram(name) {
+    const clean = String(name || "")
+      .replace(/\([^)]*\)/g, "")
+      .replace(/,?\s+(?:Inc|Ltd|LLC|Corp|Corporation|Systems|Communications|Technologies|Networks|Software|Group|Solutions)\.?$/ig, "")
+      .trim();
+    const words = clean.split(/[\s./&-]+/).filter(Boolean);
+    if (words.length >= 2) {
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+    const w = words[0] || String(name || "?").trim();
+    // CamelCase split (e.g. StrataCom -> SC, WideField -> WF, AppDynamics -> AD)
+    const caps = w.match(/[A-Z]/g);
+    if (caps && caps.length >= 2) return (caps[0] + caps[1]).toUpperCase();
+    return w.slice(0, 2).toUpperCase();
+  }
+
   function setLogoImg(img, acq) {
     img.onerror = null;
     img.src = acq.visualIdentity.path;
@@ -446,8 +466,8 @@
   // spacing collision-safe without measuring the live DOM every frame.
   function estimateExploreCardHeight() {
     const tier = nameDisplayTier();
-    const nameH = tier === "full" ? 43 : tier === "3" ? 39 : tier === "2" ? 26 : 13;
-    return 13 + nameH + 4 + 13;
+    const nameH = tier === "full" ? 45 : tier === "3" ? 41 : tier === "2" ? 28 : 15;
+    return 14 + 22 + nameH + 5 + 14;
   }
 
   function prefersReducedMotion() {
@@ -728,7 +748,10 @@
       const valText = formatValue(acq.valueUsd);
       const shortName = acq.company.replace(/,?\s+(?:Inc|Ltd)\.?$/i, "").trim();
       const labelText = shortName.length > 18 ? `${shortName.slice(0, 16)}…` : shortName;
-      const estW = Math.min(148, Math.max(66, labelText.length * 6 + (valText ? valText.length * 5.8 + 12 : 0) + 26));
+      const isLogo = hasVerifiedLogo(acq);
+      const estW = isLogo
+        ? Math.min(168, Math.max(96, 78 + (valText ? valText.length * 6.5 + 16 : 0)))
+        : Math.min(176, Math.max(82, 26 + labelText.length * 6.4 + (valText ? valText.length * 6 + 12 : 0) + 18));
       const left = x - estW / 2;
       const right = x + estW / 2;
       const pad = 10;
@@ -742,14 +765,24 @@
       const yOffset = rowOffsets[rowIndex];
       const el = document.createElement("button");
       el.type = "button";
-      el.className = "acq-landmark" + (acq.featured ? " featured" : "");
+      el.className = "acq-landmark" +
+        (acq.featured ? " featured" : "") +
+        (isLogo ? " has-logo" : " has-mono");
       el.dataset.id = acq.id;
       el.style.setProperty("--tx", `${x}px`);
       el.style.setProperty("--lm-top", `${mid + yOffset}px`);
       el.style.setProperty("--lm-stem", `${yOffset - 2}px`);
       el.style.setProperty("--acq-era-color", eraColorFor(acq.era));
-      el.innerHTML = `<span class="acq-landmark-name">${escapeHtml(labelText)}</span>` +
-        (valText ? `<span class="acq-landmark-val">${escapeHtml(valText)}</span>` : "");
+      if (isLogo) {
+        el.innerHTML =
+          `<span class="acq-lm-logo"><img src="${escapeHtml(acq.visualIdentity.path)}" alt="" decoding="async"/></span>` +
+          (valText ? `<span class="acq-landmark-val">${escapeHtml(valText)}</span>` : `<span class="acq-landmark-name">${escapeHtml(labelText)}</span>`);
+      } else {
+        el.innerHTML =
+          `<span class="acq-lm-mono" aria-hidden="true">${escapeHtml(companyMonogram(acq.company))}</span>` +
+          `<span class="acq-landmark-name">${escapeHtml(labelText)}</span>` +
+          (valText ? `<span class="acq-landmark-val">${escapeHtml(valText)}</span>` : "");
+      }
       el.setAttribute("aria-label", `${acq.company}, ${formatAnnouncedDate(acq.announced)}${valText ? `, ${valText}` : ""}`);
       el.addEventListener("click", () => {
         stopTour();
@@ -805,7 +838,11 @@
     const spotlight = ACQ.searchHighlightIds;
     if (spotlight) card.classList.add(spotlight.has(a.id) ? "locked" : "spotlight-dim");
 
+    const brandHtml = hasVerifiedLogo(a)
+      ? `<span class="acq-card-brand"><img src="${escapeHtml(a.visualIdentity.path)}" alt="" decoding="async"/></span>`
+      : "";
     card.innerHTML = `
+      ${brandHtml}
       <span class="acq-card-name">${escapeHtml(a.company)}</span>
       <span class="acq-card-meta">
         <span class="acq-card-date">${escapeHtml(formatAnnouncedDate(a.announced))}</span>
@@ -1179,21 +1216,21 @@
     const logo = $("#acq-focus-logo");
     const wordmark = $("#acq-focus-wordmark");
     if (!logo || !wordmark) return;
-    const vi = a.visualIdentity || {};
-    const useLogo = vi.kind === "verified-logo" || (vi.kind === "name-tile" && vi.path);
+    const useLogo = hasVerifiedLogo(a);
     logo.hidden = !useLogo;
     wordmark.hidden = useLogo;
-    logo.classList.toggle("name-tile", vi.kind === "name-tile");
+    logo.classList.remove("name-tile");
     if (useLogo) {
       setLogoImg(logo, a);
       logo.alt = a.company;
       wordmark.textContent = "";
     } else {
+      const pillar = pillarMeta(classifyPillar(a));
       logo.removeAttribute("src");
       logo.alt = "";
-      logo.classList.remove("name-tile");
-      wordmark.textContent = splitWordmarkLines(a.company).join("\n");
+      wordmark.textContent = companyMonogram(a.company);
       wordmark.style.setProperty("--acq-era-color", eraColorFor(a.era));
+      wordmark.style.setProperty("--acq-pillar-color", pillar.color);
     }
   }
 
@@ -1821,10 +1858,16 @@
         card.dataset.id = a.id;
         card.style.setProperty("--acq-era-color", eraColorFor(a.era));
         const famChip = a.families?.[0] ? familyDisplayName(a.families[0]) : "";
+        const brandBadge = hasVerifiedLogo(a)
+          ? `<span class="acq-pillar-brand"><img src="${escapeHtml(a.visualIdentity.path)}" alt="" decoding="async"/></span>`
+          : `<span class="acq-pillar-mono" aria-hidden="true">${escapeHtml(companyMonogram(a.company))}</span>`;
         card.innerHTML = `
-          <span class="acq-pillar-card-top">
-            <span class="acq-pillar-card-year">${escapeHtml(a.announced.slice(0, 4))}</span>
-            ${a.valueUsd ? `<span class="acq-pillar-card-val">${formatValue(a.valueUsd)}</span>` : ""}
+          <span class="acq-pillar-card-head">
+            ${brandBadge}
+            <span class="acq-pillar-card-top">
+              <span class="acq-pillar-card-year">${escapeHtml(a.announced.slice(0, 4))}</span>
+              ${a.valueUsd ? `<span class="acq-pillar-card-val">${formatValue(a.valueUsd)}</span>` : ""}
+            </span>
           </span>
           <span class="acq-pillar-card-title">${escapeHtml(a.company)}</span>
           ${a.business ? `<span class="acq-pillar-card-biz">${escapeHtml(a.business)}</span>` : ""}
@@ -1937,6 +1980,16 @@
       row.style.setProperty("--acq-era-color", eraColorFor(a.era));
       row.style.setProperty("--acq-pillar-color", pillar.color);
 
+      const badge = document.createElement("div");
+      if (hasVerifiedLogo(a)) {
+        badge.className = "acq-deal-logo is-logo";
+        badge.innerHTML = `<img src="${escapeHtml(a.visualIdentity.path)}" alt="" decoding="async"/>`;
+      } else {
+        badge.className = "acq-deal-logo is-mono";
+        badge.setAttribute("aria-hidden", "true");
+        badge.textContent = companyMonogram(a.company);
+      }
+
       const main = document.createElement("div");
       main.className = "acq-deal-main";
       main.innerHTML = `
@@ -1975,6 +2028,7 @@
         <span class="acq-deal-date">${escapeHtml(formatAnnouncedDate(a.announced))}</span>
         <span class="acq-deal-era">${escapeHtml(eraLabelFor(a.era))}</span>`;
 
+      row.appendChild(badge);
       row.appendChild(main);
       row.appendChild(meta);
       row.addEventListener("click", () => focusAcquisition(a.id));

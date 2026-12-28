@@ -10,93 +10,98 @@ html:root:not([data-theme="light"]) {
   --iq-gradient: linear-gradient(90deg, #0a60ff 0%, #02c8ff 52%, #ff9000 100%);
   --iq-gradient-soft: linear-gradient(135deg, #02c8ff 0%, #0a60ff 100%);
 
-  --obs-rim: linear-gradient(90deg, transparent, rgba(2, 200, 255, 0.55), rgba(255, 255, 255, 0.3), rgba(2, 200, 255, 0.55), transparent);
-  --border: rgba(140, 210, 255, 0.14);
-  --border-strong: rgba(140, 210, 255, 0.24);
+  --obs-rim: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  /* True cisco.com OLED obsidian elevation stepping */
+  --elev-0: #000000;
+  --elev-1: #090b10;
+  --elev-2: #10131b;
+  --elev-3: #171c27;
+  --border-quiet: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
 
-  --bg: #050a14;
-  --surface: #0a162a;
-  --surface2: #0d1d36;
-  --surface3: #122645;
-  --text: #f5f9ff;
-  --muted: #9db2cc;
-  --subtle: #647c99;
-  --accent: #02c8ff;
-  --glass-bg: rgba(7, 17, 34, 0.86);
-  --glass-bg2: rgba(10, 22, 42, 0.82);
-  --glass-blur: 12px;
-  --glass-edge: rgba(2, 200, 255, 0.34);
-  --chrome-shadow: 0 12px 36px rgba(0, 0, 0, 0.52);
+  --bg: var(--elev-0);
+  --surface: var(--elev-1);
+  --surface2: var(--elev-2);
+  --surface3: var(--elev-3);
+  --text: #ffffff;
+  --muted: #b0b7c4;
+  --subtle: #768091;
+  --accent: #00bceb;
+  --glass-bg: rgba(7, 8, 12, 0.88);
+  --glass-bg2: rgba(11, 13, 19, 0.86);
+  --glass-blur: 18px;
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --chrome-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
 
-  /* Align Magnetic tokens so every shared .mg-* component speaks Cisco Obsidian */
-  --mg-page: #050a14;
-  --mg-surface-solid: rgba(10, 22, 42, 0.94);
-  --mg-surface: rgba(10, 22, 42, 0.86);
-  --mg-control: rgba(255, 255, 255, 0.045);
-  --mg-control-hover: rgba(2, 200, 255, 0.14);
+  /* Align Magnetic tokens so every shared .mg-* component speaks cisco.com Obsidian */
+  --mg-page: var(--elev-0);
+  --mg-surface-solid: rgba(10, 12, 18, 0.97);
+  --mg-surface: rgba(10, 12, 18, 0.9);
+  --mg-control: rgba(255, 255, 255, 0.04);
+  --mg-control-hover: rgba(255, 255, 255, 0.1);
   --mg-accent: #0a60ff;
-  --mg-accent-hover: #0298d1;
-  --mg-focus: #02c8ff;
-  --mg-accent-on-dark: #02c8ff;
-  --mg-link: #56dcff;
-  --mg-text: #f5f9ff;
-  --mg-text-2: #b4c6dc;
-  --mg-text-3: #7d95b2;
-  --mg-border: rgba(140, 210, 255, 0.15);
-  --mg-border-strong: rgba(140, 210, 255, 0.26);
+  --mg-accent-hover: #004ee0;
+  --mg-focus: #00bceb;
+  --mg-accent-on-dark: #00bceb;
+  --mg-link: #5cdbff;
+  --mg-text: #ffffff;
+  --mg-text-2: #b4bcc8;
+  --mg-text-3: #788293;
+  --mg-border: rgba(255, 255, 255, 0.11);
+  --mg-border-strong: rgba(255, 255, 255, 0.24);
 }
 
-/* ── Ambient Canvas Backdrop (Quiet Obsidian Depth) ──────────── */
+/* ── Ambient Canvas Backdrop (True #000000 Obsidian + Keynote Silk) ─── */
 html:root:not([data-theme="light"]) body #bg-ambient {
-  background: radial-gradient(ellipse 85% 65% at 50% 0%, #0b1c36 0%, #060e1d 48%, #050a14 100%);
+  background: radial-gradient(ellipse 90% 70% at 50% 100%, #090c14 0%, #020306 54%, #000000 100%);
 }
 html:root:not([data-theme="light"]) body .bg-glow {
-  opacity: 0.72;
+  opacity: 0.42;
   background:
-    radial-gradient(ellipse 52% 44% at 22% 28%, rgba(10, 96, 255, 0.24) 0%, transparent 68%),
-    radial-gradient(ellipse 46% 38% at 78% 30%, rgba(2, 200, 255, 0.16) 0%, transparent 68%);
+    radial-gradient(ellipse 46% 38% at 24% 30%, rgba(10, 96, 255, 0.16) 0%, transparent 68%),
+    radial-gradient(ellipse 42% 34% at 78% 28%, rgba(0, 188, 235, 0.1) 0%, transparent 68%);
 }
 html:root:not([data-theme="light"]) body .bg-glow-floor {
-  opacity: 0.65;
+  opacity: 0.48;
   background:
-    radial-gradient(ellipse 50% 40% at 76% 74%, rgba(2, 200, 255, 0.14) 0%, transparent 65%),
-    radial-gradient(ellipse 48% 36% at 50% 90%, rgba(255, 144, 0, 0.11) 0%, transparent 62%);
+    radial-gradient(ellipse 48% 34% at 54% 94%, rgba(255, 160, 62, 0.11) 0%, transparent 64%),
+    radial-gradient(ellipse 46% 36% at 78% 78%, rgba(10, 96, 255, 0.1) 0%, transparent 66%);
 }
 html:root:not([data-theme="light"]) body .bg-pillar-tint--ai {
-  background: radial-gradient(ellipse 55% 48% at 24% 36%, rgba(10, 96, 255, 0.28), transparent 68%);
+  background: radial-gradient(ellipse 52% 46% at 24% 36%, rgba(10, 96, 255, 0.22), transparent 68%);
 }
 html:root:not([data-theme="light"]) body .bg-pillar-tint--wp {
-  background: radial-gradient(ellipse 50% 45% at 76% 36%, rgba(45, 206, 92, 0.2), transparent 66%);
+  background: radial-gradient(ellipse 48% 42% at 76% 36%, rgba(34, 197, 94, 0.16), transparent 66%);
 }
 html:root:not([data-theme="light"]) body .bg-pillar-tint--res {
-  background: radial-gradient(ellipse 50% 42% at 50% 82%, rgba(255, 144, 0, 0.2), transparent 64%);
+  background: radial-gradient(ellipse 48% 40% at 50% 82%, rgba(255, 144, 0, 0.16), transparent 64%);
 }
 html:root:not([data-theme="light"]) body .bg-grid {
-  opacity: 0.36;
+  opacity: 0.12;
   background-image:
-    linear-gradient(rgba(2, 200, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(2, 200, 255, 0.06) 1px, transparent 1px),
-    radial-gradient(circle, rgba(2, 200, 255, 0.24) 1px, transparent 1px);
+    radial-gradient(circle, rgba(255, 255, 255, 0.18) 0.8px, transparent 0.8px);
+  background-size: 44px 44px;
 }
 html:root:not([data-theme="light"]) body #bg-mesh {
-  opacity: 0.45;
+  opacity: 0.92;
 }
 html:root:not([data-theme="light"]) body.pillar-focus .bg-grid,
 html:root:not([data-theme="light"]) body.graph-focus .bg-grid {
-  opacity: 0.46;
+  opacity: 0.15;
 }
 html:root:not([data-theme="light"]) body.pillar-focus #bg-mesh,
 html:root:not([data-theme="light"]) body.graph-focus #bg-mesh {
-  opacity: 0.56;
+  opacity: 0.62;
 }
 
-/* ── Top Liquid-Glass Chrome ─────────────────────────────────── */
+/* ── Top Cisco Cloud Control Obsidian Chrome ─────────────────── */
 html:root:not([data-theme="light"]) body #app-chrome.mg-header {
-  background: rgba(6, 14, 28, 0.86);
-  backdrop-filter: blur(12px) saturate(125%);
-  -webkit-backdrop-filter: blur(12px) saturate(125%);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--chrome-shadow);
+  background: rgba(5, 6, 9, 0.9);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
 }
 html:root:not([data-theme="light"]) body #app-chrome.mg-header::after {
   content: "";
@@ -106,21 +111,21 @@ html:root:not([data-theme="light"]) body #app-chrome.mg-header::after {
   bottom: 0;
   height: 1px;
   background: var(--obs-rim);
-  opacity: 0.65;
+  opacity: 0.5;
   pointer-events: none;
 }
 html:root:not([data-theme="light"]) body #app-chrome.mg-header #topbar {
   background: transparent;
-  border-bottom-color: rgba(140, 210, 255, 0.1);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 html:root:not([data-theme="light"]) body #app-chrome.mg-header #actionbar,
 html:root:not([data-theme="light"]) body #app-chrome.mg-header .actionbar-primary {
   background: transparent;
-  border-bottom-color: rgba(140, 210, 255, 0.09);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 html:root:not([data-theme="light"]) body #app-chrome.mg-header .actionbar-filters {
-  background: rgba(10, 22, 42, 0.52);
-  border-top: 1px solid rgba(140, 210, 255, 0.09);
+  background: rgba(8, 10, 15, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 /* Search Pill */
@@ -164,18 +169,20 @@ html:root:not([data-theme="light"]) body #vm-seg.mg-segmented button.active {
   box-shadow: 0 2px 12px rgba(2, 200, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-/* Header Action Buttons */
+/* Header Action Buttons — Linear / Vercel quiet-chrome discipline */
 html:root:not([data-theme="light"]) body #app-chrome #guided-btn,
 html:root:not([data-theme="light"]) body #app-chrome #design-studio-btn,
 html:root:not([data-theme="light"]) body #app-chrome #solutions-btn,
 html:root:not([data-theme="light"]) body #app-chrome #pqc-btn,
 html:root:not([data-theme="light"]) body #app-chrome #present-btn,
 html:root:not([data-theme="light"]) body #app-chrome #resources-btn,
+html:root:not([data-theme="light"]) body #app-chrome #learn-btn,
+html:root:not([data-theme="light"]) body #app-chrome #cpn-share-link-btn,
 html:root:not([data-theme="light"]) body #app-chrome #plans-btn {
-  background: rgba(255, 255, 255, 0.04) !important;
+  background: rgba(255, 255, 255, 0.025) !important;
   color: var(--muted) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 9px;
+  border: 1px solid var(--border-quiet) !important;
+  border-radius: 8px;
   box-shadow: none !important;
   transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
               border-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
@@ -188,28 +195,42 @@ html:root:not([data-theme="light"]) body #app-chrome #solutions-btn:hover,
 html:root:not([data-theme="light"]) body #app-chrome #pqc-btn:hover,
 html:root:not([data-theme="light"]) body #app-chrome #present-btn:hover,
 html:root:not([data-theme="light"]) body #app-chrome #resources-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #learn-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #cpn-share-link-btn:hover,
 html:root:not([data-theme="light"]) body #app-chrome #plans-btn:hover {
-  background: rgba(2, 200, 255, 0.1) !important;
-  border-color: rgba(2, 200, 255, 0.48) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(140, 210, 255, 0.32) !important;
   color: var(--text) !important;
-  box-shadow: 0 0 16px rgba(2, 200, 255, 0.14) !important;
+  box-shadow: none !important;
 }
 html:root:not([data-theme="light"]) body #app-chrome #present-btn.active,
 html:root:not([data-theme="light"]) body #app-chrome #solutions-btn.active,
 html:root:not([data-theme="light"]) body #app-chrome #pqc-btn.active,
 html:root:not([data-theme="light"]) body #app-chrome #guided-btn.active {
-  background: rgba(2, 200, 255, 0.16) !important;
-  border-color: var(--accent) !important;
+  background: rgba(2, 200, 255, 0.14) !important;
+  border-color: rgba(2, 200, 255, 0.65) !important;
   color: #ffffff !important;
-  box-shadow: 0 0 18px rgba(2, 200, 255, 0.16) !important;
+  box-shadow: 0 0 14px rgba(2, 200, 255, 0.14) !important;
+}
+/* Quiet secondary Watch Intro pill so active view pill leads */
+html:root:not([data-theme="light"]) body #intro-video-btn {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: var(--border-quiet);
+  color: var(--mg-text-2);
+  box-shadow: none;
+}
+html:root:not([data-theme="light"]) body #intro-video-btn:hover {
+  background: rgba(2, 200, 255, 0.12);
+  border-color: rgba(2, 200, 255, 0.45);
+  color: #ffffff;
 }
 /* De-emphasize Account planning buttons so Design Studio, Solutions & Guided Plan lead */
 html:root:not([data-theme="light"]) body #app-chrome #planner-btn,
 html:root:not([data-theme="light"]) body #app-chrome #plans-btn {
-  background: rgba(255, 255, 255, 0.025) !important;
+  background: rgba(255, 255, 255, 0.02) !important;
   color: var(--subtle) !important;
-  border: 1px solid rgba(140, 210, 255, 0.12) !important;
-  border-radius: 9px;
+  border: 1px solid var(--border-quiet) !important;
+  border-radius: 8px;
   font-weight: 600;
   box-shadow: none !important;
 }
@@ -544,6 +565,18 @@ html.cpn-room-mode line.lv-pulse {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#account-split #plans-btn:not(.is-default-plan)::before {
+  flex-shrink: 0;
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  align-self: center;
 }
 
 /* Tabular figures for counts, badges, and footer metadata */
@@ -1021,3 +1054,777 @@ body.worlds-3d-open .actionbar-filters {
     display: none !important;
   }
 }
+
+/* ── Zero-Clipping / Zero-Overlap Responsive Header ──────────── */
+#topbar {
+  min-height: 48px;
+  padding: 6px 14px;
+}
+.actionbar-primary {
+  padding: 5px 14px;
+  gap: 6px;
+  flex-wrap: nowrap !important;
+  overflow: visible;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 900px) {
+  .actionbar-primary {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+.actionbar-primary::-webkit-scrollbar {
+  display: none;
+}
+#vm-seg,
+#cpn-share-link-btn,
+.actionbar-sep {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+.actionbar-end {
+  flex: 1 0 auto !important;
+  min-width: max-content !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.actionbar-primary button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* Compact header spacing smoothly on laptop widths & whenever 5th tab ("Inside this family") is visible */
+@media (max-width: 1480px) and (min-width: 769px) {
+  .actionbar-primary {
+    gap: 5px;
+    padding: 5px 10px;
+  }
+  .actionbar-end {
+    gap: 4px;
+  }
+  #vm-seg.mg-segmented button {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  #app-chrome .actionbar-primary > button,
+  #app-chrome .actionbar-end button {
+    padding: 5px 8px !important;
+    font-size: 11.5px !important;
+    gap: 4px !important;
+  }
+  #app-chrome #cpn-share-link-btn span {
+    display: none;
+  }
+  #app-chrome #account-split #plans-btn.is-default-plan {
+    padding: 0 6px !important;
+    min-width: 24px;
+  }
+}
+@media (max-width: 1320px) and (min-width: 769px) {
+  #vm-seg.mg-segmented button {
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+  #app-chrome .actionbar-end button svg {
+    display: none;
+  }
+  #app-chrome .actionbar-end button {
+    padding: 4px 7px !important;
+    font-size: 11px !important;
+  }
+}
+.actionbar-primary:has(#vm-seg button[data-vm="composition"]:not([hidden])) #cpn-share-link-btn span {
+  display: none;
+}
+.actionbar-primary:has(#vm-seg button[data-vm="composition"]:not([hidden])) #vm-seg.mg-segmented button {
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+/* ── Sleek First-Path Welcome Bar (desktop + phone safe) ─────── */
+#first-path {
+  width: min(860px, calc(100vw - 24px));
+  padding: 10px 36px 10px 15px;
+  border-radius: 12px;
+}
+#first-path .fp-head-row {
+  margin-bottom: 7px;
+  gap: 4px 10px;
+}
+#first-path .fp-beginner-copy {
+  display: none;
+}
+@media (max-width: 640px) {
+  #first-path {
+    bottom: calc(var(--cpn-footer-h, 50px) + 52px);
+    padding: 10px 32px 10px 12px;
+  }
+  #first-path .fp-sub {
+    display: none;
+  }
+  #first-path .fp-links {
+    margin-left: 0;
+    gap: 10px;
+  }
+  #first-path .fp-actions button,
+  #first-path .fp-beginner-btns button {
+    min-height: 29px;
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+}
+
+/* ── Sticky Floating Compare Tray (Baymard / SHI One pattern) ── */
+#cmp-tray {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--cpn-footer-h, 36px) + 56px);
+  transform: translateX(-50%) translateY(16px);
+  z-index: 78;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  max-width: min(820px, calc(100vw - 28px));
+  padding: 7px 10px 7px 13px;
+  border-radius: 12px;
+  background: rgba(11, 23, 43, 0.94);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid rgba(2, 200, 255, 0.32);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#cmp-tray.show {
+  display: flex;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+body.solutions-open #cmp-tray,
+body.guided-open #cmp-tray {
+  bottom: 18px;
+}
+body:has(#cmp-tray.show) #toast {
+  bottom: 112px;
+}
+body.solutions-open:has(#cmp-tray.show) #toast,
+body.guided-open:has(#cmp-tray.show) #toast {
+  bottom: 72px;
+}
+body.cmp-open #cmp-tray,
+body.design-studio-open #cmp-tray,
+body.pqc-open #cmp-tray {
+  display: none !important;
+}
+.cmp-tray-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cmp-tray-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.cmp-tray-chips::-webkit-scrollbar {
+  display: none;
+}
+.cmp-tray-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cmp-tray-chip:hover {
+  border-color: rgba(255, 100, 130, 0.5);
+  background: rgba(255, 0, 127, 0.1);
+}
+.cmp-tray-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.cmp-tray-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cmp-tray-open {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #02c8ff 0%, #0a60ff 100%);
+  color: #04101f;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cmp-tray-open:hover {
+  filter: brightness(1.08);
+}
+.cmp-tray-clr {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cmp-tray-clr:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+html[data-theme="light"] #cmp-tray {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(10, 96, 255, 0.3);
+  box-shadow: 0 12px 32px rgba(7, 24, 45, 0.14);
+}
+html[data-theme="light"] .cmp-tray-chip {
+  background: rgba(7, 24, 45, 0.04);
+  border-color: rgba(7, 24, 45, 0.12);
+  color: #07182d;
+}
+html[data-theme="light"] .cmp-tray-clr {
+  border-color: rgba(7, 24, 45, 0.14);
+  color: #475569;
+}
+
+/* ── Compare Diff Highlighting (SHI One / SAP Fiori pattern) ─── */
+#cmp-diff-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+#cmp-diff-toggle:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+#cmp-diff-toggle.on {
+  border-color: var(--accent);
+  background: rgba(2, 200, 255, 0.14);
+  color: var(--accent);
+}
+#cmp-panel.diff-only .cmp-row.is-same {
+  opacity: 0.34;
+}
+#cmp-panel.diff-only .cmp-row.is-diff {
+  background: rgba(2, 200, 255, 0.08);
+  border-radius: 5px;
+  padding: 4px 6px;
+  margin: 0 -6px;
+}
+#cmp-panel.diff-only .cmp-row.is-diff .cmp-rv {
+  color: #7eeaff;
+  font-weight: 600;
+}
+html[data-theme="light"] #cmp-panel.diff-only .cmp-row.is-diff {
+  background: rgba(10, 96, 255, 0.07);
+}
+html[data-theme="light"] #cmp-panel.diff-only .cmp-row.is-diff .cmp-rv {
+  color: #0369a1;
+}
+
+/* ── Alt-Key Full Label Reveal Badge (Dense Graph pattern) ───── */
+#alt-labels-pill {
+  position: fixed;
+  top: calc(var(--topbar-h, 96px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 64;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 96, 255, 0.88);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  display: none;
+}
+body.alt-labels-active #alt-labels-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+body.alt-labels-active #gs .nd text {
+  opacity: 1 !important;
+  font-weight: 700;
+}
+
+/* ── Whole-Card Interactive Polish & Tabular Numerals ────────── */
+.gw-metric strong,
+.p-stat-v,
+.ds-bom-price,
+#ds-score-badge,
+.sol-node-models,
+.gw-m {
+  font-variant-numeric: tabular-nums;
+}
+.sol-node-card,
+.gw-node-card {
+  cursor: pointer;
+}
+.sol-node-card:hover,
+.gw-node-card:hover {
+  border-color: rgba(2, 200, 255, 0.36) !important;
+}
+.gw-node-acts,
+.sol-node-acts-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cpn-cmp-mini {
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+}
+.cpn-cmp-mini:hover {
+  border-color: rgba(2, 200, 255, 0.45);
+  color: var(--text);
+  background: rgba(2, 200, 255, 0.1);
+}
+.cpn-cmp-mini.in-cmp {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(2, 200, 255, 0.14);
+}
+html[data-theme="light"] .cpn-cmp-mini {
+  border-color: rgba(7, 24, 45, 0.14);
+  background: rgba(7, 24, 45, 0.03);
+  color: #475569;
+}
+html[data-theme="light"] .cpn-cmp-mini:hover,
+html[data-theme="light"] .cpn-cmp-mini.in-cmp {
+  border-color: #0284c7;
+  color: #0369a1;
+  background: #e0f2fe;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Cisco.com Obsidian Workspace Polish + Living Optical-Fiber Graph
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Crisp Inter Medium (500) keynote typography & laser-aligned 32px action bar */
+#actionbar .actionbar-primary,
+#actionbar .actionbar-end,
+#actionbar #account-split,
+#actionbar #plans-wrap,
+#actionbar #resources-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+#actionbar .actionbar-primary {
+  display: flex;
+  align-items: center;
+}
+#app-chrome #vm-seg.mg-segmented {
+  height: 32px !important;
+  padding: 2px !important;
+  gap: 2px !important;
+  border-radius: 9px !important;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+}
+#app-chrome #vm-seg.mg-segmented button {
+  height: 26px !important;
+  line-height: 1 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px !important;
+}
+#app-chrome #cpn-share-link-btn,
+#app-chrome .actionbar-end button {
+  height: 32px !important;
+  min-height: 32px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center;
+  line-height: 1 !important;
+  vertical-align: middle;
+}
+#app-chrome #account-split {
+  height: 32px !important;
+  align-items: center !important;
+}
+#app-chrome #account-split #planner-btn {
+  border-radius: 8px 0 0 8px !important;
+}
+#app-chrome #account-split #plans-btn {
+  border-radius: 0 8px 8px 0 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+  margin-left: -1px;
+}
+html[data-theme="light"] #app-chrome #account-split #plans-btn {
+  border-left: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html:root:not([data-theme="light"]) body #vm-seg {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html:root:not([data-theme="light"]) body #vm-seg button {
+  font-weight: 500;
+  color: #b4bcc8;
+  border-color: transparent !important;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+html:root:not([data-theme="light"]) body #vm-seg button:hover:not(.active) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+html:root:not([data-theme="light"]) body #vm-seg button.active {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.16) !important;
+}
+html:root:not([data-theme="light"]) body #vm-seg button.active svg {
+  stroke: #000000;
+}
+
+/* Uniform crisp obsidian chrome across every actionbar button (consistent border, height, contrast) */
+html:root:not([data-theme="light"]) body #app-chrome #cpn-share-link-btn,
+html:root:not([data-theme="light"]) body #app-chrome #design-studio-btn,
+html:root:not([data-theme="light"]) body #app-chrome #solutions-btn,
+html:root:not([data-theme="light"]) body #app-chrome #pqc-btn,
+html:root:not([data-theme="light"]) body #app-chrome #guided-btn,
+html:root:not([data-theme="light"]) body #app-chrome #planner-btn,
+html:root:not([data-theme="light"]) body #app-chrome #plans-btn,
+html:root:not([data-theme="light"]) body #app-chrome #learn-btn,
+html:root:not([data-theme="light"]) body #app-chrome #present-btn,
+html:root:not([data-theme="light"]) body #app-chrome #resources-btn {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #d6dce6 !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+html:root:not([data-theme="light"]) body #app-chrome #cpn-share-link-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #design-studio-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #solutions-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #pqc-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #guided-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #planner-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #plans-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #learn-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #present-btn:hover,
+html:root:not([data-theme="light"]) body #app-chrome #resources-btn:hover {
+  background: rgba(255, 255, 255, 0.085) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+html:root:not([data-theme="light"]) body #app-chrome #solutions-btn.active,
+html:root:not([data-theme="light"]) body #app-chrome #pqc-btn.active,
+html:root:not([data-theme="light"]) body #app-chrome #guided-btn.active,
+html:root:not([data-theme="light"]) body #app-chrome #present-btn.active,
+html:root:not([data-theme="light"]) body #app-chrome #learn-btn.active,
+html:root:not([data-theme="light"]) body #app-chrome #planner-btn.active {
+  background: rgba(2, 200, 255, 0.14) !important;
+  border-color: rgba(2, 200, 255, 0.62) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(2, 200, 255, 0.16) !important;
+}
+
+html:root:not([data-theme="light"]) body #actionbar .actionbar-primary {
+  gap: 6px;
+  padding-right: 16px;
+}
+html:root:not([data-theme="light"]) body #srch-box {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html:root:not([data-theme="light"]) body #srch-box:focus-within {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(0, 188, 235, 0.14);
+}
+
+/* Whisper-clean floating onboarding card + bottom docks so Overview stays gallery-pure */
+html:root:not([data-theme="light"]) body #first-path,
+html:root:not([data-theme="light"]) body #tools,
+html:root:not([data-theme="light"]) body #help-fab,
+html:root:not([data-theme="light"]) body #canvas-hint {
+  background: rgba(10, 12, 18, 0.9) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72) !important;
+}
+html:root:not([data-theme="light"]) body #first-path {
+  border-radius: 16px !important;
+}
+html:root:not([data-theme="light"]) body #first-path .fp-btn:not(.fp-btn--learn):not(.fp-btn--video) {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.13);
+  color: #eef2f8;
+  font-weight: 500;
+}
+html:root:not([data-theme="light"]) body #first-path .fp-btn:hover {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+/* Obsidian right-hand Inspector Drawer (#panel) & dark hardware showcase */
+html:root:not([data-theme="light"]) body #panel {
+  background: rgba(9, 11, 16, 0.94) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.78) !important;
+}
+html:root:not([data-theme="light"]) body #panel .p-hero-wrap,
+html:root:not([data-theme="light"]) body #panel .p-img-wrap {
+  background: radial-gradient(circle at 50% 45%, #161b26 0%, #0b0d13 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 14px !important;
+}
+html:root:not([data-theme="light"]) body #panel .p-title {
+  font-weight: 500 !important;
+  letter-spacing: -0.025em !important;
+  color: #ffffff !important;
+}
+html:root:not([data-theme="light"]) body #panel .p-head-add:not(.added),
+html:root:not([data-theme="light"]) body #panel .p-plan-btn:not(.in-plan) {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.14) !important;
+}
+html:root:not([data-theme="light"]) body #panel .p-head-add:not(.added):hover,
+html:root:not([data-theme="light"]) body #panel .p-plan-btn:not(.in-plan):hover {
+  background: #e6eef9 !important;
+}
+html:root:not([data-theme="light"]) body #panel .p-conn-chip {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #d6dde8 !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+html:root:not([data-theme="light"]) body #panel .p-conn-chip:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+html:root:not([data-theme="light"]) body #panel .p-stat,
+html:root:not([data-theme="light"]) body #panel .p-card,
+html:root:not([data-theme="light"]) body #panel .p-sec-card,
+html:root:not([data-theme="light"]) body #panel .rl {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html:root:not([data-theme="light"]) body #panel .rl:hover {
+  background: rgba(255, 255, 255, 0.075) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+html:root:not([data-theme="light"]) body #bot {
+  background: rgba(6, 8, 12, 0.9) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Obsidian Layers bar (Everything) & Views bar (3D map) with crisp solid white active pills */
+html:root:not([data-theme="light"]) body #all-products-layers,
+html:root:not([data-theme="light"]) body #spatial-style-bar {
+  background: rgba(10, 12, 18, 0.9) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65) !important;
+}
+html:root:not([data-theme="light"]) body #all-products-layers button,
+html:root:not([data-theme="light"]) body #spatial-style-bar button {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  color: #b4bcc8 !important;
+  font-weight: 500 !important;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+html:root:not([data-theme="light"]) body #all-products-layers button:hover:not(.active),
+html:root:not([data-theme="light"]) body #spatial-style-bar button:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+html:root:not([data-theme="light"]) body #all-products-layers button.active,
+html:root:not([data-theme="light"]) body #spatial-style-bar button.active {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.16) !important;
+}
+
+/* ── Living Curved Optical-Fiber Arcs & Photon Signal Pulses ─── */
+@keyframes cpnFiberStream {
+  from { stroke-dashoffset: 180; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes cpnFiberBeamStream {
+  from { stroke-dashoffset: 112; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes cpnTargetBeacon {
+  0%, 100% { stroke-opacity: 0.95; transform: scale(1); }
+  50% { stroke-opacity: 0.35; transform: scale(1.16); }
+}
+
+path.lv-fiber-halo {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+  filter: blur(2.5px);
+}
+path.lv-fiber-arc {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: stroke-opacity 0.2s ease, stroke-width 0.2s ease;
+}
+path.lv-fiber-pulse {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+  stroke-dasharray: 18 162;
+  animation: cpnFiberStream 2.35s linear infinite;
+}
+path.lv-fiber-pulse.cross-pillar {
+  stroke-dasharray: 22 158;
+  animation-duration: 2.05s;
+}
+path.lv-fiber-beam {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+  stroke-dasharray: 26 86;
+  animation: cpnFiberBeamStream 0.95s linear infinite;
+}
+circle.lv-target-beacon {
+  fill: none;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cpnTargetBeacon 1.25s ease-in-out infinite;
+}
+
+@keyframes cpnShockwaveExpand {
+  0% { stroke-opacity: 0.92; stroke-width: 2.6; transform: scale(1); }
+  100% { stroke-opacity: 0; stroke-width: 0.4; transform: scale(3.15); }
+}
+@keyframes cpnHop2Bloom {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes cpnHeartbeatFade {
+  0% { opacity: 0; }
+  16% { opacity: 1; }
+  76% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+circle.lv-shockwave {
+  fill: none;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cpnShockwaveExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+path.lv-fiber-hop2 {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+  animation: cpnHop2Bloom 0.55s ease forwards;
+}
+g.lv-heartbeat-group {
+  pointer-events: none;
+  animation: cpnHeartbeatFade 2.65s ease-in-out forwards;
+}
+
+/* Spatial 3D cinema toolbar polish */
+#spatial-style-bar {
+  max-width: min(860px, calc(100% - 28px)) !important;
+  gap: 5px !important;
+}
+#spatial-style-bar .ssb-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 3px;
+}
+#spatial-style-bar button.is-surge,
+#all-products-layers button.is-surge {
+  background: linear-gradient(135deg, #00bceb, #0a60ff) !important;
+  border-color: #38d9ff !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(0, 188, 235, 0.45) !important;
+}
+
+/* Crisp obsidian graph node feel */
+#gs g.nd {
+  transition: opacity 0.2s ease;
+}
+#gs g.nd circle.nc {
+  transition: stroke-width 0.18s ease, stroke-opacity 0.18s ease, fill-opacity 0.18s ease, filter 0.18s ease;
+}
+#gs g.nd:hover circle.nc {
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.22));
+}
+html[data-theme="light"] #gs g.nd:hover circle.nc {
+  filter: drop-shadow(0 4px 12px rgba(7, 24, 45, 0.18));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  path.lv-fiber-pulse,
+  path.lv-fiber-beam,
+  circle.lv-target-beacon {
+    animation: none !important;
+  }
+}
+

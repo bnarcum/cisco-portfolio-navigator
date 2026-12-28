@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.30";
+  window.__CPN_BUILD="3.8.32";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -41,7 +41,7 @@
     var v=encodeURIComponent(window.__CPN_BUILD);
     ["magnetic.css","cpn-ui.css","cpn-light.css","cpn-iq-theme.css","cpn-logo-intro.css",
      "cpn-acquisitions-timeline.css","cpn-refresh-timeline.css","cpn-solutions.css","cpn-guided-studio.css",
-     "cpn-simulator.css","cpn-timemachine.css","cpn-worlds-3d.css","cpn-learn.css","cpn-pqc-studio.css"].forEach(function(f){
+     "cpn-simulator.css","cpn-timemachine.css","cpn-learn.css","cpn-pqc-studio.css"].forEach(function(f){
       var l=document.createElement("link");
       l.rel="stylesheet";
       l.href="assets/"+f+"?v="+v;
@@ -52,16 +52,8 @@
     var q = location.search || "";
     window.__CPN_KIOSK_MODE = /(?:^|[?&])mode=kiosk(?:&|$)/.test(q);
     window.__CPN_ROOM_MODE = /(?:^|[?&])(?:mode=room|lite=1)(?:&|$)/.test(q) || window.__CPN_KIOSK_MODE;
-    var urlPresent = /(?:^|[?&])(?:present=1|mode=present)(?:&|$)/.test(q);
-    var urlLearn = /(?:^|[?&])(?:learn=1|mode=learn)(?:&|$)/.test(q);
-    var storedPresent = false;
-    var storedLearn = false;
-    try { storedPresent = localStorage.getItem("cpn-present-v1") === "1"; } catch (e) {}
-    try { storedLearn = localStorage.getItem("cpn-learn-v1") === "1"; } catch (e) {}
-    window.__CPN_PRESENT_MODE = !window.__CPN_KIOSK_MODE && !urlLearn && (urlPresent || (storedPresent && !storedLearn));
-    window.__CPN_LEARN_MODE = !window.__CPN_KIOSK_MODE && !window.__CPN_PRESENT_MODE && (urlLearn || storedLearn);
-    if (window.__CPN_PRESENT_MODE) document.documentElement.classList.add("cpn-present-mode");
-    if (window.__CPN_LEARN_MODE) document.documentElement.classList.add("cpn-learn-mode");
+    window.__CPN_PRESENT_MODE = false;
+    window.__CPN_LEARN_MODE = false;
     if (window.__CPN_ROOM_MODE) {
       document.documentElement.classList.add("cpn-room-mode");
       var rl = document.createElement("link");
@@ -220,28 +212,25 @@
       .actionbar-end{margin-left:0;justify-content:flex-start;width:100%}
       .vm-seg{max-width:100%;flex-wrap:wrap}
     }
-    .logo{display:flex;align-items:center;gap:10px;white-space:nowrap;flex-shrink:0;
+    .logo{display:flex;align-items:center;gap:11px;white-space:nowrap;flex-shrink:0;padding:3px 6px 3px 3px;
       font-family:"CiscoSansTT",system-ui,sans-serif;text-decoration:none;color:inherit}
-    .logo-mark{width:48px;height:48px;flex-shrink:0;display:block;
-      filter:drop-shadow(0 0 12px rgba(2,200,255,.38)) drop-shadow(0 2px 8px rgba(0,0,0,.35));
-      transition:transform .25s ease}
-    button.logo:hover .logo-mark{transform:scale(1.06) rotate(2deg)}
-    .logo-text{display:flex;flex-direction:column;gap:3px;line-height:1.05;min-width:0;text-align:left}
-    .logo-title{font-size:15px;font-weight:700;letter-spacing:.015em;color:#eef6fc;
-      text-shadow:0 0 18px rgba(2,200,255,.22)}
-    .logo-rule{display:block;height:1px;width:100%;max-width:168px;border:0;margin:0;
-      background:linear-gradient(90deg,rgba(2,200,255,.75) 0%,rgba(255,144,0,.6) 50%,rgba(2,200,255,.15) 100%);
-      box-shadow:0 0 8px rgba(2,200,255,.35),0 0 3px rgba(255,144,0,.18)}
-    .logo-sub{font-size:13px;font-weight:300;letter-spacing:.06em;color:#b8d4ea;
-      text-shadow:0 0 12px rgba(2,200,255,.12);text-align:center;width:100%}
+    .logo-mark{width:40px;height:40px;flex-shrink:0;display:block;
+      filter:drop-shadow(0 0 10px rgba(26,187,233,.28)) drop-shadow(0 2px 6px rgba(0,0,0,.35));
+      transition:transform .25s ease,filter .25s ease}
+    button.logo:hover .logo-mark{transform:scale(1.06) rotate(4deg);
+      filter:drop-shadow(0 0 14px rgba(26,187,233,.45)) drop-shadow(0 0 8px rgba(253,1,127,.22))}
+    .logo-text{display:flex;flex-direction:column;align-items:center;gap:2.5px;line-height:1.08;min-width:0;text-align:center}
+    .logo-title{font-size:15.5px;font-weight:700;letter-spacing:-.015em;color:#f4f9ff}
+    .logo-rule{display:none}
+    .logo-sub{font-size:9.5px;font-weight:700;letter-spacing:.24em;padding-left:.24em;text-transform:uppercase;color:#8fb4d4;
+      text-align:center}
     [data-theme="light"] .logo-title{color:#07182d;text-shadow:none}
     [data-theme="light"] .logo-sub{color:#525e6c;text-shadow:none}
-    [data-theme="light"] .logo-rule{background:linear-gradient(90deg,rgba(10,96,255,.45) 0%,rgba(255,144,0,.35) 48%,rgba(10,96,255,.08) 100%);
-      box-shadow:none}
+    [data-theme="light"] .logo-mark{filter:drop-shadow(0 2px 6px rgba(7,24,45,.18))}
     @media (max-width:520px){
-      .logo-sub{font-size:12px}
-      .logo-title{font-size:14px}
-      .logo-mark{width:40px;height:40px}
+      .logo-sub{font-size:8.5px}
+      .logo-title{font-size:13.5px}
+      .logo-mark{width:36px;height:36px}
     }
     .dv{width:1px;height:26px;background:var(--border);flex-shrink:0}
     .sw{position:relative;flex:1 1 480px;min-width:280px;max-width:none;z-index:3}
@@ -379,10 +368,11 @@
     #spatial-wrap{position:absolute;inset:0;display:none;z-index:2;background:transparent}
     #spatial-graph{width:100%;height:100%;background:transparent}
     #spatial-graph canvas{display:block;background:transparent!important}
-    #spatial-hud{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);
-      background:rgba(22,27,34,.92);border:1px solid var(--border);border-radius:20px;
-      padding:6px 14px;font-size:11px;color:var(--muted);z-index:3;pointer-events:none;
-      white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+    #spatial-hud{position:absolute;left:auto;right:64px;bottom:52px;transform:none;
+      max-width:calc(100vw - 560px);overflow:hidden;text-overflow:ellipsis;
+      background:rgba(10,12,18,.9);border:1px solid var(--border);border-radius:10px;
+      padding:6px 12px;font-size:11px;color:var(--muted);z-index:3;pointer-events:none;
+      white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.45)}
     #spatial-hud kbd{background:var(--surface3);border:1px solid var(--border);border-radius:3px;
       padding:1px 5px;font-size:10px;color:var(--subtle)}
     body.planner-open #spatial-hud{bottom:52px}
@@ -734,41 +724,62 @@
       background:
         radial-gradient(ellipse 52% 44% at 78% 68%, rgba(2,200,255,.12) 0%, transparent 65%),
         radial-gradient(ellipse 46% 38% at 50% 88%, rgba(255,144,0,.08) 0%, transparent 62%)}
-    body.families-mode.pillar-focus .bg-glow{opacity:.72}
-    body.pillar-focus .nd .gr{filter:url(#glow)}
+    body.families-mode.pillar-focus .bg-glow{opacity:.52}
+    body.pillar-focus .nd .gr{filter:none}
+    body.pillar-focus .nd.nd-selected .gr,
+    body.pillar-focus .nd.nd-hover .gr{filter:url(#glow)}
     body.pillar-focus .nd.nd-selected .mc,
     body.pillar-focus .nd.nd-hover .mc{stroke:#fff!important;stroke-width:2.5!important}
-    body.pillar-focus .pillar-guides .zone-hot .zone-fill{fill-opacity:.94}
-    body.pillar-focus .pillar-guides .zone-hot .zone-tint{fill-opacity:.18}
-    body.pillar-focus .pillar-guides .zone-hot .zone-border{stroke-width:2.75}
+    body.pillar-focus .pillar-guides .zone-hot .zone-fill{fill-opacity:.88}
+    body.pillar-focus .pillar-guides .zone-hot .zone-tint{fill-opacity:.075}
+    body.pillar-focus .pillar-guides .zone-hot .zone-border{stroke-width:1.55;stroke-opacity:.72}
     body.pillar-focus .pillar-guides .zone-title,
-    body.pillar-focus .zone-headers .zone-title{font-size:18px;fill:#7eeaff}
+    body.pillar-focus .zone-headers .zone-title{font-size:18px;fill:#e6f6ff}
     html[data-theme="light"] body.pillar-focus .pillar-guides .zone-title,
     html[data-theme="light"] body.pillar-focus .zone-headers .zone-title{fill:#006e8f}
-    body.pillar-focus .pillar-guides .zone-focus-backdrop{filter:url(#pillar-zone-glow)}
+    body.pillar-focus .pillar-guides .zone-focus-backdrop{filter:none}
     .pillar-context-fo{overflow:visible;pointer-events:none}
     .pillar-context-fo.interactive{pointer-events:all}
     .pillar-promise-strip{
-      display:flex;align-items:center;justify-content:center;padding:6px 14px;border-radius:8px;
-      background:color-mix(in srgb, var(--pc) 8%, rgba(0,0,0,.28));
-      border:1px solid color-mix(in srgb, var(--pc) 24%, transparent);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 14px;
+      background:transparent;border:none;
       font-family:"CiscoSansTT",system-ui,sans-serif;box-sizing:border-box}
-    .pillar-promise-strip .pps-text{font-size:12.5px;font-weight:600;color:#dbeafe;line-height:1.4;text-align:center}
+    .pillar-promise-strip .pps-text{font-size:12.5px;font-weight:500;color:#cbd5e1;line-height:1.35;text-align:center}
+    .pillar-promise-strip .pps-hint{font-size:10px;font-weight:500;color:rgba(148,163,184,.72);letter-spacing:.015em;text-align:center}
     .pillar-vp-ribbon{
-      display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr;
+      display:grid;gap:10px;grid-auto-flow:column;grid-auto-columns:1fr;
       height:100%;box-sizing:border-box;font-family:"CiscoSansTT",system-ui,sans-serif}
     .pvp-card{
-      display:flex;flex-direction:column;padding:8px 11px;border-radius:8px;overflow:hidden;box-sizing:border-box;
-      background:color-mix(in srgb, var(--pc) 6%, rgba(6,14,28,.55));
-      border:1px solid color-mix(in srgb, var(--pc) 20%, rgba(255,255,255,.08));
-      border-top:2px solid var(--pc)}
-    .pvp-card h4{font-size:11.5px;font-weight:700;color:#e8eef7;line-height:1.25;margin:0 0 4px}
-    .pvp-card p{font-size:10.5px;line-height:1.42;color:#9aa6b6;margin:0}
-    html[data-theme="light"] .pillar-promise-strip .pps-text{color:#07182d}
-    html[data-theme="light"] .pvp-card{background:color-mix(in srgb, var(--pc) 6%, rgba(255,255,255,.9));border-color:color-mix(in srgb, var(--pc) 22%, rgba(7,24,45,.1))}
+      display:flex;flex-direction:column;padding:9px 12px;border-radius:10px;overflow:hidden;box-sizing:border-box;
+      background:rgba(10,16,28,.62);
+      border:1px solid rgba(148,163,184,.16);
+      border-top:2px solid color-mix(in srgb, var(--pc) 58%, transparent);
+      cursor:pointer;text-align:left;transition:background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease}
+    .pvp-card:hover{
+      background:color-mix(in srgb, var(--pc) 11%, rgba(12,20,34,.82));
+      border-color:color-mix(in srgb, var(--pc) 42%, rgba(255,255,255,.14));
+      border-top-color:var(--pc);
+      transform:translateY(-1px)}
+    .pvp-card.is-active{
+      background:color-mix(in srgb, var(--pc) 16%, rgba(12,22,38,.9));
+      border-color:color-mix(in srgb, var(--pc) 68%, transparent);
+      border-top-color:var(--pc);
+      box-shadow:0 0 0 1px color-mix(in srgb, var(--pc) 35%, transparent) inset, 0 8px 22px rgba(0,0,0,.35)}
+    .pvp-card h4{font-size:11.5px;font-weight:700;color:#e8eef7;line-height:1.25;margin:0 0 4px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .pvp-card .pvp-pill{font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:999px;
+      color:var(--pc);background:color-mix(in srgb, var(--pc) 14%, transparent);opacity:0;transition:opacity .16s ease;flex-shrink:0}
+    .pvp-card:hover .pvp-pill,.pvp-card.is-active .pvp-pill{opacity:1}
+    .pvp-card p{font-size:10.5px;line-height:1.42;color:#94a3b8;margin:0}
+    html[data-theme="light"] .pillar-promise-strip .pps-text{color:#334155}
+    html[data-theme="light"] .pillar-promise-strip .pps-hint{color:#64748b}
+    html[data-theme="light"] .pvp-card{background:rgba(255,255,255,.84);border-color:rgba(7,24,45,.1);border-top-color:color-mix(in srgb, var(--pc) 65%, transparent)}
+    html[data-theme="light"] .pvp-card:hover,
+    html[data-theme="light"] .pvp-card.is-active{background:color-mix(in srgb, var(--pc) 10%, #ffffff);border-color:color-mix(in srgb, var(--pc) 55%, transparent)}
     html[data-theme="light"] .pvp-card h4{color:#07182d}
     html[data-theme="light"] .pvp-card p{color:#525e6c}
-    .overview-deck .ov-card rect{transition:stroke-opacity .15s ease, filter .15s ease;filter:url(#ov-card-glow)}
+    .overview-deck .ov-card{transition:transform .22s cubic-bezier(.22,1,.36,1), filter .22s ease}
+    .overview-deck .ov-card rect.ov-border{transition:stroke-opacity .22s ease, stroke-width .22s ease, filter .22s ease}
+    .overview-deck .ov-card .ov-card-content{transition:filter .22s ease}
     @keyframes nodeRingPulse{
       0%,100%{stroke-opacity:.7}
       50%{stroke-opacity:1}}
@@ -806,6 +817,31 @@
       background:color-mix(in srgb, var(--card-accent) 6%, var(--surface2))}
     .fam-card-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
     .fam-card-head-row:empty{display:none}
+    .fam-plain-kicker{display:flex;align-items:baseline;gap:7px;padding:7px 10px;margin:0 0 9px;border-radius:9px;
+      background:color-mix(in srgb, var(--card-accent) 11%, rgba(6,16,32,.62));
+      border:1px solid color-mix(in srgb, var(--card-accent) 30%, transparent)}
+    .fam-plain-kicker-lbl{font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+      color:var(--card-accent);white-space:nowrap;flex-shrink:0}
+    .fam-plain-kicker-role{font-size:12.5px;font-weight:650;color:#f1f7ff;line-height:1.35}
+    [data-theme="light"] .fam-plain-kicker{background:color-mix(in srgb, var(--card-accent) 9%, #ffffff)}
+    [data-theme="light"] .fam-plain-kicker-role{color:#07182d}
+    .fam-story-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;padding-top:10px;
+      border-top:1px solid rgba(148,163,184,.16)}
+    .fam-story-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;
+      font:inherit;font-size:11px;font-weight:650;cursor:pointer;line-height:1.2;
+      color:#dcecff;background:rgba(255,255,255,.045);border:1px solid rgba(140,210,255,.22);
+      transition:border-color .16s ease,background .16s ease,color .16s ease,transform .16s ease}
+    .fam-story-btn:hover{border-color:var(--accent);background:rgba(2,200,255,.14);color:#fff;transform:translateY(-1px)}
+    .fam-story-btn--acq{border-color:rgba(252,166,1,.34);color:#fde68a}
+    .fam-story-btn--acq:hover{border-color:#fca601;background:rgba(252,166,1,.16);color:#fff}
+    .fam-story-btn--sim{border-color:rgba(45,206,92,.36);color:#86efac}
+    .fam-story-btn--sim:hover{border-color:#2dce5c;background:rgba(45,206,92,.16);color:#fff}
+    [data-theme="light"] .fam-story-btn{color:#0f172a;background:#f8fafc;border-color:#cbd5e1}
+    [data-theme="light"] .fam-story-btn:hover{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+    [data-theme="light"] .fam-story-btn--acq{color:#92400e;border-color:#fcd34d;background:#fffbeb}
+    [data-theme="light"] .fam-story-btn--sim{color:#166534;border-color:#86efac;background:#f0fdf4}
+    .tip-plain-role{display:block;margin-top:4px;font-size:11px;font-weight:500;color:#cbd5e1;line-height:1.35}
+    [data-theme="light"] .tip-plain-role{color:#475569}
     .fam-card-lead{margin:0;font-size:13.5px;line-height:1.5;color:var(--text)}
     .fam-card-pills{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
     .fam-card-pills li{border-radius:9px;padding:7px 9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
@@ -1969,10 +2005,9 @@
 <div id="app-chrome" class="mg-header">
 <div id="topbar" class="mg-header-row">
   <button type="button" class="logo" id="logo-trigger" aria-label="Play Cisco Portfolio Navigator intro">
-    <img class="logo-mark" src="assets/cpn-logo.svg" alt="" width="48" height="48" decoding="async"/>
+    <img class="logo-mark" src="assets/cpn-logo.svg" alt="" width="40" height="40" decoding="async"/>
     <span class="logo-text">
       <span class="logo-title">Cisco Portfolio</span>
-      <span class="logo-rule" aria-hidden="true"></span>
       <span class="logo-sub">Navigator</span>
     </span>
   </button>
@@ -1985,7 +2020,7 @@
     <input id="search" type="text" placeholder="Search products, models, use cases…" autocomplete="off" spellcheck="false"/>
     <div id="sr" class="mg-panel"></div>
   </div>
-  <button id="intro-video-btn" type="button" title="Watch the narrated Cisco Portfolio Navigator intro video (1:26)">
+  <button id="intro-video-btn" type="button" title="Watch the narrated Cisco Portfolio Navigator intro video (1:39)">
     <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 2.8 13 8l-8.8 5.2V2.8z" fill="currentColor"/></svg>
     <span>Watch Intro</span>
   </button>
@@ -2002,7 +2037,6 @@
     </div>
     <div class="logo-intro-wordmark">
       <span class="logo-intro-title">Cisco Portfolio</span>
-      <span class="logo-intro-rule" aria-hidden="true"></span>
       <span class="logo-intro-sub">Navigator</span>
     </div>
   </div>
@@ -2051,23 +2085,6 @@
     </svg>
     <span>Post-Quantum</span>
   </button>
-  <button id="guided-btn" type="button" title="Step-by-step guided account plan">
-    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/>
-      <path d="M8 4.5V8l2.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg><span id="guided-btn-label">Guided Plan</span>
-  </button>
-  <button id="planner-btn">
-    <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-      <rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/>
-      <rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/>
-      <rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/>
-      <rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor"/>
-    </svg>
-    This account
-  </button>
-  <button id="learn-btn" type="button" title="Learn Mode — plain English, 5-step IT mental model, and simplified workspace" aria-pressed="false">Learn</button>
-  <button id="present-btn" type="button" title="Present — hide power tools for a customer conversation" aria-pressed="false">Present</button>
   <div id="resources-wrap">
     <button type="button" id="resources-btn" aria-expanded="false" aria-controls="resources-menu">Resources</button>
     <div id="resources-menu" class="mg-menu" hidden role="menu" aria-label="Resources">
@@ -2206,7 +2223,6 @@
 <div id="solution-lens-bar" aria-live="polite">
   <span class="sl-title" id="sl-title">Solution lens</span>
   <button type="button" id="sl-reopen">Details</button>
-  <button type="button" id="sl-add" class="sl-primary">Add to plan</button>
   <button type="button" id="sl-clear">Clear lens</button>
 </div>
 <div id="panel" class="mg-panel">
@@ -2215,81 +2231,6 @@
   <div id="phead"></div>
   <div id="pbody"></div>
   <div id="pfooter"></div>
-</div>
-
-<div id="planner" class="mg-panel">
-  <div id="ph">
-    <div class="ph-t">This account</div>
-    <button type="button" id="planner-share-btn" class="cpn-share-pill" title="Copy direct link to This Account">Copy Link</button>
-  </div>
-  <div id="planner-scroll">
-    <div id="planner-guided">
-      <span class="pln-banner-t">New account?</span>
-      <button type="button" id="pln-guided-link" class="pln-link">Start Guided Plan</button>
-      <span class="pln-banner-s">or add products below</span>
-    </div>
-    <div id="planner-summary" hidden>
-      <button type="button" id="pln-edit-stack" class="pln-summary-btn">
-        <span id="pln-summary-text">Untitled account</span>
-        <span class="pln-summary-sub">Edit products</span>
-      </button>
-    </div>
-    <div id="planner-setup">
-      <div id="an-wrap"><input id="acct-name" type="text" placeholder="Account name (e.g. Acme Corp)…"/></div>
-      <div id="ss">
-        <div class="sh"><span class="st">Their products</span><span class="sc" id="stack-cnt">0 products</span></div>
-        <div class="psw">
-          <svg class="psi" viewBox="0 0 16 16" fill="none">
-            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/>
-            <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          <input id="pi" type="text" placeholder="Add Cisco products (models, series, families)…" autocomplete="off"/>
-          <div id="pd"></div>
-        </div>
-        <div id="chips"></div>
-      </div>
-      <details id="pln-legacy-acc" class="pln-acc">
-        <summary>Legacy / outgoing tech <span class="pln-acc-meta" id="legacy-cnt">Optional</span></summary>
-        <div class="pln-acc-body">
-          <div id="ls"><div class="legacy-grid" id="legacy-grid"></div></div>
-        </div>
-      </details>
-      <details id="pln-quick-acc" class="pln-acc">
-        <summary>Quick start <span class="pln-acc-meta">Templates &amp; profile</span></summary>
-        <div class="pln-acc-body" id="quick-start-body"></div>
-      </details>
-    </div>
-    <div id="pb">
-      <div id="stack-hint">Add products, then analyze.</div>
-      <div id="no-analysis" class="empty" style="display:none" aria-hidden="true"></div>
-      <div id="analysis-results" style="display:none">
-        <div class="ptabs">
-          <button class="ptab active" data-tab="recs">Suggestions <span class="ptab-b" id="rec-cnt">0</span></button>
-          <button class="ptab" data-tab="outcomes" title="Business problems solved vs. open">Outcomes <span class="ptab-b" id="out-cnt">0</span></button>
-          <button class="ptab" data-tab="replace">Upgrades <span class="ptab-r" id="rep-cnt">0</span></button>
-          <button class="ptab" data-tab="bundles">Solution packages</button>
-          <button class="ptab" data-tab="coverage" title="Gaps &amp; strengths">Coverage</button>
-        </div>
-        <div id="tab-recs" class="tc active"></div>
-        <div id="tab-outcomes" class="tc"></div>
-        <div id="tab-replace" class="tc"></div>
-        <div id="tab-bundles" class="tc"></div>
-        <div id="tab-coverage" class="tc"></div>
-      </div>
-    </div>
-  </div>
-  <div id="pf">
-    <button id="ab" disabled>Analyze Account →</button>
-    <div class="pf-row">
-      <button id="exp-btn">&#x2913; Export Plan</button>
-      <div id="pf-menu-wrap">
-        <button type="button" id="pf-menu-btn" title="More actions" aria-label="More actions">⋯</button>
-        <div id="pf-menu" class="pf-menu" hidden>
-          <button type="button" id="clr-btn">Clear plan</button>
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
 
 <div id="tools" role="toolbar" aria-label="Graph tools"></div>
@@ -2301,23 +2242,22 @@
     <h2 class="fp-title" id="fp-title">Where do you want to go?</h2>
     <p class="fp-sub">Click any pillar above, or jump straight in.</p>
     <div class="fp-links">
-      <button type="button" data-fp="intro" style="color:var(--accent);font-weight:600">▶ Watch Intro (1:26)</button>
+      <button type="button" data-fp="intro" style="color:var(--accent);font-weight:600">▶ Watch Intro (1:39)</button>
       <button type="button" data-fp="tour">Take the full tour</button>
       <button type="button" data-fp="skip">Skip for now</button>
     </div>
   </div>
   <div class="fp-row">
     <div class="fp-beginner">
-      <div class="fp-beginner-copy"><b>New to IT or Cisco?</b> Switch to Plain English, explore the 5-step office network map, or watch how Cisco products work together live.</div>
+      <div class="fp-beginner-copy"><b>New to Cisco?</b> Watch how Cisco products work together live, or browse the IT &amp; Cisco Glossary in Resources.</div>
       <div class="fp-beginner-btns">
-        <button type="button" data-fp="learn">Start Learn Mode</button>
         <button type="button" data-fp="sim">▶ Watch how it works</button>
       </div>
     </div>
     <div class="fp-actions">
       <button type="button" data-fp="pillar">Explore a pillar</button>
       <button type="button" data-fp="solutions">Find a solution</button>
-      <button type="button" data-fp="plan">Guided Plan</button>
+      <button type="button" data-fp="design">Design Studio</button>
     </div>
   </div>
 </div>
@@ -2338,6 +2278,7 @@
   </aside>
 </div>
 <div id="tool-stage-backdrop" aria-hidden="true" title="Click outside to return to underlying view"></div>
+<div id="alt-labels-pill" aria-hidden="true">⌥ Showing full family names</div>
 <div id="toast"></div>
 
 <script src="assets/cisco-symbols.js"></script>
@@ -2410,28 +2351,47 @@ const PILLAR_SUMMARIES = {
   "ai-dc": {
     scope: "Public and private clouds, edge, and on-premises",
     highlights: [
-      { title: "Scale networking for AI", body: "Silicon, systems, optics, and one management layer" },
-      { title: "Run the full stack efficiently", body: "AI and traditional systems, with observability and security" },
-      { title: "Protect east-west traffic", body: "Distributed security across every layer of the workload" }
+      { title: "Scale networking for AI", body: "Silicon, systems, optics, and one management layer",
+        ids: ["nexus", "silicon-one", "nexus-dashboard", "nexus-one", "aci"] },
+      { title: "Run the full stack efficiently", body: "AI and traditional systems, with observability and security",
+        ids: ["ucs", "intersight", "nexus-dashboard", "nexus-one"] },
+      { title: "Protect east-west traffic", body: "Distributed security across every layer of the workload",
+        ids: ["aci", "nexus", "ucs", "intersight"] }
     ]
   },
   workplaces: {
     scope: "Anywhere work happens — campus, branch, factory, and home",
     highlights: [
-      { title: "Modernize and secure the network", body: "Scalable devices, AgenticOps, and security fused into the network" },
-      { title: "Secure the human and agentic workforce", body: "Identity, zero trust, SASE, and protection for agent actions" },
-      { title: "Intelligent workplace experiences", body: "Collaboration and networking feeding data and intelligence" }
+      { title: "Modernize and secure the network", body: "Scalable devices, AgenticOps, and security fused into the network",
+        cats: ["networking"] },
+      { title: "Secure the human and agentic workforce", body: "Identity, zero trust, SASE, and protection for agent actions",
+        ids: ["cloud-control", "sdwan", "meraki-mx", "secure-routers", "catalyst-center", "catalyst-access", "catalyst-wireless", "meraki-switches", "meraki-wireless"] },
+      { title: "Intelligent workplace experiences", body: "Collaboration and networking feeding data and intelligence",
+        cats: ["collaboration"], ids: ["cloud-control"] }
     ]
   },
   resilience: {
     scope: "Owned systems and the third parties they depend on",
     highlights: [
-      { title: "Turn machine data into agentic action", body: "A common data fabric so insights are not trapped in one tool" },
-      { title: "Optimize AI at scale", body: "Observability, agent behavior, and token-cost visibility" },
-      { title: "Defend at machine speed", body: "Agentic SOC capabilities for detection and response" }
+      { title: "Turn machine data into agentic action", body: "A common data fabric so insights are not trapped in one tool",
+        cats: ["observability"], ids: ["xdr"] },
+      { title: "Optimize AI at scale", body: "Observability, agent behavior, and token-cost visibility",
+        cats: ["observability"], ids: ["ai-defense", "cisco-iq"] },
+      { title: "Defend at machine speed", body: "Agentic SOC capabilities for detection and response",
+        cats: ["security"] }
     ]
   }
 };
+let activePillarVpLens = null; // { pillarId, index }
+function pillarVpLensMatches(nd){
+  if (!activePillarVpLens || !nd) return true;
+  if (!singlePillarFocused() || focusedPillarId() !== activePillarVpLens.pillarId) return true;
+  const h = PILLAR_SUMMARIES[activePillarVpLens.pillarId]?.highlights?.[activePillarVpLens.index];
+  if (!h) return true;
+  if (h.ids && h.ids.includes(nd.id)) return true;
+  if (h.cats && h.cats.includes(nd.category)) return true;
+  return false;
+}
 /** Fraction of a focused pillar zone reserved at the bottom for the value-prop ribbon. */
 const PILLAR_RIBBON_INSET = 0.22;
 
@@ -2495,9 +2455,9 @@ const PILLAR_LAYOUT = {
 };
 /** Drill-down panel — preserve each pillar's shape (wide vs tall) at a larger scale. */
 const FOCUSED_PILLAR_PANEL = {
-  "ai-dc":    { w: 640, h: 520, minCols: 4, maxCols: 4 },
-  workplaces: { w: 920, h: 540, minCols: 6, maxCols: 7 },
-  resilience: { w: 980, h: 400, minCols: 8, maxCols: 9 },
+  "ai-dc":    { w: 680, h: 490, minCols: 4, maxCols: 4 },
+  workplaces: { w: 980, h: 615, minCols: 6, maxCols: 7 },
+  resilience: { w: 1020, h: 500, minCols: 8, maxCols: 9 },
 };
 const PILLAR_ZONE_BY_ID = Object.fromEntries(PILLAR_LAYOUT.zones.map(z => [z.id, z]));
 const PILLAR_BY_ID = Object.fromEntries(ONE_CISCO.pillars.map(p => [p.id, p]));
@@ -4524,7 +4484,7 @@ const nodeById = Object.fromEntries(NODES.map(n => [n.id, n]));
 const prodById = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 // Exposed for standalone asset modules (e.g. assets/cpn-problems.js) to resolve names.
 window.nodeById = nodeById;
-window.__cpnSolutionsContext = () => ({ products: PRODUCTS, stack });
+window.__cpnSolutionsContext = () => ({ products: PRODUCTS, stack, links: LINKS, iconKey: (d) => iconKey(d) });
 window.prodById = prodById;
 
 const EXTERNAL_URL_REWRITES = {
@@ -4580,16 +4540,28 @@ function catalogProductPanelOpen(id){
   return !!(panel?.classList.contains("open") && pb?.dataset?.lastKind === "product" && pb?.dataset?.lastId === id);
 }
 
+let _catalogDeepLinkTimers = [];
+function cancelCatalogDeepLinkTimers(){
+  _catalogDeepLinkTimers.forEach((id) => clearTimeout(id));
+  _catalogDeepLinkTimers = [];
+}
+function scheduleCatalogDeepLinkTimer(fn, ms){
+  const id = setTimeout(fn, ms);
+  _catalogDeepLinkTimers.push(id);
+  return id;
+}
+
 function openCatalogProduct(id){
   const p = prodById[id];
   if (!p) return false;
+  cancelCatalogDeepLinkTimers();
   resetCatalogDeepLinkFilters();
   applyFilters();
   applyViewLevel("composition", { focusFamily: p.family, skipFamilyDrawer: true });
   const open = () => showProductDetail(id);
-  setTimeout(open, 700);
-  setTimeout(() => { if (!catalogProductPanelOpen(id)) open(); }, 1500);
-  setTimeout(() => { if (!catalogProductPanelOpen(id)) open(); }, 2400);
+  scheduleCatalogDeepLinkTimer(open, 700);
+  scheduleCatalogDeepLinkTimer(() => { if (!catalogProductPanelOpen(id)) open(); }, 1500);
+  scheduleCatalogDeepLinkTimer(() => { if (!catalogProductPanelOpen(id)) open(); }, 2400);
   return true;
 }
 
@@ -4597,17 +4569,18 @@ function openCatalogFamily(id){
   const product = prodById[id];
   if (product) return openCatalogProduct(id);
   if (!nodeById[id]) return false;
+  cancelCatalogDeepLinkTimers();
   resetCatalogDeepLinkFilters();
   applyFilters();
   const open = () => openFamilyProductDrawer(id);
   if (viewMode !== "families" && viewMode !== "composition"){
     applyViewLevel("families");
-    setTimeout(() => { jumpTo(id, { closePanel: false }); setTimeout(open, 500); }, 500);
+    scheduleCatalogDeepLinkTimer(() => { jumpTo(id, { closePanel: false }); scheduleCatalogDeepLinkTimer(open, 500); }, 500);
   } else {
     jumpTo(id, { closePanel: false });
-    setTimeout(open, 500);
+    scheduleCatalogDeepLinkTimer(open, 500);
   }
-  setTimeout(() => {
+  scheduleCatalogDeepLinkTimer(() => {
     if (!document.getElementById("panel")?.classList.contains("open")) open();
   }, 1500);
   return true;
@@ -4650,7 +4623,10 @@ function pillarNodeAccent(familyId){
   return pillarColorForFamily(familyId);
 }
 const PILLAR_FAMILY_LABEL = {
-  "meraki-mx": "Meraki MX SD-WAN"
+  "meraki-mx": "Meraki MX SD-WAN",
+  "unified-cm": "Unified Comm. Manager",
+  "wan-routers": "ASR / NCS / 8000",
+  "catalyst-access": "Catalyst Access"
 };
 function pillarDisplayName(name, familyId){
   if (familyId && PILLAR_FAMILY_LABEL[familyId]) return PILLAR_FAMILY_LABEL[familyId];
@@ -4715,8 +4691,8 @@ function allPillarsSelected(){ return activePillars.size === 0; }
 function pillarIsVisible(id){ return activePillars.size === 0 || activePillars.has(id); }
 function singlePillarFocused(){ return activePillars.size === 1; }
 function focusedPillarId(){ return singlePillarFocused() ? [...activePillars][0] : null; }
-function clearPillarFilter(){ activePillars.clear(); }
-function focusPillarOnly(id){ activePillars = new Set([id]); }
+function clearPillarFilter(){ activePillars.clear(); activePillarVpLens = null; }
+function focusPillarOnly(id){ activePillars = new Set([id]); activePillarVpLens = null; }
 function familiesInPillar(pillarId){
   return NODES.filter(n => {
     if (familyPillar(n.id) !== pillarId) return false;
@@ -5319,7 +5295,12 @@ function syncAllProductsLayersUI(){
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  if (viewMode === "all-products") updateCanvasHint();
+  if (viewMode === "all-products") {
+    updateCanvasHint();
+    startAllProductsHeartbeat();
+  } else {
+    stopAllProductsHeartbeat();
+  }
 }
 function initAllProductsLayersUI(){
   const el = document.getElementById("all-products-layers");
@@ -5347,6 +5328,17 @@ function initAllProductsLayersUI(){
     });
     el.appendChild(btn);
   });
+  // Signature Living Atlas action: choreographed multi-domain optical signal wave
+  const sep = document.createElement("span");
+  sep.style.cssText = "width:1px;height:14px;background:rgba(255,255,255,0.16);margin:0 3px;display:inline-block";
+  el.appendChild(sep);
+  const pulseBtn = document.createElement("button");
+  pulseBtn.type = "button";
+  pulseBtn.id = "ap-pulse-wave-btn";
+  pulseBtn.textContent = "⚡ Pulse Ecosystem";
+  pulseBtn.title = "Send a live cascading signal wave across Cisco's core platform hubs";
+  pulseBtn.addEventListener("click", () => runAllProductsEcosystemWave());
+  el.appendChild(pulseBtn);
   syncAllProductsLayersUI();
 }
 function applyAllProductsLinkStyles(selectedNode){
@@ -5450,7 +5442,13 @@ function pillarLayoutBuckets(visibleIds){
     }
     push(pid, n);
   });
-  Object.keys(buckets).forEach(k => buckets[k].sort((a, b) => a.name.localeCompare(b.name)));
+  const CAT_ORDER = { networking: 0, computing: 1, security: 2, collaboration: 3, observability: 4 };
+  Object.keys(buckets).forEach(k => buckets[k].sort((a, b) => {
+    const ca = CAT_ORDER[a.category] ?? 9;
+    const cb = CAT_ORDER[b.category] ?? 9;
+    if (ca !== cb) return ca - cb;
+    return a.name.localeCompare(b.name);
+  }));
   return buckets;
 }
 function layoutPillarGrid(layoutZone, items){
@@ -5546,10 +5544,16 @@ function pillarLinkOpacity(l, k){
   }
   if (pid){
     if (sp !== tp || sp !== pid) return 0;
-    return l.type === "direct" ? 0.62 : 0.42;
+    const focusId = pillarHoverId || selected?.id || null;
+    if (!focusId) return 0; // Calm resting view: reveal links on hover or selection
+    if (sid(l) === focusId || tid(l) === focusId) return l.type === "direct" ? 0.45 : 0.28;
+    return 0;
   }
-  if (sp !== tp) return l.type === "direct" ? 0.22 : 0.1;
-  return l.type === "direct" ? 0.1 : 0.05;
+  // 3-pillar Families overview: keep resting mesh ultra-calm so pillars breathe
+  const focusId = pillarHoverId || selected?.id || null;
+  if (!focusId) return sp !== tp ? (l.type === "direct" ? 0.07 : 0.03) : 0;
+  if (sid(l) === focusId || tid(l) === focusId) return l.type === "direct" ? 0.5 : 0.3;
+  return 0;
 }
 function applyPillarLinkStyles(k){
   if (!lviz || !usePillarLayout()) return;
@@ -5869,6 +5873,7 @@ function applyAllProductsLabelStyles(selectedNode){
 function applyAllProductsNodeStyles(selectedNode, opts){
   opts = opts || {};
   if (!ndEl || viewMode !== "all-products") return;
+  const light = isLightTheme();
   const conn = selectedNode ? connectionNodeSet(selectedNode.id, connectionHighlightDepth) : null;
   const band = allProductsZoomBand(allProductsZoomK);
   const midScale = band === "mid" ? 0.78 : 1;
@@ -5886,24 +5891,27 @@ function applyAllProductsNodeStyles(selectedNode, opts){
     const prodGlow = isFamily || hot || inStk;
     g.classed("nd-dim", dim);
     g.select(".gr")
-      .attr("r", d._r + (isFamily ? 10 : (band === "mid" ? 3 : 5)))
+      .attr("r", d._r + (isFamily ? 8 : (band === "mid" ? 3 : 5)))
       .attr("fill", color)
-      .attr("fill-opacity", hot ? 0.40 : (dim ? 0.06 : (inStk ? 0.32 : (isFamily ? 0.24 : (band === "mid" ? 0.12 : 0.16)))))
-      .attr("filter", prodGlow ? "url(#glow)" : (dim ? null : (isFamily ? "url(#glow)" : null)));
+      .attr("fill-opacity", (isSel || isHov) ? (light ? 0.28 : 0.56) : (hot ? (light ? 0.22 : 0.38) : (dim ? 0.03 : (inStk ? 0.3 : (isFamily ? (light ? 0.12 : 0.22) : 0.12)))))
+      .attr("filter", prodGlow ? "url(#glow)" : null);
+    // Sculpted obsidian-core medallions matching Families so connections shine off #000000
     g.select(".mc")
       .attr("r", isFamily ? d._r : d._r * (band === "mid" ? 0.82 : 1))
-      .attr("fill", color)
-      .attr("fill-opacity", hot || inStk ? 1 : (dim ? 0.22 : (isFamily ? 0.98 : 0.94)))
-      .attr("stroke", isSel ? "#ffffff" : (inStk ? "#FFD700" : (p?.status === "eol" ? "#ef4444" : p?.status === "eos" ? "#FF9000" : color)))
-      .attr("stroke-width", isSel ? 2.6 : (inStk ? 2.2 : (isFamily ? 2.35 : 1.8)))
-      .attr("stroke-opacity", hot || inStk || isFamily ? 1 : (dim ? 0.35 : 0.9));
+      .attr("fill", light ? "#ffffff" : (isSel || isHov ? "#161d2b" : (hot ? "#111622" : "#0b0e15")))
+      .attr("fill-opacity", hot || inStk ? 0.98 : (dim ? 0.24 : 0.95))
+      .attr("stroke", isSel ? (light ? color : "#ffffff") : (inStk ? "#FFD700" : (p?.status === "eol" ? "#ef4444" : p?.status === "eos" ? "#FF9000" : color)))
+      .attr("stroke-width", isSel ? 2.75 : (inStk ? 2.3 : (isFamily ? 2.15 : 1.75)))
+      .attr("stroke-opacity", hot || inStk ? 1 : (dim ? 0.2 : 0.94));
     g.select("image.pimg").remove();
     g.select("circle.mring").attr("stroke", "transparent").attr("stroke-width", 0);
     g.select("use.icn")
       .attr("href", "#icon-" + iconKey(d))
+      .attr("fill", light ? color : "#ffffff")
+      .style("color", light ? color : "#ffffff")
       .style("display", isFamily || band !== "mid" ? null : "none")
-      .attr("opacity", hot || inStk ? 1 : (dim ? 0.18 : (isFamily ? 1 : 0.96)));
-    g.select(".node-scaler").attr("transform", hot ? "scale(1.08)" : (isFamily ? null : `scale(${midScale})`));
+      .attr("opacity", hot || inStk ? 1 : (dim ? 0.22 : (isFamily ? 1 : 0.92)));
+    g.select(".node-scaler").attr("transform", hot ? "scale(1.09)" : (isFamily ? null : `scale(${midScale})`));
   });
   if (opts.labels !== false) applyAllProductsLabelStyles(selectedNode);
 }
@@ -7085,11 +7093,16 @@ function fitOverviewDeckView(immediate = false){
   const bw = maxX - minX;
   const bh = maxY - minY;
   const fpOpen = document.body.classList.contains("first-path-open");
-  const availW = Math.max(320, w - pw - F.marginX);
-  const availH = Math.max(240, h - F.marginY - (fpOpen ? 82 : 0));
-  const k = Math.min(F.maxK, Math.max(F.minK,
-    Math.min(availW / bw * F.widthFill, availH / bh * F.heightFill)));
-  const yBias = fpOpen ? (44 / Math.max(0.4, k)) : 0;
+  const isPhone = w < 640;
+  const mx = isPhone ? 16 : F.marginX;
+  const my = isPhone ? 44 : F.marginY;
+  const availW = Math.max(260, w - pw - mx);
+  const availH = Math.max(220, h - my - (fpOpen ? (isPhone ? 136 : 82) : 0));
+  const widthFill = isPhone ? 0.96 : F.widthFill;
+  const adaptiveMinK = isPhone ? Math.min(F.minK, (availW / bw) * 0.94) : F.minK;
+  const k = Math.min(F.maxK, Math.max(adaptiveMinK,
+    Math.min(availW / bw * widthFill, availH / bh * F.heightFill)));
+  const yBias = fpOpen ? ((isPhone ? 62 : 44) / Math.max(0.32, k)) : 0;
   applyGraphTransform(0, (minY + maxY) / 2 + yBias, k, immediate);
 }
 
@@ -7125,10 +7138,12 @@ function fitPillarLayoutView(immediate = false){
     && !window.__CPN_ROOM_MODE && !window.__CPN_KIOSK_MODE;
   const dockR = hudOn ? 256 : 0;
   const bw = maxX - minX, bh = maxY - minY;
-  const availW = Math.max(320, w - Math.max(right, dockR) - left - F.marginX);
-  const availH = Math.max(240, (focused ? h - top - 44 : h) - F.marginY);
-  const k = Math.min(F.maxK, Math.max(F.minK,
-    Math.min(availW / bw * F.widthFill, availH / bh * F.heightFill)));
+  const isPhone = w < 640;
+  const availW = Math.max(260, w - Math.max(right, dockR) - left - (isPhone ? 14 : F.marginX));
+  const availH = Math.max(220, (focused ? h - top - 44 : h) - F.marginY);
+  const adaptiveMinK = isPhone ? Math.min(F.minK, (availW / bw) * 0.94) : F.minK;
+  const k = Math.min(F.maxK, Math.max(adaptiveMinK,
+    Math.min(availW / bw * (isPhone ? 0.96 : F.widthFill), availH / bh * F.heightFill)));
   const xShift = hudOn ? (dockR / (2 * Math.max(0.4, k))) : 0;
   const yShift = focused ? (18 / Math.max(0.4, k)) : 0;
   applyGraphTransform(xShift, (minY + maxY) / 2 + yShift, k, immediate, { topBias: 0.14 });
@@ -7139,6 +7154,7 @@ function scheduleGraphFit(mode){
   clearTimeout(graphFitTimer);
   const delay = (mode === "composition" || mode === "all-products") ? 0 : 280;
   const run = () => {
+    if (document.body.classList.contains("sim-active") && viewMode === "families") return;
     if (viewMode === "composition") fitCompositionView();
     else if (viewMode === "overview") fitOverviewDeckView();
     else if (viewMode === "families" && usePillarLayout()) fitPillarLayoutView();
@@ -7247,58 +7263,116 @@ function clearPillarLinkOverlays(){
   linkLblG.selectAll("*").remove();
 }
 
-function syncPillarLinkOverlays(focusId){
+function curvedOpticalArcPath(sx, sy, tx, ty, index = 0){
+  const dx = tx - sx, dy = ty - sy;
+  const dist = Math.hypot(dx, dy) || 1;
+  // Gentle, proportional curvature that makes cross-pillar bridges sweep gracefully
+  const curve = Math.min(82, Math.max(18, dist * 0.17)) * (index % 2 === 0 ? 1 : -1);
+  const nx = -dy / dist, ny = dx / dist;
+  const cx = (sx + tx) * 0.5 + nx * curve;
+  const cy = (sy + ty) * 0.5 + ny * curve;
+  return { d: `M ${sx} ${sy} Q ${cx} ${cy} ${tx} ${ty}`, mx: 0.25 * sx + 0.5 * cx + 0.25 * tx, my: 0.25 * sy + 0.5 * cy + 0.25 * ty };
+}
+
+function syncPillarLinkOverlays(focusId, targetedId = null){
   clearPillarLinkOverlays();
-  if (!focusId || !usePillarLayout() || !singlePillarFocused() || solutionLensProblemId || !lviz) return;
-  const pid = focusedPillarId();
+  if (!focusId || !usePillarLayout() || solutionLensProblemId || !lviz) return;
+  const singleFocus = singlePillarFocused();
+  const pid = singleFocus ? focusedPillarId() : null;
   const light = isLightTheme();
   const activeLinks = [];
   lviz.each(function(l){
     const s = sid(l), t = tid(l);
     if (s !== focusId && t !== focusId) return;
-    if (familyPillar(s) !== pid || familyPillar(t) !== pid) return;
+    if (targetedId && s !== targetedId && t !== targetedId) return;
+    if (singleFocus && (familyPillar(s) !== pid || familyPillar(t) !== pid)) return;
     if (!Number.isFinite(l.source?.x) || !Number.isFinite(l.target?.x)) return;
     activeLinks.push(l);
   });
   if (!activeLinks.length) return;
 
-  // Flowing electric-cyan pulse overlay on active Direct links
-  const directLinks = activeLinks.filter(l => l.type === "direct");
-  pulseG.selectAll("line.lv-pulse").data(directLinks, linkKey)
-    .join("line")
-    .attr("class", "lv-pulse")
-    .attr("x1", l => l.source.x).attr("y1", l => l.source.y)
-    .attr("x2", l => l.target.x).attr("y2", l => l.target.y);
+  // Compute curved optical-fiber arcs directed outward from focusId
+  const arcData = activeLinks.map((l, idx) => {
+    const fromFocus = sid(l) === focusId;
+    const src = fromFocus ? l.source : l.target;
+    const dst = fromFocus ? l.target : l.source;
+    const sp = familyPillar(sid(l)), tp = familyPillar(tid(l));
+    const crossPillar = !!(sp && tp && sp !== tp);
+    const col = targetedId ? (light ? "#006e8f" : "#38d9ff") : linkAccentColor(l);
+    const geom = curvedOpticalArcPath(src.x, src.y, dst.x, dst.y, idx);
+    return { l, src, dst, col, crossPillar, direct: l.type === "direct", d: geom.d, mx: geom.mx, my: geom.my };
+  });
 
-  // Floating midpoint integration label pills (node-aware collision avoidance)
+  // Soft optical halo beneath each active arc
+  pulseG.selectAll("path.lv-fiber-halo").data(arcData, d => linkKey(d.l))
+    .join("path")
+    .attr("class", "lv-fiber-halo")
+    .attr("d", d => d.d)
+    .attr("stroke", d => d.col)
+    .attr("stroke-width", d => targetedId ? 7.5 : (d.direct ? 5.2 : 3.4))
+    .attr("stroke-opacity", d => light ? (targetedId ? 0.24 : 0.14) : (targetedId ? 0.42 : (d.crossPillar ? 0.26 : 0.22)));
+
+  // Crisp luminous optical-fiber core arc
+  pulseG.selectAll("path.lv-fiber-arc").data(arcData, d => linkKey(d.l))
+    .join("path")
+    .attr("class", "lv-fiber-arc")
+    .attr("d", d => d.d)
+    .attr("stroke", d => d.col)
+    .attr("stroke-width", d => targetedId ? 2.8 : (d.direct ? 1.85 : 1.2))
+    .attr("stroke-dasharray", d => (d.direct || targetedId) ? null : "5 4")
+    .attr("stroke-opacity", d => light ? (targetedId ? 0.95 : 0.78) : (targetedId ? 0.98 : (d.direct ? 0.78 : 0.46)));
+
+  // Traveling luminous photon pulses streaming outward from the focused family
+  const pulseItems = targetedId ? arcData : arcData.filter(d => d.direct || d.crossPillar);
+  pulseG.selectAll("path.lv-fiber-pulse").data(pulseItems, d => linkKey(d.l))
+    .join("path")
+    .attr("class", d => targetedId ? "lv-fiber-beam" : ("lv-fiber-pulse" + (d.crossPillar ? " cross-pillar" : "")))
+    .attr("d", d => d.d)
+    .attr("stroke", light ? "#0a60ff" : "#ffffff")
+    .attr("stroke-width", targetedId ? 3.1 : 2.15)
+    .attr("stroke-opacity", light ? 0.85 : (targetedId ? 0.98 : 0.92))
+    .style("animation-delay", (_, i) => `${-((i * 0.37) % 2.2)}s`);
+
+  // Target beacon ring when inspecting a specific connection from the Inspector drawer
+  if (targetedId && nodeById[targetedId] && Number.isFinite(nodeById[targetedId].x)){
+    const tn = nodeById[targetedId];
+    pulseG.append("circle")
+      .attr("class", "lv-target-beacon")
+      .attr("cx", tn.x).attr("cy", tn.y)
+      .attr("r", (tn._r || 18) + 8)
+      .attr("stroke", light ? "#006e8f" : "#ffffff")
+      .attr("stroke-width", 2.2);
+  }
+
+  // Floating midpoint integration label pills in single-pillar dive OR targeted drawer hover
+  if (!singleFocus && !targetedId) return;
   const avoid = [];
   viewNodes.forEach(n => {
-    if (familyPillar(n.id) !== pid || !Number.isFinite(n.x) || !Number.isFinite(n.y)) return;
+    if (singleFocus && familyPillar(n.id) !== pid) return;
+    if (!Number.isFinite(n.x) || !Number.isFinite(n.y)) return;
     avoid.push({ x: n.x, y: n.y + 8, w: Math.max(96, (n._shortName || n.name || "").length * 6.2), h: (n._r || 20) * 2 + 28 });
   });
   const placed = [];
-  activeLinks.forEach(l => {
+  arcData.forEach(item => {
+    const l = item.l;
     const raw = (l.label || "").trim();
     if (!raw) return;
-    const text = raw.length > 26 ? raw.slice(0, 25) + "…" : raw;
-    const other = sid(l) === focusId ? l.target : l.source;
-    const baseX = (l.source.x + l.target.x) / 2 * 0.84 + other.x * 0.16;
-    const baseY = (l.source.y + l.target.y) / 2 * 0.84 + other.y * 0.16;
-    const w = Math.max(52, text.length * 5.6 + 14);
-    const h = 18;
+    const text = raw.length > 28 ? raw.slice(0, 27) + "…" : raw;
+    const w = Math.max(58, text.length * 5.7 + 16);
+    const h = 20;
     const overlapsAny = (cx, cy) =>
       avoid.some(b => Math.abs(b.x - cx) < (b.w + w) * 0.52 && Math.abs(b.y - cy) < (b.h + h) * 0.52) ||
       placed.some(p => Math.abs(p.x - cx) < (p.w + w) * 0.54 && Math.abs(p.y - cy) < 22);
     const candidates = [
-      [0.56, 0, 0], [0.44, 0, 0], [0.76, 0, 0], [0.26, 0, 0], [0.66, 0, 0], [0.34, 0, 0],
-      [0.56, 0, -24], [0.56, 0, 24], [0.74, 0, -22], [0.36, 0, 22],
-      [0.74, 0, 22], [0.5, -52, -24], [0.5, 52, 24], [0.5, 0, -44], [0.5, 0, 44]
+      [item.mx, item.my],
+      [item.mx, item.my - 22], [item.mx, item.my + 22],
+      [(item.src.x + item.dst.x) * 0.5, (item.src.y + item.dst.y) * 0.5],
+      [item.src.x * 0.35 + item.dst.x * 0.65, item.src.y * 0.35 + item.dst.y * 0.65],
+      [item.src.x * 0.65 + item.dst.x * 0.35, item.src.y * 0.65 + item.dst.y * 0.35],
+      [item.mx, item.my - 42], [item.mx, item.my + 42]
     ];
-    let mx = baseX, my = baseY;
-    const srcPt = sid(l) === focusId ? l.source : l.target;
-    for (const [t, ox, oy] of candidates){
-      const tx = srcPt.x * (1 - t) + other.x * t + ox;
-      const ty = srcPt.y * (1 - t) + other.y * t + oy;
+    let mx = item.mx, my = item.my;
+    for (const [tx, ty] of candidates){
       if (!overlapsAny(tx, ty)){
         mx = tx; my = ty;
         break;
@@ -7309,14 +7383,14 @@ function syncPillarLinkOverlays(focusId){
     const g = linkLblG.append("g").attr("transform", `translate(${mx},${my})`);
     g.append("rect")
       .attr("x", -w / 2).attr("y", -h / 2)
-      .attr("width", w).attr("height", h).attr("rx", 5)
-      .attr("fill", light ? "rgba(255,255,255,0.96)" : "rgba(6,16,32,0.94)")
-      .attr("stroke", dir ? (light ? "rgba(0,110,143,0.45)" : "rgba(2,200,255,0.58)") : (light ? "rgba(217,119,6,0.45)" : "rgba(255,159,26,0.52)"))
-      .attr("stroke-width", 1);
+      .attr("width", w).attr("height", h).attr("rx", 999)
+      .attr("fill", light ? "rgba(255,255,255,0.97)" : "rgba(9,11,16,0.95)")
+      .attr("stroke", targetedId ? (light ? "#006e8f" : "rgba(255,255,255,0.55)") : (dir ? (light ? "rgba(0,110,143,0.45)" : "rgba(255,255,255,0.28)") : (light ? "rgba(217,119,6,0.45)" : "rgba(255,159,26,0.5)")))
+      .attr("stroke-width", targetedId ? 1.25 : 1);
     g.append("text")
       .attr("text-anchor", "middle").attr("dy", "0.33em")
       .attr("font-size", "9.5px").attr("font-weight", "600")
-      .attr("fill", light ? "#07182d" : (dir ? "#e6f9ff" : "#ffe4b5"))
+      .attr("fill", light ? "#07182d" : (dir ? "#ffffff" : "#ffe4b5"))
       .text(text);
   });
 }
@@ -7452,8 +7526,8 @@ function syncPillarLinkSignalState(selectedNode){
   const light = isLightTheme();
   const idleStroke = (l) => {
     if (light) return l.type === "direct" ? "#006e8f" : "#64748b";
-    if (focused) return l.type === "direct" ? "rgba(2,200,255,0.68)" : "rgba(148,194,240,0.48)";
-    return l.type === "direct" ? "rgba(140,210,255,0.34)" : "rgba(140,210,255,0.2)";
+    if (focused) return l.type === "direct" ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.18)";
+    return l.type === "direct" ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.11)";
   };
   if (!focusId){
     lviz.each(function(l){
@@ -7461,7 +7535,7 @@ function syncPillarLinkSignalState(selectedNode){
         .classed("link-signal", false)
         .style("--link-signal-color", null)
         .attr("stroke", idleStroke(l))
-        .attr("stroke-width", focused ? (l.type === "direct" ? 1.85 : 1.2) : (l.type === "direct" ? 1.65 : 1))
+        .attr("stroke-width", focused ? (l.type === "direct" ? 1.65 : 1.1) : (l.type === "direct" ? 1.35 : 0.95))
         .attr("stroke-dasharray", l.type === "direct" ? null : "5 4")
         .attr("stroke-opacity", pillarLinkOpacity(l));
     });
@@ -7477,12 +7551,13 @@ function syncPillarLinkSignalState(selectedNode){
     const inSet = conn.has(s) && conn.has(t);
     const col = linkAccentColor(l);
     const el = d3.select(this);
-    el.classed("link-signal", touches)
-      .style("--link-signal-color", touches ? col : null)
-      .attr("stroke", (touches || inSet) ? col : idleStroke(l))
-      .attr("stroke-width", touches ? (l.type === "direct" ? 2.6 : 1.9) : (inSet ? 1.55 : (l.type === "direct" ? 1.2 : 0.9)))
+    // Keep straight background lines ultra-subtle while the curved luminous optical-fiber arcs lead
+    el.classed("link-signal", false)
+      .style("--link-signal-color", null)
+      .attr("stroke", (!touches && inSet) ? col : idleStroke(l))
+      .attr("stroke-width", (!touches && inSet) ? 1.35 : 1)
       .attr("stroke-dasharray", l.type === "direct" ? null : "5 4")
-      .attr("stroke-opacity", touches ? 0.96 : (inSet ? 0.44 : Math.min(0.12, pillarLinkOpacity(l) * 0.22)));
+      .attr("stroke-opacity", touches ? 0.04 : (inSet ? 0.34 : Math.min(0.08, pillarLinkOpacity(l) * 0.16)));
   });
   syncPillarLinkOverlays(focusId);
   applyLinkHighlight();
@@ -7495,37 +7570,43 @@ function applyPillarNodeVisualState(selectedNode){
   const conn = focusId ? connectionNodeSet(focusId, (selectedNode && !pillarHoverId) ? connectionHighlightDepth : 1) : null;
   const boosted = singlePillarFocused();
   const light = isLightTheme();
-  const hasSpotlight = !!(focusId || (bridgeSet && bridgeSet.size));
+  const vpActive = !!(boosted && activePillarVpLens && activePillarVpLens.pillarId === focusedPillarId());
+  const hasSpotlight = !!(focusId || (bridgeSet && bridgeSet.size) || vpActive);
   ndEl.each(function(nd){
     const g = d3.select(this);
     const isSel = selectedNode && nd.id === selectedNode.id;
     const isHov = nd.id === pillarHoverId;
     const isBridgeSrc = !!(bridgeSet && bridgeSet.has(nd.id));
     const isConn = (focusId && conn?.has(nd.id)) || isBridgeSrc;
-    const hot = isSel || isHov || isConn;
+    const isVpMatch = vpActive && !focusId && pillarVpLensMatches(nd);
+    const hot = isSel || isHov || isConn || isVpMatch;
     const catCol = catColor(nd.category);
     const accent = boosted ? catCol : pillarNodeAccent(nd.id);
     g.classed("nd-selected", isSel)
       .classed("nd-hover", isHov && !isSel)
       .classed("nd-conn", isConn && !isSel && !isHov)
       .classed("nd-stack", false);
+    // Calm resting halo; bloom full #glow only on hover, selection, or active spotlight
     g.select(".gr")
       .attr("fill", accent)
-      .attr("fill-opacity", hot ? (light ? 0.28 : 0.52) : (hasSpotlight ? 0.08 : (boosted ? (light ? 0.16 : 0.34) : 0.3)))
-      .attr("filter", "url(#glow)");
+      .attr("fill-opacity", (isSel || isHov) ? (light ? 0.3 : 0.62) : (hot ? (light ? 0.22 : 0.36) : (hasSpotlight ? 0.03 : (light ? 0.06 : 0.09))))
+      .attr("filter", (isSel || isHov || isConn) ? "url(#glow)" : null);
+    // Clean sculpted obsidian-core nodes — thin calm rings at rest, crisp luminous rings on hover/focus
+    g.select(".mc")
+      .attr("fill", light ? "#ffffff" : ((isSel || isHov) ? "#161d2b" : (hot ? "#111724" : "#0b0f18")))
+      .attr("fill-opacity", hot ? 0.98 : (hasSpotlight ? 0.24 : 0.94))
+      .attr("stroke", (isSel || isHov || isBridgeSrc) ? (light ? accent : "#ffffff") : accent)
+      .attr("stroke-width", (isSel || isHov || isBridgeSrc) ? 2.6 : (hot ? 2.15 : 1.55))
+      .attr("stroke-opacity", hot ? 1 : (hasSpotlight ? 0.2 : 0.68));
+    g.select("use.icn")
+      .attr("href", "#icon-" + iconKey(nd))
+      .attr("fill", light ? accent : "#e8f2fc")
+      .style("color", light ? accent : "#e8f2fc")
+      .attr("opacity", hot || !hasSpotlight ? (hot ? 1 : 0.9) : 0.22)
+      .style("display", nd._hasImage ? "none" : null);
+    g.select("text.nl")
+      .style("opacity", hot || !hasSpotlight ? (hot ? 1 : 0.92) : 0.26);
     if (boosted){
-      g.select(".mc")
-        .attr("fill", light ? "#ffffff" : (hot ? "#0c2548" : "#071832"))
-        .attr("fill-opacity", hot ? 1 : (hasSpotlight ? 0.35 : 0.96))
-        .attr("stroke", (isSel || isHov || isBridgeSrc) ? (light ? accent : "#ffffff") : accent)
-        .attr("stroke-width", (isSel || isHov || isBridgeSrc) ? 2.8 : (hot ? 2.4 : 2.1))
-        .attr("stroke-opacity", hot ? 1 : (hasSpotlight ? 0.28 : 0.92));
-      g.select("use.icn")
-        .attr("href", "#icon-" + iconKey(nd))
-        .attr("fill", light ? accent : "#ffffff")
-        .style("color", light ? accent : "#ffffff")
-        .attr("opacity", hot || !hasSpotlight ? 1 : 0.32)
-        .style("display", nd._hasImage ? "none" : null);
       const cnt = familyProdCount(nd.id);
       const cntG = g.select("g.nd-cnt");
       if (cnt > 0 && !cntG.empty()){
@@ -7534,33 +7615,22 @@ function applyPillarNodeVisualState(selectedNode){
         const bx = nd._r * 0.72, by = -nd._r * 0.72;
         cntG.style("display", null)
           .attr("transform", `translate(${bx},${by})`)
-          .style("opacity", hot || !hasSpotlight ? 1 : 0.28);
+          .style("opacity", hot ? 0.96 : (hasSpotlight ? 0.18 : 0.56));
         cntG.select(".nd-cnt-bg")
           .attr("x", -bw / 2).attr("y", -7).attr("width", bw)
-          .attr("fill", light ? "#07182d" : "#051226")
-          .attr("stroke", accent).attr("stroke-width", 1.1);
+          .attr("fill", light ? "#07182d" : "#0b1019")
+          .attr("stroke", hot ? accent : (light ? "#94a3b8" : "rgba(148,163,184,0.38)"))
+          .attr("stroke-width", hot ? 1.1 : 0.85);
         cntG.select(".nd-cnt-text")
-          .attr("fill", light ? "#ffffff" : "#dff5ff")
+          .attr("fill", light ? "#ffffff" : (hot ? "#f8fafc" : "#94a3b8"))
           .text(label);
       } else {
         cntG.style("display", "none");
       }
     } else {
-      g.select(".mc")
-        .attr("fill", accent)
-        .attr("fill-opacity", hot ? 1 : (hasSpotlight ? 0.56 : 0.9))
-        .attr("stroke", hot ? "#ffffff" : accent)
-        .attr("stroke-width", hot ? 2.75 : 2.25)
-        .attr("stroke-opacity", hot ? 1 : (hasSpotlight ? 0.58 : 0.94));
-      g.select("use.icn")
-        .attr("href", "#icon-" + iconKey(nd))
-        .attr("fill", "#ffffff")
-        .style("color", "#ffffff")
-        .attr("opacity", hot || !hasSpotlight ? 1 : 0.62)
-        .style("display", nd._hasImage ? "none" : null);
       g.select("g.nd-cnt").style("display", "none");
     }
-    g.select(".node-scaler").attr("transform", (isSel || isHov || isBridgeSrc) ? "scale(1.09)" : null);
+    g.select(".node-scaler").attr("transform", (isSel || isHov || isBridgeSrc) ? "scale(1.1)" : null);
   });
   syncPillarLinkSignalState(selectedNode);
   updateCanvasFocusState();
@@ -7849,14 +7919,14 @@ function pillarGuidesTheme(){
     };
   }
   return {
-    accent: "#7eeaff",
-    cardBorder: "#02C8FF",
-    cardFill: "rgba(2,14,32,0.82)",
-    connStroke: "#f0fbff",
+    accent: "#ffffff",
+    cardBorder: "rgba(255,255,255,0.2)",
+    cardFill: "rgba(10,12,18,0.82)",
+    connStroke: "rgba(255,255,255,0.78)",
     connLabel: "#ffffff",
-    spineStroke: "#e2eaf4",
-    zoneBorder: "#02C8FF",
-    glowOpacity: 0.42
+    spineStroke: "rgba(255,255,255,0.65)",
+    zoneBorder: "rgba(255,255,255,0.2)",
+    glowOpacity: 0.22
   };
 }
 
@@ -7883,32 +7953,50 @@ function appendPillarContextChrome(zg, z, x, y, lz, opacity){
   if (!pillar || !summary) return;
   const esc = pillarContextEsc;
   const color = z.color;
-  // Promise sentence, centered under the pillar title.
-  const stripW = Math.max(200, lz.w - 40);
+  // Promise sentence + quiet guidance hint, centered cleanly below the pillar title pill.
+  const stripW = Math.max(240, lz.w - 40);
   zg.append("foreignObject")
-    .attr("class", "pillar-context-fo interactive")
-    .attr("x", x + (lz.w - stripW) / 2).attr("y", y + 52)
-    .attr("width", stripW).attr("height", 42)
+    .attr("class", "pillar-context-fo")
+    .attr("x", x + (lz.w - stripW) / 2).attr("y", y + 62)
+    .attr("width", stripW).attr("height", 44)
     .style("opacity", opacity)
     .append("xhtml:div")
     .html(`<div class="pillar-promise-strip" style="--pc:${esc(color)}">
       <div class="pps-text">${esc(pillar.promise)}</div>
+      <div class="pps-hint">Hover any family to reveal connections · Click a theme below to spotlight</div>
     </div>`);
-  // Value-prop ribbon docked below the family graph (reserved bottom band).
+  // Interactive value-prop ribbon docked below the family graph (reserved bottom band).
   const bandH = lz.h * PILLAR_RIBBON_INSET;
-  const ribbonH = Math.max(64, bandH - 16);
+  const ribbonH = Math.max(72, bandH - 18);
   const ribbonW = lz.w - 28;
-  const cards = summary.highlights.map(h => `
-    <article class="pvp-card">
-      <h4>${esc(h.title)}</h4><p>${esc(h.body)}</p>
-    </article>`).join("");
-  zg.append("foreignObject")
+  const activeIdx = (activePillarVpLens && activePillarVpLens.pillarId === pid) ? activePillarVpLens.index : -1;
+  const cards = summary.highlights.map((h, i) => `
+    <button type="button" class="pvp-card${activeIdx === i ? " is-active" : ""}" data-vp-pillar="${esc(pid)}" data-vp-idx="${i}" aria-pressed="${activeIdx === i ? "true" : "false"}">
+      <h4><span>${esc(h.title)}</span><span class="pvp-pill">${activeIdx === i ? "Active ✕" : "Spotlight"}</span></h4>
+      <p>${esc(h.body)}</p>
+    </button>`).join("");
+  const foDiv = zg.append("foreignObject")
     .attr("class", "pillar-context-fo interactive")
-    .attr("x", x + 14).attr("y", y + lz.h - ribbonH - 12)
+    .attr("x", x + 14).attr("y", y + lz.h - ribbonH - 14)
     .attr("width", ribbonW).attr("height", ribbonH)
     .style("opacity", opacity)
     .append("xhtml:div")
     .html(`<div class="pillar-vp-ribbon" style="--pc:${esc(color)}">${cards}</div>`);
+  foDiv.selectAll("button.pvp-card").on("click", function(ev){
+    ev.stopPropagation();
+    const idx = Number(this.dataset.vpIdx);
+    const same = activePillarVpLens && activePillarVpLens.pillarId === pid && activePillarVpLens.index === idx;
+    activePillarVpLens = same ? null : { pillarId: pid, index: idx };
+    foDiv.selectAll("button.pvp-card").each(function(){
+      const ci = Number(this.dataset.vpIdx);
+      const on = !!(activePillarVpLens && activePillarVpLens.index === ci);
+      this.classList.toggle("is-active", on);
+      this.setAttribute("aria-pressed", on ? "true" : "false");
+      const pill = this.querySelector(".pvp-pill");
+      if (pill) pill.textContent = on ? "Active ✕" : "Spotlight";
+    });
+    applyPillarNodeVisualState(selected);
+  });
 }
 
 function appendPillarZoneHeader(zg, z, x, y, w, opacity){
@@ -7917,6 +8005,7 @@ function appendPillarZoneHeader(zg, z, x, y, w, opacity){
   const padX = 20;
   const padY = 16;
   const accent = pillarGuidesTheme().accent;
+  const focused = singlePillarFocused();
   const headerG = zg.append("g").attr("class", "zone-header").style("pointer-events", "none");
   const iconY = y + padY;
   const content = headerG.append("g");
@@ -7928,8 +8017,9 @@ function appendPillarZoneHeader(zg, z, x, y, w, opacity){
     .attr("preserveAspectRatio", "xMidYMid meet")
     .style("filter", deckIconFilter());
   const textEl = content.append("text").attr("class", "zone-title")
-    .attr("x", x + padX + iconSize + gap).attr("y", iconY + iconSize / 2 + 5)
+    .attr("x", x + padX + iconSize + gap).attr("y", iconY + iconSize / 2 + (focused ? 6 : 5))
     .attr("fill", accent).attr("fill-opacity", opacity)
+    .style("font-size", focused ? "18px" : null)
     .text(z.label);
   const tb = textEl.node().getBBox();
   const totalW = iconSize + gap + tb.width;
@@ -7973,19 +8063,19 @@ function updateAllProductsGuides(){
     zg.append("rect")
       .attr("x", box.x).attr("y", box.y)
       .attr("width", box.w).attr("height", box.h)
-      .attr("rx", 18)
-      .attr("fill", light ? "rgba(255,255,255,0.88)" : "rgba(10,30,58,0.52)")
-      .attr("stroke", light ? box.color : "rgba(155,231,255,0.16)")
-      .attr("stroke-opacity", light ? 0.38 : 1)
-      .attr("stroke-width", 1.25);
+      .attr("rx", 16)
+      .attr("fill", light ? "rgba(255,255,255,0.9)" : "rgba(10,12,18,0.84)")
+      .attr("stroke", light ? box.color : "rgba(255,255,255,0.14)")
+      .attr("stroke-opacity", light ? 0.35 : 1)
+      .attr("stroke-width", 1.2);
     zg.append("rect")
       .attr("x", box.x).attr("y", box.y)
       .attr("width", box.w).attr("height", box.h)
-      .attr("rx", 18)
+      .attr("rx", 16)
       .attr("fill", box.color)
-      .attr("fill-opacity", light ? 0.03 : 0.045);
+      .attr("fill-opacity", light ? 0.025 : 0.028);
 
-    // Crisp Cisco Midnight mono domain header pill with live filtered counts
+    // Crisp Obsidian domain header pill with live filtered counts
     const hdrX = box.x + 22;
     const hdrY = box.y + 18;
     const famWord = visFams.length === 1 ? "family" : "families";
@@ -7996,19 +8086,19 @@ function updateAllProductsGuides(){
       .attr("x", hdrX).attr("y", hdrY)
       .attr("width", pillW).attr("height", 28)
       .attr("rx", 14)
-      .attr("fill", light ? "rgba(248,250,252,0.96)" : "rgba(5,14,29,0.88)")
-      .attr("stroke", box.color)
-      .attr("stroke-opacity", light ? 0.45 : 0.48)
-      .attr("stroke-width", 1.15);
+      .attr("fill", light ? "rgba(248,250,252,0.96)" : "rgba(14,17,24,0.94)")
+      .attr("stroke", light ? box.color : "rgba(255,255,255,0.16)")
+      .attr("stroke-opacity", light ? 0.42 : 1)
+      .attr("stroke-width", 1.1);
     zg.append("circle")
       .attr("cx", hdrX + 14).attr("cy", hdrY + 14).attr("r", 4)
       .attr("fill", box.color);
     zg.append("text")
       .attr("x", hdrX + 25).attr("y", hdrY + 18)
-      .attr("font-family", '"CiscoSansTT", "Segoe UI", system-ui, sans-serif')
-      .attr("font-size", "11.5px").attr("font-weight", "700")
-      .attr("letter-spacing", "0.02em")
-      .attr("fill", light ? "#0f172a" : "#e8f1f8")
+      .attr("font-family", '"Inter", "CiscoSansTT", system-ui, sans-serif')
+      .attr("font-size", "11px").attr("font-weight", "600")
+      .attr("letter-spacing", "0.03em")
+      .attr("fill", light ? "#0f172a" : "#ffffff")
       .text(lblText);
   });
 
@@ -8027,12 +8117,12 @@ function updateAllProductsGuides(){
         // Subtle dashed orbital preview halo indicating expandable child products
         bg.append("circle")
           .attr("cx", fx).attr("cy", fy)
-          .attr("r", (fn._r || 23) + 10)
+          .attr("r", (fn._r || 23) + 9)
           .attr("fill", "none")
           .attr("stroke", col)
-          .attr("stroke-width", 1.2)
+          .attr("stroke-width", 1.1)
           .attr("stroke-dasharray", cnt >= 8 ? "2 3.5" : "3 5")
-          .attr("stroke-opacity", light ? 0.42 : 0.36);
+          .attr("stroke-opacity", light ? 0.36 : 0.28);
         // Mono count badge tucked neatly on the upper-right shoulder
         const bx = fx + 19;
         const by = fy - 19;
@@ -8041,7 +8131,7 @@ function updateAllProductsGuides(){
           .attr("x", bx - bw / 2).attr("y", by - 9.5)
           .attr("width", bw).attr("height", 19)
           .attr("rx", 9.5)
-          .attr("fill", light ? "#ffffff" : "#050e1d")
+          .attr("fill", light ? "#ffffff" : "#0b0e15")
           .attr("stroke", col)
           .attr("stroke-width", 1.25);
         bg.append("text")
@@ -8189,20 +8279,20 @@ function updatePillarGuides(){
     pillG.append("rect")
       .attr("x", pillLeft).attr("y", midY - pillH / 2)
       .attr("width", pillW).attr("height", pillH).attr("rx", pillH / 2)
-      .attr("fill", light ? "#ffffff" : "#07162d")
-      .attr("fill-opacity", light ? 0.96 : 0.94)
+      .attr("fill", light ? "#ffffff" : "#0b0e15")
+      .attr("fill-opacity", light ? 0.96 : 0.95)
       .attr("stroke", "url(#pillar-conn-pill-grad)")
-      .attr("stroke-width", 1.35);
+      .attr("stroke-width", 1.25);
 
     // Subtle status beacon + crisp label inside pill
     const iconX = pillLeft + 18;
     pillG.append("circle").attr("cx", iconX).attr("cy", midY).attr("r", 5.5)
-      .attr("fill", "#02C8FF").attr("fill-opacity", light ? 0.18 : 0.24);
+      .attr("fill", "#00bceb").attr("fill-opacity", light ? 0.18 : 0.24);
     pillG.append("circle").attr("cx", iconX).attr("cy", midY).attr("r", 2.6)
-      .attr("fill", light ? "#0284c7" : "#02C8FF");
+      .attr("fill", light ? "#0284c7" : "#00bceb");
     pillG.append("text").attr("class", "zone-spine-label")
       .attr("x", hubX + 8).attr("y", midY + 4.2)
-      .attr("fill", light ? "#0f172a" : "#eaf7ff")
+      .attr("fill", light ? "#0f172a" : "#ffffff")
       .text(connLabel);
   }
   PILLAR_LAYOUT.zones.forEach(z => {
@@ -8217,46 +8307,46 @@ function updatePillarGuides(){
     const headerOp = dim ? 0.4 : hot ? 1 : 0.96;
     zg.append("rect").attr("class", "zone-rect zone-fill")
       .attr("x", x).attr("y", y).attr("width", lz.w).attr("height", lz.h)
-      .attr("rx", z.gradient ? 8 : 6)
+      .attr("rx", 14)
       .attr("fill", T.cardFill)
-      .attr("fill-opacity", hot ? (singlePillarFocused() ? 0.94 : 0.92) : 0.86)
+      .attr("fill-opacity", hot ? (singlePillarFocused() ? 0.94 : 0.9) : 0.84)
       .attr("stroke", "none")
       .style("pointer-events", "none");
-    const tintLo = isLightTheme() ? 0.04 : 0.1;
+    const tintLo = isLightTheme() ? 0.04 : 0.032;
     const tintHi = isLightTheme()
       ? (singlePillarFocused() ? 0.07 : 0.055)
-      : (singlePillarFocused() ? 0.18 : 0.14);
+      : (singlePillarFocused() ? 0.07 : 0.055);
     zg.append("rect").attr("class", "zone-rect zone-tint")
       .attr("x", x).attr("y", y).attr("width", lz.w).attr("height", lz.h)
-      .attr("rx", z.gradient ? 8 : 6)
+      .attr("rx", 14)
       .attr("fill", z.color)
       .attr("fill-opacity", hot ? tintHi : tintLo)
       .attr("stroke", "none")
       .style("pointer-events", "none");
     zg.append("rect").attr("class", "zone-rect zone-border")
       .attr("x", x).attr("y", y).attr("width", lz.w).attr("height", lz.h)
-      .attr("rx", z.gradient ? 8 : 6)
+      .attr("rx", 14)
       .attr("fill", "none")
       .attr("stroke", z.gradient ? "url(#pillar-resilience-grad)" : (hot && singlePillarFocused() ? z.color : T.zoneBorder))
-      .attr("stroke-width", hot && singlePillarFocused() ? (z.gradient ? 3 : 2.75) : (z.gradient ? 2.75 : 2.25))
+      .attr("stroke-width", hot && singlePillarFocused() ? (z.gradient ? 2.4 : 2.1) : (z.gradient ? 1.9 : 1.35))
       .attr("stroke-opacity", 1)
       .style("pointer-events", "none");
+    zg.append("rect").attr("class", "zone-hit")
+      .attr("x", x).attr("y", y).attr("width", lz.w).attr("height", lz.h)
+      .attr("rx", 14)
+      .attr("fill", "transparent")
+      .on("click", ev => { ev.stopPropagation(); togglePillarFilter(z.id); });
     appendPillarZoneHeader(zg, z, x, y, lz.w, headerOp);
     const headerNode = zg.select("g.zone-header").node();
     if (headerNode) headerLayers.push({ id: z.id, node: headerNode, x, y, w: lz.w, h: lz.h, hot, color: z.color });
     if (singlePillarFocused() && hot && !dim) appendPillarContextChrome(zg, z, x, y, lz, headerOp);
-    zg.append("rect").attr("class", "zone-hit")
-      .attr("x", x).attr("y", y).attr("width", lz.w).attr("height", lz.h)
-      .attr("rx", z.gradient ? 8 : 6)
-      .attr("fill", "transparent")
-      .on("click", ev => { ev.stopPropagation(); togglePillarFilter(z.id); });
   });
   if (!headerLayers.length) return;
   const top = lyr.append("g").attr("class", "zone-headers");
-  const maskFill = isLightTheme() ? "rgba(255,255,255,0.98)" : "#071422";
+  const maskFill = isLightTheme() ? "rgba(255,255,255,0.98)" : "#0b0e15";
   headerLayers.forEach(h => {
     const bb = h.node.getBBox();
-    const padX = 16, padY = 8;
+    const padX = 20, padY = 8;
     const hasBox = bb.width > 8 && bb.height > 8;
     const px = (hasBox ? bb.x : h.x + h.w / 2 - 90) - padX;
     const py = (hasBox ? bb.y : h.y + 14) - padY;
@@ -8268,12 +8358,12 @@ function updatePillarGuides(){
     hitBottom = Math.min(hitBottom, h.y + h.h * ins.top);
     const hitH = Math.max(40, hitBottom - h.y);
     top.append("rect").attr("class", "zone-header-mask")
-      .attr("x", px).attr("y", py).attr("width", pw).attr("height", ph).attr("rx", 10)
+      .attr("x", px).attr("y", py).attr("width", pw).attr("height", ph).attr("rx", 11)
       .attr("fill", maskFill)
       .style("pointer-events", "none");
     top.append("rect").attr("class", "zone-header-mask-tint")
-      .attr("x", px).attr("y", py).attr("width", pw).attr("height", ph).attr("rx", 10)
-      .attr("fill", h.color).attr("fill-opacity", isLightTheme() ? 0.08 : 0.18)
+      .attr("x", px).attr("y", py).attr("width", pw).attr("height", ph).attr("rx", 11)
+      .attr("fill", h.color).attr("fill-opacity", isLightTheme() ? 0.08 : 0.12)
       .style("pointer-events", "none");
     d3.select(h.node).classed("is-dim", activePillars.size > 0 && !h.hot);
     top.node().appendChild(h.node);
@@ -8349,36 +8439,134 @@ function overviewDeckTheme(){
     };
   }
   return {
-    accent: "#7eeaff",
-    cardBorder: "#02C8FF",
-    connStroke: "#f0fbff",
+    accent: "#ffffff",
+    cardBorder: "rgba(255,255,255,0.22)",
+    connStroke: "rgba(255,255,255,0.72)",
     connLabel: "#ffffff",
-    aiText: "#e8f6ff",
-    chevron: "#02C8FF",
-    chevronOpacity: [0.42, 0.62, 0.86],
-    cardFill: "rgba(2,14,32,0.82)"
+    aiText: "#d8e0ec",
+    chevron: "#00bceb",
+    chevronOpacity: [0.38, 0.62, 0.9],
+    cardFill: "rgba(12,15,22,0.92)"
   };
 }
 
 function ensureOverviewDefs(){
-  const T = overviewDeckTheme();
-  if (!defs.select("#overview-resilience-grad").size()){
-    const lg = defs.append("linearGradient").attr("id", "overview-resilience-grad")
-      .attr("x1", "0%").attr("y1", "0%").attr("x2", "100%").attr("y2", "0%");
-    lg.append("stop").attr("offset", "0%").attr("stop-color", "#02C8FF");
-    lg.append("stop").attr("offset", "50%").attr("stop-color", "#d946ef");
-    lg.append("stop").attr("offset", "100%").attr("stop-color", "#FF9000");
-  }
-  if (!defs.select("#ov-card-glow").size()){
-    const f = defs.append("filter").attr("id", "ov-card-glow").attr("x", "-20%").attr("y", "-20%").attr("width", "140%").attr("height", "140%");
-    f.append("feDropShadow").attr("dx", 0).attr("dy", 4).attr("stdDeviation", 8)
-      .attr("flood-color", isLightTheme() ? "#07182d" : "#02C8FF").attr("flood-opacity", isLightTheme() ? 0.14 : 0.42);
+  const light = isLightTheme();
+  const D = OVERVIEW_DECK;
+  const span = D.resW / 2;
+  const connLabel = ONE_CISCO.connectivityLabel;
+  const gapHalf = (connLabel.length * 7.2 + 16) / 2 + 10;
+  const frameX = -D.resW / 2 - 28;
+  const frameW = D.resW + 56;
+  const upsertLinear = (id, x1, y1, x2, y2, stops, userSpace) => {
+    defs.select(`#${id}`).remove();
+    const lg = defs.append("linearGradient").attr("id", id)
+      .attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2);
+    if (userSpace) lg.attr("gradientUnits", "userSpaceOnUse");
+    stops.forEach(([off, col, op]) => {
+      const s = lg.append("stop").attr("offset", off).attr("stop-color", col);
+      if (op !== undefined) s.attr("stop-opacity", op);
+    });
+  };
+  const upsertGlow = (id, floodColor, floodOpacity, stdDev) => {
+    defs.select(`#${id}`).remove();
+    const f = defs.append("filter").attr("id", id).attr("x", "-24%").attr("y", "-36%").attr("width", "148%").attr("height", "172%");
+    f.append("feDropShadow").attr("dx", 0).attr("dy", 8).attr("stdDeviation", stdDev)
+      .attr("flood-color", light ? "#07182d" : "#000000").attr("flood-opacity", light ? 0.14 : 0.65);
+    f.append("feDropShadow").attr("dx", 0).attr("dy", 0).attr("stdDeviation", light ? 8 : 13)
+      .attr("flood-color", floodColor).attr("flood-opacity", floodOpacity);
+  };
+
+  // Pillar stroke gradients (subtle, unmistakably Cisco)
+  upsertLinear("overview-aidc-grad", "0%", "0%", "100%", "100%", [
+    ["0%", "#0A60FF", 1],
+    ["52%", "#00BCEB", 1],
+    ["100%", "#5B8CFF", 0.92]
+  ]);
+  upsertLinear("overview-workplaces-grad", "0%", "0%", "100%", "100%", [
+    ["0%", "#2DCE5C", 1],
+    ["52%", "#00BCEB", 0.95],
+    ["100%", "#34D399", 0.92]
+  ]);
+  upsertLinear("overview-resilience-grad", "0%", "0%", "100%", "0%", [
+    ["0%", "#00BCEB", 1],
+    ["48%", "#0A60FF", 1],
+    ["100%", "#FF9000", 1]
+  ]);
+
+  // Whisper-soft interior card washes (resting + brighter hover)
+  if (light) {
+    upsertLinear("overview-aidc-fill", "0%", "0%", "100%", "100%", [
+      ["0%", "#eef5ff", 0.97], ["55%", "#ffffff", 0.96], ["100%", "#effaff", 0.97]
+    ]);
+    upsertLinear("overview-aidc-fill-hover", "0%", "0%", "100%", "100%", [
+      ["0%", "#e0eeff", 1], ["55%", "#ffffff", 1], ["100%", "#e0f7ff", 1]
+    ]);
+    upsertLinear("overview-workplaces-fill", "0%", "0%", "100%", "100%", [
+      ["0%", "#eefbf3", 0.97], ["55%", "#ffffff", 0.96], ["100%", "#effaff", 0.97]
+    ]);
+    upsertLinear("overview-workplaces-fill-hover", "0%", "0%", "100%", "100%", [
+      ["0%", "#dcf7e6", 1], ["55%", "#ffffff", 1], ["100%", "#e0f7ff", 1]
+    ]);
+    upsertLinear("overview-resilience-fill", "0%", "0%", "100%", "0%", [
+      ["0%", "#edfaff", 0.97], ["50%", "#ffffff", 0.96], ["100%", "#fff6eb", 0.97]
+    ]);
+    upsertLinear("overview-resilience-fill-hover", "0%", "0%", "100%", "0%", [
+      ["0%", "#dcf5ff", 1], ["50%", "#ffffff", 1], ["100%", "#ffedd5", 1]
+    ]);
+    upsertLinear("overview-frame-grad", "0%", "0%", "100%", "100%", [
+      ["0%", "#0A60FF", 0.24], ["50%", "#00BCEB", 0.22], ["100%", "#FF9000", 0.24]
+    ]);
+    upsertLinear("overview-conn-l", -span, D.connY, -gapHalf, D.connY, [
+      ["0%", "#0A60FF", 0.72], ["100%", "#00BCEB", 0.85]
+    ], true);
+    upsertLinear("overview-conn-r", gapHalf, D.connY, span, D.connY, [
+      ["0%", "#00BCEB", 0.85], ["100%", "#2DCE5C", 0.75]
+    ], true);
   } else {
-    defs.select("#ov-card-glow feDropShadow")
-      .attr("flood-color", isLightTheme() ? "#07182d" : "#02C8FF")
-      .attr("flood-opacity", isLightTheme() ? 0.14 : 0.42);
+    upsertLinear("overview-aidc-fill", "0%", "0%", "100%", "100%", [
+      ["0%", "#0c1c38", 0.94], ["52%", "#0c1220", 0.94], ["100%", "#0a1c2e", 0.94]
+    ]);
+    upsertLinear("overview-aidc-fill-hover", "0%", "0%", "100%", "100%", [
+      ["0%", "#122b58", 0.98], ["52%", "#111b30", 0.97], ["100%", "#0d2b46", 0.98]
+    ]);
+    upsertLinear("overview-workplaces-fill", "0%", "0%", "100%", "100%", [
+      ["0%", "#0b241d", 0.94], ["52%", "#0c1320", 0.94], ["100%", "#0a1d2a", 0.94]
+    ]);
+    upsertLinear("overview-workplaces-fill-hover", "0%", "0%", "100%", "100%", [
+      ["0%", "#103a2d", 0.98], ["52%", "#111d2f", 0.97], ["100%", "#0e2d40", 0.98]
+    ]);
+    upsertLinear("overview-resilience-fill", "0%", "0%", "100%", "0%", [
+      ["0%", "#091f30", 0.94], ["50%", "#0c1220", 0.94], ["100%", "#25180d", 0.94]
+    ]);
+    upsertLinear("overview-resilience-fill-hover", "0%", "0%", "100%", "0%", [
+      ["0%", "#0d314c", 0.98], ["50%", "#121b30", 0.97], ["100%", "#3b240f", 0.98]
+    ]);
+    upsertLinear("overview-frame-grad", "0%", "0%", "100%", "100%", [
+      ["0%", "#0A60FF", 0.34], ["38%", "#00BCEB", 0.28], ["70%", "#2DCE5C", 0.26], ["100%", "#FF9000", 0.32]
+    ]);
+    upsertLinear("overview-conn-l", -span, D.connY, -gapHalf, D.connY, [
+      ["0%", "#38bdf8", 0.88], ["100%", "#00BCEB", 0.65]
+    ], true);
+    upsertLinear("overview-conn-r", gapHalf, D.connY, span, D.connY, [
+      ["0%", "#00BCEB", 0.65], ["100%", "#34d399", 0.88]
+    ], true);
   }
-  const mk = (id, orient) => {
+  upsertLinear("overview-top-accent", frameX + 48, 0, frameX + frameW - 48, 0, [
+    ["0%", "#0A60FF", 0], ["22%", "#0A60FF", 0.72], ["50%", "#00BCEB", 0.92], ["78%", "#2DCE5C", 0.72], ["100%", "#FF9000", 0]
+  ], true);
+
+  // Base resting shadow + per-pillar hover glow filters
+  defs.select("#ov-card-glow").remove();
+  const baseF = defs.append("filter").attr("id", "ov-card-glow").attr("x", "-20%").attr("y", "-20%").attr("width", "140%").attr("height", "140%");
+  baseF.append("feDropShadow").attr("dx", 0).attr("dy", 10).attr("stdDeviation", 14)
+    .attr("flood-color", light ? "#07182d" : "#000000").attr("flood-opacity", light ? 0.14 : 0.72);
+
+  upsertGlow("ov-glow-ai-dc", "#02C8FF", light ? 0.28 : 0.44, 14);
+  upsertGlow("ov-glow-workplaces", "#2DCE5C", light ? 0.26 : 0.42, 14);
+  upsertGlow("ov-glow-resilience", "#FF9000", light ? 0.26 : 0.36, 14);
+
+  const mk = (id, orient, color) => {
     let m = defs.select(`#${id}`);
     if (!m.size()){
       m = defs.append("marker").attr("id", id).attr("viewBox", "0 0 10 10")
@@ -8387,10 +8575,10 @@ function ensureOverviewDefs(){
         .attr("orient", orient === "r" ? "auto" : "auto-start-reverse");
       m.append("path").attr("d", "M 0 0 L 10 5 L 0 10 z");
     }
-    m.select("path").attr("fill", T.connStroke);
+    m.select("path").attr("fill", color);
   };
-  mk("ov-arrow-r", "r");
-  mk("ov-arrow-l", "l");
+  mk("ov-arrow-l", "l", light ? "#0A60FF" : "#38bdf8");
+  mk("ov-arrow-r", "r", light ? "#16a34a" : "#34d399");
 }
 
 function updateOverviewDeck(){
@@ -8399,18 +8587,31 @@ function updateOverviewDeck(){
   ensureOverviewDefs();
   const D = OVERVIEW_DECK;
   const T = overviewDeckTheme();
+  const light = isLightTheme();
   const g = lyr.append("g").attr("class", "overview-deck");
 
+  const frameX = -D.resW / 2 - 28;
+  const frameY = D.topY - D.topH / 2 - 32;
+  const frameW = D.resW + 56;
+  const frameH = D.aiY + 32 - frameY;
+
   g.append("rect").attr("class", "ov-backdrop")
-    .attr("x", -D.resW / 2 - 28)
-    .attr("y", D.topY - D.topH / 2 - 32)
-    .attr("width", D.resW + 56)
-    .attr("height", D.aiY + 32 - (D.topY - D.topH / 2 - 32))
-    .attr("rx", 14)
-    .attr("fill", isLightTheme() ? "rgba(255,255,255,0.62)" : "rgba(1,10,24,0.68)")
-    .attr("stroke", T.cardBorder)
-    .attr("stroke-width", 1.25)
-    .attr("stroke-opacity", isLightTheme() ? 0.78 : 0.55)
+    .attr("x", frameX).attr("y", frameY)
+    .attr("width", frameW).attr("height", frameH)
+    .attr("rx", 20)
+    .attr("fill", light ? "rgba(255,255,255,0.74)" : "rgba(8,12,22,0.78)")
+    .attr("stroke", "url(#overview-frame-grad)")
+    .attr("stroke-width", 1.35)
+    .attr("stroke-opacity", 1)
+    .style("pointer-events", "none");
+
+  // Subtle Cisco spectrum top bezel highlight
+  g.append("line")
+    .attr("x1", frameX + 48).attr("y1", frameY + 0.75)
+    .attr("x2", frameX + frameW - 48).attr("y2", frameY + 0.75)
+    .attr("stroke", "url(#overview-top-accent)")
+    .attr("stroke-width", 1.6)
+    .attr("stroke-opacity", light ? 0.65 : 0.8)
     .style("pointer-events", "none");
 
   const connG = g.append("g").attr("class", "ov-conn").style("pointer-events", "none");
@@ -8421,52 +8622,94 @@ function updateOverviewDeck(){
   connG.append("line")
     .attr("x1", -span).attr("y1", D.connY)
     .attr("x2", -gapHalf).attr("y2", D.connY)
-    .attr("stroke", T.connStroke).attr("stroke-width", 1.75)
+    .attr("stroke", "url(#overview-conn-l)").attr("stroke-width", 1.65)
     .attr("marker-start", "url(#ov-arrow-l)");
   connG.append("line")
     .attr("x1", gapHalf).attr("y1", D.connY)
     .attr("x2", span).attr("y2", D.connY)
-    .attr("stroke", T.connStroke).attr("stroke-width", 1.75)
+    .attr("stroke", "url(#overview-conn-r)").attr("stroke-width", 1.65)
     .attr("marker-end", "url(#ov-arrow-r)");
   connG.append("text")
     .attr("x", 0).attr("y", D.connY + 5)
     .attr("text-anchor", "middle")
-    .attr("fill", T.connLabel)
-    .style("font-size", "14px")
-    .style("font-weight", "600")
+    .attr("fill", light ? "#07182d" : "#e2f3ff")
+    .style("font-size", "13.5px")
+    .style("font-weight", "500")
+    .style("letter-spacing", "0.015em")
     .text(connLabel);
 
+  const CARD_STYLES = {
+    "ai-dc": {
+      stroke: "url(#overview-aidc-grad)",
+      fill: "url(#overview-aidc-fill)",
+      fillHover: "url(#overview-aidc-fill-hover)",
+      glow: "url(#ov-glow-ai-dc)",
+      restOp: 0.72,
+      restW: 1.65,
+      hoverW: 2.35,
+      iconGlow: light ? "drop-shadow(0 0 6px rgba(10,96,255,0.22))" : "drop-shadow(0 0 8px rgba(2,200,255,0.42))",
+      iconGlowHover: light ? "drop-shadow(0 0 10px rgba(10,96,255,0.42))" : "drop-shadow(0 0 14px rgba(2,200,255,0.85))"
+    },
+    workplaces: {
+      stroke: "url(#overview-workplaces-grad)",
+      fill: "url(#overview-workplaces-fill)",
+      fillHover: "url(#overview-workplaces-fill-hover)",
+      glow: "url(#ov-glow-workplaces)",
+      restOp: 0.72,
+      restW: 1.65,
+      hoverW: 2.35,
+      iconGlow: light ? "drop-shadow(0 0 6px rgba(45,206,92,0.24))" : "drop-shadow(0 0 8px rgba(45,206,92,0.4))",
+      iconGlowHover: light ? "drop-shadow(0 0 10px rgba(45,206,92,0.45))" : "drop-shadow(0 0 14px rgba(45,206,92,0.85))"
+    },
+    resilience: {
+      stroke: "url(#overview-resilience-grad)",
+      fill: "url(#overview-resilience-fill)",
+      fillHover: "url(#overview-resilience-fill-hover)",
+      glow: "url(#ov-glow-resilience)",
+      restOp: 0.9,
+      restW: 2.0,
+      hoverW: 2.55,
+      iconGlow: light ? "drop-shadow(0 0 6px rgba(255,144,0,0.24))" : "drop-shadow(0 0 8px rgba(2,200,255,0.38))",
+      iconGlowHover: light ? "drop-shadow(0 0 10px rgba(255,144,0,0.45))" : "drop-shadow(0 0 14px rgba(255,176,32,0.82))"
+    }
+  };
+
   function drawCard(spec){
-    const { cx, cy, w, h, pillarId, label, gradient, centered } = spec;
+    const { cx, cy, w, h, pillarId, label, centered } = spec;
     const tx = cx - w / 2;
     const ty = cy - h / 2;
     const baseTransform = `translate(${tx},${ty})`;
+    const st = CARD_STYLES[pillarId] || CARD_STYLES["ai-dc"];
     const card = g.append("g").attr("class", "ov-card")
+      .attr("data-pillar", pillarId)
       .attr("transform", baseTransform)
       .style("cursor", "pointer");
     const border = card.append("rect").attr("class", "ov-border")
       .attr("width", w).attr("height", h)
-      .attr("rx", gradient ? 6 : 4)
-      .attr("fill", T.cardFill)
-      .attr("stroke", gradient ? "url(#overview-resilience-grad)" : T.cardBorder)
-      .attr("stroke-width", gradient ? 2.75 : 2.25)
-      .attr("stroke-opacity", 1);
+      .attr("rx", 12)
+      .attr("fill", st.fill)
+      .attr("stroke", st.stroke)
+      .attr("stroke-width", st.restW)
+      .attr("stroke-opacity", st.restOp)
+      .attr("filter", "url(#ov-card-glow)");
     const iconSize = 44;
     const gap = 16;
     const textSize = centered ? 19 : 18;
     let contentX = centered ? 0 : 24;
     const content = card.append("g").attr("class", "ov-card-content").style("pointer-events", "none");
+    const baseIconFilter = deckIconFilter();
     const iconImg = content.append("image")
       .attr("href", DECK_ICON_URI[pillarId])
       .attr("x", contentX).attr("y", (h - iconSize) / 2)
       .attr("width", iconSize).attr("height", iconSize)
       .attr("preserveAspectRatio", "xMidYMid meet")
-      .style("filter", deckIconFilter());
+      .style("filter", `${baseIconFilter} ${st.iconGlow}`.trim());
     const textEl = content.append("text")
       .attr("x", contentX + iconSize + gap).attr("y", h / 2 + 6)
       .attr("fill", T.accent)
       .style("font-size", `${textSize}px`)
-      .style("font-weight", "700")
+      .style("font-weight", "500")
+      .style("letter-spacing", "-0.015em")
       .text(label);
     if (centered){
       const tb = textEl.node().getBBox();
@@ -8484,8 +8727,14 @@ function updateOverviewDeck(){
     card.on("click", openThis);
     card.on("dblclick", openThis);
     card.on("mouseover", ev => {
-      card.attr("transform", `translate(${tx},${ty - 3})`).attr("filter", "url(#ov-card-glow)");
-      border.attr("stroke-opacity", 1);
+      card.attr("transform", `translate(${tx},${ty - 4})`);
+      border
+        .attr("fill", st.fillHover)
+        .attr("stroke-width", st.hoverW)
+        .attr("stroke-opacity", 1)
+        .attr("filter", st.glow);
+      iconImg.style("filter", `${baseIconFilter} ${st.iconGlowHover} brightness(1.16)`.trim());
+      if (!light) textEl.attr("fill", "#ffffff");
       document.getElementById("tn").textContent = label;
       document.getElementById("tc").textContent = `${p.promise} · ${familiesInPillar(pillarId)} families · Click to open`;
       tipEl.style.display = "block";
@@ -8493,8 +8742,14 @@ function updateOverviewDeck(){
     });
     card.on("mousemove", moveTip);
     card.on("mouseout", () => {
-      card.attr("transform", baseTransform).attr("filter", null);
-      border.attr("stroke-opacity", 1);
+      card.attr("transform", baseTransform);
+      border
+        .attr("fill", st.fill)
+        .attr("stroke-width", st.restW)
+        .attr("stroke-opacity", st.restOp)
+        .attr("filter", "url(#ov-card-glow)");
+      iconImg.style("filter", `${baseIconFilter} ${st.iconGlow}`.trim());
+      textEl.attr("fill", T.accent);
       hideTip();
     });
   }
@@ -8504,13 +8759,14 @@ function updateOverviewDeck(){
   drawCard({ cx: 0, cy: D.resY, w: D.resW, h: D.resH, pillarId: "resilience", label: PILLAR_ZONE_BY_ID.resilience.label, gradient: true, centered: true });
 
   const aiG = g.append("g").attr("class", "ov-ai").style("pointer-events", "none");
+  const chevColors = light ? ["#0A60FF", "#0284c7", "#00bceb"] : ["#5b8cff", "#02c8ff", "#34d399"];
   [-1, 1].forEach(dir => {
     [0, 1, 2].forEach(i => {
       aiG.append("text")
         .attr("x", dir * (108 + i * 16))
         .attr("y", D.aiY + 5)
         .attr("text-anchor", dir < 0 ? "end" : "start")
-        .attr("fill", T.chevron)
+        .attr("fill", chevColors[i])
         .attr("opacity", T.chevronOpacity[i])
         .style("font-size", "16px")
         .style("font-weight", "600")
@@ -8684,12 +8940,16 @@ function rebindGraph(opts){
                 pillarHoverId = d.id;
                 applyPillarLabelStyles(selected);
                 applyPillarNodeVisualState(selected);
-                const zk = d3.zoomTransform(svgEl).k;
-                const zf = singlePillarFocused() ? 0 : pillarZoomLabelFade(zk);
-                if (!singlePillarFocused() && zf === 0 && d !== selected) showNodeTip(ev, d);
+                if (d !== selected) showNodeTip(ev, d);
               }
-              else if (viewMode === "all-products"){ pillarHoverId = d.id; applyAllProductsNodeStyles(selected); }
-              if (!singlePillarFocused() && d !== selected) showNodeTip(ev, d);
+              else if (viewMode === "all-products"){
+                pillarHoverId = d.id;
+                applyAllProductsNodeStyles(selected || d);
+                if (!selected && d._kind === "family") syncAllProductsFiberOverlays(d, { cascade: false, hoverPreview: true });
+                if (d !== selected) showNodeTip(ev, d);
+              } else if (d !== selected) {
+                showNodeTip(ev, d);
+              }
             }
           })
           .on("mousemove", ev => { if (hoverCardsEnabled()) moveTip(ev); })
@@ -8704,6 +8964,7 @@ function rebindGraph(opts){
             } else if (viewMode === "all-products"){
               pillarHoverId = null;
               applyAllProductsNodeStyles(selected);
+              if (!selected) clearPillarLinkOverlays();
             }
             hideTip();
           });
@@ -8740,10 +9001,10 @@ function rebindGraph(opts){
       const el = d3.select(this);
       if (pillarMode){
         const accent = pillarNodeAccent(d.id);
-        const boosted = singlePillarFocused();
-        el.attr("fill", accent).attr("fill-opacity", boosted ? 1 : 0.94)
+        const light = isLightTheme();
+        el.attr("fill", light ? "#ffffff" : "#0b0e15").attr("fill-opacity", 0.96)
           .attr("stroke", accent)
-          .attr("stroke-width", boosted ? 2.5 : 2.25).attr("stroke-opacity", 1);
+          .attr("stroke-width", 2.1).attr("stroke-opacity", 0.95);
       } else {
         el.attr("fill", nodePhotoCircleFill(d))
           .attr("fill-opacity", (d._hasImage && productPhotoIsHardware(d.id)) ? 0 : (d._hasImage ? 1 : 0.88))
@@ -9251,6 +9512,27 @@ function familyCardFacts(d, productCount){
   return facts.slice(0, 3);
 }
 
+function findFlagshipAcquisitionForFamily(familyId){
+  const list = window.CPN_ACQUISITIONS?.acquisitions;
+  if (!familyId || !Array.isArray(list)) return null;
+  const matches = list.filter(a => Array.isArray(a.families) && a.families.includes(familyId));
+  if (!matches.length) return null;
+  matches.sort((a, b) => {
+    const bv = Number(b.valueUsd || 0), av = Number(a.valueUsd || 0);
+    if (bv !== av) return bv - av;
+    if (Boolean(b.featured) !== Boolean(a.featured)) return b.featured ? 1 : -1;
+    return String(b.announced || "").localeCompare(String(a.announced || ""));
+  });
+  return matches[0];
+}
+function formatShortAcqValue(usd){
+  const v = Number(usd);
+  if (!Number.isFinite(v) || v <= 0) return "";
+  if (v >= 1e9) return `$${(v / 1e9).toFixed(v >= 10e9 ? 0 : 1).replace(/\.0$/, "")}B`;
+  if (v >= 1e6) return `$${Math.round(v / 1e6)}M`;
+  return "";
+}
+
 function renderFamilyCard(d, productCount){
   const cat = CATS[d.category] || { label: "", color: "#02C8FF" };
   const ink = d.category === "computing" ? "#ffffff" : "#041018";
@@ -9265,7 +9547,10 @@ function renderFamilyCard(d, productCount){
   const plainInfo = window.__cpnLearn?.getFamilyPlain?.(d.id);
   const usePlain = !!(plainInfo && window.__cpnLearn?.isPlainEnglish?.());
   const plainToggle = plainInfo
-    ? `<button type="button" class="fam-plain-toggle" data-plain-toggle="1" aria-pressed="${usePlain ? "true" : "false"}" title="Toggle Plain English beginner explanation">${usePlain ? "Plain English · On" : "Plain English"}</button>`
+    ? `<button type="button" class="fam-plain-toggle" data-plain-toggle="1" aria-pressed="${usePlain ? "true" : "false"}" title="Toggle full Plain English explanation">${usePlain ? "Full Plain English · On" : "More Plain English"}</button>`
+    : "";
+  const plainKicker = (plainInfo && !usePlain)
+    ? `<div class="fam-plain-kicker"><span class="fam-plain-kicker-lbl">In plain English</span><span class="fam-plain-kicker-role">${escapeHtml(plainInfo.role)}</span></div>`
     : "";
   const bodyLead = usePlain
     ? `<div class="fam-plain-box">
@@ -9274,10 +9559,32 @@ function renderFamilyCard(d, productCount){
         ${plainInfo.without ? `<p class="fam-plain-without"><b>Without it:</b> ${escapeHtml(plainInfo.without)}</p>` : ""}
       </div>`
     : `<p class="fam-card-lead">${escapeHtml(d.desc || "")}</p>`;
+
+  // Cross-links connecting every family to Acquisitions, Live Sim, and Refresh Timeline
+  const storyBtns = [];
+  const acq = findFlagshipAcquisitionForFamily(d.id);
+  if (acq) {
+    const yr = String(acq.announced || "").slice(0, 4);
+    const val = formatShortAcqValue(acq.valueUsd);
+    const meta = [val, yr].filter(Boolean).join(", ");
+    storyBtns.push(`<button type="button" class="fam-story-btn fam-story-btn--acq" data-story-acq="${escapeHtml(acq.id)}" title="Open ${escapeHtml(acq.company)} in Acquisitions Timeline">✦ Acquired: ${escapeHtml(acq.company)}${meta ? ` (${escapeHtml(meta)})` : ""} →</button>`);
+  }
+  const simMatch = window.__cpnSimulator?.findScenarioForFamily?.(d.id);
+  if (simMatch) {
+    storyBtns.push(`<button type="button" class="fam-story-btn fam-story-btn--sim" data-story-sim="${escapeHtml(d.id)}" title="Watch ${escapeHtml(d.name)} live in ${escapeHtml(simMatch.title)}">▶ Live Sim: ${escapeHtml(simMatch.short)} →</button>`);
+  }
+  const tlQuery = String(d.name || "").replace(/^Cisco\s+/i, "").split("/")[0].trim();
+  if (tlQuery) {
+    storyBtns.push(`<button type="button" class="fam-story-btn" data-story-tl="${escapeHtml(tlQuery)}" title="Inspect EOS/EOL lifecycle dates on Refresh Timeline">↻ Refresh Timeline →</button>`);
+  }
+  const storyRow = storyBtns.length ? `<div class="fam-story-links">${storyBtns.join("")}</div>` : "";
+
   return `<section class="fam-card" style="--card-accent:${cat.color};--card-ink:${ink}">
     ${plainToggle ? `<div class="fam-card-head-row">${plainToggle}</div>` : ""}
+    ${plainKicker}
     ${bodyLead}
     <ul class="fam-card-pills">${facts.map(f => `<li><span>${escapeHtml(f.label)}</span><b>${escapeHtml(f.value)}</b></li>`).join("")}</ul>
+    ${storyRow}
     ${more}
   </section>`;
 }
@@ -9289,12 +9596,40 @@ function bindFamilyCardMore(root){
     plainBtn.addEventListener("click", () => {
       if (!window.__cpnLearn) return;
       if (window.__cpnLearn.isLearnMode()){
-        // In Learn Mode, allow switching this view between Plain English and Technical by turning off Learn Mode? No: just toggle plainEnglish directly if not forced, or toggle Learn Mode off cleanly if turning Plain English off.
         window.__cpnLearn.setLearnMode(false);
         window.__cpnLearn.setPlainEnglish(false);
       } else {
         window.__cpnLearn.setPlainEnglish(!window.__cpnLearn.isPlainEnglish());
       }
+    });
+  }
+  const acqBtn = root?.querySelector("[data-story-acq]");
+  if (acqBtn && !acqBtn.dataset.wired){
+    acqBtn.dataset.wired = "1";
+    acqBtn.addEventListener("click", () => {
+      const dealId = acqBtn.dataset.storyAcq;
+      closePanel();
+      window.__cpnSimulator?.close?.({ skipRestore: true });
+      window.CPN_AcquisitionTimeline?.open?.({ deal: dealId });
+    });
+  }
+  const simBtn = root?.querySelector("[data-story-sim]");
+  if (simBtn && !simBtn.dataset.wired){
+    simBtn.dataset.wired = "1";
+    simBtn.addEventListener("click", () => {
+      const fid = simBtn.dataset.storySim;
+      closePanel();
+      window.__cpnSimulator?.openForFamily?.(fid);
+    });
+  }
+  const tlBtn = root?.querySelector("[data-story-tl]");
+  if (tlBtn && !tlBtn.dataset.wired){
+    tlBtn.dataset.wired = "1";
+    tlBtn.addEventListener("click", () => {
+      const q = tlBtn.dataset.storyTl || "";
+      closePanel();
+      window.__cpnSimulator?.close?.({ skipRestore: true });
+      window.CPN_RefreshTimeline?.open?.({ search: q });
     });
   }
   const more = root?.querySelector(".fam-card-more");
@@ -9708,6 +10043,17 @@ function ensureSpatialMeshTemplate(){
 
 function ensureSpatialNodeRenderer(attempt){
   if (!spatialState.graph) return false;
+  if (spatialState.spriteFallback || !window.SpriteText){
+    if (!spatialState.nodeRendererReady){
+      const g = spatialState.graph;
+      g.nodeColor(spatialNodeColor);
+      g.nodeOpacity(0.95);
+      g.nodeResolution(18);
+      g.nodeLabel(n => spatialDisplayName(n));
+      spatialState.nodeRendererReady = true;
+    }
+    return true;
+  }
   ensureSpatialTHREE();
   if (window.__cpnTHREE) mergeSpatialThreeExtras(window.__cpnTHREE);
   if (!ensureSpatialMeshTemplate() && !captureBundledTHREE()) return false;
@@ -9893,11 +10239,11 @@ function spatialCameraDistance(span, nodeCount, filtered){
   const n = Math.max(1, nodeCount);
   if (n <= 2) return Math.min(200, Math.max(125, span * 1.05 + 90));
   if (n <= 5) return Math.min(240, Math.max(145, span * 1.15 + 95));
-  if (n <= 12) return Math.min(320, Math.max(175, span * 1.28 + 100));
+  if (n <= 12) return Math.min(360, Math.max(195, span * 1.38 + 115));
   if (filtered || n < NODES.length * 0.85){
-    return Math.min(400, Math.max(240, span * 1.42 + 115));
+    return Math.min(480, Math.max(260, span * 1.52 + 130));
   }
-  return Math.min(500, Math.max(340, span * 1.58 + 140));
+  return Math.min(680, Math.max(410, span * 1.74 + 170));
 }
 
 function spatialFrameCamera(ms = 500){
@@ -10004,10 +10350,12 @@ function spatialTileWorldSize(radius, profile){
 
 function spatialLabelTextHeight(node){
   const isProduct = node.kind === "product" && spatialState.focusFamily;
+  const isSel = selected && selected.id === node.id;
+  const isHov = spatialState.hoveredId === node.id;
   let base;
-  if (selected && selected.id === node.id) base = isProduct ? 3.2 : 3.5;
-  else if (stack.has(node.id)) base = isProduct ? 3 : 3.3;
-  else base = isProduct ? 2.9 : 3.15;
+  if (isSel || isHov) base = isProduct ? 3.1 : 3.4;
+  else if (stack.has(node.id)) base = isProduct ? 2.65 : 2.85;
+  else base = isProduct ? 2.35 : 2.35;
   return base * (spatialState.filterBoost || 1);
 }
 
@@ -10166,39 +10514,38 @@ function paintSpatialIconOntoCanvas(canvas, iconKey, profile){
 
 function paintSpatialTileDisc(ctx, node){
   const palette = spatialCategoryPalette(node);
-  const fill = palette.base;
   const glow = palette.glow;
-  const deep = palette.deep || palette.emissive;
   const isSel = selected?.id === node.id;
   const isStk = stack.has(node.id);
-  const rim = isSel ? "#66e0ff" : (isStk ? "#ffd700" : glow);
-  const rimW = isSel ? 5.5 : (isStk ? 4.5 : 3.75);
+  const rim = isSel ? "#ffffff" : (isStk ? "#ffd700" : glow);
+  const rimW = isSel ? 7 : (isStk ? 5.5 : 4.5);
   ctx.clearRect(0, 0, 256, 256);
-  const aura = ctx.createRadialGradient(128, 128, 18, 128, 128, 120);
-  aura.addColorStop(0, spatialHexToRgba(glow, 0.48));
-  aura.addColorStop(0.7, spatialHexToRgba(glow, 0.1));
+  // Subtle luminous optical aura around sculpted obsidian core
+  const aura = ctx.createRadialGradient(128, 128, 62, 128, 128, 124);
+  aura.addColorStop(0, spatialHexToRgba(glow, isSel ? 0.52 : 0.34));
+  aura.addColorStop(0.6, spatialHexToRgba(glow, 0.08));
   aura.addColorStop(1, spatialHexToRgba(glow, 0));
   ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.arc(128, 128, 120, 0, Math.PI * 2);
+  ctx.arc(128, 128, 124, 0, Math.PI * 2);
   ctx.fill();
-  const orb = ctx.createRadialGradient(92, 78, 8, 128, 128, 98);
-  orb.addColorStop(0, glow);
-  orb.addColorStop(0.42, fill);
-  orb.addColorStop(1, deep);
+  // Obsidian glass core (matching Families & Everything)
+  const orb = ctx.createRadialGradient(96, 82, 8, 128, 128, 94);
+  orb.addColorStop(0, isSel ? "#222c3f" : "#171d2a");
+  orb.addColorStop(0.65, "#0d111a");
+  orb.addColorStop(1, "#06080d");
   ctx.fillStyle = orb;
   ctx.beginPath();
-  ctx.arc(128, 128, 98, 0, Math.PI * 2);
+  ctx.arc(128, 128, 94, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = rim;
   ctx.lineWidth = rimW;
   ctx.stroke();
-  ctx.fillStyle = deep;
+  // Whisper inner metallic hairline
+  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.arc(128, 128, 64, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.28)";
-  ctx.lineWidth = 1.5;
+  ctx.arc(128, 128, 82, 0, Math.PI * 2);
   ctx.stroke();
 }
 
@@ -10429,6 +10776,10 @@ function updateSpatialDecor(){}
 
 function refreshSpatialNodeVisuals(){
   if (!spatialState.graph) return;
+  if (spatialState.spriteFallback || !window.SpriteText){
+    spatialState.graph.nodeColor(spatialNodeColor);
+    return;
+  }
   const nodes = spatialState.graph.graphData()?.nodes || [];
   preloadSpatialTiles(nodes);
   const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
@@ -10482,16 +10833,225 @@ function setSpatialLinkPreset(preset){
   updateSpatialHud();
 }
 
+function setSpatialLayoutMode(mode){
+  if (!["constellation", "strata", "helix"].includes(mode)) return;
+  spatialState.layoutMode = mode;
+  updateSpatialStyleBar();
+  applySpatialLayoutMorph(mode);
+  updateSpatialStageRings();
+  updateSpatialHud();
+}
+
+function applySpatialLayoutMorph(mode){
+  if (!spatialState.graph || spatialState.focusFamily) return;
+  const g = spatialState.graph;
+  const nodes = spatialGraphNodes();
+  // Release any fixed pins first so nodes fly smoothly via physics
+  nodes.forEach(n => { n.fx = undefined; n.fy = undefined; n.fz = undefined; });
+
+  if (mode === "strata"){
+    // 3 luminous hovering One-Cisco architectural tiers stacked vertically in 3D space!
+    const byPillar = { workplaces: [], "ai-dc": [], resilience: [] };
+    nodes.forEach(n => {
+      const p = familyPillar(n.id) || "resilience";
+      (byPillar[p] || byPillar.resilience).push(n);
+    });
+    const tierSpec = {
+      workplaces: { y: 122, r: 155 },
+      "ai-dc":    { y: 0,   r: 92 },
+      resilience: { y: -122, r: 162 }
+    };
+    const targets = new Map();
+    Object.entries(byPillar).forEach(([pid, list]) => {
+      list.sort((a, b) => (degree[b.id] || 0) - (degree[a.id] || 0));
+      const { y, r } = tierSpec[pid];
+      list.forEach((n, i) => {
+        const ring = list.length > 14 && i < 6 ? r * 0.52 : r;
+        const ringList = list.length > 14 ? (i < 6 ? 6 : list.length - 6) : list.length;
+        const idxInRing = list.length > 14 ? (i < 6 ? i : i - 6) : i;
+        const angle = (idxInRing / Math.max(1, ringList)) * Math.PI * 2;
+        targets.set(n.id, { x: Math.cos(angle) * ring, y, z: Math.sin(angle) * ring });
+      });
+    });
+    if (typeof d3 !== "undefined" && d3.forceX && d3.forceY){
+      g.d3Force("pillarX", d3.forceX(n => targets.get(n.id)?.x ?? 0).strength(0.55));
+      g.d3Force("pillarY", d3.forceY(n => targets.get(n.id)?.y ?? 0).strength(0.75));
+      g.d3Force("pillarZ", () => {
+        nodes.forEach(n => {
+          const tz = targets.get(n.id)?.z ?? 0;
+          if (n.vz == null) n.vz = 0;
+          n.vz += (tz - (n.z || 0)) * 0.14;
+        });
+      });
+    }
+    g.d3Force("charge").strength(-70);
+    g.d3ReheatSimulation?.();
+    g.cameraPosition({ x: 265, y: 120, z: 380 }, { x: 0, y: 0, z: 0 }, 950);
+    return;
+  }
+
+  if (mode === "helix"){
+    // Double-Helix Architectural DNA Spiral sorted by pillar & connectivity!
+    const sorted = [...nodes].sort((a, b) => {
+      const pa = familyPillar(a.id) || "", pb = familyPillar(b.id) || "";
+      if (pa !== pb) return pa.localeCompare(pb);
+      return (degree[b.id] || 0) - (degree[a.id] || 0);
+    });
+    const targets = new Map();
+    const total = Math.max(1, sorted.length);
+    sorted.forEach((n, i) => {
+      const strand = i % 2;
+      const t = i / total;
+      const theta = t * Math.PI * 5.2 + strand * Math.PI;
+      const radius = 128;
+      const y = (t - 0.5) * 320;
+      targets.set(n.id, { x: Math.cos(theta) * radius, y, z: Math.sin(theta) * radius });
+    });
+    if (typeof d3 !== "undefined" && d3.forceX && d3.forceY){
+      g.d3Force("pillarX", d3.forceX(n => targets.get(n.id)?.x ?? 0).strength(0.62));
+      g.d3Force("pillarY", d3.forceY(n => targets.get(n.id)?.y ?? 0).strength(0.68));
+      g.d3Force("pillarZ", () => {
+        nodes.forEach(n => {
+          const tz = targets.get(n.id)?.z ?? 0;
+          if (n.vz == null) n.vz = 0;
+          n.vz += (tz - (n.z || 0)) * 0.16;
+        });
+      });
+    }
+    g.d3Force("charge").strength(-55);
+    g.d3ReheatSimulation?.();
+    g.cameraPosition({ x: 310, y: 75, z: 330 }, { x: 0, y: 0, z: 0 }, 950);
+    return;
+  }
+
+  // Default: Constellation
+  g.d3Force("pillarZ", null);
+  configureSpatialForces();
+  g.d3ReheatSimulation?.();
+  scheduleSpatialFit(480);
+}
+
+function updateSpatialStageRings(){
+  if (!spatialState.graph) return;
+  const THREE = ensureSpatialTHREE();
+  const scene = spatialState.graph.scene?.();
+  if (!THREE?.RingGeometry || !THREE?.MeshBasicMaterial || !THREE?.Mesh || !THREE?.Group || !scene) return;
+  if (spatialState.stageRingsGroup){
+    scene.remove(spatialState.stageRingsGroup);
+    spatialState.stageRingsGroup = null;
+  }
+  if (spatialState.focusFamily) return;
+  const grp = new THREE.Group();
+  grp.userData.role = "stage-rings";
+  const mode = spatialState.layoutMode || "constellation";
+
+  const addRing = (innerR, outerR, y, color, opacity, tiltX = Math.PI / 2) => {
+    const geo = new THREE.RingGeometry(innerR, outerR, 96);
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity,
+      side: 2,
+      depthWrite: false
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.y = y;
+    mesh.rotation.x = tiltX;
+    grp.add(mesh);
+  };
+
+  if (mode === "strata"){
+    // Three glowing One-Cisco holographic architectural tier rings!
+    addRing(152, 155.5, 122, 0x2dce5c, 0.34);
+    addRing(76, 77.6, 122, 0x2dce5c, 0.16);
+    addRing(90, 93.5, 0, 0x0a60ff, 0.42);
+    addRing(159, 162.5, -122, 0xff9000, 0.36);
+    addRing(82, 83.6, -122, 0x00bceb, 0.18);
+  } else if (mode === "helix"){
+    addRing(126, 128.5, 145, 0x00bceb, 0.24);
+    addRing(126, 128.5, 0, 0xffffff, 0.14);
+    addRing(126, 128.5, -145, 0xff9000, 0.24);
+  } else {
+    // Whisper-subtle deep-space holographic compass rings
+    addRing(175, 176.8, -145, 0x00bceb, 0.14);
+    addRing(255, 256.5, -145, 0xffffff, 0.07);
+  }
+  scene.add(grp);
+  spatialState.stageRingsGroup = grp;
+}
+
+function stopSpatialOrbitAutopilot(){
+  if (spatialState.orbitRaf){
+    cancelAnimationFrame(spatialState.orbitRaf);
+    spatialState.orbitRaf = null;
+  }
+  spatialState.orbitActive = false;
+  updateSpatialStyleBar();
+}
+
+function toggleSpatialOrbitAutopilot(){
+  if (spatialState.orbitActive){
+    stopSpatialOrbitAutopilot();
+    return;
+  }
+  if (!spatialState.graph) return;
+  spatialState.orbitActive = true;
+  updateSpatialStyleBar();
+  const cam = spatialState.graph.camera?.();
+  let angle = cam ? Math.atan2(cam.position.x, cam.position.z) : 0;
+  let radius = cam ? Math.max(240, Math.hypot(cam.position.x, cam.position.z)) : 430;
+  let baseY = cam ? cam.position.y : 95;
+  const step = () => {
+    if (!spatialState.orbitActive || !spatialState.active || document.hidden || !spatialState.graph){
+      stopSpatialOrbitAutopilot();
+      return;
+    }
+    angle += 0.0038;
+    spatialState.graph.cameraPosition({
+      x: Math.sin(angle) * radius,
+      y: baseY + Math.sin(angle * 1.5) * 18,
+      z: Math.cos(angle) * radius
+    }, { x: 0, y: 0, z: 0 }, 0);
+    spatialState.orbitRaf = requestAnimationFrame(step);
+  };
+  spatialState.orbitRaf = requestAnimationFrame(step);
+}
+
+function triggerSpatialSignalSurge(){
+  if (!spatialState.graph) return;
+  clearTimeout(spatialState.surgeTimer);
+  spatialState.surgeActive = true;
+  updateSpatialStyleBar();
+  refreshSpatialLinkStyles();
+  spatialState.surgeTimer = setTimeout(() => {
+    spatialState.surgeActive = false;
+    updateSpatialStyleBar();
+    refreshSpatialLinkStyles();
+  }, 4200);
+}
+
 function updateSpatialStyleBar(){
   const bar = document.getElementById("spatial-style-bar");
   if (!bar) return;
   const inOrbit = !!spatialState.focusFamily;
+  const curLayout = spatialState.layoutMode || "constellation";
+  bar.querySelectorAll("button[data-spatial-layout]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.spatialLayout === curLayout);
+    btn.disabled = inOrbit;
+  });
   bar.querySelectorAll("button[data-spatial-style]").forEach(btn => {
     const on = btn.dataset.spatialStyle === spatialState.linkPreset;
     btn.classList.toggle("active", on);
     btn.disabled = inOrbit;
     btn.title = inOrbit ? "Link style applies to the constellation map — exit product orbit first" : btn.dataset.title || "";
   });
+  const orbBtn = bar.querySelector("button[data-spatial-action='orbit']");
+  if (orbBtn){
+    orbBtn.classList.toggle("active", !!spatialState.orbitActive);
+    orbBtn.textContent = spatialState.orbitActive ? "❚❚ Orbit" : "▷ Orbit";
+  }
+  const surgeBtn = bar.querySelector("button[data-spatial-action='surge']");
+  if (surgeBtn) surgeBtn.classList.toggle("is-surge", !!spatialState.surgeActive);
 }
 
 function bindSpatialStyleBar(){
@@ -10499,29 +11059,40 @@ function bindSpatialStyleBar(){
   const bar = document.getElementById("spatial-style-bar");
   if (!bar) return;
   bar.addEventListener("click", e => {
-    const btn = e.target.closest("button[data-spatial-style]");
-    if (!btn || btn.disabled) return;
-    setSpatialLinkPreset(btn.dataset.spatialStyle);
+    const layoutBtn = e.target.closest("button[data-spatial-layout]");
+    if (layoutBtn && !layoutBtn.disabled){ setSpatialLayoutMode(layoutBtn.dataset.spatialLayout); return; }
+    const styleBtn = e.target.closest("button[data-spatial-style]");
+    if (styleBtn && !styleBtn.disabled){ setSpatialLinkPreset(styleBtn.dataset.spatialStyle); return; }
+    const actBtn = e.target.closest("button[data-spatial-action]");
+    if (!actBtn) return;
+    if (actBtn.dataset.spatialAction === "orbit") toggleSpatialOrbitAutopilot();
+    if (actBtn.dataset.spatialAction === "surge") triggerSpatialSignalSurge();
   });
+  // Yield autopilot immediately if the user grabs or scrolls the 3D canvas
+  const wrap = document.getElementById("spatial-graph");
+  if (wrap){
+    wrap.addEventListener("pointerdown", () => { if (spatialState.orbitActive) stopSpatialOrbitAutopilot(); }, { passive: true });
+    wrap.addEventListener("wheel", () => { if (spatialState.orbitActive) stopSpatialOrbitAutopilot(); }, { passive: true });
+  }
   spatialState.styleBarReady = true;
 }
 
 function spatialLinkOpacity(l){
   const tier = spatialLinkHighlightTier(l);
-  if (tier === "orbit") return 0.55;
-  if (tier === "dim") return 0.05;
+  if (tier === "orbit") return 0.52;
+  if (tier === "dim") return 0.04;
   if (tier === "hot") return 1;
-  if (tier === "mid") return 0.68;
+  if (tier === "mid") return 0.64;
   if (tier === "all"){
-    if (l.type === "direct") return 0.82;
-    if (l.type === "adjacent") return 0.72;
-    if (l.type === "succession") return 0.66;
-    return 0.48;
+    if (l.type === "direct") return 0.42;
+    if (l.type === "adjacent") return 0.24;
+    if (l.type === "succession") return 0.52;
+    return 0.28;
   }
-  if (l.type === "direct") return 0.62;
-  if (l.type === "adjacent") return 0.52;
-  if (l.type === "succession") return 0.56;
-  return 0.38;
+  if (l.type === "direct") return 0.34;
+  if (l.type === "adjacent") return 0.2;
+  if (l.type === "succession") return 0.42;
+  return 0.22;
 }
 
 /** Bake per-link opacity into rgba — 3d-force-graph v1.73 uses linkOpacity as a numeric multiplier only. */
@@ -10593,16 +11164,16 @@ function spatialLinkWidth(l){
 }
 
 function spatialLinkParticles(l){
+  if (spatialState.surgeActive) return l.type === "direct" ? 3 : 2;
   const tier = spatialLinkHighlightTier(l);
   if (tier === "dim") return 0;
   if (tier === "hot"){
-    if (l.type === "direct") return 1;
+    if (l.type === "direct") return 2;
     if (l.type === "adjacent") return 1;
-    return 0;
+    return 1;
   }
   if (tier === "all" || tier === "mid" || tier === "orbit"){
     if (l.type === "direct") return 1;
-    if (l.type === "adjacent") return 1;
     return 0;
   }
   if (l.type === "direct") return 1;
@@ -10610,6 +11181,7 @@ function spatialLinkParticles(l){
 }
 
 function spatialLinkParticleWidth(l){
+  if (spatialState.surgeActive) return l.type === "direct" ? 5.2 : 3.8;
   const tier = spatialLinkHighlightTier(l);
   if (tier === "hot") return l.type === "direct" ? 5.0 : 3.8;
   if (tier === "all" || tier === "mid" || tier === "orbit") return l.type === "direct" ? 3.6 : 2.8;
@@ -10618,6 +11190,7 @@ function spatialLinkParticleWidth(l){
 
 /** Tron-style energy pulses — bright cyan cores with amber on adjacent links. */
 function spatialLinkParticleColor(l){
+  if (spatialState.surgeActive) return l.type === "direct" ? "#ffffff" : "#ffb020";
   const tier = spatialLinkHighlightTier(l);
   if (tier === "dim") return "rgba(0,255,240,0)";
   if (l.type === "adjacent") return tier === "hot" ? "#ffe066" : "#ffb020";
@@ -10631,7 +11204,8 @@ function spatialLinkParticleResolution(){
 }
 
 function spatialLinkParticleSpeed(){
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.00475;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  return spatialState.surgeActive ? 0.0115 : 0.00475;
 }
 
 function refreshSpatialLinkStyles(){
@@ -10651,19 +11225,40 @@ function configureSpatialForces(){
   if (!spatialState.graph) return;
   const g = spatialState.graph;
   if (typeof g.linkCurvature === "function") g.linkCurvature(spatialLinkCurvature());
+  // Gently stratify the 3D universe by One Cisco's 3 pillars so it breathes with architectural clarity
+  if (typeof d3 !== "undefined" && typeof d3.forceX === "function" && typeof d3.forceY === "function"){
+    if (spatialState.focusFamily){
+      g.d3Force("pillarX", null);
+      g.d3Force("pillarY", null);
+    } else {
+      const targetX = n => {
+        const p = familyPillar(n.id);
+        if (p === "ai-dc") return -125;
+        if (p === "workplaces") return 125;
+        return 0;
+      };
+      const targetY = n => {
+        const p = familyPillar(n.id);
+        if (p === "resilience") return -105;
+        return 85;
+      };
+      g.d3Force("pillarX", d3.forceX(targetX).strength(0.085));
+      g.d3Force("pillarY", d3.forceY(targetY).strength(0.085));
+    }
+  }
   if (spatialState.focusFamily){
-    g.d3Force("charge").strength(-145);
+    g.d3Force("charge").strength(-180);
     g.d3Force("link").distance(l => {
-      if (l.type === "composition") return 58;
-      if (l.type === "succession") return 62;
-      return 68;
+      if (l.type === "composition") return 68;
+      if (l.type === "succession") return 72;
+      return 78;
     });
   } else if (spatialState.filterActive){
-    g.d3Force("charge").strength(-112);
-    g.d3Force("link").distance(l => l.type === "direct" ? 58 : 84);
+    g.d3Force("charge").strength(-190);
+    g.d3Force("link").distance(l => l.type === "direct" ? 78 : 112);
   } else {
-    g.d3Force("charge").strength(-148);
-    g.d3Force("link").distance(l => l.type === "direct" ? 68 : 96);
+    g.d3Force("charge").strength(-260);
+    g.d3Force("link").distance(l => l.type === "direct" ? 96 : 138);
   }
 }
 
@@ -10737,25 +11332,27 @@ function exitSpatialComposition(){
 
 function loadSpriteTextLib(){
   if (window.SpriteText && window.__cpnThreeExtras) return Promise.resolve();
+  if (spatialState.spriteFallback) return Promise.resolve();
   if (spatialState.spritePromise) return spatialState.spritePromise;
-  spatialState.spritePromise = new Promise((resolve, reject) => {
-    const onReady = () => {
-      if (window.SpriteText && window.__cpnThreeExtras) resolve();
-      else { spatialState.spritePromise = null; reject(new Error("sprite-export")); }
+  spatialState.spritePromise = new Promise((resolve) => {
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!ok || !window.SpriteText || !window.__cpnThreeExtras){
+        spatialState.spriteFallback = true;
+        spatialState.spritePromise = null;
+      }
+      resolve();
     };
-    window.addEventListener("spatial-spritetext-ready", onReady, { once: true });
+    const timer = setTimeout(() => done(false), 4500);
+    // Classic IIFE bundle works identically on file://, http://, and GitHub Pages without ES-module CORS blocks
     const s = document.createElement("script");
-    s.type = "module";
-    s.textContent = `import SpriteText from "./vendor/three-spritetext.mjs";
-import { CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace, LinearFilter, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry, RingGeometry, PlaneGeometry, AmbientLight, DirectionalLight } from "./vendor/three.module.min.js";
-window.SpriteText = SpriteText.default || SpriteText;
-window.__cpnThreeExtras = { CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace, LinearFilter, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry, RingGeometry, PlaneGeometry, AmbientLight, DirectionalLight };
-window.dispatchEvent(new Event("spatial-spritetext-ready"));`;
-    s.onerror = () => {
-      window.removeEventListener("spatial-spritetext-ready", onReady);
-      spatialState.spritePromise = null;
-      reject(new Error("sprite-lib"));
-    };
+    s.src = "vendor/spatial-sprites.min.js";
+    s.async = true;
+    s.onload = () => done(true);
+    s.onerror = () => done(false);
     document.head.appendChild(s);
   });
   return spatialState.spritePromise;
@@ -10777,23 +11374,25 @@ function styleSpatialLabelSprite(sprite, node){
   const isSel = selected && selected.id === node.id;
   const isStk = stack.has(node.id);
   const isHov = spatialState.hoveredId === node.id;
-  sprite.color = "#ffffff";
-  sprite.textHeight = textH * (isSel ? 1.06 : 1);
-  sprite.padding = isSel ? 5 : 4;
-  sprite.borderRadius = 8;
-  sprite.fontWeight = isSel ? "700" : "600";
-  if (isSel){
-    sprite.backgroundColor = "rgba(4,20,36,0.88)";
-    sprite.strokeColor = "rgba(102,224,255,0.95)";
-    sprite.strokeWidth = 0.65;
+  const focusId = spatialState.hoveredId || selected?.id || null;
+  const isDim = !!(focusId && focusId !== node.id && !connectionNodeSet(focusId, 1).has(node.id));
+  sprite.color = isDim ? "rgba(210,218,230,0.42)" : "#ffffff";
+  sprite.textHeight = textH * (isSel || isHov ? 1.08 : 1);
+  sprite.padding = isSel || isHov ? 4.2 : 3.0;
+  sprite.borderRadius = 999;
+  sprite.fontWeight = isSel || isHov ? "600" : "500";
+  if (isSel || isHov){
+    sprite.backgroundColor = "rgba(8,10,16,0.94)";
+    sprite.strokeColor = "#ffffff";
+    sprite.strokeWidth = 0.55;
   } else if (isStk){
-    sprite.backgroundColor = spatialHexToRgba(palette.base, 0.32);
+    sprite.backgroundColor = "rgba(12,15,22,0.9)";
     sprite.strokeColor = "rgba(255,215,0,0.85)";
-    sprite.strokeWidth = 0.48;
+    sprite.strokeWidth = 0.42;
   } else {
-    sprite.backgroundColor = spatialHexToRgba(palette.base, isHov ? 0.38 : 0.26);
-    sprite.strokeColor = spatialHexToRgba(palette.glow, isHov ? 0.72 : 0.48);
-    sprite.strokeWidth = 0.38;
+    sprite.backgroundColor = isDim ? "rgba(8,10,16,0.48)" : "rgba(8,10,16,0.84)";
+    sprite.strokeColor = isDim ? "rgba(255,255,255,0.08)" : spatialHexToRgba(palette.glow, 0.42);
+    sprite.strokeWidth = 0.28;
   }
 }
 
@@ -10904,16 +11503,24 @@ function ensureSpatialDOM(){
   let wrap = document.getElementById("spatial-wrap");
   if (wrap){
     const lbl = wrap.querySelector("#spatial-style-bar .ssb-label");
-    if (lbl) lbl.textContent = "Views";
+    if (lbl) lbl.textContent = "Stage";
     return wrap;
   }
   wrap = document.createElement("div");
   wrap.id = "spatial-wrap";
-  wrap.innerHTML = `<div id="spatial-style-bar" role="group" aria-label="Spatial view style">
-      <span class="ssb-label">Views</span>
-      <button type="button" data-spatial-style="curved" data-title="Curved mesh — all integrations lit">Curved mesh</button>
+  wrap.innerHTML = `<div id="spatial-style-bar" role="group" aria-label="Spatial 3D stage controls">
+      <span class="ssb-label">Stage</span>
+      <button type="button" data-spatial-layout="constellation" title="Stratified One-Cisco 3D constellation">Constellation</button>
+      <button type="button" data-spatial-layout="strata" title="3 glowing floating architectural tiers (Workplaces · AI-Ready DC · Resilience)">3-Tier Strata</button>
+      <button type="button" data-spatial-layout="helix" title="Double-helix architectural DNA spiral">Helix</button>
+      <span class="ssb-sep" aria-hidden="true"></span>
+      <span class="ssb-label">Links</span>
+      <button type="button" data-spatial-style="curved" data-title="Curved mesh — all integrations lit">Curved</button>
       <button type="button" data-spatial-style="straight" data-title="Straight spokes — all integrations lit">Straight</button>
       <button type="button" data-spatial-style="focus" data-title="Dim background — click a family to spotlight its links">Focus</button>
+      <span class="ssb-sep" aria-hidden="true"></span>
+      <button type="button" data-spatial-action="orbit" title="Toggle cinematic 360° orbital camera autopilot">▷ Orbit</button>
+      <button type="button" data-spatial-action="surge" title="Send a 4-second live optical telemetry surge through every 3D connection">⚡ Surge</button>
     </div>
     <div id="spatial-hud"></div>
     <div id="spatial-graph"></div>`;
@@ -11045,11 +11652,17 @@ function refreshSpatialGraph(){
     preloadSpatialTiles(data.nodes);
     spatialState.graph.graphData(data);
     configureSpatialForces();
+    if (spatialState.layoutMode && spatialState.layoutMode !== "constellation" && !spatialState.focusFamily){
+      applySpatialLayoutMorph(spatialState.layoutMode);
+    }
     ensureSpatialLights();
+    updateSpatialStageRings();
     refreshSpatialNodeVisuals();
     refreshSpatialLinkStyles();
     updateSpatialHud();
-    scheduleSpatialFit(spatialState.filterActive ? 780 : 920);
+    if (!spatialState.layoutMode || spatialState.layoutMode === "constellation" || spatialState.focusFamily){
+      scheduleSpatialFit(spatialState.filterActive ? 780 : 920);
+    }
   };
   requestAnimationFrame(() => requestAnimationFrame(() => applyData(0)));
 }
@@ -11128,6 +11741,9 @@ function enterSpatialView(){
 }
 
 function exitSpatialView(){
+  stopSpatialOrbitAutopilot();
+  clearTimeout(spatialState.surgeTimer);
+  spatialState.surgeActive = false;
   spatialState.active = false;
   spatialState.focusFamily = null;
   pauseSpatialRender();
@@ -11447,10 +12063,9 @@ function wireFirstPath(){
       window.__cpnSolutionsUI?.openOverlay?.();
       return;
     }
-    if (act === "plan"){
+    if (act === "design" || act === "plan"){
       dismissFirstPath();
-      if (typeof openGuidedWizard === "function") openGuidedWizard();
-      else window.openGuidedWizard?.();
+      document.getElementById("design-studio-btn")?.click();
       return;
     }
     if (act === "intro"){
@@ -11537,15 +12152,92 @@ document.querySelectorAll("#vm-seg button[data-vm]").forEach(btn => {
   });
 });
 
-// Expose for external callers (search auto-promote, planner deep-links, etc.).
+// Expose for external callers (search auto-promote, planner deep-links, simulator, etc.).
 window.applyViewLevel = applyViewLevel;
 window.getViewMode    = () => viewMode;
 window.getFocusedPillarId = () => (usePillarLayout() && singlePillarFocused()) ? focusedPillarId() : null;
+window.__cpnClearFiltersForSim = function(){
+  const snap = {
+    cats: new Set(activeCats),
+    uc: activeUC,
+    ind: activeInd,
+    pillars: new Set(activePillars)
+  };
+  const hadFilters = snap.cats.size < Object.keys(CATS).length || Boolean(snap.uc) || Boolean(snap.ind) || snap.pillars.size > 0;
+  if (hadFilters) {
+    activeCats = new Set(Object.keys(CATS));
+    activeUC = "";
+    activeInd = "";
+    if (typeof ucEl !== "undefined" && ucEl) ucEl.value = "";
+    if (typeof indEl !== "undefined" && indEl) indEl.value = "";
+    document.querySelectorAll(".cp").forEach(b => b.classList.remove("off"));
+    if (typeof clearPillarFilter === "function") clearPillarFilter();
+    if (typeof clearRefArch === "function") clearRefArch();
+    if (typeof hideLearningPathBanner === "function") hideLearningPathBanner();
+    if (typeof applyFilters === "function") applyFilters();
+  }
+  return function restoreFilters(){
+    if (!hadFilters) return;
+    activeCats = new Set(snap.cats);
+    activeUC = snap.uc;
+    activeInd = snap.ind;
+    activePillars = new Set(snap.pillars);
+    if (typeof ucEl !== "undefined" && ucEl) ucEl.value = snap.uc || "";
+    if (typeof indEl !== "undefined" && indEl) indEl.value = snap.ind || "";
+    document.querySelectorAll(".cp").forEach(b => {
+      const c = b.dataset.c;
+      if (c) b.classList.toggle("off", !activeCats.has(c));
+    });
+    if (typeof applyFilters === "function") applyFilters();
+  };
+};
+window.__cpnFitSimNodes = function(nodeIds, pad){
+  if (!Array.isArray(nodeIds) || !nodeIds.length) return;
+  clearTimeout(graphFitTimer);
+  const idSet = new Set(nodeIds);
+  const pts = [];
+  document.querySelectorAll("#gs g.nd").forEach(el => {
+    const d = el.__data__;
+    if (d && idSet.has(d.id) && Number.isFinite(d.x) && Number.isFinite(d.y)) {
+      pts.push({ x: d.x, y: d.y });
+    }
+  });
+  if (!pts.length) return;
+  const svgRect = document.getElementById("gs")?.getBoundingClientRect();
+  if (!svgRect || !svgRect.width || !svgRect.height) return;
+  const pTop = Math.max(24, (pad?.top ?? 110));
+  const pBot = Math.max(24, (pad?.bottom ?? 180));
+  const pSide = Math.max(48, (pad?.side ?? 72));
+  const availW = Math.max(240, svgRect.width - pSide * 2);
+  const availH = Math.max(160, svgRect.height - pTop - pBot);
+
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pts.forEach(p => {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  });
+  const spanX = Math.max(180, (maxX - minX) + 150);
+  const spanY = Math.max(150, (maxY - minY) + 145);
+  const k = Math.max(0.45, Math.min(1.08, Math.min(availW / spanX, availH / spanY)));
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const viewCx = svgRect.width / 2;
+  const viewCy = pTop + availH / 2;
+  const t = d3.zoomIdentity.translate(viewCx - cx * k, viewCy - cy * k).scale(k);
+  svg.transition().duration(520).call(zoom.transform, t);
+};
 window.cpnReturnToOverviewHome = function(){
+  if (typeof resetAll === "function") {
+    resetAll({ silent: true });
+    return;
+  }
   closePanel();
   hideTip();
   clearViewTransitionClasses();
   applyViewLevel("overview");
+  try { history.replaceState(null, "", location.pathname); } catch (_) {}
 };
 
 // Click outside Acquisitions Timeline, Refresh Timeline, 3D Worlds, Simulate, or Time Machine
@@ -11562,9 +12254,15 @@ window.cpnReturnToOverviewHome = function(){
     if (!target || !target.isConnected) return false;
     const hit = (sel) => !!target.closest(sel) || !!(downTarget && downTarget.closest && downTarget.closest(sel));
     const inInteractiveHeaderCtrl = hit(
-      "#search, #sr, #resources-wrap, #plans-wrap, #planner-btn, #design-studio-btn, #solutions-btn, #pqc-btn, #guided-btn, #learn-btn, #present-btn, #intro-video-btn, #cpn-share-link-btn, #vm-seg button, button.logo"
+      "#search, #sr, #resources-wrap, #design-studio-btn, #solutions-btn, #pqc-btn, #intro-video-btn, #cpn-share-link-btn, #vm-seg button, button.logo"
     );
     const inHeader = hit("#app-chrome");
+    // Never dismiss Refresh/Acquisitions Timeline when interacting with the product/family inspector panel,
+    // portaled menus, compare modal, or other floating dialogs opened on top of the tool.
+    const inFloatingUi = hit(
+      "#panel, #resources-menu, #compare, #cmp-modal, #ask-ai-modal, #cpn-glossary-modal, #cpn-cmdk, #cpn-intro-explainer-modal, #tour-pop, #toast"
+    );
+    if (inFloatingUi) return false;
     // Clicking the backdrop margin or empty/non-interactive topbar chrome closes framed overlays
     if (document.body.classList.contains("acq-open") || document.getElementById("acq-wrap")?.classList.contains("show")) {
       if (!hit("#acq-wrap") && !hit("#tools") && (!inHeader || !inInteractiveHeaderCtrl)) {
@@ -11728,6 +12426,200 @@ window.__cpnSpatialVisibleLabels = () => {
 })();
 requestAnimationFrame(() => requestAnimationFrame(() => repairCanvasView()));
 
+var allProductsHeartbeatTimer = null;
+var allProductsCascadeTimer = null;
+var allProductsWaveTimers = [];
+
+function stopAllProductsHeartbeat(){
+  clearInterval(allProductsHeartbeatTimer);
+  allProductsHeartbeatTimer = null;
+}
+
+function fireAllProductsHeartbeatPulse(){
+  if (viewMode !== "all-products" || document.hidden || selected || pillarHoverId || !pulseG) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const posById = new Map();
+  viewNodes.forEach(n => {
+    if (n._kind !== "family") return;
+    const x = n.fx != null ? n.fx : n.x;
+    const y = n.fy != null ? n.fy : n.y;
+    if (Number.isFinite(x) && Number.isFinite(y)) posById.set(n.id, { x, y, n });
+  });
+  const crossLinks = LINKS.filter(l => {
+    const s = sid(l), t = tid(l);
+    const sp = posById.get(s), tp = posById.get(t);
+    return l.type === "direct" && sp && tp && sp.n.category !== tp.n.category;
+  });
+  if (!crossLinks.length) return;
+  const pick = crossLinks[Math.floor(Math.random() * crossLinks.length)];
+  const a = posById.get(sid(pick)), b = posById.get(tid(pick));
+  const geom = curvedOpticalArcPath(a.x, a.y, b.x, b.y, Math.floor(Math.random() * 2));
+  const col = catColor(a.n.category);
+  const light = isLightTheme();
+  pulseG.selectAll("g.lv-heartbeat-group").remove();
+  const hg = pulseG.append("g").attr("class", "lv-heartbeat-group");
+  hg.append("path").attr("class", "lv-fiber-halo").attr("d", geom.d)
+    .attr("stroke", col).attr("stroke-width", 5.5).attr("stroke-opacity", light ? 0.16 : 0.28);
+  hg.append("path").attr("class", "lv-fiber-arc").attr("d", geom.d)
+    .attr("stroke", col).attr("stroke-width", 1.5).attr("stroke-opacity", light ? 0.65 : 0.72);
+  hg.append("path").attr("class", "lv-fiber-pulse").attr("d", geom.d)
+    .attr("stroke", light ? "#0a60ff" : "#ffffff").attr("stroke-width", 2.2).attr("stroke-opacity", 0.92);
+  hg.append("circle").attr("class", "lv-shockwave").attr("cx", a.x).attr("cy", a.y).attr("r", 20).attr("stroke", col);
+  hg.append("circle").attr("class", "lv-shockwave").attr("cx", b.x).attr("cy", b.y).attr("r", 20)
+    .attr("stroke", catColor(b.n.category)).style("animation-delay", "0.35s");
+  const rawLbl = (pick.label || `${a.n.name} ↔ ${b.n.name}`).trim();
+  const text = rawLbl.length > 26 ? rawLbl.slice(0, 25) + "…" : rawLbl;
+  const pw = Math.max(66, text.length * 5.8 + 18);
+  const lg = hg.append("g").attr("transform", `translate(${geom.mx},${geom.my})`);
+  lg.append("rect").attr("x", -pw / 2).attr("y", -10).attr("width", pw).attr("height", 20).attr("rx", 999)
+    .attr("fill", light ? "rgba(255,255,255,0.95)" : "rgba(9,11,16,0.94)")
+    .attr("stroke", col).attr("stroke-opacity", 0.65).attr("stroke-width", 1);
+  lg.append("text").attr("text-anchor", "middle").attr("dy", "0.34em")
+    .attr("font-size", "9.5px").attr("font-weight", "600")
+    .attr("fill", light ? "#07182d" : "#ffffff").text(text);
+  setTimeout(() => hg.remove(), 2750);
+}
+
+function startAllProductsHeartbeat(){
+  stopAllProductsHeartbeat();
+  if (viewMode !== "all-products") return;
+  setTimeout(() => fireAllProductsHeartbeatPulse(), 1100);
+  allProductsHeartbeatTimer = setInterval(fireAllProductsHeartbeatPulse, 3100);
+}
+
+function runAllProductsEcosystemWave(){
+  if (viewMode !== "all-products") return;
+  allProductsWaveTimers.forEach(t => clearTimeout(t));
+  allProductsWaveTimers = [];
+  const btn = document.getElementById("ap-pulse-wave-btn");
+  if (btn) btn.classList.add("is-surge");
+  const hubs = ["ise", "catalyst-center", "splunk", "thousandeyes", "nexus-dashboard"]
+    .map(id => viewNodes.find(n => n.id === id))
+    .filter(Boolean);
+  const seq = hubs.length ? hubs : viewNodes.filter(n => n._kind === "family").slice(0, 5);
+  seq.forEach((hub, idx) => {
+    allProductsWaveTimers.push(setTimeout(() => {
+      if (viewMode !== "all-products") return;
+      applyAllProductsNodeStyles(hub);
+      syncAllProductsFiberOverlays(hub, { cascade: true });
+    }, idx * 1050));
+  });
+  allProductsWaveTimers.push(setTimeout(() => {
+    if (btn) btn.classList.remove("is-surge");
+    if (viewMode === "all-products" && !selected){
+      clearPillarLinkOverlays();
+      applyAllProductsNodeStyles(null);
+    }
+  }, seq.length * 1050 + 600));
+}
+
+function syncAllProductsFiberOverlays(focusNode, opts = {}){
+  clearTimeout(allProductsCascadeTimer);
+  clearPillarLinkOverlays();
+  if (!focusNode || viewMode !== "all-products" || !pulseG) return;
+  const light = isLightTheme();
+  const focusId = focusNode.id;
+  const posById = new Map();
+  viewNodes.forEach(n => {
+    const x = n.fx != null ? n.fx : n.x;
+    const y = n.fy != null ? n.fy : n.y;
+    if (Number.isFinite(x) && Number.isFinite(y)) posById.set(n.id, { x, y, n });
+  });
+  const srcPos = posById.get(focusId);
+  if (!srcPos) return;
+  const activeArcs = [];
+  const hop1Ids = new Set();
+  const domainsHit = new Set([focusNode.category]);
+  LINKS.forEach((l, idx) => {
+    const s = sid(l), t = tid(l);
+    if (s !== focusId && t !== focusId) return;
+    const otherId = s === focusId ? t : s;
+    const dstPos = posById.get(otherId);
+    if (!dstPos) return;
+    hop1Ids.add(otherId);
+    domainsHit.add(dstPos.n.category);
+    const col = l.type === "direct" ? catColor(dstPos.n.category || focusNode.category) : "#ffb020";
+    const geom = curvedOpticalArcPath(srcPos.x, srcPos.y, dstPos.x, dstPos.y, idx);
+    activeArcs.push({ key: `${focusId}-${otherId}`, d: geom.d, col, direct: l.type === "direct", dstPos });
+  });
+  if (!activeArcs.length) return;
+
+  // Origin shockwave burst
+  pulseG.append("circle")
+    .attr("class", "lv-shockwave")
+    .attr("cx", srcPos.x).attr("cy", srcPos.y)
+    .attr("r", (focusNode._r || 22) + 2)
+    .attr("stroke", catColor(focusNode.category));
+
+  // Hop-1 curved optical-fiber arcs + streaming white photon light-packets
+  pulseG.selectAll("path.lv-fiber-halo").data(activeArcs, d => d.key)
+    .join("path").attr("class", "lv-fiber-halo")
+    .attr("d", d => d.d).attr("stroke", d => d.col)
+    .attr("stroke-width", d => d.direct ? 5.2 : 3.2)
+    .attr("stroke-opacity", light ? 0.16 : 0.28);
+  pulseG.selectAll("path.lv-fiber-arc").data(activeArcs, d => d.key)
+    .join("path").attr("class", "lv-fiber-arc")
+    .attr("d", d => d.d).attr("stroke", d => d.col)
+    .attr("stroke-width", d => d.direct ? 1.85 : 1.15)
+    .attr("stroke-dasharray", d => d.direct ? null : "5 4")
+    .attr("stroke-opacity", light ? 0.8 : 0.86);
+  pulseG.selectAll("path.lv-fiber-pulse").data(activeArcs.filter(d => d.direct), d => d.key)
+    .join("path").attr("class", "lv-fiber-pulse")
+    .attr("d", d => d.d).attr("stroke", light ? "#0a60ff" : "#ffffff")
+    .attr("stroke-width", 2.25).attr("stroke-opacity", 0.95)
+    .style("animation-delay", (_, i) => `${-((i * 0.32) % 2.1)}s`);
+
+  // Live floating summary badge right above the origin node
+  const badgeText = `${activeArcs.length} links · ${domainsHit.size} ${domainsHit.size === 1 ? "domain" : "domains"}`;
+  const bw = Math.max(88, badgeText.length * 5.8 + 18);
+  const bg = linkLblG.append("g").attr("transform", `translate(${srcPos.x},${srcPos.y - (focusNode._r || 22) - 18})`);
+  bg.append("rect").attr("x", -bw / 2).attr("y", -10).attr("width", bw).attr("height", 20).attr("rx", 999)
+    .attr("fill", light ? "rgba(255,255,255,0.96)" : "rgba(9,11,16,0.95)")
+    .attr("stroke", catColor(focusNode.category)).attr("stroke-width", 1.15);
+  bg.append("text").attr("text-anchor", "middle").attr("dy", "0.34em")
+    .attr("font-size", "9.5px").attr("font-weight", "600")
+    .attr("fill", light ? "#07182d" : "#ffffff").text(badgeText);
+
+  // Real-time 2nd-hop ecosystem cascade ripple (fires 360ms after Hop-1!)
+  if (opts.cascade !== false){
+    allProductsCascadeTimer = setTimeout(() => {
+      if (viewMode !== "all-products" || !pulseG) return;
+      const hop2Arcs = [];
+      const seen2 = new Set();
+      LINKS.forEach((l, idx) => {
+        if (l.type !== "direct") return;
+        const s = sid(l), t = tid(l);
+        let fromId = null, toId = null;
+        if (hop1Ids.has(s) && t !== focusId && !hop1Ids.has(t)) { fromId = s; toId = t; }
+        else if (hop1Ids.has(t) && s !== focusId && !hop1Ids.has(s)) { fromId = t; toId = s; }
+        if (!fromId || !toId) return;
+        const k = fromId < toId ? `${fromId}:${toId}` : `${toId}:${fromId}`;
+        if (seen2.has(k) || hop2Arcs.length >= 16) return;
+        const fp = posById.get(fromId), tp = posById.get(toId);
+        if (!fp || !tp) return;
+        seen2.add(k);
+        const geom = curvedOpticalArcPath(fp.x, fp.y, tp.x, tp.y, idx + 1);
+        hop2Arcs.push({ key: k, d: geom.d, col: catColor(tp.n.category) });
+      });
+      // Secondary shockwaves on direct Hop-1 nodes
+      activeArcs.filter(a => a.direct).slice(0, 8).forEach(a => {
+        pulseG.append("circle")
+          .attr("class", "lv-shockwave")
+          .attr("cx", a.dstPos.x).attr("cy", a.dstPos.y)
+          .attr("r", 18)
+          .attr("stroke", a.col);
+      });
+      pulseG.selectAll("path.lv-fiber-hop2").data(hop2Arcs, d => d.key)
+        .join("path").attr("class", "lv-fiber-hop2")
+        .attr("d", d => d.d)
+        .attr("stroke", d => d.col)
+        .attr("stroke-width", 1.1)
+        .attr("stroke-dasharray", "3 5")
+        .attr("stroke-opacity", light ? 0.34 : 0.38);
+    }, 360);
+  }
+}
+
 function applyConnectionHighlight(d, depth = connectionHighlightDepth){
   if (viewMode === "composition"){
     applyCompositionNodeStyles();
@@ -11741,9 +12633,10 @@ function applyConnectionHighlight(d, depth = connectionHighlightDepth){
       const inSet = conn.has(s) && conn.has(t);
       const mine = s === d.id || t === d.id;
       d3.select(this).attr("stroke", inSet ? catColor(d.category) : "#0d2847")
-        .attr("stroke-opacity", inSet ? (mine ? 1 : .55) : .06)
-        .attr("stroke-width", inSet ? (mine ? (l.type === "direct" ? 2.5 : 1.5) : 1.2) : (l.type === "direct" ? 1.8 : 1));
+        .attr("stroke-opacity", mine ? 0.04 : (inSet ? 0.32 : 0.04))
+        .attr("stroke-width", inSet ? 1.1 : 0.9);
     });
+    syncAllProductsFiberOverlays(d);
     return;
   }
   if (usePillarLayout()){
@@ -11968,6 +12861,7 @@ function resetHL() {
     return;
   }
   if (viewMode === "all-products"){
+    clearPillarLinkOverlays();
     applyAllProductsNodeStyles(null);
     applyAllProductsLinkStyles(null);
     return;
@@ -12129,9 +13023,7 @@ function showDetailPanel(d) {
       ${pm ? `<div class="p-pillar" style="--pc:${pm.color}">${pm.shortLabel || pm.label}</div>` : ""}
     </div>
     <div class="p-name">${d.name}</div>
-    <div class="p-head-actions">
-      <button type="button" class="p-head-add${inStk ? " added" : ""}">${inStk ? "✓ In plan" : "+ Add to plan"}</button>
-    </div>
+    <div class="p-head-actions"></div>
     ${renderPanelTabsHtml(activeTab, ["overview","products","connections","resources"])}`;
 
   const pqcHtml = window.__cpnPQC ? window.__cpnPQC.panelHtml(d.id) : "";
@@ -12226,9 +13118,7 @@ window.showProductDetail = function(id) {
       ${p.status !== "current" ? `<div class="p-status-pill" style="--st-c:${statusColor}">${statusLabel}</div>` : ""}
     </div>
     <div class="p-name">${p.name}</div>
-    <div class="p-head-actions">
-      <button type="button" class="p-head-add${inStk ? " added" : ""}">${inStk ? "✓ In plan" : "+ Add to plan"}</button>
-    </div>
+    <div class="p-head-actions"></div>
     ${renderPanelTabsHtml(activeTab, ["overview","resources"])}`;
 
   pb.innerHTML = `
@@ -12285,7 +13175,7 @@ document.getElementById("pbody")?.addEventListener("click", (e) => {
   const tabBtn = e.target.closest("[data-open-tab]");
   if (tabBtn) switchPanelTab(tabBtn.getAttribute("data-open-tab"));
 });
-// Live canvas hover preview: hovering a connection inside the Peek inspector illuminates that link on the graph
+// Live canvas hover preview: hovering any connection chip/row inside the Inspector fires a live optical beam on the graph
 (function wirePanelConnectionHover(){
   const pb = document.getElementById("pbody");
   if (!pb || pb.dataset.connHoverWired) return;
@@ -12297,25 +13187,31 @@ document.getElementById("pbody")?.addEventListener("click", (e) => {
     if (targetId === hoveredTargetId) return;
     hoveredTargetId = targetId;
     if (!targetId || !selected || viewMode !== "families") return;
+    const light = isLightTheme();
     const focusIds = new Set([selected.id, targetId]);
     if (typeof ndEl !== "undefined" && ndEl){
       ndEl.each(function(nd){
         const hit = focusIds.has(nd.id);
-        d3.select(this).select(".mc").attr("fill-opacity", hit ? 1 : .14)
-          .attr("stroke", nd.id === targetId ? "#02c8ff" : (nd.id === selected.id ? "#fff" : "transparent"));
-        d3.select(this).select(".icn").attr("opacity", hit ? 1 : .16);
-        d3.select(this).select(".nl").style("opacity", hit ? 1 : .25);
+        const accent = pillarNodeAccent(nd.id);
+        d3.select(this).select(".gr")
+          .attr("fill-opacity", hit ? (light ? 0.28 : 0.62) : 0.02);
+        d3.select(this).select(".mc")
+          .attr("fill", light ? "#ffffff" : (hit ? "#171e2c" : "#0b0e15"))
+          .attr("fill-opacity", hit ? 1 : 0.16)
+          .attr("stroke", nd.id === targetId ? "#38d9ff" : (nd.id === selected.id ? "#ffffff" : accent))
+          .attr("stroke-width", hit ? 2.9 : 1.6)
+          .attr("stroke-opacity", hit ? 1 : 0.14);
+        d3.select(this).select(".icn").attr("opacity", hit ? 1 : 0.16);
+        d3.select(this).select(".nl").style("opacity", hit ? 1 : 0.22);
       });
     }
     if (typeof lviz !== "undefined" && lviz){
-      lviz.each(function(l){
-        const s = sid(l), t = tid(l);
-        const match = (s === selected.id && t === targetId) || (t === selected.id && s === targetId);
-        d3.select(this)
-          .attr("stroke", match ? "#02c8ff" : "#0d2847")
-          .attr("stroke-opacity", match ? 1 : .06)
-          .attr("stroke-width", match ? 3 : 1);
+      lviz.each(function(){
+        d3.select(this).attr("stroke-opacity", 0.04);
       });
+    }
+    if (typeof syncPillarLinkOverlays === "function") {
+      syncPillarLinkOverlays(selected.id, targetId);
     }
   });
   pb.addEventListener("pointerout", (e) => {
@@ -12520,7 +13416,20 @@ function applyFilters() {
   }
 }
 
-function resetAll() {
+function resetAll(opts) {
+  const silent = Boolean(opts && typeof opts === "object" && opts.silent);
+  if (typeof cancelCatalogDeepLinkTimers === "function") cancelCatalogDeepLinkTimers();
+  if (typeof closeAllSectionOverlays === "function") closeAllSectionOverlays();
+  if (typeof closeCompare === "function") closeCompare();
+  const resMenu = document.getElementById("resources-menu");
+  const resBtn = document.getElementById("resources-btn");
+  if (resMenu) { resMenu.classList.remove("open"); resMenu.setAttribute("hidden", ""); }
+  if (resBtn) resBtn.setAttribute("aria-expanded", "false");
+  const searchEl = document.getElementById("search");
+  const srEl = document.getElementById("sr");
+  if (searchEl) searchEl.value = "";
+  if (srEl) { srEl.innerHTML = ""; srEl.classList.remove("open"); }
+
   stack.clear();
   stackItems.clear();
   solutionLensProblemId = null;
@@ -12542,14 +13451,25 @@ function resetAll() {
   if (typeof updateAB === "function") updateAB();
 
   try {
-    localStorage.removeItem("cpn-autosave-v2");
-    localStorage.removeItem("cpn-current-v2");
+    const keepKeys = new Set(["cpn-theme", "cpn-app-version"]);
+    Object.keys(localStorage).forEach(k => {
+      if ((k.startsWith("cpn-") || k.startsWith("ds-")) && !keepKeys.has(k)) {
+        localStorage.removeItem(k);
+      }
+    });
     localStorage.setItem(VIEW_MODE_KEY, "overview");
     localStorage.setItem(VIEW_FOCUS_KEY, "");
   } catch (e) {}
-  if (/[#&]s=/.test(location.hash || "")) {
-    history.replaceState(null, "", location.pathname + location.search);
-  }
+  try {
+    Object.keys(sessionStorage).forEach(k => {
+      if (k.startsWith("cpn-") || k.startsWith("ds-")) sessionStorage.removeItem(k);
+    });
+  } catch (e) {}
+  try {
+    if (window.caches && typeof window.caches.keys === "function") {
+      window.caches.keys().then(keys => keys.forEach(k => window.caches.delete(k))).catch(() => {});
+    }
+  } catch (e) {}
   if (window.__cpnV2?.phases?.clearPlanSession) window.__cpnV2.phases.clearPlanSession();
 
   activeCats=new Set(Object.keys(CATS)); activeUC=""; activeInd=""; clearPillarFilter();
@@ -12558,22 +13478,39 @@ function resetAll() {
   facetState.tier.clear(); facetState.pqc.clear();
   document.querySelectorAll(".cp").forEach(b=>b.classList.remove("off"));
   if (typeof renderFacets === "function") renderFacets();
-  selected=null; resetHL(); closePanel();
+  selected=null; resetHL(); closePanel(); hideTip();
   clearViewTransitionClasses();
-  applyViewLevel("overview");
+  applyViewLevel("overview", { skipViewTransition: true });
   if (typeof updatePlannerUI === "function") updatePlannerUI();
   if (typeof refreshPlansBtn === "function") refreshPlansBtn();
-  if (typeof showToast === "function") showToast("Reset — fresh start");
+  try {
+    history.replaceState(null, "", location.pathname);
+    queueMicrotask(() => {
+      try { history.replaceState(null, "", location.pathname); } catch (_) {}
+    });
+  } catch (e) {}
+  if (!silent && typeof showToast === "function") showToast("Reset — fresh start");
 }
 
 // ── Tooltip
 const tipEl=document.getElementById("tip");
+window.__cpnInspectFamilyInSim = function(familyId){
+  const d = nodeById[familyId];
+  if (!d) return;
+  selected = d;
+  hideTip();
+  showDetailPanel(d);
+  syncDetailPanelEnhance(d);
+  openPanel();
+};
 function showNodeTip(ev,d){
   document.getElementById("tn").textContent = d.name;
   const pm = d._kind === "pillar" ? PILLAR_BY_ID[d._pillarId] : (nodeById[d.id] ? pillarMeta(familyPillar(d.id)) : null);
   const label = (pm?.shortLabel || pm?.label) || CATS[d.category].label;
   const accent = pm?.color || CATS[d.category]?.color || "#02c8ff";
-  document.getElementById("tc").innerHTML = `<span class="tip-cat-chip">${escapeHtml(label || "")}</span>`;
+  const plain = nodeById[d.id] ? window.__cpnLearn?.getFamilyPlain?.(d.id) : null;
+  const roleHtml = plain?.role ? `<span class="tip-plain-role">${escapeHtml(plain.role)}</span>` : "";
+  document.getElementById("tc").innerHTML = `<span class="tip-cat-chip">${escapeHtml(label || "")}</span>${roleHtml}`;
   tipEl.style.setProperty("--tip-accent", accent);
   tipEl.style.display = "block"; moveTip(ev);
 }
@@ -12766,9 +13703,10 @@ const ab=document.getElementById("ab");
 const chipsEl=document.getElementById("chips");
 const stackCntEl=document.getElementById("stack-cnt");
 
-plannerBtn.addEventListener("click",()=>plannerOpen?closePlanner():openPlanner());
+plannerBtn?.addEventListener("click",()=>plannerOpen?closePlanner():openPlanner());
 
 function openPlanner(){
+  if (!plannerEl || !plannerBtn) return;
   plannerOpen=true; plannerEl.classList.add("open");
   plannerBtn.classList.add("active");
   plannerBtn.innerHTML=`<span style="font-size:14px">&#xd7;</span> Close`;
@@ -12777,9 +13715,9 @@ function openPlanner(){
   window.__cpnDeepLink?.syncUrl?.();
 }
 function closePlanner(){
-  plannerOpen=false; plannerEl.classList.remove("open");
-  plannerBtn.classList.remove("active");
-  plannerBtn.innerHTML=`<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor"/></svg> This account`;
+  plannerOpen=false;
+  plannerEl?.classList.remove("open");
+  plannerBtn?.classList.remove("active");
   selected=null; resetHL();
   if (viewMode !== "spatial") refitGraphForChrome(true);
   window.__cpnDeepLink?.syncUrl?.();
@@ -12880,7 +13818,7 @@ function makePlannerItem(name, sublabel, color, eolStatus, onSelect) {
   return btn;
 }
 
-piEl.addEventListener("input",()=>{
+piEl?.addEventListener("input",()=>{
   const q=piEl.value.trim().toLowerCase();
   if(!q){pdEl.style.display="none";return;}
   const nMatch=NODES.filter(n=>!stack.has(n.id)&&(n.name.toLowerCase().includes(q)||CATS[n.category].label.toLowerCase().includes(q))).slice(0,4);
@@ -12904,16 +13842,18 @@ piEl.addEventListener("input",()=>{
 });
 
 // Close dropdown on outside click (not blur — too racy).
-document.addEventListener("click", ev => {
-  if (pdEl.style.display === "block" && !pdEl.contains(ev.target) && ev.target !== piEl) {
-    pdEl.style.display = "none";
-  }
-});
-piEl.addEventListener("keydown",ev=>{if(ev.key==="Escape"){piEl.value="";pdEl.style.display="none";}});
+if (pdEl && piEl) {
+  document.addEventListener("click", ev => {
+    if (pdEl.style.display === "block" && !pdEl.contains(ev.target) && ev.target !== piEl) {
+      pdEl.style.display = "none";
+    }
+  });
+  piEl.addEventListener("keydown",ev=>{if(ev.key==="Escape"){piEl.value="";pdEl.style.display="none";}});
+}
 
 // Legacy grid
 const lgEl=document.getElementById("legacy-grid");
-LEGACY_NODES.forEach(leg=>{
+if (lgEl) LEGACY_NODES.forEach(leg=>{
   const c=document.createElement("div"); c.className="lc"; c.textContent=leg.name; c.dataset.id=leg.id;
   c.addEventListener("click",()=>{
     if(legacySel.has(leg.id)){legacySel.delete(leg.id);c.classList.remove("sel");}
@@ -12932,6 +13872,7 @@ function scrollPlannerToAnalysis(){
 }
 
 function updateAB(){
+  if (!ab) return;
   const hasInput=stack.size>0||legacySel.size>0;
   ab.disabled=!hasInput;
   ab.textContent=analyzed&&hasInput?"Refresh analysis →":"Analyze Account →";
@@ -12969,6 +13910,7 @@ function stackPillarCoverage(){
   return hit;
 }
 function renderPillarCoverage(){
+  if (!chipsEl || !chipsEl.parentNode) return;
   let el = document.getElementById("pillar-cov");
   if (!el){
     el = document.createElement("div");
@@ -12987,8 +13929,9 @@ function renderPillarCoverage(){
 }
 
 function renderChips() {
-  stackCntEl.textContent=`${stack.size} product${stack.size!==1?"s":""}`;
+  if (stackCntEl) stackCntEl.textContent=`${stack.size} product${stack.size!==1?"s":""}`;
   renderPillarCoverage();
+  if (!chipsEl) return;
   chipsEl.innerHTML="";
   [...stack].forEach(id=>{
     const isProd=stackItems.get(id)==="product";
@@ -13004,7 +13947,7 @@ function renderChips() {
   updatePlannerUI();
 }
 
-ab.addEventListener("click",()=>{
+ab?.addEventListener("click",()=>{
   const wasAnalyzed=analyzed;
   analyzed=true;
   plannerSetupExpanded=false;
@@ -13310,16 +14253,17 @@ document.querySelectorAll(".ptab").forEach(btn=>{
 });
 
 // Clear
-document.getElementById("clr-btn").addEventListener("click",()=>{
-  document.getElementById("pf-menu").hidden = true;
+document.getElementById("clr-btn")?.addEventListener("click",()=>{
+  const pfm = document.getElementById("pf-menu");
+  if (pfm) pfm.hidden = true;
   stack.clear(); stackItems.clear(); legacySel.clear(); analyzed=false;
   plannerSetupExpanded=false;
   renderChips(); updateAB();
-  document.getElementById("no-analysis").style.display="none";
-  document.getElementById("stack-hint").style.display="block";
-  document.getElementById("analysis-results").style.display="none";
+  const na = document.getElementById("no-analysis"); if (na) na.style.display="none";
+  const sh = document.getElementById("stack-hint"); if (sh) sh.style.display="block";
+  const ar = document.getElementById("analysis-results"); if (ar) ar.style.display="none";
   document.querySelectorAll(".lc").forEach(c=>c.classList.remove("sel"));
-  document.getElementById("acct-name").value="";
+  const an = document.getElementById("acct-name"); if (an) an.value="";
   resetHL();
   updatePlannerUI();
 });
@@ -13329,7 +14273,7 @@ document.getElementById("acct-name")?.addEventListener("input", () => {
 });
 
 // Export
-document.getElementById("exp-btn").addEventListener("click",()=>{
+document.getElementById("exp-btn")?.addEventListener("click",()=>{
   const acct=document.getElementById("acct-name").value.trim()||"Unnamed Account";
   const date=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
   let out=`CISCO ACCOUNT PLAN\n${"─".repeat(52)}\nAccount:   ${acct}\nGenerated: ${date}\n\n`;
@@ -13429,8 +14373,8 @@ document.addEventListener("keydown",ev=>{
              <strong>design</strong> validated network and room diagrams in <strong>Design Studio</strong>
              (including the 3D <strong>Walk</strong> demo), browse portfolio by <strong>business outcome</strong>
              in <strong>Solutions</strong>, track refresh and acquisition history on the graph tools, and
-             <strong>plan</strong> the account with Guided Plan, AI, and export.<br><br>
-             We'll walk that path in ~5 minutes. Skip anytime with <code>Esc</code>.`
+             explore with <strong>Ask AI</strong>.<br><br>
+             We'll walk that path in ~4 minutes. Skip anytime with <code>Esc</code>.`
     },
     {
       target: "#gw", place: "bottom",
@@ -13495,7 +14439,7 @@ document.addEventListener("keydown",ev=>{
              add-ons, and bundle coverage hints.<br><br>
              From detail view, <strong>View on graph</strong> dims everything except the solution families and
              draws direct/adjacent integration lines between them.`,
-      tip: `<strong>Add to plan</strong> pushes the stack into This account in one click.`,
+      tip: `Click <strong>Design Studio</strong> on any outcome to generate a live topology and 3D walkthrough in one click.`,
       before: () => {
         tourCloseOverlays();
         tourCloseGuidedWizard();
@@ -13678,12 +14622,12 @@ document.addEventListener("keydown",ev=>{
     },
     {
       target: "#ds-canvas-view-toggle", place: "bottom",
-      title: "Walk mode — the demo favorite",
-      body: `<strong>Walk</strong> drops you into a <strong>3D walkthrough</strong> of your design — campus
-             corridors between network zones and collaboration rooms you can explore like a customer site visit.<br><br>
-             Proximity labels, outcome overlays, and cinema-style presentation make this the highlight in live demos.
-             Toggle back to <strong>Diagram</strong> anytime to edit the canvas.`,
-      tip: `Click <strong>Walk</strong> now to try it — use WASD or arrow keys to move, mouse to look.`,
+      title: "Walk mode — 6 3D architectural styles",
+      body: `<strong>Walk</strong> drops you into a live <strong>3D walkthrough</strong> of your design — switch
+             between <strong>6 visual styles</strong> (Explore, Voxel Lab, Lego, Diorama, Cyberpunk, Synthwave),
+             toggle <strong>Day / Sunset / Night</strong> (<code>T</code>), and explore campus corridors and collaboration rooms.<br><br>
+             Proximity labels, port LEDs, Jetpack Fly, and outcome overlays make this a showstopper in live demos.`,
+      tip: `Click <strong>Walk</strong> now — use WASD or arrow keys to move, mouse to look, <code>T</code> for lighting.`,
       ctaText: "Next →",
       before: async () => {
         const inst = await tourEnsureDesignStudioDemo();
@@ -13703,72 +14647,27 @@ document.addEventListener("keydown",ev=>{
       }
     },
     {
-      target: "#gw-panel", place: "right",
-      title: "Guided Plan — build the account",
-      body: `The fastest way to turn exploration into a plan: a <strong>5-step wizard</strong> for industry,
-             customer size, what's deployed, and legacy refresh triggers — then auto-builds the stack
-             and runs analysis.<br><br>
-             On the results screen, generate an <strong>executive summary</strong>, 90-day roadmap,
-             customer email, or gap analysis inline.`,
-      tip: `Press <code>G</code> from anywhere. The button stays green-outlined so you can return to your results.`,
-      before: () => {
-        tourCloseOverlays();
-        document.getElementById("plans-menu")?.classList.remove("show");
-        window.closePanel && window.closePanel();
-        const pn = document.getElementById("planner");
-        if (pn?.classList.contains("open")) document.getElementById("planner-btn")?.click();
-        tourOpenGuidedWizard();
-      }
-    },
-    {
-      target: "#planner-btn", place: "bottom",
-      title: "This account — stack & analyze",
-      body: `Everything lands in <strong>This account</strong>: search and add products, use Quick start
-             templates, flag legacy tech, then <strong>Analyze Account</strong> for seven result tabs —
-             Suggestions, Upgrades, Hands-on labs, Solution packages, Coverage, Migration plan, and Issues to fix.`,
-      ctaText: "Open Planner →",
-      before: () => {
-        tourCloseGuidedWizard();
-        const pn = document.getElementById("planner");
-        if (pn && !pn.classList.contains("open")) document.getElementById("planner-btn").click();
-        window.closePanel && window.closePanel();
-      }
-    },
-    {
       target: "#ai-btn", place: "bottom",
       title: "Ask AI — your key, your provider",
       body: `Bring your own API key to <strong>OpenRouter</strong>, <strong>Groq</strong>, <strong>LM Studio</strong>,
              <strong>Ollama</strong>, OpenAI, Anthropic, or any OpenAI-compatible endpoint.<br><br>
-             Generate stacks from a scenario, justify recommendations, or draft customer narrative —
-             automatically enriched with your current account plan context.`,
+             Ask architecture questions, compare families, or draft customer narratives grounded in the Cisco catalog.`,
       tip: `Configure once in the dialog; keys stay in <code>localStorage</code> on this device only.`,
       before: () => {
-        tourCloseGuidedWizard();
-        document.getElementById("resources-menu")?.removeAttribute("hidden");
-        document.getElementById("resources-btn")?.setAttribute("aria-expanded", "true");
-        const pn = document.getElementById("planner");
-        if (pn?.classList.contains("open")) document.getElementById("planner-btn")?.click();
-      }
-    },
-    {
-      target: "#exp-btn", place: "top",
-      title: "Export recommendations & labs",
-      body: `Turn the plan into customer-ready output — <strong>Markdown</strong>, <strong>CSV</strong>,
-             <strong>JSON</strong>, <strong>PowerPoint</strong>, PDF (via print), or plain text.<br><br>
-             Exports include the stack, EOS/EOL migration paths, top recommendations, bundle coverage,
-             dCloud lab suggestions, and any AI deliverables you generated in Guided Plan.`,
-      before: () => {
-        tourCloseGuidedWizard();
-        document.getElementById("exp-menu")?.classList.remove("show");
-        const pn = document.getElementById("planner");
-        if (pn && !pn.classList.contains("open")) document.getElementById("planner-btn").click();
+        tourCloseOverlays();
+        if (typeof window.__cpnSetResourcesMenuOpen === "function") {
+          window.__cpnSetResourcesMenuOpen(true);
+        } else {
+          document.getElementById("resources-menu")?.removeAttribute("hidden");
+          document.getElementById("resources-btn")?.setAttribute("aria-expanded", "true");
+        }
       }
     },
     {
       target: "#help-fab", place: "left",
       title: "You're ready!",
       body: `Re-launch this tour anytime with the <strong>?</strong> button or press <code>?</code>.<br><br>
-             <strong>Quick keys:</strong> <code>G</code> Guided Plan · Solutions toolbar ·
+             <strong>Quick keys:</strong> Solutions toolbar ·
              <code>T</code> Refresh Timeline · <code>M</code> Acquisitions · Design Studio ·
              <code>/</code> search · <code>a</code> Ask AI · In Design Studio, open <strong>Walk</strong> for the 3D demo.`,
       finalBtnText: "Get started",
@@ -13776,10 +14675,7 @@ document.addEventListener("keydown",ev=>{
         try {
           document.getElementById("cmp-panel")?.classList.remove("open");
           window.__cpnV2?.phases?.closeCompare?.();
-          tourCloseGuidedWizard();
           window.closePanel && window.closePanel();
-          const pn = document.getElementById("planner");
-          if (pn?.classList.contains("open")) document.getElementById("planner-btn")?.click();
         } catch(e){}
       }
     },
@@ -14877,8 +15773,6 @@ STYLE.textContent = `
 
   /* Refresh Timeline styles → assets/cpn-refresh-timeline.css */
 
-  /* Stack diff */(--accent);padding:1px 6px;border-radius:3px;letter-spacing:.08em;white-space:nowrap}
-
   /* Stack diff */
   #diff-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9100;
     display:none;align-items:center;justify-content:center;padding:20px}
@@ -15079,7 +15973,7 @@ document.head.appendChild(STYLE);
    ════════════════════════════════════════════════════════════════════════*/
 function readState(){
   return {
-    name:     $("#acct-name").value || "",
+    name:     $("#acct-name")?.value || "",
     stack:    [...stack].map(id => ({id, type: stackItems.get(id)})),
     legacy:   [...legacySel],
     profile:  lsGet(STORAGE_KEYS.profile, {vertical:"", size:"", mode:""}),
@@ -15090,7 +15984,8 @@ function readState(){
 }
 function applyState(s){
   if (!s) return;
-  $("#acct-name").value = s.name || "";
+  const acctInput = $("#acct-name");
+  if (acctInput) acctInput.value = s.name || "";
   stack.clear(); stackItems.clear();
   (s.stack || []).forEach(it => { if (it && it.id) { stack.add(it.id); stackItems.set(it.id, it.type || "node"); } });
   legacySel.clear();
@@ -15343,9 +16238,9 @@ function watchStackForAutoSave(){
   });
   obs.observe(chips, { childList: true, subtree: true, characterData: true });
 }
-$("#acct-name").addEventListener("input", () => { scheduleAutoSave(); refreshPlansBtn(); });
-$("#ucs").addEventListener("change", scheduleAutoSave);
-$("#inds").addEventListener("change", scheduleAutoSave);
+$("#acct-name")?.addEventListener("input", () => { scheduleAutoSave(); refreshPlansBtn(); });
+$("#ucs")?.addEventListener("change", scheduleAutoSave);
+$("#inds")?.addEventListener("change", scheduleAutoSave);
 
 /* ════════════════════════════════════════════════════════════════════════
    [18] RECENT + PINNED products
@@ -16991,7 +17886,8 @@ function renderGuidedStudio() {
           const ti = TIER_INFO[n.category] || TIER_INFO.networking;
           const mCnt = PRODUCTS.filter(p => p.family === n.id).length;
           const desc = (n.desc || "").length > 118 ? n.desc.slice(0, 116) + "…" : (n.desc || "");
-          return `<article class="gw-node-card" style="--gw-c:${ti.c};animation-delay:${Math.min(i, 10) * 32}ms">
+          const inCmp = (getCompareList?.() || []).includes(n.id);
+          return `<article class="gw-node-card" data-gw-card="${escapeHtml(n.id)}" style="--gw-c:${ti.c};animation-delay:${Math.min(i, 10) * 32}ms">
             <div class="gw-node-tier">
               <span>${escapeHtml(ti.lbl)}</span>
               ${mCnt ? `<span class="gw-m">${mCnt} model${mCnt === 1 ? "" : "s"}</span>` : ""}
@@ -16999,7 +17895,10 @@ function renderGuidedStudio() {
             <h4>${escapeHtml(n.name)}</h4>
             <p>${escapeHtml(desc)}</p>
             <div class="gw-node-foot">
-              <button type="button" class="gw-node-go" data-gw-fam="${escapeHtml(n.id)}">Inspect family →</button>
+              <button type="button" class="gw-node-go" data-gw-fam="${escapeHtml(n.id)}">Inspect →</button>
+              <span class="gw-node-acts">
+                <button type="button" class="cpn-cmp-mini${inCmp ? " in-cmp" : ""}" data-gw-cmp="${escapeHtml(n.id)}" title="Toggle in side-by-side Compare">${inCmp ? "✓ Comparing" : "⇆ Compare"}</button>
+              </span>
             </div>
           </article>`;
         }).join("")}
@@ -17087,11 +17986,27 @@ function renderGuidedStudio() {
     wizardApplyPlan();
     wizardAskAi("Based on this tailored One Cisco blueprint, what are the top 3 executive priorities I should highlight?");
   });
+  stage.querySelectorAll("[data-gw-card]").forEach(card => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("button, a")) return;
+      const fid = card.dataset.gwCard;
+      closeGuidedWizard(false);
+      window.jumpTo?.(fid, { closePanel: false });
+    });
+  });
   stage.querySelectorAll("[data-gw-fam]").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
       const fid = btn.dataset.gwFam;
       closeGuidedWizard(false);
       window.jumpTo?.(fid, { closePanel: false });
+    });
+  });
+  stage.querySelectorAll("[data-gw-cmp]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleCompareSilent(btn.dataset.gwCmp);
+      renderGuidedStudio();
     });
   });
   stage.querySelectorAll("[data-gw-lab]").forEach(a => {
@@ -17471,7 +18386,6 @@ function renderDcloudBrowserList(){
         <div class="dbc-badges">
           <span class="dbc-badge ${isInstant ? "dbc-badge--instant" : "dbc-badge--sched"}">${isInstant ? "Instant" : "Scheduled"}</span>
           ${e.duration ? `<span class="dbc-badge">${escapeHtml(e.duration)}</span>` : ""}
-          ${isRec ? `<span class="dbc-badge dbc-badge--rec">In Plan</span>` : ""}
         </div>
       </div>
       ${fam ? `<div class="dbc-meta">${escapeHtml(fam)}</div>` : ""}
@@ -17482,16 +18396,7 @@ function renderDcloudBrowserList(){
       </div>
     </article>`;
   };
-  const recs = !q ? entries.filter(e => recIds.has(e.id)) : [];
-  const rest = !q ? entries.filter(e => !recIds.has(e.id)) : entries;
-  let html = "";
-  if (recs.length){
-    html += `<div class="dcloud-browser-section">Recommended for your plan</div><div class="dcloud-grid">${recs.map(e => renderCard(e, true)).join("")}</div>`;
-  }
-  if (rest.length){
-    if (recs.length) html += `<div class="dcloud-browser-section">All labs</div>`;
-    html += `<div class="dcloud-grid">${rest.map(e => renderCard(e, recIds.has(e.id))).join("")}</div>`;
-  }
+  const html = `<div class="dcloud-grid">${entries.map(e => renderCard(e, false)).join("")}</div>`;
   list.innerHTML = html;
   list.querySelectorAll("[data-dcloud-id]").forEach(a => {
     a.addEventListener("click", () => dcloudMarkLabDone(a.dataset.dcloudId, true));
@@ -18952,6 +19857,65 @@ function compareItems(){
   return getCompareList();
 }
 
+let compareDiffOnly = false;
+
+function toggleCompareSilent(id){
+  if (!isValidCompareId(id)) return;
+  const prev = getCompareList();
+  if (prev.includes(id)) {
+    const next = prev.filter(x => x !== id);
+    setCompareList(next);
+    renderCompare();
+    refreshDetailPinButtons(id);
+    if (!next.length) closeCompare();
+    showToast(`Removed from Compare (${next.length}/${COMPARE_LIMIT})`);
+    return;
+  }
+  const list = [id, ...prev].slice(0, COMPARE_LIMIT);
+  setCompareList(list);
+  renderCompare();
+  refreshDetailPinButtons(id);
+  showToast(`Added to Compare (${list.length}/${COMPARE_LIMIT})`);
+}
+
+function renderCompareTray(){
+  let tray = document.getElementById("cmp-tray");
+  if (!tray) {
+    tray = document.createElement("div");
+    tray.id = "cmp-tray";
+    tray.setAttribute("role", "region");
+    tray.setAttribute("aria-label", "Compare tray");
+    document.body.appendChild(tray);
+  }
+  const items = compareItems();
+  if (!items.length) {
+    tray.classList.remove("show");
+    tray.innerHTML = "";
+    return;
+  }
+  const chips = items.map(id => {
+    const it = nodeById[id] || prodById[id];
+    if (!it) return "";
+    const c = catOf(id);
+    return `<button type="button" class="cmp-tray-chip" data-tray-rm="${escapeHtml(id)}" title="Remove ${escapeHtml(it.name)} from Compare">
+      <span class="cmp-tray-dot" style="background:${c && CATS[c] ? CATS[c].color : "#02c8ff"}"></span>
+      <span>${escapeHtml(it.name)}</span>
+      <span aria-hidden="true">×</span>
+    </button>`;
+  }).join("");
+  tray.innerHTML = `
+    <span class="cmp-tray-lbl">Compare (${items.length}/${COMPARE_LIMIT})</span>
+    <div class="cmp-tray-chips">${chips}</div>
+    <div class="cmp-tray-acts">
+      <button type="button" class="cmp-tray-open" id="cmp-tray-open">Compare side-by-side →</button>
+      <button type="button" class="cmp-tray-clr" id="cmp-tray-clr" title="Clear Compare list">Clear</button>
+    </div>`;
+  tray.classList.add("show");
+  tray.querySelectorAll("[data-tray-rm]").forEach(b => b.addEventListener("click", () => removeFromCompare(b.dataset.trayRm)));
+  tray.querySelector("#cmp-tray-open")?.addEventListener("click", openComparePanel);
+  tray.querySelector("#cmp-tray-clr")?.addEventListener("click", clearCompareList);
+}
+
 function addToCompare(id){
   if (!isValidCompareId(id)) return;
   const prev = getCompareList();
@@ -18998,6 +19962,7 @@ function buildComparePanel(){
         <div class="ph-s" style="font-size:11px;color:var(--muted)"><strong>Show in Compare</strong> builds a separate list (up to ${COMPARE_LIMIT}) — independent of ★ Pin. Click × on a chip or column to remove.</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center">
+        <button id="cmp-diff-toggle" type="button" aria-pressed="false" title="Highlight rows that differ across compared items">Highlight differences</button>
         <button id="cmp-clear" type="button" title="Clear compare list">Clear</button>
         <button id="cmp-x" title="Hide compare panel">×</button>
       </div>
@@ -19007,7 +19972,39 @@ function buildComparePanel(){
   document.body.appendChild(p);
   $("#cmp-x").addEventListener("click", closeCompare);
   $("#cmp-clear").addEventListener("click", clearCompareList);
+  $("#cmp-diff-toggle")?.addEventListener("click", () => {
+    compareDiffOnly = !compareDiffOnly;
+    const btn = $("#cmp-diff-toggle");
+    if (btn) {
+      btn.classList.toggle("on", compareDiffOnly);
+      btn.setAttribute("aria-pressed", compareDiffOnly ? "true" : "false");
+    }
+    p.classList.toggle("diff-only", compareDiffOnly);
+    annotateCompareDiffs();
+  });
   renderCompare();
+}
+function annotateCompareDiffs(){
+  const cols = [...document.querySelectorAll("#cmp-body .cmp-col")];
+  if (cols.length < 2) return;
+  const byKey = new Map();
+  cols.forEach(col => {
+    col.querySelectorAll(".cmp-row").forEach(row => {
+      const k = (row.querySelector(".cmp-rk")?.textContent || "").trim().toLowerCase();
+      const v = (row.querySelector(".cmp-rv")?.textContent || "").trim().toLowerCase();
+      if (!byKey.has(k)) byKey.set(k, new Set());
+      byKey.get(k).add(v);
+    });
+  });
+  cols.forEach(col => {
+    col.querySelectorAll(".cmp-row").forEach(row => {
+      const k = (row.querySelector(".cmp-rk")?.textContent || "").trim().toLowerCase();
+      const vals = byKey.get(k);
+      const isDiff = vals && vals.size > 1;
+      row.classList.toggle("is-diff", !!isDiff);
+      row.classList.toggle("is-same", !isDiff);
+    });
+  });
 }
 function renderCompareColumn(id){
   const isP = !!prodById[id];
@@ -19034,15 +20031,15 @@ function renderCompareColumn(id){
     ${it.successor?`<div class="cmp-row"><span class="cmp-rk">Successor</span><span class="cmp-rv">${escapeHtml(nameOf(it.successor))}</span></div>`:""}
     <div style="margin-top:10px;display:flex;gap:5px">
       <button class="rc-btn" onclick="${isP?`window.showProductDetail('${id}')`:`window.jumpTo('${id}')`}">Open</button>
-      <button class="rc-btn" onclick="window.addToStack('${id}','${isP?"product":"node"}')">+ Stack</button>
     </div>
   </div>`;
 }
 function renderCompare(){
+  renderCompareTray();
   const body = $("#cmp-body"); if (!body) return;
   const items = compareItems();
   if (!items.length){
-    body.innerHTML = `<div id="cmp-empty">Compare list is empty. Click <strong>⇆ Show in Compare</strong> on any detail panel to add items here (up to ${COMPARE_LIMIT}). ★ Pin saves favorites separately.</div>`;
+    body.innerHTML = `<div id="cmp-empty">Compare list is empty. Click <strong>⇆ Show in Compare</strong> on any detail panel or <strong>⇆ Compare</strong> on any Solutions card (up to ${COMPARE_LIMIT}). ★ Pin saves favorites separately.</div>`;
     return;
   }
   const chips = items.map(id => {
@@ -19068,6 +20065,7 @@ function renderCompare(){
     ev.stopPropagation();
     removeFromCompare(b.dataset.r);
   }));
+  annotateCompareDiffs();
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -19294,11 +20292,9 @@ function buildContextMenu(){
   // Attach right-click handler to D3 nodes
   ndEl.on("contextmenu", function(ev, d){
     ev.preventDefault();
-    const inStk = stack.has(d.id);
     const pinned = lsGet(STORAGE_KEYS.pinned, []).includes(d.id);
     m.innerHTML = `
       <button class="ctx-i" data-act="open">↗ Open details</button>
-      <button class="ctx-i" data-act="${inStk?"remove":"add"}">${inStk?"✕ Remove from stack":"+ Add to stack"}</button>
       <button class="ctx-i" data-act="cmp">⇆ Add to compare</button>
       <button class="ctx-i" data-act="pin">${pinned?"☆ Unpin":"★ Pin"}</button>
       <div class="ctx-sep"></div>
@@ -19314,8 +20310,6 @@ function buildContextMenu(){
       const a = b.dataset.act;
       m.classList.remove("show");
       if (a === "open") window.jumpTo(d.id);
-      else if (a === "add")    window.addToStack(d.id, "node");
-      else if (a === "remove") window.removeFromStack(d.id);
       else if (a === "cmp")    addToCompare(d.id, "node");
       else if (a === "pin")    togglePin(d.id);
       else if (a === "connections"){
@@ -19792,15 +20786,11 @@ async function fetchAiResponse(userPrompt) {
   const cfg = lsGet(STORAGE_KEYS.aiCfg, {});
   if (!key || !cfg.url) return { error: "no_config" };
   const ctx = buildAiContext();
-  const planCtx = buildPlanContext();
   let sys = `You are a Cisco solution architect. Recommend specific Cisco products from the catalog below.
 When suggesting products, use exact names from the catalog so they can be linked.
-Respond concisely (max 5 short paragraphs or a bulleted stack).`;
-  if (planCtx) {
-    sys += `\n\nCURRENT ACCOUNT PLAN (from Account Planner / Guided Plan — treat as ground truth for this conversation):\n${planCtx}`;
-  }
+Respond concisely (max 5 short paragraphs or a bulleted list).`;
   sys += `\n\nCATALOG:\n${ctx}`;
-  const maxTok = planCtx ? 1200 : 700;
+  const maxTok = 900;
   try {
     const url = cfg.proxy ? cfg.proxy + encodeURIComponent(cfg.url) : cfg.url;
     const r = await fetch(url, {
@@ -19834,11 +20824,10 @@ function appendAiBotMessage(wrap, txt, cfg) {
     mentions.slice(0, 8).forEach(name => {
       const obj = NODES.find(n => n.name === name) || PRODUCTS.find(p => p.name === name);
       const b = document.createElement("button"); b.className = "ai-action-btn";
-      b.textContent = "+ " + name;
+      b.textContent = "↗ " + name;
       b.addEventListener("click", () => {
-        if (PRODUCTS.find(p => p.id === obj.id)) window.addToStack(obj.id, "product");
-        else window.addToStack(obj.id, "node");
-        showToast("Added " + name);
+        if (PRODUCTS.find(p => p.id === obj.id)) window.showProductDetail?.(obj.id);
+        else window.jumpTo?.(obj.id);
       });
       acts.appendChild(b);
     });
@@ -19962,8 +20951,6 @@ function wireKeyboardA11y(){
     if (tag === "input" || tag === "textarea" || tag === "select") return;
 
     if (ev.key === "/"){ ev.preventDefault(); $("#search").focus(); $("#search").select(); }
-    else if (ev.key.toLowerCase() === "p"){ $("#planner-btn").click(); }
-    else if (ev.key.toLowerCase() === "g"){ openGuidedWizard(); }
     else if (ev.key.toLowerCase() === "t"){
       if ($("#tl-wrap")?.classList.contains("show")) window.CPN_RefreshTimeline?.close?.();
       else window.CPN_RefreshTimeline?.open?.();
@@ -20031,9 +21018,8 @@ const SHORTCUT_GROUPS = [
     [["Esc"], "Close the open panel or cancel"]
   ]},
   { title: "Open a workspace", items: [
-    [["P"], "Toggle This account"],
-    [["G"], "Open the Guided Plan wizard"],
     [["T"], "Toggle the Refresh Timeline"],
+    [["M"], "Toggle the Acquisitions Timeline"],
     [["A"], "Toggle the Ask AI assistant"],
     [["?"], "Re-launch the guided tour"]
   ]},
@@ -20121,11 +21107,12 @@ function initAmbientBackground(){
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const NODE_COUNT = 34;
-  const LINK_DIST = 228;
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let w = 0, h = 0;
-  let nodes = [];
+  let rafId = null;
   let resizeTimer = null;
+  let phase = 0.6;
+  let lastTs = 0;
 
   function resize(){
     const host = document.getElementById("gw");
@@ -20139,53 +21126,73 @@ function initAmbientBackground(){
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function initNodes(){
-    nodes = Array.from({length: NODE_COUNT}, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h
-    }));
-  }
-
-  function drawMesh(){
+  // Cisco.com-inspired optical-fiber silk wave across pure obsidian black
+  function drawSilkWave(t){
     ctx.clearRect(0, 0, w, h);
-    for (let i = 0; i < nodes.length; i++){
-      for (let j = i + 1; j < nodes.length; j++){
-        const a = nodes[i], b = nodes[j];
-        const dx = a.x - b.x, dy = a.y - b.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < LINK_DIST){
-          const alpha = 0.18;
-          const violet = (i + j) % 5 === 0;
-          ctx.strokeStyle = violet
-            ? `rgba(139,92,246,${alpha * 0.8})`
-            : `rgba(91,140,255,${alpha})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
+    const light = document.documentElement.getAttribute("data-theme") === "light";
+    const ribbons = [
+      { count: 16, yBase: 0.72, amp: 56, freq: 1.55, speed: 0.42, tilt: -0.14, rgb: light ? "10,96,255" : "255,255,255", maxA: light ? 0.08 : 0.14, lw: 0.9 },
+      { count: 12, yBase: 0.79, amp: 44, freq: 1.9, speed: -0.34, tilt: -0.1, rgb: light ? "0,110,143" : "0,188,235", maxA: light ? 0.07 : 0.12, lw: 0.85 },
+      { count: 10, yBase: 0.85, amp: 38, freq: 1.35, speed: 0.28, tilt: -0.07, rgb: light ? "217,119,6" : "255,164,72", maxA: light ? 0.06 : 0.13, lw: 0.95 }
+    ];
+    const step = Math.max(20, Math.floor(w / 56));
+    ribbons.forEach((rb, rIdx) => {
+      for (let i = 0; i < rb.count; i++){
+        const frac = i / Math.max(1, rb.count - 1);
+        const bell = Math.sin(frac * Math.PI);
+        const alpha = rb.maxA * (0.28 + 0.72 * bell);
+        ctx.strokeStyle = `rgba(${rb.rgb},${alpha.toFixed(4)})`;
+        ctx.lineWidth = rb.lw;
+        ctx.beginPath();
+        const spreadY = (frac - 0.5) * 96;
+        const pOff = t * rb.speed + frac * 1.45 + rIdx * 1.9;
+        for (let x = -20; x <= w + 20; x += step){
+          const nx = x / Math.max(1, w);
+          const wave1 = Math.sin(nx * Math.PI * rb.freq + pOff) * rb.amp * (0.55 + 0.45 * bell);
+          const wave2 = Math.cos(nx * Math.PI * (rb.freq * 0.65) - pOff * 0.7) * (rb.amp * 0.34);
+          const y = h * rb.yBase + spreadY + (nx - 0.5) * h * rb.tilt + wave1 + wave2;
+          if (x === -20) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
+        ctx.stroke();
       }
-    }
-
-    for (const n of nodes){
-      ctx.fillStyle = "rgba(91,140,255,0.38)";
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, 1.75, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    });
   }
 
-  function renderStatic(){
+  function frame(ts){
+    if (document.hidden){
+      rafId = null;
+      return;
+    }
+    // Cap at ~30fps for zero fan spin while staying silky smooth
+    if (!lastTs || ts - lastTs >= 32){
+      const dt = lastTs ? Math.min(0.08, (ts - lastTs) / 1000) : 0.032;
+      lastTs = ts;
+      phase += dt * 0.55;
+      drawSilkWave(phase);
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function start(){
     resize();
-    initNodes();
-    drawMesh();
+    drawSilkWave(phase);
+    if (!prefersReduced && !rafId && !document.hidden){
+      lastTs = 0;
+      rafId = requestAnimationFrame(frame);
+    }
   }
 
-  renderStatic();
+  start();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !prefersReduced && !rafId){
+      lastTs = 0;
+      rafId = requestAnimationFrame(frame);
+    }
+  });
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(renderStatic, 180);
+    resizeTimer = setTimeout(() => { resize(); drawSilkWave(phase); }, 160);
   });
 }
 
@@ -20284,10 +21291,22 @@ function wireResourcesMenu(){
   const menu = document.getElementById("resources-menu");
   if (!wrap || !btn || !menu || btn.dataset.wired) return;
   btn.dataset.wired = "1";
+  // Portal to <body> with fixed positioning so no ancestor overflow/stacking clips it
+  if (menu.parentElement !== document.body) document.body.appendChild(menu);
+  const placeMenu = () => {
+    const r = btn.getBoundingClientRect();
+    menu.style.position = "fixed";
+    menu.style.top = `${Math.round(r.bottom + 8)}px`;
+    menu.style.right = `${Math.max(10, Math.round(window.innerWidth - r.right))}px`;
+    menu.style.left = "auto";
+    menu.style.zIndex = "9200";
+  };
   const setOpen = (open) => {
+    if (open) placeMenu();
     menu.toggleAttribute("hidden", !open);
     btn.setAttribute("aria-expanded", open ? "true" : "false");
   };
+  window.__cpnSetResourcesMenuOpen = setOpen;
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     setOpen(menu.hasAttribute("hidden"));
@@ -20300,7 +21319,13 @@ function wireResourcesMenu(){
   });
   document.getElementById("res-tour-btn")?.addEventListener("click", () => window.startTour?.());
   document.addEventListener("click", (e) => {
-    if (!wrap.contains(e.target)) setOpen(false);
+    if (!wrap.contains(e.target) && !menu.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !menu.hasAttribute("hidden")) setOpen(false);
+  });
+  window.addEventListener("resize", () => {
+    if (!menu.hasAttribute("hidden")) placeMenu();
   });
 }
 
@@ -20370,7 +21395,7 @@ function wireDesignStudioLazyLoad(){
           <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(7,24,45,0.94);border-bottom:1px solid rgba(180,220,255,0.14);">
             <div style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#FFFFFF;letter-spacing:0.03em;">
               <span style="width:8px;height:8px;border-radius:50%;background:#02C8FF;box-shadow:0 0 10px #02C8FF;"></span>
-              Cisco Portfolio Navigator · Interactive Intro (1:26)
+              Cisco Portfolio Navigator · Interactive Intro (1:39)
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <a href="intro-explainer.html" target="_blank" rel="noopener noreferrer" style="padding:5px 11px;border-radius:8px;border:1px solid rgba(2,200,255,0.36);background:rgba(2,200,255,0.10);color:#02C8FF;font-size:12px;font-weight:600;text-decoration:none;">Open in New Tab ↗</a>
@@ -20413,16 +21438,11 @@ const CPN_DEEPLINK_SECTIONS = {
   "families":      { label: "Product Families",      aliases: ["graph", "portfolio"] },
   "all-products":  { label: "All Products",          aliases: ["everything", "products", "catalog"] },
   "spatial":       { label: "3D Map",                aliases: ["3d", "3d-map"] },
-  "worlds":        { label: "3D Worlds",             aliases: ["3d-worlds", "globe", "hex", "walk", "cutaway"] },
   "design-studio": { label: "Design Studio",         aliases: ["studio", "design"] },
   "solutions":     { label: "Business Outcomes",     aliases: ["outcomes", "business-outcomes"] },
   "pqc":           { label: "Post-Quantum Studio",   aliases: ["post-quantum", "quantum", "pqc-studio"] },
   "pqc-explainer": { label: "Post-Quantum Explainer",aliases: ["explainer", "pqc-video"] },
   "intro-explainer": { label: "Intro Video",         aliases: ["intro", "intro-video"] },
-  "guided":        { label: "Guided Plan",           aliases: ["guided-plan", "wizard"] },
-  "planner":       { label: "This Account",          aliases: ["account", "this-account"] },
-  "learn":         { label: "Learn Mode",            aliases: ["learn-mode", "beginner"] },
-  "present":       { label: "Present Mode",          aliases: ["present-mode"] },
   "dcloud":        { label: "dCloud Labs",           aliases: ["labs", "dcloud-labs"] },
   "ai":            { label: "Ask AI",                aliases: ["ask-ai", "assistant"] },
   "glossary":      { label: "IT Glossary",           aliases: ["it-glossary"] },
@@ -20569,12 +21589,6 @@ async function openSectionDeepLink(sectionKey, params = {}){
     case "spatial":
       if (typeof applyViewLevel === "function") applyViewLevel("spatial", { skipViewTransition: true });
       return true;
-    case "worlds": {
-      const normalizedWorld = params.world === "cutaway" ? "walk" : params.world;
-      const world = ["globe", "hex", "walk"].includes(normalizedWorld) ? normalizedWorld : "globe";
-      window.__cpnWorlds3D?.open?.(world);
-      return true;
-    }
     case "design-studio":
       if (window.__CPN_ROOM_MODE) return false;
       try {
@@ -20604,20 +21618,6 @@ async function openSectionDeepLink(sectionKey, params = {}){
       return true;
     case "intro-explainer":
       window.__cpnIntroExplainer?.open?.();
-      return true;
-    case "guided":
-      if (typeof openGuidedWizard === "function") openGuidedWizard();
-      else window.openGuidedWizard?.();
-      return true;
-    case "planner":
-      if (typeof openPlanner === "function") openPlanner();
-      return true;
-    case "learn":
-      window.__cpnLearn?.setLearnMode?.(true);
-      return true;
-    case "present":
-      if (typeof applyPresentMode === "function") applyPresentMode(true);
-      else window.applyPresentMode?.(true);
       return true;
     case "dcloud":
       if (typeof openDcloudBrowser === "function") openDcloudBrowser(params.q ? { query: params.q } : {});
@@ -20761,7 +21761,7 @@ function syncDeepLinkUrlNow(){
   try {
     const active = computeActiveDeepLink();
     const u = new URL(location.href);
-    const managedKeys = ["open", "section", "step", "solution", "world", "scenario", "q", "term"];
+    const managedKeys = ["open", "section", "step", "solution", "world", "scenario", "q", "term", "view", "deal", "filter"];
     managedKeys.forEach((k) => u.searchParams.delete(k));
     if (!window.__CPN_KIOSK_MODE) u.searchParams.delete("pillar");
     const curMode = u.searchParams.get("mode");
@@ -20874,14 +21874,7 @@ function boot(){
     window.learningLinksFor = learningLinksFor;
   });
   loadMatrixBridge();
-  buildPlansMenu();
-  buildExportMenu();
-  buildProfileBox();
-  buildTemplatesStrip();
-  buildGuidedWizard();
   buildDcloudBrowser();
-  refreshGuidedBtnLabel();
-  addPlannerTabs();
   buildComparePanel();
   buildRecentPinned();
   buildLearningPathBanner();
@@ -20900,7 +21893,6 @@ function boot(){
   }
   if (window.CPN_RefreshTimeline?.build) window.CPN_RefreshTimeline.build();
   if (window.CPN_AcquisitionTimeline?.build) window.CPN_AcquisitionTimeline.build();
-  buildDiffModal();
   buildFacets();
   buildAiAssistant();
   buildFooter();
@@ -20912,22 +21904,9 @@ function boot(){
   wireTopbarHeightSync();
   wireCanvasResizeRefit();
   wireKeyboardA11y();
-  watchStackForAutoSave();
-  watchAnalysisResults();
   watchDirectNodeClicks();
-  refreshPlansBtn();
-
-  // Track planner open/close → body class for layout adjustments
-  const planner = $("#planner");
-  const obs = new MutationObserver(() => {
-    document.body.classList.toggle("planner-open",  planner.classList.contains("open"));
-    document.body.classList.toggle("planner-closed", !planner.classList.contains("open"));
-  });
-  obs.observe(planner, { attributes: true, attributeFilter: ["class"] });
   document.body.classList.add("planner-closed");
 
-  // Restore prior state (URL hash > current plan > autosave)
-  bootRestore();
   Promise.resolve(applyDirectToolLink()).finally(() => startDeepLinkUrlSync());
   const runCatalogDeepLink = () => {
     if (!/[#&]s=/.test(location.hash || "")) applyCatalogDeepLink();
@@ -20943,7 +21922,6 @@ function boot(){
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") repairCanvasView();
   });
-  if (typeof updatePlannerUI === "function") updatePlannerUI();
   if (typeof NODES !== "undefined") {
     window.__cpnDesignCatalog = {
       families: () => NODES,
@@ -20964,7 +21942,7 @@ window.__cpnV2 = {
   helpers: { $, $$, lsGet, lsSet, lsDel, nameOf, catOf, downloadBlob, escapeHtml, relTime },
   phases: { readState, applyState, clearPlanSession, encodeShareableUrl, decodeShareableUrl,
     exportMarkdown, exportCSV, exportJSON, exportPDF, exportPPTX, exportText,
-    addToCompare, closeCompare, clearCompareList, renderCompare, enhanceDetailPanel, renderMigratePlan, renderCompatWarnings,
+    addToCompare, toggleCompareSilent, getCompareList, openComparePanel, closeCompare, clearCompareList, renderCompare, enhanceDetailPanel, renderMigratePlan, renderCompatWarnings,
     pushBreadcrumb, navHistory, bootRestore, buildPlansMenu, buildExportMenu,
     buildProfileBox, buildTemplatesStrip, buildQuickStartSection, buildComparePanel, buildRecentPinned,
     addPlannerTabs, refreshPlansBtn, applyRefArch, clearRefArch,
@@ -20981,8 +21959,8 @@ window.__cpnV2 = {
 <script>
 (function(){
   var v=encodeURIComponent(window.__CPN_BUILD);
-  ["assets/family-heroes.js","assets/product-photos.js","assets/cpn-problems.js","assets/cpn-learn.js","assets/cpn-pqc.js","assets/cpn-pqc-studio.js","assets/cpn-solutions.js","assets/cpn-solutions-ui.js","assets/cpn-outcome-card.js","assets/cpn-cmdk.js",
-   "assets/cpn-simulator.js","assets/cpn-timemachine.js","assets/cpn-worlds-3d.js",
+  ["assets/family-heroes.js","assets/product-photos.js","assets/cpn-problems.js","assets/cpn-learn.js","assets/cpn-pqc.js","assets/cpn-pqc-studio.js","assets/cpn-solutions.js","assets/cpn-solution-blueprints.js","assets/cpn-blueprint-3d.js","assets/cpn-solutions-ui.js","assets/cpn-outcome-card.js","assets/cpn-cmdk.js",
+   "assets/cpn-simulator.js","assets/cpn-timemachine.js",
    "assets/cpn-cloud-control-ops.js","assets/cpn-lazy-load.js","assets/cpn-kiosk.js","assets/cpn-acquisitions-data.js",
    "assets/cpn-refresh-timeline.js","assets/cpn-acquisitions-timeline.js","assets/cpn-logo-intro.js"].forEach(function(src){
     document.write('<script src="'+src+"?v="+v+'"><\/script>');

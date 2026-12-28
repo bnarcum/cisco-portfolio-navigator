@@ -137,6 +137,7 @@
   }
 
   function canvasViewToggleTop(studio) {
+    if (window.__DS_LIVE3D?.isOpen?.()) return 10;
     if (studio.tab === "room") return studio.roomChromeTop?.() ?? 134;
     const tb = document.getElementById("ds-toolbar");
     if (tb && !tb.hidden) return Math.max(tb.offsetTop + tb.offsetHeight + 8, 52);
@@ -163,27 +164,38 @@
       toggle.setAttribute("aria-label", "Diagram and walkthrough");
       wrap.appendChild(toggle);
     }
-    toggle.hidden = !show;
-    if (!show) return;
+    const walkOpen = window.__DS_WALK?.isOpen?.();
+    toggle.hidden = !show || Boolean(walkOpen);
+    if (!show || walkOpen) return;
     if (studio.roomView === "grid") {
       studio.roomView = "diagram";
       renderPortfolioOverlay(studio);
       studio.renderCanvas?.();
       studio.scheduleFitView?.();
     }
-    const walkOpen = window.__DS_WALK?.isOpen?.();
-    const view = walkOpen ? "walk" : (studio.roomView || "diagram");
+    const live3dOpen = window.__DS_LIVE3D?.isOpen?.();
+    const view = live3dOpen ? "live3d" : (studio.roomView || "diagram");
     toggle.innerHTML = `
       <button type="button" class="ds-view-btn${view === "diagram" ? " active" : ""}" data-view="diagram">Diagram</button>
-      <button type="button" class="ds-view-btn ds-view-btn-walk${view === "walk" ? " active" : ""}" data-view="walk" title="3D walkthrough along your diagram">Walk</button>`;
-    toggle.querySelectorAll(".ds-view-btn").forEach(b => {
+      <button type="button" class="ds-view-btn ds-view-btn-3d${view === "live3d" ? " active" : ""}" data-view="live3d" title="Interactive 60fps 3D holographic architecture on bespoke Cisco world">3D Live</button>
+      <button type="button" class="ds-view-btn ds-view-btn-walk${view === "walk" ? " active" : ""}" data-view="walk" title="First-person 3D walkthrough (Explore / Minecraft Voxel / Cyber)">Walk</button>
+      ${view === "diagram" ? `<button type="button" class="ds-view-btn ds-view-btn-sim" id="ds-failover-btn" title="Simulate a live device/link failure on this topology to verify HA redundancy">⚡ Test Failover</button>` : ""}`;
+    toggle.querySelectorAll(".ds-view-btn[data-view]").forEach(b => {
       b.onclick = () => {
         const v = b.dataset.view;
         if (v === "walk") {
+          window.__DS_LIVE3D?.unmount?.();
+          window.__DS_LIVE3D?.clearDiagramFailover?.();
           studio.roomView = "walk";
           studio.openWalk?.();
+        } else if (v === "live3d") {
+          window.__DS_WALK?.close?.();
+          window.__DS_LIVE3D?.clearDiagramFailover?.();
+          studio.roomView = "live3d";
+          window.__DS_LIVE3D?.mount?.(studio);
         } else {
           window.__DS_WALK?.close?.();
+          window.__DS_LIVE3D?.unmount?.();
           studio.roomView = v;
           studio.renderCanvas();
           studio.scheduleFitView?.();
@@ -192,6 +204,9 @@
         if (studio.roomView === "diagram") requestAnimationFrame(() => studio.fitView());
         window.__DS_PREMIUM?.renderPortfolioOverlay?.(studio);
       };
+    });
+    toggle.querySelector("#ds-failover-btn")?.addEventListener("click", () => {
+      window.__DS_LIVE3D?.toggleDiagramFailover?.(studio);
     });
     positionCanvasViewToggle(studio);
     requestAnimationFrame(() => positionCanvasViewToggle(studio));
@@ -478,13 +493,7 @@
     studio.toast("Customer SVG exported (clean view)");
   }
 
-  function plannerSyncHint(studio) {
-    const bom = studio.design.nodes?.length || 0;
-    if (!bom) return;
-    const v2 = window.__cpnV2;
-    if (!v2?.phases?.readState) return;
-    studio.toast(`Design saved · ${studio.design.rooms.length} rooms · use Import Stack to pull planner families into canvas`);
-  }
+  function plannerSyncHint() {}
 
   function renderCompare(studio) {
     const box = document.getElementById("ds-compare");

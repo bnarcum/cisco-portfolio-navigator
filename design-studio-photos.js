@@ -48,12 +48,18 @@
     "vmanage": "sdwan"
   };
 
-  /** Never substitute a photo — vector stencil only */
+  /** Never substitute a photo — vector stencil only (also avoids opaque white-box PNGs on dark canvas) */
   const PHOTO_SKIP_STENCILS = new Set([
     "display-75", "display-86",
     "conf-table-12", "conf-table-8", "credenza-rack",
     "internet", "mpls", "umbrella-va",
-    "users-vlan", "ise-psn", "ise-pan", "apic"
+    "users-vlan", "ise-psn", "ise-pan", "apic",
+    "cw9179f", "mr57", "c8200-sdwan-2"
+  ]);
+
+  /** Family hero PNGs with opaque light backgrounds — prefer crisp dark-native Cisco vector icons */
+  const OPAQUE_LIGHT_FAMILIES = new Set([
+    "catalyst-wireless", "meraki-wireless", "wan-routers"
   ]);
 
   const PHOTO_SKIP_SHAPES = new Set(["cloud", "user", "table", "rack", "display"]);
@@ -94,7 +100,7 @@
         if (sid === stencilId) { familyId = fam; break; }
       }
     }
-    if (familyId) return familyUrl(familyId);
+    if (familyId && !OPAQUE_LIGHT_FAMILIES.has(familyId)) return familyUrl(familyId);
     return null;
   }
 

@@ -1173,78 +1173,27 @@
     refreshSurfaces();
   }
 
-  function setLearnMode(on, opts) {
-    if (window.__CPN_KIOSK_MODE) on = false;
-    learnMode = !!on;
-    window.__CPN_LEARN_MODE = learnMode;
-    document.documentElement.classList.toggle("cpn-learn-mode", learnMode);
-
-    if (learnMode) {
-      // Mutually exclusive with Present Mode
-      if (typeof window.isPresentMode === "function" && window.isPresentMode()) {
-        if (typeof window.applyPresentMode === "function") window.applyPresentMode(false);
-        try { localStorage.setItem("cpn-present-v1", "0"); } catch (e) {}
-      }
-      plainEnglish = true;
-      ensureLearnStrip();
-      // Keep views simple if user was in Spatial or Everything
-      if (typeof window.getViewMode === "function") {
-        const vm = window.getViewMode();
-        if (vm === "spatial" || vm === "all-products") {
-          window.applyViewLevel?.("overview");
-        }
-      }
-    } else {
-      applyLayerHighlight(null);
-    }
-
-    if (!opts?.skipStore) {
-      try { localStorage.setItem(LEARN_KEY, learnMode ? "1" : "0"); } catch (e) {}
-    }
-
-    const btn = document.getElementById("learn-btn");
-    if (btn) {
-      btn.classList.toggle("active", learnMode);
-      btn.setAttribute("aria-pressed", learnMode ? "true" : "false");
-      btn.textContent = learnMode ? "Exit Learn" : "Learn";
-      btn.title = learnMode
-        ? "Exit Learn Mode — restore full seller and architect tools"
-        : "Learn Mode — plain English, 5-step IT mental model, and simplified workspace";
-    }
-
-    if (typeof window.syncFirstPathVisibility === "function") {
-      window.syncFirstPathVisibility();
-    }
-    if (!opts?.silent) refreshSurfaces();
+  function setLearnMode() {
+    learnMode = false;
+    window.__CPN_LEARN_MODE = false;
+    document.documentElement.classList.remove("cpn-learn-mode");
+    applyLayerHighlight(null);
+    try { localStorage.removeItem(LEARN_KEY); } catch (e) {}
   }
 
   function getFamilyPlain(id) {
     return FAMILIES[id] || null;
   }
 
-  /* ── Init wiring ───────────────────────────────────────────────── */
+  /* ── Init wiring (Glossary kept active; Learn Mode removed) ─────── */
   function init() {
     wireGlossaryEvents();
-    const btn = document.getElementById("learn-btn");
-    if (btn && !btn.dataset.wired) {
-      btn.dataset.wired = "1";
-      btn.addEventListener("click", () => setLearnMode(!isLearnMode()));
-    }
     const resGlossary = document.getElementById("res-glossary-btn");
     if (resGlossary && !resGlossary.dataset.wired) {
       resGlossary.dataset.wired = "1";
       resGlossary.addEventListener("click", () => openGlossary(""));
     }
-    const resLearn = document.getElementById("res-learn-btn");
-    if (resLearn && !resLearn.dataset.wired) {
-      resLearn.dataset.wired = "1";
-      resLearn.addEventListener("click", () => setLearnMode(!isLearnMode()));
-    }
-    if (window.__CPN_LEARN_MODE) {
-      setLearnMode(true, { skipStore: true, silent: true });
-    } else {
-      setLearnMode(false, { skipStore: true, silent: true });
-    }
+    setLearnMode(false);
   }
 
   window.__cpnLearn = {
