@@ -333,8 +333,11 @@ html:root:not([data-theme="light"]) body.panel-expanded #panel-backdrop.open {
 }
 
 /* Detail Panel Interior */
+html:root:not([data-theme="light"]) body #panel.mg-panel #pbar {
+  background: linear-gradient(180deg, rgba(2, 200, 255, 0.08) 0%, rgba(2, 200, 255, 0.03) 100%);
+}
 html:root:not([data-theme="light"]) body #panel.mg-panel #phead {
-  background: linear-gradient(180deg, rgba(2, 200, 255, 0.08) 0%, transparent 100%);
+  background: linear-gradient(180deg, rgba(2, 200, 255, 0.03) 0%, transparent 100%);
   border-bottom-color: rgba(140, 210, 255, 0.12);
 }
 html:root:not([data-theme="light"]) body #panel.mg-panel #pfooter {
@@ -391,7 +394,8 @@ html:root:not([data-theme="light"]) body #panel.mg-panel .explore-btn,
 html:root:not([data-theme="light"]) body #panel.mg-panel .add-stack-btn,
 html:root:not([data-theme="light"]) body #panel.mg-panel .p-footer-expand,
 html:root:not([data-theme="light"]) body #panel.mg-panel #pexpand,
-html:root:not([data-theme="light"]) body #panel.mg-panel #pcl {
+html:root:not([data-theme="light"]) body #panel.mg-panel #pcl,
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-bc-nav button {
   border-radius: 8px;
   border-color: var(--border-strong);
   background: rgba(255, 255, 255, 0.045);
@@ -400,7 +404,8 @@ html:root:not([data-theme="light"]) body #panel.mg-panel .explore-btn:hover,
 html:root:not([data-theme="light"]) body #panel.mg-panel .add-stack-btn:hover,
 html:root:not([data-theme="light"]) body #panel.mg-panel .p-footer-expand:hover,
 html:root:not([data-theme="light"]) body #panel.mg-panel #pexpand:hover,
-html:root:not([data-theme="light"]) body #panel.mg-panel #pcl:hover {
+html:root:not([data-theme="light"]) body #panel.mg-panel #pcl:hover,
+html:root:not([data-theme="light"]) body #panel.mg-panel .p-bc-nav button:hover:not(:disabled) {
   background: rgba(2, 200, 255, 0.14);
   border-color: var(--accent);
 }
@@ -916,8 +921,11 @@ html[data-theme="light"] body #panel.mg-panel {
   color: #07182d;
   box-shadow: 0 18px 48px rgba(7, 24, 45, 0.16);
 }
+html[data-theme="light"] body #panel.mg-panel #pbar {
+  background: linear-gradient(180deg, rgba(0, 110, 143, 0.05) 0%, rgba(0, 110, 143, 0.02) 100%);
+}
 html[data-theme="light"] body #panel.mg-panel #phead {
-  background: linear-gradient(180deg, rgba(0, 110, 143, 0.05) 0%, transparent 100%);
+  background: linear-gradient(180deg, rgba(0, 110, 143, 0.02) 0%, transparent 100%);
   border-bottom-color: rgba(7, 24, 45, 0.1);
 }
 html[data-theme="light"] body #panel.mg-panel #pfooter {
@@ -938,6 +946,7 @@ html[data-theme="light"] body #panel.mg-panel .p-tab.on {
 html[data-theme="light"] body #panel.mg-panel .p-footer-expand,
 html[data-theme="light"] body #panel.mg-panel #pexpand,
 html[data-theme="light"] body #panel.mg-panel #pcl,
+html[data-theme="light"] body #panel.mg-panel .p-bc-nav button,
 html[data-theme="light"] body #panel.mg-panel .explore-btn,
 html[data-theme="light"] body #panel.mg-panel .p-conn-chip,
 html[data-theme="light"] body #panel.mg-panel #pfooter .rc-btn {
@@ -948,6 +957,7 @@ html[data-theme="light"] body #panel.mg-panel #pfooter .rc-btn {
 html[data-theme="light"] body #panel.mg-panel .p-footer-expand:hover,
 html[data-theme="light"] body #panel.mg-panel #pexpand:hover,
 html[data-theme="light"] body #panel.mg-panel #pcl:hover,
+html[data-theme="light"] body #panel.mg-panel .p-bc-nav button:hover:not(:disabled),
 html[data-theme="light"] body #panel.mg-panel .explore-btn:hover,
 html[data-theme="light"] body #panel.mg-panel .p-conn-chip:hover {
   background: #eff6ff;
