@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.37";
+  window.__CPN_BUILD="3.8.38";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -5918,6 +5918,7 @@ function applyAllProductsNodeStyles(selectedNode, opts){
       .style("display", isFamily || band !== "mid" ? null : "none")
       .attr("opacity", hot || inStk ? 1 : (dim ? 0.22 : (isFamily ? 1 : 0.92)));
     g.select(".node-scaler").attr("transform", hot ? "scale(1.09)" : (isFamily ? null : `scale(${midScale})`));
+    syncNode3DBadge(g, d, { hot: hot || inStk, dim, light, compact: !isFamily && d._r < 14 });
   });
   if (opts.labels !== false) applyAllProductsLabelStyles(selectedNode);
 }
@@ -6744,11 +6745,65 @@ function buildNodeGroup(sel){
   cntG.append("rect").attr("class", "nd-cnt-bg").attr("rx", 7).attr("ry", 7).attr("height", 14);
   cntG.append("text").attr("class", "nd-cnt-text").attr("text-anchor", "middle").attr("dy", "0.34em")
     .style("font-size", "9px").style("font-weight", "600");
+  const b3dG = inner.append("g").attr("class", "nd-3d").style("display", "none").style("pointer-events", "none");
+  b3dG.append("rect").attr("class", "nd-3d-bg").attr("x", -11).attr("y", -6.5).attr("width", 22).attr("height", 13).attr("rx", 6.5).attr("ry", 6.5);
+  b3dG.append("text").attr("class", "nd-3d-text").attr("text-anchor", "middle").attr("dy", "0.34em").text("3D");
   const lwrap = sel.append("g").attr("class", "nl-wrap").style("pointer-events", "none");
   lwrap.append("text").attr("class","nl")
     .attr("y", d => d._r + 14).text(d => d._shortName || d.name)
     .style("font-size","11px").style("font-weight","500").style("fill", graphLabels().default)
     .style("text-anchor","middle").style("pointer-events","none");
+}
+
+function family3DModelCount(famId){
+  const cat = window.CPN_3D_CATALOG;
+  if (!cat || !famId) return 0;
+  let n = 0;
+  for (let i = 0; i < PRODUCTS.length; i++){
+    const p = PRODUCTS[i];
+    if (p.family === famId && cat.get(p.id, "product")) n++;
+  }
+  return n;
+}
+
+function nodeHas3DModel(d){
+  const cat = window.CPN_3D_CATALOG;
+  if (!cat || !d || !d.id || d._kind === "pillar" || d._kind === "category") return false;
+  if (d._kind === "product") return !!cat.get(d.id, "product");
+  return !!(cat.get(d.id, "node") || family3DModelCount(d.id) > 0);
+}
+
+function syncNode3DBadge(g, d, opts){
+  const b3d = g.select("g.nd-3d");
+  if (b3d.empty()) return;
+  if (!nodeHas3DModel(d)){
+    b3d.style("display", "none");
+    return;
+  }
+  const o = opts || {};
+  const light = o.light != null ? o.light : isLightTheme();
+  const cntVisible = g.select("g.nd-cnt").style("display") !== "none";
+  const r = d._r || 18;
+  const bx = (cntVisible ? -1 : 1) * r * 0.72;
+  const by = -r * 0.72;
+  const sc = o.compact ? 0.76 : (r < 16 ? 0.84 : 1);
+  b3d.style("display", null)
+    .attr("transform", `translate(${bx},${by})${sc !== 1 ? ` scale(${sc})` : ""}`)
+    .style("opacity", o.hot ? 1 : (o.dim ? 0.2 : 0.92));
+  b3d.select(".nd-3d-bg")
+    .attr("fill", light ? "#e0f2fe" : "#061829")
+    .attr("stroke", light ? "#0284c7" : (o.hot ? "#38e2ff" : "#02c8ff"))
+    .attr("stroke-width", o.hot ? 1.25 : 0.95);
+  b3d.select(".nd-3d-text")
+    .attr("fill", light ? "#0369a1" : (o.hot ? "#ffffff" : "#7de8ff"));
+}
+
+function syncAllNode3DBadges(){
+  if (!ndEl) return;
+  const light = isLightTheme();
+  ndEl.each(function(d){
+    syncNode3DBadge(d3.select(this), d, { hot: selected?.id === d.id, dim: false, light });
+  });
 }
 
 // Create or refresh matrix photo thumbnails on update — not only on enter.
@@ -7638,6 +7693,7 @@ function applyPillarNodeVisualState(selectedNode){
     } else {
       g.select("g.nd-cnt").style("display", "none");
     }
+    syncNode3DBadge(g, nd, { hot, dim: hasSpotlight && !hot, light });
     g.select(".node-scaler").attr("transform", (isSel || isHov || isBridgeSrc) ? "scale(1.1)" : null);
   });
   syncPillarLinkSignalState(selectedNode);
@@ -7817,6 +7873,7 @@ function applyCompositionInteractionStyles(selectedNode){
       .attr("href", "#icon-" + iconKey(nd))
       .attr("opacity", dim ? 0.22 : 1)
       .style("display", nd._hasImage ? "none" : null);
+    syncNode3DBadge(g, nd, { hot: isSel || isHov, dim });
   });
   if (lviz){
     const spokeHot = !!(compositionHoverId || (selectedNode && selectedNode._kind === "product"));
@@ -9050,6 +9107,7 @@ function rebindGraph(opts){
     ndEl.select("g.nd-cnt").style("display", "none");
     clearPillarLinkOverlays();
     resetStandardLabelStyles();
+    syncAllNode3DBadges();
   }
   if (!usePillarLayout() || !singlePillarFocused()) updatePillarDiveHud(null);
   updateCompositionHint();
@@ -10574,6 +10632,36 @@ function finishSpatialTileLoad(key, gen, source){
   if (spatialState.active) refreshSpatialNodeVisuals();
 }
 
+function paintSpatial3DBadge(canvas, node){
+  if (!nodeHas3DModel(node)) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const x = 166, y = 42, w = 54, h = 28, r = 14;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(6, 24, 41, 0.94)";
+  ctx.fill();
+  ctx.strokeStyle = "#02c8ff";
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.fillStyle = "#7de8ff";
+  ctx.font = "800 15px -apple-system, BlinkMacSystemFont, 'Inter', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("3D", x + w / 2, y + h / 2 + 1);
+  ctx.restore();
+}
+
 function preloadSpatialIconTile(node, key, gen){
   spatialState.tileCache.set(key, { ready: false, gen });
   const canvas = paintSpatialTileCanvas(node);
@@ -10583,6 +10671,7 @@ function preloadSpatialIconTile(node, key, gen){
     .catch(() => false)
     .finally(() => {
       if (spatialState.tileCache.get(key)?.gen !== gen) return;
+      paintSpatial3DBadge(canvas, node);
       finishSpatialTileLoad(key, gen, canvas);
     });
 }
@@ -10611,6 +10700,7 @@ function preloadSpatialPhotoTile(node, key, gen, photoUrl){
     ctx.beginPath();
     ctx.arc(128, 128, 90, 0, Math.PI * 2);
     ctx.stroke();
+    paintSpatial3DBadge(canvas, node);
     finishSpatialTileLoad(key, gen, canvas);
   };
   img.onerror = () => preloadSpatialIconTile(node, key, gen);
@@ -13520,7 +13610,12 @@ function showNodeTip(ev,d){
   const accent = pm?.color || CATS[d.category]?.color || "#02c8ff";
   const plain = nodeById[d.id] ? window.__cpnLearn?.getFamilyPlain?.(d.id) : null;
   const roleHtml = plain?.role ? `<span class="tip-plain-role">${escapeHtml(plain.role)}</span>` : "";
-  document.getElementById("tc").innerHTML = `<span class="tip-cat-chip">${escapeHtml(label || "")}</span>${roleHtml}`;
+  let chip3d = "";
+  if (nodeHas3DModel(d)){
+    const cnt3d = d._kind === "product" ? 0 : family3DModelCount(d.id);
+    chip3d = `<span class="tip-3d-chip">${cnt3d > 0 ? `3D · ${cnt3d}` : "3D"}</span>`;
+  }
+  document.getElementById("tc").innerHTML = `<span class="tip-cat-chip">${escapeHtml(label || "")}</span>${chip3d}${roleHtml}`;
   tipEl.style.setProperty("--tip-accent", accent);
   tipEl.style.display = "block"; moveTip(ev);
 }
