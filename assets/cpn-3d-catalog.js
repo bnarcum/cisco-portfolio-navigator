@@ -111,12 +111,41 @@
     "sf-branch":         m("FPR1120-NGFW-K9.glb", "rack", "Firepower 1120 NGFW")
   };
 
+  const BIM_BASE = "https://www.bimobject.com/en/cisco/product/";
+  const OFFICIAL_3D_LINKS = {
+    "room-bar":        BIM_BASE + "cisco-webex-room-bar",
+    "room-bar-byod":   BIM_BASE + "cisco-webex-room-bar",
+    "room-bar-pro":    BIM_BASE + "cisco-webex-room-bar-pro",
+    "board-pro-55":    BIM_BASE + "cisco-board-pro-55",
+    "board-pro-75":    BIM_BASE + "cisco-board-pro-75",
+    "board-pro-g3-55": BIM_BASE + "cisco-board-pro-55",
+    "board-pro-g3-75": BIM_BASE + "cisco-board-pro-75",
+    "room-kit-eqx":    BIM_BASE + "Cisco-Room-Kit-EQX",
+    "desk":            BIM_BASE + "cisco-webex-desk",
+    "desk-pro":        BIM_BASE + "cisco-webex-desk-pro",
+    "desk-pro-g2":     BIM_BASE + "cisco-webex-desk-pro",
+    "room-navigator":  BIM_BASE + "cisco-webex-room-navigator-table",
+    "table-mic-pro":   BIM_BASE + "cisco-webex-table-microphone-pro",
+    "table-mic":       BIM_BASE + "cisco-webex-table-microphone-pro",
+    "ceiling-mic-pro": BIM_BASE + "cisco-ceiling-mic-pro",
+    "ceiling-mic":     BIM_BASE + "cisco-ceiling-mic-pro"
+  };
+
   window.CPN_3D_CATALOG = {
     PRODUCTS,
     FAMILIES,
+    OFFICIAL_3D_LINKS,
+    WORKSPACE_DESIGNER_URL: "https://designer.cisco.com/",
     get(id, kind) {
       if (!id) return null;
       return kind === "node" ? (FAMILIES[id] || null) : (PRODUCTS[id] || null);
+    },
+    getOfficial3DLinks(id) {
+      const out = [];
+      const bim = id ? OFFICIAL_3D_LINKS[id] : null;
+      if (bim) out.push({ label: "Official 3D / CAD ↗", url: bim, title: "View official Cisco 3D / BIM object on BIMobject" });
+      out.push({ label: "3D Room Designer ↗", url: "https://designer.cisco.com/", title: "Explore Cisco rooms in 3D via Cisco Workspace Designer" });
+      return out;
     }
   };
 })();
