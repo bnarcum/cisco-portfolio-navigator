@@ -650,6 +650,7 @@
             <button type="button" data-tab="network">Network</button>
             <button type="button" data-tab="room">Room</button>
           </div>
+          <button type="button" id="ds-wp-rollup" hidden title="Intelligent Workplace full-stack rollup — click to view Quote &amp; Handoff"></button>
           <span class="ds-spacer"></span>
           <button type="button" class="ds-btn" id="ds-gallery" title="Template gallery">Gallery</button>
           <button type="button" class="ds-btn" id="ds-tour" title="Start guided tour (optional)">Tour</button>
@@ -666,6 +667,7 @@
           <div id="ds-main">
             <div id="ds-intent" hidden>
               <div class="ds-intent-hero">${buildOneCiscoHeroHtml()}</div>
+              <div id="ds-workplace-config" hidden></div>
               <div class="ds-brief-card">
                 <div class="ds-brief-head">
                   <label for="ds-intent-text">Opportunity brief</label>
@@ -883,6 +885,10 @@
       }
       window.__cpnV2?.syncCpnThemeButtons?.();
       $("ds-tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) this.setTab(b.dataset.tab); };
+      $("ds-wp-rollup")?.addEventListener("click", () => {
+        if (this.tab === "intent") this.setTab(this.design?.rooms?.length ? "room" : "network");
+        this.setSidebarMode?.("quote");
+      });
       $("ds-sidebar-modes")?.addEventListener("click", e => {
         const b = e.target.closest("[data-sidebar-mode]");
         if (b) this.setSidebarMode(b.dataset.sidebarMode);
@@ -1123,6 +1129,7 @@
             ta.focus();
           }
           this.toast(`Brief loaded — click Generate Draft for ${pillar.shortLabel || pillar.label}`);
+          window.__cpnWorkplaceStack?.showDesignStudioConfig?.(this, pillar.id === "workplaces", false);
           const gen = document.getElementById("ds-generate");
           gen?.classList.add("ds-pulse-cta");
           setTimeout(() => gen?.classList.remove("ds-pulse-cta"), 2400);
@@ -1536,6 +1543,8 @@
         const active = r.id === this.activeRoomId ? " active" : "";
         return `<button type="button" class="ds-room-pill${active}" data-room-id="${r.id}" title="${escapeAttr(r.name)}">${escapeHtml(roomPillLabel(r, i + 1))}</button>`;
       }).join("");
+      const archInfo = window.__cpnWorkplaceStack?.buildRoomArchetypeRowHtml?.(this) || { html: "", grouped: false };
+      const hideFlatStrip = archInfo.grouped && !this._showAllRoomPills;
       bar.hidden = false;
       bar.innerHTML = `<div class="ds-room-guide-head">
           <span class="ds-room-badge" aria-live="polite">Room ${idx} of ${total}</span>
@@ -1543,16 +1552,28 @@
           <span class="ds-room-guide-meta">${escapeHtml(tpl.category || "Room")} · PoE switch feeds endpoints per CT</span>
           ${cite ? `<a class="ds-room-guide-link" href="${escapeAttr(cite)}" target="_blank" rel="noopener">${escapeHtml(citeLabel)} ↗</a>` : ""}
         </div>
-        ${multi ? `<div id="ds-room-nav" class="ds-room-nav" role="navigation" aria-label="Room navigator">
+        ${archInfo.html}
+        ${multi ? `<div id="ds-room-nav" class="ds-room-nav" role="navigation" aria-label="Room navigator"${hideFlatStrip ? " hidden" : ""}>
           <button type="button" class="ds-room-nav-btn ds-room-nav-prev" title="Previous room">‹</button>
           <div class="ds-room-nav-strip">${pills}</div>
           <button type="button" class="ds-room-nav-btn ds-room-nav-next" title="Next room">›</button>
         </div>` : ""}`;
+      bar.querySelectorAll("[data-iw-arch-room]").forEach(btn => {
+        btn.addEventListener("click", () => this.switchToRoom(btn.getAttribute("data-iw-arch-room")));
+      });
+      bar.querySelectorAll("[data-iw-room-step]").forEach(btn => {
+        btn.addEventListener("click", () => this.cycleRoom(Number(btn.getAttribute("data-iw-room-step"))));
+      });
+      bar.querySelector("[data-iw-room-all]")?.addEventListener("click", () => {
+        this._showAllRoomPills = !this._showAllRoomPills;
+        this.renderRoomGuide();
+      });
       bar.querySelector(".ds-room-nav-prev")?.addEventListener("click", () => this.cycleRoom(-1));
       bar.querySelector(".ds-room-nav-next")?.addEventListener("click", () => this.cycleRoom(1));
       bar.querySelectorAll(".ds-room-pill").forEach(btn => {
         btn.addEventListener("click", () => this.switchToRoom(btn.dataset.roomId));
       });
+      window.__cpnWorkplaceStack?.updateDesignStudioRollup?.(this);
       window.__DS_PREMIUM?.renderCanvasViewToggle?.(this);
       if (this.tab === "room" || this.tab === "network") this.scheduleFitView();
     }
@@ -2613,7 +2634,13 @@ Account: ${this.design.account}`;
         });
         const roomScope = this.tab === "room" && this.activeRoomId;
         const room = roomScope ? this.design.rooms.find(r => r.id === this.activeRoomId) : null;
+        const showIwQuote = this.lastPillarId === "workplaces" || (this.design?.rooms?.length || 0) > 0;
+        const iwQuoteHtml = (showIwQuote && window.__cpnWorkplaceStack?.buildQuoteSummaryHtml)
+          ? window.__cpnWorkplaceStack.buildQuoteSummaryHtml(this)
+          : "";
+        window.__cpnWorkplaceStack?.updateDesignStudioRollup?.(this);
         body.innerHTML = `
+          ${iwQuoteHtml}
           <div class="ds-bom-actions">
             <button type="button" class="ds-btn ds-export-ccw ds-export-ccw-block" id="ds-export-ccw-panel"${fullBom.length ? "" : " disabled"}>Export to CCW</button>
             <span class="ds-bom-actions-hint">CCW_Prep CSV · click a row to highlight on canvas</span>
@@ -2627,6 +2654,7 @@ Account: ${this.design.account}`;
           <div class="ds-bom-deco">Licenses, Smart Net, copper/AV cabling, and services — quote in CCW or use Manual BOM.</div>
           <div style="padding:8px 12px"><button type="button" class="ds-btn" id="ds-add-bom">+ Manual BOM</button></div>` : `<div class="ds-empty">Generate from Intent or Gallery, then export to CCW</div>`}`;
         document.getElementById("ds-export-ccw-panel")?.addEventListener("click", () => this.exportCcw());
+        window.__cpnWorkplaceStack?.wireQuoteSummary?.(body, this);
         document.getElementById("ds-bom-room-only")?.addEventListener("change", e => {
           this.bomScope = e.target.checked ? "room" : "all";
           this.renderPanel();

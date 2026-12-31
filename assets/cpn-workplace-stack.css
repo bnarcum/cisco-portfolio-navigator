@@ -1,0 +1,287 @@
+/* ==========================================================================
+   Intelligent Workplace Stack — Progressive Disclosure (Obsidian + Light)
+   Default = calm 1-row summary; 1 click expands deep outcomes & assumptions.
+   ========================================================================== */
+
+.iw-pill-green {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  background: rgba(45, 206, 92, 0.14); color: #44e679;
+  border: 1px solid rgba(45, 206, 92, 0.42); white-space: nowrap;
+}
+.iw-pill-cyan {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 600;
+  background: rgba(2, 200, 255, 0.11); color: #7ce7ff;
+  border: 1px solid rgba(2, 200, 255, 0.32); white-space: nowrap;
+}
+
+.iw-btn {
+  border-radius: 8px; padding: 5px 10px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid rgba(148, 194, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04); color: #dce9f9;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  transition: all .15s ease; white-space: nowrap;
+}
+.iw-btn:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(148, 194, 255, 0.42); color: #fff; }
+.iw-btn--primary {
+  background: linear-gradient(135deg, rgba(45, 206, 92, 0.22), rgba(2, 200, 255, 0.16));
+  border-color: rgba(45, 206, 92, 0.55); color: #ffffff; font-weight: 700;
+}
+.iw-btn--primary:hover { filter: brightness(1.1); border-color: #44e679; }
+.iw-btn--subtle-cta {
+  background: rgba(2, 200, 255, 0.14); border-color: rgba(2, 200, 255, 0.45); color: #dff8ff; font-weight: 700;
+}
+.iw-btn--subtle-cta:hover { background: rgba(2, 200, 255, 0.22); color: #ffffff; }
+
+/* ── 1. SOLUTIONS → WORKPLACES: COMPACT BAR + EXPANDABLE DRAWER ── */
+.sol-iw-panel {
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(45, 206, 92, 0.34);
+  background: linear-gradient(90deg, rgba(11, 24, 38, 0.94) 0%, rgba(8, 16, 30, 0.96) 100%);
+  padding: 10px 14px;
+  display: grid; gap: 12px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+.sol-iw-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.sol-iw-bar-left {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0;
+}
+.sol-iw-summary {
+  font-size: 12.5px; color: #cfe0f5; font-weight: 500;
+}
+.sol-iw-summary strong { color: #44e679; font-weight: 700; }
+.sol-iw-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+.sol-iw-body {
+  display: grid; gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 194, 255, 0.12);
+}
+.sol-iw-sub { font-size: 12px; color: #94aac8; line-height: 1.45; margin: 0; }
+
+.iw-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 8px 12px; border-radius: 9px;
+  background: linear-gradient(90deg, rgba(45, 206, 92, 0.12) 0%, rgba(2, 200, 255, 0.1) 100%);
+  border: 1px solid rgba(45, 206, 92, 0.3);
+  font-size: 11.5px; color: #cfe0f5;
+}
+.iw-banner strong { color: #44e679; }
+.iw-bonus-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.iw-bonus-chip {
+  font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: rgba(2, 200, 255, 0.14); border: 1px solid rgba(2, 200, 255, 0.36); color: #8ae8ff;
+}
+
+.iw-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.iw-col-h {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #7c95b6; margin-bottom: 6px;
+}
+.iw-chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+.iw-chip {
+  padding: 4px 8px; border-radius: 7px;
+  border: 1px solid rgba(148, 194, 255, 0.16);
+  background: rgba(13, 24, 43, 0.85); color: #a7bdd9;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  transition: all .14s ease; text-align: left;
+}
+.iw-chip:hover { border-color: rgba(148, 194, 255, 0.36); color: #eef5ff; }
+.iw-chip.on {
+  border-color: rgba(45, 206, 92, 0.72);
+  background: rgba(45, 206, 92, 0.16); color: #69f093;
+}
+.iw-chip.bonus:not(.on) {
+  border-style: dashed; border-color: rgba(2, 200, 255, 0.5);
+  background: rgba(2, 200, 255, 0.08); color: #7ce7ff;
+}
+
+.iw-spaces-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding-top: 9px; border-top: 1px solid rgba(148, 194, 255, 0.1);
+}
+.iw-spaces-lbl {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #02c8ff;
+}
+.iw-spaces-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.iw-sp-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(148, 194, 255, 0.14); color: #657d9d;
+}
+.iw-sp-pill.on {
+  background: rgba(2, 200, 255, 0.12); border-color: rgba(2, 200, 255, 0.4); color: #dff8ff;
+}
+.iw-sp-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.iw-handoff-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 9px 12px; border-radius: 9px;
+  background: rgba(16, 30, 56, 0.65); border: 1px solid rgba(79, 141, 255, 0.28);
+  font-size: 11.5px; color: #a7bdd9;
+}
+.iw-handoff-row strong { color: #eef5ff; }
+
+/* ── 2. DESIGN STUDIO → INTENT: 1-ROW SCALE BAR + EXPANDABLE OUTCOMES ── */
+#ds-workplace-config {
+  margin: 0 0 12px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(45, 206, 92, 0.36);
+  background: linear-gradient(180deg, rgba(11, 24, 38, 0.92) 0%, rgba(9, 16, 30, 0.95) 100%);
+  padding: 10px 14px;
+  display: grid; gap: 11px;
+}
+#ds-workplace-config[hidden] { display: none; }
+.ds-iw-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ds-iw-scales { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ds-iw-scale {
+  padding: 5px 9px; border-radius: 8px;
+  border: 1px solid rgba(148, 194, 255, 0.18); background: rgba(13, 24, 43, 0.85);
+  color: #9cb2cf; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.ds-iw-scale.on { border-color: #02c8ff; background: rgba(2, 200, 255, 0.15); color: #ffffff; }
+.ds-iw-deep {
+  display: grid; gap: 11px;
+  padding-top: 11px; border-top: 1px solid rgba(148, 194, 255, 0.12);
+}
+.ds-iw-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ds-iw-slider {
+  padding: 8px 11px; border-radius: 9px;
+  background: rgba(5, 10, 20, 0.55); border: 1px solid rgba(148, 194, 255, 0.14);
+  display: grid; gap: 5px; font-size: 11.5px; color: #9cb2cf;
+}
+.ds-iw-slider strong { color: #02c8ff; }
+.ds-iw-slider input[type="range"] { width: 100%; accent-color: #2dce5c; }
+
+/* ── 3. DESIGN STUDIO HEADER ROLLUP PILL ── */
+#ds-wp-rollup {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(13, 24, 43, 0.88);
+  border: 1px solid rgba(45, 206, 92, 0.38);
+  color: #cfe0f5; font-size: 10.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+}
+#ds-wp-rollup[hidden] { display: none; }
+#ds-wp-rollup strong { color: #44e679; }
+#ds-wp-rollup:hover { border-color: #44e679; background: rgba(45, 206, 92, 0.14); }
+@media (max-width: 1420px) { #ds-wp-rollup { display: none; } }
+
+/* ── 4. DESIGN STUDIO ROOM: CALM ARCHETYPE BAR + COMPACT STEPPER ── */
+.ds-arch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-top: 6px;
+}
+.ds-arch-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ds-arch-card {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 10px; border-radius: 8px;
+  border: 1px solid rgba(148, 194, 255, 0.16);
+  background: rgba(13, 24, 43, 0.82); color: #cfe0f5;
+  font-size: 11.5px; font-weight: 600; cursor: pointer;
+  transition: all .14s ease;
+}
+.ds-arch-card:hover { border-color: rgba(2, 200, 255, 0.45); background: rgba(18, 34, 58, 0.9); }
+.ds-arch-card.active {
+  border-color: #02c8ff; background: rgba(2, 200, 255, 0.14); color: #ffffff;
+}
+.ds-arch-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+.ds-arch-cnt {
+  padding: 1px 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); font-size: 10px; font-weight: 700;
+}
+.ds-arch-controls { display: inline-flex; align-items: center; gap: 5px; }
+.ds-arch-step {
+  height: 26px; min-width: 26px; padding: 0 7px; border-radius: 7px;
+  border: 1px solid rgba(148, 194, 255, 0.18); background: rgba(13, 24, 43, 0.82);
+  color: #cfe0f5; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.ds-arch-step:hover { border-color: rgba(2, 200, 255, 0.45); color: #fff; }
+#ds-room-nav[hidden] { display: none !important; }
+
+/* ── 5. DESIGN STUDIO QUOTE: 2-LINE ROLLUP + COLLAPSIBLE TUNING FOLD ── */
+.ds-iw-quote {
+  margin: 0 0 10px; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid rgba(45, 206, 92, 0.3);
+  background: linear-gradient(180deg, rgba(11, 24, 38, 0.86) 0%, rgba(8, 15, 28, 0.92) 100%);
+  display: grid; gap: 7px;
+}
+.ds-iw-quote-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #44e679;
+}
+.ds-iw-rollup-line {
+  font-size: 11.5px; color: #cfe0f5; line-height: 1.45;
+}
+.ds-iw-rollup-line strong { color: #ffffff; }
+.ds-iw-fold-btn {
+  width: 100%; text-align: left; padding: 6px 8px; border-radius: 7px;
+  border: 1px solid rgba(148, 194, 255, 0.16); background: rgba(5, 10, 20, 0.48);
+  color: #9cb2cf; font-size: 11px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ds-iw-fold-btn:hover { border-color: rgba(2, 200, 255, 0.4); color: #eef5ff; }
+.ds-iw-fold-body { display: grid; gap: 7px; padding-top: 2px; }
+.ds-iw-assump {
+  width: 100%; text-align: left; padding: 6px 9px; border-radius: 8px;
+  border: 1px solid rgba(148, 194, 255, 0.16); background: rgba(5, 10, 20, 0.52);
+  color: #eef5ff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ds-iw-assump:hover { border-color: rgba(2, 200, 255, 0.45); background: rgba(2, 200, 255, 0.08); }
+.ds-iw-assump small { display: block; font-size: 10px; color: #7c95b6; }
+.ds-iw-assump strong { display: block; font-size: 11px; margin-top: 1px; }
+.ds-iw-handoff-btns { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 3px; }
+.ds-iw-handoff-btns .iw-btn { flex: 1; justify-content: center; font-size: 11px; padding: 5px 8px; }
+
+/* ── LIGHT THEME SUPPORT ── */
+[data-theme="light"] .sol-iw-panel,
+[data-theme="light"] #ds-workplace-config,
+[data-theme="light"] .ds-iw-quote {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+  border-color: rgba(22, 135, 75, 0.32);
+  box-shadow: 0 6px 18px rgba(15, 31, 51, 0.06);
+}
+[data-theme="light"] .sol-iw-summary,
+[data-theme="light"] .ds-iw-rollup-line,
+[data-theme="light"] .ds-iw-rollup-line strong,
+[data-theme="light"] .iw-handoff-row strong,
+[data-theme="light"] .ds-iw-assump { color: #0f1f33; }
+[data-theme="light"] .sol-iw-sub,
+[data-theme="light"] .iw-banner,
+[data-theme="light"] .iw-handoff-row,
+[data-theme="light"] .ds-iw-slider { color: #475569; }
+[data-theme="light"] .iw-pill-green,
+[data-theme="light"] .sol-iw-summary strong,
+[data-theme="light"] .iw-banner strong,
+[data-theme="light"] .ds-iw-quote-top { color: #15803d; }
+[data-theme="light"] .iw-chip,
+[data-theme="light"] .ds-iw-scale,
+[data-theme="light"] .ds-arch-card,
+[data-theme="light"] .ds-arch-step,
+[data-theme="light"] .ds-iw-assump,
+[data-theme="light"] .ds-iw-fold-btn,
+[data-theme="light"] .iw-btn { background: #ffffff; color: #334155; border-color: #cbd5e1; }
+[data-theme="light"] .iw-chip.on { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+[data-theme="light"] .iw-chip.bonus:not(.on),
+[data-theme="light"] .iw-bonus-chip,
+[data-theme="light"] .iw-btn--subtle-cta { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+[data-theme="light"] .iw-btn--primary { background: #15803d; border-color: #15803d; color: #ffffff; }
+[data-theme="light"] .iw-sp-pill { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
+[data-theme="light"] .iw-sp-pill.on { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+[data-theme="light"] .iw-handoff-row { background: #eff6ff; border-color: #93c5fd; }
+[data-theme="light"] .ds-iw-slider { background: #f8fafc; border-color: #e2e8f0; }
+[data-theme="light"] .ds-iw-slider strong,
+[data-theme="light"] .iw-spaces-lbl { color: #0369a1; }
+[data-theme="light"] #ds-wp-rollup { background: #ffffff; border-color: #16a34a; color: #0f1f33; }
+[data-theme="light"] #ds-wp-rollup strong { color: #15803d; }
+
+@media (max-width: 980px) {
+  .iw-cols, .ds-iw-sliders { grid-template-columns: 1fr; }
+}

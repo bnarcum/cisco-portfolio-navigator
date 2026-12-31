@@ -743,6 +743,8 @@
     root.innerHTML = `
       <button type="button" class="sol-mobile-back" id="sol-mobile-back">← All outcomes</button>
 
+      ${pillarKey === "workplaces" ? `<div id="sol-iw-host"></div>` : ""}
+
       <section class="sol-hero" data-pillar="${escapeHtml(pillarKey)}">
         <div class="sol-hero-top">
           <div class="sol-hero-tags">
@@ -796,6 +798,10 @@
       </section>`;
 
     wireSolutionBlueprint(root, o);
+
+    if (pillarKey === "workplaces" && window.__cpnWorkplaceStack) {
+      window.__cpnWorkplaceStack.renderSolutionsWorkplacePanel(document.getElementById("sol-iw-host"));
+    }
 
     document.getElementById("sol-mobile-back")?.addEventListener("click", () => {
       ov()?.classList.remove("mobile-detail");
