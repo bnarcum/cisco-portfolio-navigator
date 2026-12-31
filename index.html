@@ -11,7 +11,7 @@
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';"/>
   <script>
-  window.__CPN_BUILD="3.8.35";
+  window.__CPN_BUILD="3.8.36";
   (function(){
     var V=window.__CPN_BUILD, key="cpn-app-version", reloadKey="cpn-version-reload";
     var staleKeys=["cpn-view-mode-v2","cpn-view-focus-v2","cpn-autosave-v2","cpn-current-v2","cpn-all-products-layers-v1"];
@@ -40,7 +40,7 @@
   (function(){
     var v=encodeURIComponent(window.__CPN_BUILD);
     ["magnetic.css","cpn-ui.css","cpn-light.css","cpn-iq-theme.css","cpn-logo-intro.css",
-     "cpn-acquisitions-timeline.css","cpn-refresh-timeline.css","cpn-solutions.css","cpn-workplace-stack.css","cpn-guided-studio.css",
+     "cpn-acquisitions-timeline.css","cpn-refresh-timeline.css","cpn-solutions.css","cpn-workplace-stack.css","cpn-product-3d.css","cpn-guided-studio.css",
      "cpn-simulator.css","cpn-timemachine.css","cpn-learn.css","cpn-pqc-studio.css","cpn-mobile.css"].forEach(function(f){
       var l=document.createElement("link");
       l.rel="stylesheet";
@@ -6306,7 +6306,9 @@ function renderFamProdRow(p){
         <button type="button" class="fam-matrix-btn" data-matrix-view="showroom" data-matrix-product="${escapeHtml(p.id)}" title="3D Showroom">3D</button>
         <button type="button" class="fam-matrix-btn" data-matrix-view="aisle" data-matrix-product="${escapeHtml(p.id)}" title="Device Aisle">Aisle</button>
       </span>`
-    : "";
+    : (window.CPN_3D_CATALOG?.get(p.id, "product")
+      ? `<button type="button" class="fam-3d-pill" onclick="showProductDetail('${p.id}')" title="Interactive 3D model">3D</button>`
+      : "");
   const page = productPageUrl(p);
   const ext = page
     ? `<a class="fam-prod-ext" href="${escapeHtml(page)}" target="_blank" rel="noopener noreferrer" title="Product page on cisco.com" onclick="event.stopPropagation()">↗</a>`
@@ -19550,8 +19552,10 @@ function insertProductHero(id, kind){
   const iconFill = cat ? CATS[cat].color : "#64748b";
   const symId = "#icon-" + (kind === "node" ? iconKey(nodeById[id]) :
     iconKey({ _kind: "product", _productRef: prodById[id], id }));
+  window.CPNProduct3D?.unmount();
   const photoUrl = kind === "product" ? productMatrixHeroUrl(id) : familyHeroImageUrl(id);
   const hasMatrix3d = kind === "product" && productHasMatrixBridge(id) && matrixImageUrl(id);
+  const model3d = !hasMatrix3d ? (window.CPN_3D_CATALOG?.get(id, kind) || null) : null;
   const hero = document.createElement("div");
   const catLabel = cat ? escapeHtml(CATS[cat].label) : "";
   const fallbackReserveHtml = `<div class="p-hero-fallback p-hero-fallback--reserve" style="display:none;background:${heroCategoryGradient(iconFill)}">${heroIconBadgeHtml(symId, iconFill)}</div>`;
@@ -19594,6 +19598,47 @@ function insertProductHero(id, kind){
         <button type="button" class="p-hero-action-btn p-hero-action-btn--primary" data-cc-hero="open">Open AI Canvas</button>
         <button type="button" class="p-hero-action-btn" data-cc-hero="investigations">${scnCount} Investigations</button>
       </div>`;
+  } else if (model3d){
+    const catFg = cat === "computing" ? "#fff" : "#000";
+    const modeCtrl = photoUrl
+      ? `<div class="cpn3d-seg">
+          <button type="button" class="on" data-cpn3d-mode="3d">3D Model</button>
+          <button type="button" data-cpn3d-mode="2d">2D Photo</button>
+        </div>`
+      : `<span class="cpn3d-badge">↻ Interactive 3D</span>`;
+    const photoHtml = photoUrl
+      ? `<img class="p-hero-matrix-img" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(n.name || id)}" loading="lazy" decoding="async">`
+      : "";
+    hero.className = "p-hero p-hero--matrix p-hero--hardware p-hero--3d";
+    hero.innerHTML = `
+      ${photoHtml}
+      ${fallbackReserveHtml}
+      <div class="cpn3d-stage"></div>
+      <div class="cpn3d-loading">Loading 3D…</div>
+      <div class="cpn3d-top">
+        ${modeCtrl}
+        <div class="cpn3d-top-right">
+          <button type="button" class="cpn3d-studio-btn" title="Toggle studio lighting">☀ Light</button>
+          <span class="p-hero-cat-chip" style="background:${escapeHtml(iconFill)};color:${catFg}">${catLabel}</span>
+        </div>
+      </div>
+      <div class="cpn3d-bottom">
+        <div class="cpn3d-angles">
+          <button type="button" class="cpn3d-ang on" data-ang="studio">3/4</button>
+          <button type="button" class="cpn3d-ang" data-ang="front">Front</button>
+          <button type="button" class="cpn3d-ang" data-ang="rear">Rear</button>
+          <button type="button" class="cpn3d-ang" data-ang="closeup">Zoom</button>
+        </div>
+        <a class="cpn3d-credit" href="${escapeHtml(model3d.creditUrl)}" target="_blank" rel="noopener" title="${escapeHtml(model3d.credit)}">CC-BY-4.0</a>
+      </div>`;
+    const img = hero.querySelector(".p-hero-matrix-img");
+    if (img){
+      const hwOpts = kind === "product" ? productPhotoRefineOpts(id) : { knockoutWhite: !!familyHeroImageUrl(id) };
+      img.addEventListener("load", () => refineMatrixPhotoEdges(img, null, hwOpts), { once: true });
+    }
+    requestAnimationFrame(() => {
+      window.CPNProduct3D?.mount(hero, model3d, { hasPhoto: !!photoUrl });
+    });
   } else if (photoUrl){
     const catFg = cat === "computing" ? "#fff" : "#000";
     const matrixActions = hasMatrix3d
@@ -22000,7 +22045,7 @@ window.__cpnV2 = {
 <script>
 (function(){
   var v=encodeURIComponent(window.__CPN_BUILD);
-  ["assets/family-heroes.js","assets/product-photos.js","assets/cpn-problems.js","assets/cpn-learn.js","assets/cpn-pqc.js","assets/cpn-pqc-studio.js","assets/cpn-solutions.js","assets/cpn-solution-blueprints.js","assets/cpn-blueprint-3d.js","assets/cpn-workplace-stack.js","assets/cpn-solutions-ui.js","assets/cpn-outcome-card.js","assets/cpn-cmdk.js",
+  ["assets/family-heroes.js","assets/product-photos.js","assets/cpn-3d-catalog.js","assets/cpn-product-3d.js","assets/cpn-problems.js","assets/cpn-learn.js","assets/cpn-pqc.js","assets/cpn-pqc-studio.js","assets/cpn-solutions.js","assets/cpn-solution-blueprints.js","assets/cpn-blueprint-3d.js","assets/cpn-workplace-stack.js","assets/cpn-solutions-ui.js","assets/cpn-outcome-card.js","assets/cpn-cmdk.js",
    "assets/cpn-simulator.js","assets/cpn-timemachine.js",
    "assets/cpn-cloud-control-ops.js","assets/cpn-lazy-load.js","assets/cpn-kiosk.js","assets/cpn-acquisitions-data.js",
    "assets/cpn-refresh-timeline.js","assets/cpn-acquisitions-timeline.js","assets/cpn-logo-intro.js","assets/cpn-mobile.js"].forEach(function(src){

@@ -1,0 +1,225 @@
+/* Photorealistic Interactive 3D Hardware Hero inside #panel */
+.p-hero.p-hero--3d {
+  position: relative;
+  height: 238px;
+  min-height: 238px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 42%, #192d4d 0%, #0a1528 60%, #050b16 100%);
+  border: 1px solid rgba(140, 210, 255, 0.22);
+  padding: 0;
+}
+.p-hero.p-hero--3d.p-hero--3d-light,
+[data-theme="light"] .p-hero.p-hero--3d:not(.p-hero--3d-dark) {
+  background: radial-gradient(circle at 50% 38%, #ffffff 0%, #e8eff7 62%, #d2deeb 100%);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+.p-hero--3d .cpn3d-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transition: opacity 0.2s ease;
+}
+.p-hero--3d.is-photo-mode .cpn3d-stage {
+  opacity: 0;
+  pointer-events: none;
+}
+.p-hero--3d .cpn3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.p-hero--3d .cpn3d-canvas:active {
+  cursor: grabbing;
+}
+.p-hero--3d .p-hero-matrix-img {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.p-hero--3d.is-photo-mode .p-hero-matrix-img {
+  opacity: 1;
+  z-index: 3;
+}
+.cpn3d-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 11, 22, 0.42);
+  color: #7ce7ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.cpn3d-loading.is-hidden {
+  opacity: 0;
+}
+.cpn3d-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+.cpn3d-top > * {
+  pointer-events: auto;
+}
+.cpn3d-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(5, 11, 22, 0.78);
+  border: 1px solid rgba(140, 210, 255, 0.26);
+  backdrop-filter: blur(8px);
+}
+.cpn3d-seg button {
+  border: 0;
+  background: transparent;
+  color: #9cb6d4;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.cpn3d-seg button.on {
+  background: #ffffff;
+  color: #061224;
+}
+.cpn3d-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #7ce7ff;
+  background: rgba(5, 11, 22, 0.78);
+  border: 1px solid rgba(2, 200, 255, 0.36);
+  backdrop-filter: blur(8px);
+}
+.cpn3d-top-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cpn3d-studio-btn {
+  border: 1px solid rgba(140, 210, 255, 0.28);
+  background: rgba(5, 11, 22, 0.76);
+  color: #d4e8fa;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.cpn3d-studio-btn:hover {
+  border-color: #02c8ff;
+  color: #fff;
+}
+.p-hero--3d .p-hero-cat-chip {
+  position: static;
+  margin: 0;
+}
+.cpn3d-bottom {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+.cpn3d-bottom > * {
+  pointer-events: auto;
+}
+.p-hero--3d.is-photo-mode .cpn3d-bottom,
+.p-hero--3d.is-photo-mode .cpn3d-studio-btn {
+  display: none;
+}
+.cpn3d-angles {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.cpn3d-ang {
+  border: 1px solid rgba(140, 210, 255, 0.24);
+  background: rgba(5, 11, 22, 0.78);
+  color: #cfe0f5;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.14s ease;
+}
+.cpn3d-ang:hover {
+  border-color: #02c8ff;
+  color: #fff;
+}
+.cpn3d-ang.on {
+  background: rgba(2, 200, 255, 0.25);
+  border-color: #02c8ff;
+  color: #fff;
+}
+.cpn3d-credit {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(180, 208, 240, 0.78);
+  text-decoration: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(5, 11, 22, 0.65);
+  border: 1px solid rgba(140, 210, 255, 0.16);
+}
+.cpn3d-credit:hover {
+  color: #fff;
+  border-color: rgba(2, 200, 255, 0.45);
+}
+.fam-3d-pill {
+  flex-shrink: 0;
+  border: 1px solid rgba(2, 200, 255, 0.45);
+  background: rgba(2, 200, 255, 0.14);
+  color: #7ce7ff;
+  border-radius: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+.fam-3d-pill:hover {
+  background: rgba(2, 200, 255, 0.28);
+  border-color: #02c8ff;
+  color: #fff;
+}
+[data-theme="light"] .fam-3d-pill {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.38);
+  color: #0369a1;
+}
